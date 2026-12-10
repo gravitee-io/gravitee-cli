@@ -15,8 +15,13 @@
 package factor
 
 import (
+	"encoding/json"
+	"fmt"
+	"strings"
+
 	"github.com/spf13/cobra"
 
+	"gravitee.io/gctl/internal/am"
 	"gravitee.io/gctl/internal/cmdutil"
 	"gravitee.io/gctl/internal/factory"
 	"gravitee.io/gctl/internal/printer"
@@ -52,6 +57,10 @@ func runCreate(f *factory.Factory, domainID, file string) error {
 		return err
 	}
 
+	if err = validateFactorType(body); err != nil {
+		return err
+	}
+
 	data, err := f.AM().CreateFactor(domainID, body)
 	if err != nil {
 		return err
@@ -67,4 +76,26 @@ func runCreate(f *factory.Factory, domainID, file string) error {
 	}
 
 	return printFactorDetail(p, data)
+}
+
+func validateFactorType(body json.RawMessage) error {
+	var factor struct {
+		FactorType string `json:"factorType"`
+	}
+	if err := json.Unmarshal(body, &factor); err != nil || factor.FactorType == "" {
+		return nil
+	}
+
+	for _, valid := range am.FactorTypes {
+		if strings.EqualFold(factor.FactorType, valid) {
+			return nil
+		}
+	}
+
+	hint := ""
+	if strings.EqualFold(factor.FactorType, "OTP") {
+		hint = "\nHint: an OTP factor uses factorType \"TOTP\""
+	}
+
+	return fmt.Errorf("invalid factorType %q: must be one of %s%s", factor.FactorType, strings.Join(am.FactorTypes, ", "), hint)
 }

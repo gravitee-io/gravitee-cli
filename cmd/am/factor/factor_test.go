@@ -18,6 +18,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"gravitee.io/gctl/internal/am"
@@ -345,4 +346,13 @@ func writeTempJSON(t *testing.T, content string) string {
 	}
 
 	return path
+}
+
+func TestCreateFactorRejectsUnknownType(t *testing.T) {
+	tc := testutil.NewFactory(&testutil.NoOpClient)
+	tc.Factory.IOStreams.In = strings.NewReader(`{"name":"otp","type":"otp-am-factor","factorType":"OTP"}`)
+
+	err := testutil.Execute(NewFactorCmd(tc.Factory), "--domain", "dom-1", "create")
+
+	testutil.AssertErrorContains(t, err, `factorType "TOTP"`)
 }

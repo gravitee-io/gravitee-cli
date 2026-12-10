@@ -23,7 +23,10 @@ import (
 )
 
 func newUpdateCmd(f *factory.Factory, domainID *string) *cobra.Command {
-	var file string
+	var (
+		file       string
+		fileFields []string
+	)
 
 	cmd := &cobra.Command{
 		Use:   "update <certID> [-f <file>]",
@@ -37,17 +40,23 @@ func newUpdateCmd(f *factory.Factory, domainID *string) *cobra.Command {
 				return err
 			}
 
-			return runUpdate(f, *domainID, args[0], file)
+			return runUpdate(f, *domainID, args[0], file, fileFields)
 		},
 	}
 
 	cmd.Flags().StringVarP(&file, "file", "f", "", "Path to a JSON file (optional - reads from stdin if omitted)")
+	cmd.Flags().StringArrayVar(&fileFields, "file-field", nil, "Set a file field of the configuration from a local file, as key=path (repeatable), e.g. content=./cert.p12")
 
 	return cmd
 }
 
-func runUpdate(f *factory.Factory, domainID, certID, file string) error {
+func runUpdate(f *factory.Factory, domainID, certID, file string, fileFields []string) error {
 	body, err := cmdutil.ReadJSONInput(file, f.IOStreams.In)
+	if err != nil {
+		return err
+	}
+
+	body, err = applyFileFields(body, fileFields)
 	if err != nil {
 		return err
 	}

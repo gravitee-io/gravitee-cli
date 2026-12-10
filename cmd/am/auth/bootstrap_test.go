@@ -205,3 +205,15 @@ func TestBootstrapFallsBackToResolvedURL(t *testing.T) {
 		t.Errorf("expected token in output, got: %s", out.String())
 	}
 }
+
+func TestBootstrapRedirectToLoginError(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, "/management/auth/login?error", http.StatusFound)
+	}))
+	defer srv.Close()
+
+	_, err := mintPAT(context.Background(), newLoginClient(), srv.URL, "DEFAULT", "admin", "wrong", "gctl")
+	if err == nil || !strings.Contains(err.Error(), "rejected the username or password") {
+		t.Errorf("expected a rejected credentials error, got: %v", err)
+	}
+}

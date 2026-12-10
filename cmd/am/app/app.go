@@ -72,6 +72,7 @@ func NewAppCmd(f *factory.Factory) *cobra.Command {
 	cmd.AddCommand(newChangeTypeCmd(f, &domainID))
 	cmd.AddCommand(newAppResourcePolicyCmd(f, &domainID))
 	cmd.AddCommand(newAppIdpCmd(f, &domainID))
+	cmd.AddCommand(newAppFactorCmd(f, &domainID))
 
 	return cmd
 }

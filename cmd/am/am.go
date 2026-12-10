@@ -57,6 +57,7 @@ import (
 	themecmd "gravitee.io/gctl/cmd/am/theme"
 	tokencmd "gravitee.io/gctl/cmd/am/token"
 	tracecmd "gravitee.io/gctl/cmd/am/trace"
+	trusteddomaincmd "gravitee.io/gctl/cmd/am/trusted-domain"
 	usercmd "gravitee.io/gctl/cmd/am/user"
 	watchcmd "gravitee.io/gctl/cmd/am/watch"
 	"gravitee.io/gctl/internal/cmdutil"
@@ -121,6 +122,7 @@ func NewAMCmdRO(f *factory.Factory) *cobra.Command {
 	cmd.AddCommand(passwordpolicycmd.NewPasswordPolicyCmdRO(f))
 	cmd.AddCommand(plugincmd.NewPluginCmdRO(f))
 	cmd.AddCommand(protectedresourcecmd.NewProtectedResourceCmdRO(f))
+	cmd.AddCommand(trusteddomaincmd.NewTrustedDomainCmdRO(f))
 	cmd.AddCommand(reportercmd.NewReporterCmdRO(f))
 	cmd.AddCommand(resourcecmd.NewResourceCmdRO(f))
 	cmd.AddCommand(rolecmd.NewRoleCmdRO(f))
@@ -165,6 +167,7 @@ func NewAMCmd(f *factory.Factory) *cobra.Command {
 	cmd.AddCommand(passwordpolicycmd.NewPasswordPolicyCmd(f))
 	cmd.AddCommand(plugincmd.NewPluginCmd(f))
 	cmd.AddCommand(protectedresourcecmd.NewProtectedResourceCmd(f))
+	cmd.AddCommand(trusteddomaincmd.NewTrustedDomainCmd(f))
 	cmd.AddCommand(reportercmd.NewReporterCmd(f))
 	cmd.AddCommand(resourcecmd.NewResourceCmd(f))
 	cmd.AddCommand(rolecmd.NewRoleCmd(f))

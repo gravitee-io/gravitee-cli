@@ -19,6 +19,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"gravitee.io/gctl/cmd/am/audit"
 	"gravitee.io/gctl/internal/am"
 	"gravitee.io/gctl/internal/cmdutil"
 	"gravitee.io/gctl/internal/factory"
@@ -114,7 +115,7 @@ func (o *userAuditListOptions) run() error {
 		return p.PrintDetail(json.RawMessage(raw))
 	}
 
-	if err := p.PrintList(resp.Data, userAuditColumns()); err != nil {
+	if err := p.PrintList(resp.Data, audit.Columns()); err != nil {
 		return err
 	}
 
@@ -151,13 +152,5 @@ func newUserAuditGetCmd(f *factory.Factory, domainID, userID *string) *cobra.Com
 
 			return p.PrintDetail(data)
 		},
-	}
-}
-
-func userAuditColumns() []printer.Column {
-	return []printer.Column{
-		{Name: "ID", Value: func(i any) string { return cmdutil.StringField(i, "id") }},
-		{Name: "Type", Value: func(i any) string { return cmdutil.StringField(i, "type") }},
-		{Name: "Status", Value: func(i any) string { return cmdutil.StringField(i, "status") }},
 	}
 }

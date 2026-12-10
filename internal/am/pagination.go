@@ -26,7 +26,7 @@ type PaginatedResponse struct {
 	CurrentPage int               `json:"currentPage"`
 }
 
-const maxItems = 10_000
+const MaxItems = 10_000
 
 // FetchAllPages fetches all pages using the given single-page fetcher (0-indexed).
 func FetchAllPages(fetch func(page int) (*PaginatedResponse, error), perPage int) ([]json.RawMessage, error) {
@@ -40,7 +40,7 @@ func FetchAllPages(fetch func(page int) (*PaginatedResponse, error), perPage int
 
 		all = append(all, resp.Data...)
 
-		if len(all) >= maxItems || resp.TotalCount <= 0 || len(all) >= resp.TotalCount || page > 1000 {
+		if len(all) >= MaxItems || resp.TotalCount <= 0 || len(all) >= resp.TotalCount || page > 1000 {
 			break
 		}
 

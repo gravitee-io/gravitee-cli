@@ -31,29 +31,17 @@ func NewTestCmd(f *factory.Factory) *cobra.Command {
 		Short: "OIDC testing utilities",
 		Args:  cobra.NoArgs,
 	}
+	cmd.PersistentFlags().String("domain", "", "Domain ID (default: the domain set with 'gctl am set domain')")
 	cmd.AddCommand(newDiscoverCmd(f))
 	cmd.AddCommand(newLoginCmd(f))
 	cmd.AddCommand(newClientCredsCmd(f))
 	return cmd
 }
 
-func deriveGatewayURL(mgmtURL string) string {
-	parsed, err := url.Parse(mgmtURL)
-	if err != nil {
-		return "http://localhost:8092"
+func applyDomainFlag(cmd *cobra.Command, f *factory.Factory) {
+	if domain, _ := cmd.Flags().GetString("domain"); domain != "" && f.Resolved != nil {
+		f.Resolved.Domain = domain
 	}
-	parsed.Host = parsed.Hostname() + ":8092"
-	return strings.TrimRight(parsed.String(), "/")
-}
-
-func gatewayURL(flag, envVar, mgmtURL string) string {
-	if flag != "" {
-		return strings.TrimRight(flag, "/")
-	}
-	if envVar != "" {
-		return strings.TrimRight(envVar, "/")
-	}
-	return deriveGatewayURL(mgmtURL)
 }
 
 func decodeJWT(token string) (header, payload map[string]interface{}, err error) {

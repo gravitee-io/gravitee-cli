@@ -24,6 +24,7 @@ import (
 type AuthorizationEngineService interface {
 	ListAuthorizationEngines(domainID string) ([]json.RawMessage, error)
 	GetAuthorizationEngine(domainID, engineID string) (json.RawMessage, error)
+	CreateAuthorizationEngine(domainID string, body json.RawMessage) (json.RawMessage, error)
 	UpdateAuthorizationEngine(domainID, engineID string, body json.RawMessage) (json.RawMessage, error)
 }
 
@@ -45,6 +46,15 @@ func (s *service) GetAuthorizationEngine(domainID, engineID string) (json.RawMes
 	data, err := s.client.Get(s.domainPath(domainID, fmt.Sprintf("authorization-engines/%s", engineID)))
 	if err != nil {
 		return nil, fmt.Errorf("authorization engine get failed: %w", err)
+	}
+
+	return json.RawMessage(data), nil
+}
+
+func (s *service) CreateAuthorizationEngine(domainID string, body json.RawMessage) (json.RawMessage, error) {
+	data, err := s.client.Post(s.domainPath(domainID, "authorization-engines"), body)
+	if err != nil {
+		return nil, fmt.Errorf("authorization engine create failed: %w", err)
 	}
 
 	return json.RawMessage(data), nil

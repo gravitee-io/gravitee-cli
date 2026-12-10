@@ -33,6 +33,7 @@ type updateOptions struct {
 	description string
 	enabled     string
 	template    string
+	file        string
 }
 
 func newUpdateCmd(f *factory.Factory, domainID *string) *cobra.Command {
@@ -42,7 +43,9 @@ func newUpdateCmd(f *factory.Factory, domainID *string) *cobra.Command {
 		Use:   "update <appID>",
 		Short: "Update an application",
 		Example: `  gctl am app update my-app-id --domain my-domain --name "New Name"
-  gctl am app update my-app-id --domain my-domain --enabled false`,
+  gctl am app update my-app-id --domain my-domain --enabled false
+  gctl am app update my-app-id --domain my-domain -f patch.json
+  echo '{"settings":{"oauth":{"grantTypes":["authorization_code","refresh_token"]}}}' | gctl am app update my-app-id --domain my-domain -f -`,
 		Args: cobra.ExactArgs(1),
 		RunE: func(_ *cobra.Command, args []string) error {
 			if err := cmdutil.RequireContext(f); err != nil {
@@ -59,6 +62,7 @@ func newUpdateCmd(f *factory.Factory, domainID *string) *cobra.Command {
 	cmd.Flags().StringVar(&opts.description, "description", "", "Application description")
 	cmd.Flags().StringVar(&opts.enabled, "enabled", "", "Enable or disable application (true/false)")
 	cmd.Flags().StringVar(&opts.template, "template", "", "Mark application as a template (true/false)")
+	cmd.Flags().StringVarP(&opts.file, "file", "f", "", "JSON patch body to send, '-' for stdin; other flags override its top-level fields")
 
 	return cmd
 }
@@ -66,7 +70,11 @@ func newUpdateCmd(f *factory.Factory, domainID *string) *cobra.Command {
 func (o *updateOptions) run() error {
 	f := o.factory
 
-	body := map[string]any{}
+	body, err := cmdutil.ReadPatchFile(o.file, f.IOStreams.In)
+	if err != nil {
+		return err
+	}
+
 	if o.name != "" {
 		body["name"] = o.name
 	}
@@ -98,7 +106,7 @@ func (o *updateOptions) run() error {
 	}
 
 	if len(body) == 0 {
-		return fmt.Errorf("at least one flag (--name, --description, --enabled, --template) is required")
+		return fmt.Errorf("at least one flag (--name, --description, --enabled, --template, --file) is required")
 	}
 
 	raw, _ := json.Marshal(body)

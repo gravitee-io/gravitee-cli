@@ -165,13 +165,18 @@ func (c *Config) Resolve(overrides Overrides, product string) (*ResolvedContext,
 		return nil, fmt.Errorf("%s not configured for context '%s'\nHint: run 'gctl login %s' to configure", strings.ToUpper(product), contextName, product)
 	}
 
+	ctxType := ctx.Type
+	if ctxType == "" {
+		ctxType = product
+	}
+
 	resolved := &ResolvedContext{
 		Name:   contextName,
 		URL:    pc.URL,
 		Token:  pc.Token,
 		Org:    withDefault(ctx.Org, DefaultOrg),
 		Env:    withDefault(ctx.Env, DefaultEnv),
-		Type:   ctx.Type,
+		Type:   ctxType,
 		Domain: ctx.Domain,
 	}
 

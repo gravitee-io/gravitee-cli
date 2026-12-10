@@ -47,6 +47,7 @@ type Service interface {
 	AuthDeviceNotifierService
 	AuthorizationEngineService
 	ProtectedResourceService
+	TrustedDomainService
 	AnalyticsService
 	EntrypointService
 	DictionaryService

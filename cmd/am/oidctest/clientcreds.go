@@ -18,7 +18,6 @@ import (
 	"encoding/base64"
 	"fmt"
 	"net/url"
-	"os"
 
 	"github.com/spf13/cobra"
 	"gravitee.io/gctl/internal/cmdutil"
@@ -34,6 +33,7 @@ func newClientCredsCmd(f *factory.Factory) *cobra.Command {
 		Short: "Test client_credentials grant flow",
 		Args:  cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
+			applyDomainFlag(cmd, f)
 			if err := cmdutil.RequireAMDomain(f); err != nil {
 				return err
 			}
@@ -41,7 +41,10 @@ func newClientCredsCmd(f *factory.Factory) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			gw := gatewayURL(gatewayFlag, os.Getenv("AM_GATEWAY"), f.Resolved.URL)
+			gw, err := cmdutil.AMGatewayURL(f, gatewayFlag, f.Resolved.Domain)
+			if err != nil {
+				return err
+			}
 			if vErr := validateGatewayURL(gw); vErr != nil {
 				return vErr
 			}

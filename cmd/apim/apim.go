@@ -23,6 +23,7 @@ import (
 	apicmd "gravitee.io/gctl/cmd/apim/api"
 	apikeycmd "gravitee.io/gctl/cmd/apim/apikey"
 	appcmd "gravitee.io/gctl/cmd/apim/application"
+	authcmd "gravitee.io/gctl/cmd/apim/auth"
 	envcmd "gravitee.io/gctl/cmd/apim/environment"
 	healthcmd "gravitee.io/gctl/cmd/apim/health"
 	logcmd "gravitee.io/gctl/cmd/apim/log"
@@ -32,6 +33,7 @@ import (
 	plancmd "gravitee.io/gctl/cmd/apim/plan"
 	plugincmd "gravitee.io/gctl/cmd/apim/plugin"
 	subcmd "gravitee.io/gctl/cmd/apim/subscription"
+	usercmd "gravitee.io/gctl/cmd/apim/user"
 	"gravitee.io/gctl/internal/cmdutil"
 	"gravitee.io/gctl/internal/factory"
 )
@@ -87,6 +89,7 @@ func NewAPIMCmdRO(f *factory.Factory) *cobra.Command {
 	cmd.AddCommand(membercmd.NewMemberCmdRO(f))
 	cmd.AddCommand(pagecmd.NewPageCmdRO(f))
 	cmd.AddCommand(appcmd.NewApplicationCmdRO(f))
+	cmd.AddCommand(usercmd.NewUserCmdRO(f))
 
 	return cmd
 }
@@ -102,6 +105,8 @@ func NewAPIMCmd(f *factory.Factory) *cobra.Command {
 	cmd.AddCommand(membercmd.NewMemberCmd(f))
 	cmd.AddCommand(pagecmd.NewPageCmd(f))
 	cmd.AddCommand(appcmd.NewApplicationCmd(f))
+	cmd.AddCommand(authcmd.NewAuthCmd(f))
+	cmd.AddCommand(usercmd.NewUserCmd(f))
 
 	return cmd
 }

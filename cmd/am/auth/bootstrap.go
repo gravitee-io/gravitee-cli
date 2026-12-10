@@ -73,17 +73,7 @@ the UI click-through that's currently required before 'gctl login am'.`,
   gctl am auth bootstrap --user admin --password-stdin --token-name ci-token --save`,
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
-			// Don't follow redirects — AM's /management/auth/login returns a 302
-			// with a Location header that can be invalid (e.g. /managementnull)
-			// when no redirect_uri form param is supplied. The auth cookies are
-			// already on the 302 response; following the redirect just loses
-			// them and surfaces a misleading 404.
-			client := &http.Client{
-				CheckRedirect: func(req *http.Request, via []*http.Request) error {
-					return http.ErrUseLastResponse
-				},
-			}
-			return opts.run(cmd.Context(), client)
+			return opts.run(cmd.Context(), newLoginClient())
 		},
 	}
 
@@ -98,6 +88,39 @@ the UI click-through that's currently required before 'gctl login am'.`,
 	_ = cmd.MarkFlagRequired("user")
 
 	return cmd
+}
+
+// newLoginClient does not follow redirects. AM's /management/auth/login
+// returns a 302 with a Location header that can be invalid (e.g.
+// /managementnull) when no redirect_uri form param is supplied. The auth
+// cookies are already on the 302 response; following the redirect loses them
+// and surfaces a misleading 404.
+func newLoginClient() *http.Client {
+	return &http.Client{
+		CheckRedirect: func(_ *http.Request, _ []*http.Request) error {
+			return http.ErrUseLastResponse
+		},
+	}
+}
+
+func MintPAT(ctx context.Context, amURL, org, username, password, tokenName string) (string, error) {
+	return mintPAT(ctx, newLoginClient(), amURL, org, username, password, tokenName)
+}
+
+func mintPAT(ctx context.Context, httpClient bootstrapClient, amURL, org, username, password, tokenName string) (string, error) {
+	cookie, err := loginAndGetCookie(ctx, httpClient, amURL, username, password)
+	if err != nil {
+		return "", err
+	}
+
+	userID, err := lookupCurrentUserID(httpClient, amURL, org, cookie)
+	if err != nil {
+		return "", err
+	}
+
+	token, _, err := mintToken(ctx, httpClient, amURL, org, userID, cookie, tokenName)
+
+	return token, err
 }
 
 func (o *bootstrapOptions) run(ctx context.Context, httpClient bootstrapClient) error {
@@ -191,6 +214,10 @@ func loginAndGetCookie(ctx context.Context, httpClient bootstrapClient, amURL, u
 		}
 	}
 
+	if loc, err := url.Parse(resp.Header.Get("Location")); err == nil && loc.Query().Has("error") {
+		return "", fmt.Errorf("login failed: AM rejected the username or password")
+	}
+
 	return "", fmt.Errorf("login succeeded but no %s cookie returned", sessionCookieName)
 }
 
@@ -276,7 +303,7 @@ func mintToken(ctx context.Context, httpClient bootstrapClient, amURL, org, user
 
 func (o *bootstrapOptions) effectiveContext() string {
 	if o.contextName != "" {
-		return o.contextName
+		return config.NormalizeContextName(o.contextName)
 	}
 	if o.factory.Config != nil && o.factory.Config.Current != "" {
 		return o.factory.Config.Current

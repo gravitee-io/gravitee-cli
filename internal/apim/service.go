@@ -34,6 +34,7 @@ type Service interface {
 	ApplicationService
 	EnvironmentService
 	PluginService
+	UserService
 }
 
 // service is the concrete implementation backed by an HTTP client.
@@ -57,6 +58,10 @@ func (s *service) v1(path string) string {
 
 func (s *service) orgV2(path string) string {
 	return fmt.Sprintf("/management/v2/organizations/%s/%s", s.resolved.Org, path)
+}
+
+func (s *service) orgV1(path string) string {
+	return fmt.Sprintf("/management/organizations/%s/%s", s.resolved.Org, path)
 }
 
 func i64toa(n int64) string {

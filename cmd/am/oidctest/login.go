@@ -22,7 +22,6 @@ import (
 	"io"
 	"net/http"
 	"net/url"
-	"os"
 	"strings"
 	"time"
 
@@ -44,6 +43,7 @@ func newLoginCmd(f *factory.Factory) *cobra.Command {
 		Short: "Test Resource Owner Password Credentials (ROPC) flow",
 		Args:  cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
+			applyDomainFlag(cmd, f)
 			return runLogin(cmd.Context(), f, o)
 		},
 	}
@@ -93,7 +93,10 @@ func resolveSecret(f *factory.Factory, o *loginOpts) (string, error) {
 }
 
 func resolveTokenEndpoint(ctx context.Context, f *factory.Factory, gatewayFlag string) (tokenEndpoint, gw string, discovery map[string]interface{}, err error) {
-	gw = gatewayURL(gatewayFlag, os.Getenv("AM_GATEWAY"), f.Resolved.URL)
+	gw, err = cmdutil.AMGatewayURL(f, gatewayFlag, f.Resolved.Domain)
+	if err != nil {
+		return "", "", nil, err
+	}
 	if err = validateGatewayURL(gw); err != nil {
 		return "", "", nil, err
 	}

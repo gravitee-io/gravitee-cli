@@ -55,7 +55,7 @@ func MapHTTPError(status int, body []byte) *APIError {
 		return newAPIError(status, "conflict", body, "")
 	default:
 		if status >= 500 {
-			return newAPIError(status, "server error", body, "try again or check the APIM server status")
+			return newAPIError(status, "server error", body, "try again or check the Gravitee server status")
 		}
 
 		return newAPIError(status, "unexpected error", body, "")

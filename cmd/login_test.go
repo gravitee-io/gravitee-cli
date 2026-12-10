@@ -16,6 +16,9 @@ package cmd
 
 import (
 	"bytes"
+	"encoding/base64"
+	"net/http"
+	"net/http/httptest"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -276,4 +279,73 @@ func keys(m map[string]*config.Context) []string {
 	}
 
 	return out
+}
+
+func fakeAMLogin(t *testing.T) *httptest.Server {
+	t.Helper()
+
+	claims := base64.RawURLEncoding.EncodeToString([]byte(`{"sub":"user-1"}`))
+	session := "Bearer h." + claims + ".s"
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("/management/auth/login", func(w http.ResponseWriter, r *http.Request) {
+		_ = r.ParseForm()
+		if r.PostForm.Get("username") != "admin" || r.PostForm.Get("password") != "adminadmin" {
+			http.Error(w, "bad creds", http.StatusUnauthorized)
+			return
+		}
+		http.SetCookie(w, &http.Cookie{Name: "Auth-Graviteeio-AM", Value: session})
+	})
+	mux.HandleFunc("/management/organizations/DEFAULT/users/user-1/tokens", func(w http.ResponseWriter, r *http.Request) {
+		if r.Header.Get("Authorization") != session {
+			http.Error(w, "unauthorized", http.StatusUnauthorized)
+			return
+		}
+		_, _ = w.Write([]byte(`{"tokenId":"tok-1","token":"gioat_minted"}`))
+	})
+
+	return httptest.NewServer(mux)
+}
+
+func TestLoginAM_UserPassword_MintsAndSavesToken(t *testing.T) {
+	srv := fakeAMLogin(t)
+	defer srv.Close()
+
+	f, out := setupInteractiveTest(t, nil, "adminadmin")
+
+	cmd := newLoginProductCmd(f, "am")
+	cmd.SetArgs([]string{"--url", srv.URL, "--user", "admin", "--password-stdin", "--context", "local"})
+	if err := cmd.Execute(); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	saved, err := config.LoadFrom(f.ConfigPath)
+	if err != nil {
+		t.Fatalf("load config: %v", err)
+	}
+	ctx := saved.Contexts["local"]
+	if ctx == nil || ctx.AM == nil || ctx.AM.Token != "gioat_minted" || ctx.AM.URL != srv.URL {
+		t.Fatalf("expected minted token saved for context 'local', got %+v", ctx)
+	}
+	if !strings.Contains(out.String(), "Context 'local' saved") {
+		t.Errorf("unexpected output: %s", out.String())
+	}
+}
+
+func TestLoginAM_UserPassword_RejectsToken(t *testing.T) {
+	f, _ := setupInteractiveTest(t, nil, "")
+
+	cmd := newLoginProductCmd(f, "am")
+	cmd.SetArgs([]string{"--url", "http://localhost:8093", "--user", "admin", "--password", "x", "--token", "gioat_x"})
+	if err := cmd.Execute(); err == nil || !strings.Contains(err.Error(), "cannot be used together") {
+		t.Errorf("expected --user/--token conflict, got %v", err)
+	}
+}
+
+func TestLoginAPIM_HasNoUserFlag(t *testing.T) {
+	f, _ := setupInteractiveTest(t, nil, "")
+
+	if newLoginProductCmd(f, "apim").Flags().Lookup("user") != nil {
+		t.Errorf("expected --user only on 'login am'")
+	}
 }

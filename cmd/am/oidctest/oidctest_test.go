@@ -15,25 +15,15 @@
 package oidctest
 
 import (
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"strings"
 	"testing"
-)
 
-func TestDeriveGatewayURL(t *testing.T) {
-	cases := []struct {
-		mgmtURL  string
-		expected string
-	}{
-		{"http://am.example.com:8093", "http://am.example.com:8092"},
-		{"https://am.example.com", "https://am.example.com:8092"},
-		{"http://localhost:8093", "http://localhost:8092"},
-	}
-	for _, tc := range cases {
-		got := deriveGatewayURL(tc.mgmtURL)
-		if got != tc.expected {
-			t.Errorf("deriveGatewayURL(%q) = %q, want %q", tc.mgmtURL, got, tc.expected)
-		}
-	}
-}
+	"gravitee.io/gctl/internal/client"
+	"gravitee.io/gctl/internal/testutil"
+)
 
 func TestDecodeJWT(t *testing.T) {
 	// A valid JWT with known payload (header.payload.signature)
@@ -68,4 +58,31 @@ func TestTruncateToken(t *testing.T) {
 			t.Errorf("truncateToken(%q, %d) = %q, want %q", tc.token, tc.maxLen, got, tc.expected)
 		}
 	}
+}
+
+func TestDiscoverDomainFlag(t *testing.T) {
+	gw := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/flag-domain/oidc/.well-known/openid-configuration" {
+			t.Errorf("unexpected gateway path: %s", r.URL.Path)
+		}
+		_, _ = w.Write([]byte(`{"issuer":"https://issuer.example.com"}`))
+	}))
+	defer gw.Close()
+
+	var gotPath string
+	fake := &client.FakeClient{
+		GetFunc: func(path string) ([]byte, error) {
+			gotPath = path
+			return json.Marshal(map[string]any{"id": "dom-flag", "path": "/flag-domain"})
+		},
+	}
+	tc := testutil.NewAMTestFactory(fake, "")
+
+	err := testutil.Execute(NewTestCmd(tc.Factory), "discover", "--domain", "dom-flag", "--gateway", gw.URL)
+
+	testutil.AssertNoError(t, err)
+	if !strings.HasSuffix(gotPath, "/domains/dom-flag") {
+		t.Errorf("expected the flag domain to be fetched, got %s", gotPath)
+	}
+	testutil.AssertOutputContains(t, tc.Out, "https://issuer.example.com")
 }

@@ -16,6 +16,9 @@ package app
 
 import (
 	"encoding/json"
+	"os"
+	"path/filepath"
+	"strings"
 	"testing"
 
 	"gravitee.io/gctl/internal/am"
@@ -141,5 +144,64 @@ func TestUpdateApplication(t *testing.T) {
 		err := testutil.Execute(cmd, "--domain", "dom-1", "update", "app-1", "--name", "Test")
 
 		testutil.AssertErrorContains(t, err, "no context configured")
+	})
+
+	t.Run("sends the patch file with flags on top", func(t *testing.T) {
+		tc := testutil.NewFactory(&testutil.NoOpClient)
+		mock := &am.MockService{
+			PatchApplicationFunc: func(_ string, _ string, body json.RawMessage) (json.RawMessage, error) {
+				var m map[string]any
+				_ = json.Unmarshal(body, &m)
+
+				oauth, _ := m["settings"].(map[string]any)["oauth"].(map[string]any)
+				if grants, _ := oauth["grantTypes"].([]any); len(grants) != 2 {
+					t.Errorf("expected grantTypes from the file, got %v", oauth["grantTypes"])
+				}
+				if m["name"] != "From Flag" {
+					t.Errorf("expected --name to override the file, got %v", m["name"])
+				}
+
+				return json.Marshal(map[string]any{"id": "app-1", "name": "From Flag"})
+			},
+		}
+		tc.Factory.SetAMService(mock)
+
+		path := filepath.Join(t.TempDir(), "patch.json")
+		_ = os.WriteFile(path, []byte(`{"name":"From File","settings":{"oauth":{"grantTypes":["authorization_code","refresh_token"]}}}`), 0o600)
+
+		cmd := NewAppCmd(tc.Factory)
+		err := testutil.Execute(cmd, "--domain", "dom-1", "update", "app-1", "-f", path, "--name", "From Flag")
+
+		testutil.AssertNoError(t, err)
+	})
+
+	t.Run("reads the patch from stdin", func(t *testing.T) {
+		tc := testutil.NewFactory(&testutil.NoOpClient)
+		tc.Factory.IOStreams.In = strings.NewReader(`{"settings":{"advanced":{"skipConsent":true}}}`)
+		mock := &am.MockService{
+			PatchApplicationFunc: func(_ string, _ string, body json.RawMessage) (json.RawMessage, error) {
+				if !strings.Contains(string(body), "skipConsent") {
+					t.Errorf("expected stdin body to be sent, got %s", body)
+				}
+
+				return json.Marshal(map[string]any{"id": "app-1"})
+			},
+		}
+		tc.Factory.SetAMService(mock)
+
+		cmd := NewAppCmd(tc.Factory)
+		err := testutil.Execute(cmd, "--domain", "dom-1", "update", "app-1", "-f", "-")
+
+		testutil.AssertNoError(t, err)
+	})
+
+	t.Run("rejects a patch file that is not an object", func(t *testing.T) {
+		tc := testutil.NewFactory(&testutil.NoOpClient)
+		tc.Factory.IOStreams.In = strings.NewReader(`["x"]`)
+
+		cmd := NewAppCmd(tc.Factory)
+		err := testutil.Execute(cmd, "--domain", "dom-1", "update", "app-1", "-f", "-")
+
+		testutil.AssertErrorContains(t, err, "JSON object")
 	})
 }

@@ -17,192 +17,268 @@ package domain
 import (
 	"encoding/json"
 	"fmt"
-	"net/url"
 	"os"
-	"strconv"
-	"sync"
+	"path/filepath"
+	"strings"
 
 	"github.com/spf13/cobra"
+	"gopkg.in/yaml.v3"
+
+	"gravitee.io/gctl/internal/am"
 	"gravitee.io/gctl/internal/cmdutil"
 	"gravitee.io/gctl/internal/factory"
 )
 
-// amPaginatedResponse is the AM paginated API response format (0-based pagination).
-type amPaginatedResponse struct {
-	Data        []json.RawMessage `json:"data"`
-	CurrentPage int               `json:"currentPage"`
-	TotalCount  int               `json:"totalCount"`
+const pageSize = 100
+
+type domainDocument struct {
+	Kind              string           `json:"kind" yaml:"kind"`
+	Version           int              `json:"version" yaml:"version"`
+	Domain            map[string]any   `json:"domain" yaml:"domain"`
+	IdentityProviders []map[string]any `json:"identityProviders,omitempty" yaml:"identityProviders,omitempty"`
+	Certificates      []map[string]any `json:"certificates,omitempty" yaml:"certificates,omitempty"`
+	Factors           []map[string]any `json:"factors,omitempty" yaml:"factors,omitempty"`
+	Scopes            []map[string]any `json:"scopes,omitempty" yaml:"scopes,omitempty"`
+	Roles             []map[string]any `json:"roles,omitempty" yaml:"roles,omitempty"`
+	Applications      []map[string]any `json:"applications,omitempty" yaml:"applications,omitempty"`
 }
+
+const (
+	documentKind    = "gctl.am.domain"
+	documentVersion = 1
+	maskedValue     = "********"
+)
+
+var serverFields = []string{"createdAt", "updatedAt", "referenceId", "referenceType", "domain", "version", "expiresAt", "metadata", "dataPlaneId", "systemClusterRestricted"}
 
 func newExportCmd(f *factory.Factory) *cobra.Command {
 	var file string
+
 	cmd := &cobra.Command{
-		Use:     "export <domainId>",
-		Short:   "Export domain configuration to JSON",
-		Example: `  gctl am domain export abc-123 -f domain-export.json`,
-		Args:    cobra.ExactArgs(1),
+		Use:   "export <domainID>",
+		Short: "Export a domain and its resources to a file that 'domain apply' reads",
+		Long: `Export a domain's settings, identity providers, certificates, factors, scopes,
+roles and applications. System scopes and roles that AM creates itself are left
+out. The default certificate stays in the file, so 'domain apply' can map an
+application's certificate to the default certificate of the target domain.
+
+Groups and flows are not exported.
+
+AM masks secrets as ******** in its responses, so the export holds the masked
+value. 'domain apply' keeps the stored secret when it updates a resource, but it
+needs the real value to create one: replace the masked values before you apply
+the file to another domain or stack.
+
+The output is JSON, or YAML when the --file name ends in .yaml or .yml.`,
+		Example: `  gctl am domain export my-domain-id -f fixture.yaml
+  gctl am domain export my-domain-id > fixture.json`,
+		Args: cobra.ExactArgs(1),
 		RunE: func(_ *cobra.Command, args []string) error {
-			if err := cmdutil.RequireAMContext(f); err != nil {
+			if err := cmdutil.RequireContext(f); err != nil {
 				return err
 			}
-			return runExport(f, args[0], file)
+
+			doc, err := exportDomain(f.AM(), args[0])
+			if err != nil {
+				return err
+			}
+			fmt.Fprintln(f.IOStreams.Err, "Note: groups and flows are not exported.")
+
+			return writeDocument(f, doc, file)
 		},
 	}
-	cmd.Flags().StringVarP(&file, "file", "f", "", "Output file path (default: stdout)")
+
+	cmd.Flags().StringVarP(&file, "file", "f", "", "Output file (default: stdout)")
+
 	return cmd
 }
 
-func runExport(f *factory.Factory, domainID, file string) error {
-	export, err := exportToMemory(f, domainID)
-	if err != nil {
-		return err
-	}
-	out, err := json.MarshalIndent(export, "", "  ")
-	if err != nil {
-		return err
-	}
-	if file != "" {
-		return os.WriteFile(file, out, 0600)
-	}
-	fmt.Fprintln(f.IOStreams.Out, string(out))
-	return nil
-}
-
-func exportToMemory(f *factory.Factory, domainID string) (map[string]json.RawMessage, error) {
-	domainPath := cmdutil.AMEnvPath(f, fmt.Sprintf("domains/%s", domainID))
-	domainData, err := f.Client.Get(domainPath)
-	if err != nil {
-		return nil, fmt.Errorf("failed to fetch domain: %w", err)
-	}
-
-	jobs := buildExportJobs(f, domainID)
-	results, err := runExportJobs(jobs)
+func exportDomain(svc am.Service, domainID string) (*domainDocument, error) {
+	domainData, err := svc.GetDomain(domainID)
 	if err != nil {
 		return nil, err
 	}
 
-	return map[string]json.RawMessage{
-		"domain":            domainData,
-		"applications":      results["applications"],
-		"identityProviders": results["identityProviders"],
-		"roles":             results["roles"],
-		"scopes":            results["scopes"],
-		"factors":           results["factors"],
-		"groups":            results["groups"],
-		"flows":             results["flows"],
-		"certificates":      results["certificates"],
-	}, nil
+	doc := &domainDocument{Kind: documentKind, Version: documentVersion}
+	if doc.Domain, err = toMap(domainData); err != nil {
+		return nil, err
+	}
+	dataPlaneID := doc.Domain["dataPlaneId"]
+	stripFields(doc.Domain, "id", "hrid", "master")
+	stripFields(doc.Domain, serverFields...)
+	doc.Domain["dataPlaneId"] = dataPlaneID
+
+	if doc.IdentityProviders, err = listAndFetch("identity providers",
+		func() ([]json.RawMessage, error) { return svc.ListIdentityProviders(domainID, false) },
+		func(id string) (json.RawMessage, error) { return svc.GetIdentityProvider(domainID, id) }); err != nil {
+		return nil, err
+	}
+
+	if doc.Certificates, err = listAndFetch("certificates",
+		func() ([]json.RawMessage, error) { return svc.ListCertificates(domainID) },
+		func(id string) (json.RawMessage, error) { return svc.GetCertificate(domainID, id) }); err != nil {
+		return nil, err
+	}
+
+	if doc.Factors, err = listAndFetch("factors",
+		func() ([]json.RawMessage, error) { return svc.ListFactors(domainID) },
+		func(id string) (json.RawMessage, error) { return svc.GetFactor(domainID, id) }); err != nil {
+		return nil, err
+	}
+
+	scopes, err := am.FetchAllPages(func(page int) (*am.PaginatedResponse, error) {
+		return svc.ListScopes(domainID, am.ListScopesParams{Page: page, PerPage: pageSize})
+	}, pageSize)
+	if err != nil {
+		return nil, fmt.Errorf("scopes: %w", err)
+	}
+	if doc.Scopes, err = toMaps(scopes); err != nil {
+		return nil, err
+	}
+	doc.Scopes = withoutSystem(doc.Scopes)
+
+	if doc.Roles, err = listAndFetch("roles",
+		func() ([]json.RawMessage, error) {
+			return am.FetchAllPages(func(page int) (*am.PaginatedResponse, error) {
+				return svc.ListRoles(domainID, am.ListRolesParams{Page: page, PerPage: pageSize})
+			}, pageSize)
+		},
+		func(id string) (json.RawMessage, error) { return svc.GetRole(domainID, id) }); err != nil {
+		return nil, err
+	}
+	doc.Roles = withoutSystem(doc.Roles)
+
+	if doc.Applications, err = listAndFetch("applications",
+		func() ([]json.RawMessage, error) {
+			return am.FetchAllPages(func(page int) (*am.PaginatedResponse, error) {
+				return svc.ListApplications(domainID, am.ListApplicationsParams{Page: page, PerPage: pageSize})
+			}, pageSize)
+		},
+		func(id string) (json.RawMessage, error) { return svc.GetApplication(domainID, id) }); err != nil {
+		return nil, err
+	}
+
+	for _, kind := range [][]map[string]any{doc.IdentityProviders, doc.Certificates, doc.Factors, doc.Scopes, doc.Roles, doc.Applications} {
+		for _, item := range kind {
+			stripFields(item, serverFields...)
+		}
+	}
+	for _, app := range doc.Applications {
+		stripFields(app, "secrets", "secretSettings")
+	}
+
+	return doc, nil
 }
 
-func buildExportJobs(f *factory.Factory, domainID string) []struct {
-	key string
-	fn  func() (json.RawMessage, error)
-} {
-	return []struct {
-		key string
-		fn  func() (json.RawMessage, error)
-	}{
-		{"applications", func() (json.RawMessage, error) {
-			return fetchAllPaginated(f, domainID, "applications")
-		}},
-		{"identityProviders", func() (json.RawMessage, error) {
-			data, err := f.Client.Get(cmdutil.AMDomainPathFor(f, domainID, "identityProviders"))
-			if err != nil {
-				return nil, err
-			}
-			return json.RawMessage(data), nil
-		}},
-		{"roles", func() (json.RawMessage, error) {
-			return fetchAllPaginated(f, domainID, "roles")
-		}},
-		{"scopes", func() (json.RawMessage, error) {
-			return fetchAllPaginated(f, domainID, "scopes")
-		}},
-		{"factors", func() (json.RawMessage, error) {
-			data, err := f.Client.Get(cmdutil.AMDomainPathFor(f, domainID, "factors"))
-			if err != nil {
-				return nil, err
-			}
-			return json.RawMessage(data), nil
-		}},
-		{"groups", func() (json.RawMessage, error) {
-			return fetchAllPaginated(f, domainID, "groups")
-		}},
-		{"flows", func() (json.RawMessage, error) {
-			data, err := f.Client.Get(cmdutil.AMDomainPathFor(f, domainID, "flows"))
-			if err != nil {
-				return nil, err
-			}
-			return json.RawMessage(data), nil
-		}},
-		{"certificates", func() (json.RawMessage, error) {
-			data, err := f.Client.Get(cmdutil.AMDomainPathFor(f, domainID, "certificates"))
-			if err != nil {
-				return nil, err
-			}
-			return json.RawMessage(data), nil
-		}},
+func listAndFetch(label string, list func() ([]json.RawMessage, error), get func(id string) (json.RawMessage, error)) ([]map[string]any, error) {
+	items, err := list()
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", label, err)
 	}
+	out, err := fetchEach(items, get)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", label, err)
+	}
+
+	return out, nil
 }
 
-func runExportJobs(jobs []struct {
-	key string
-	fn  func() (json.RawMessage, error)
-}) (map[string]json.RawMessage, error) {
-	results := make(map[string]json.RawMessage)
-	var mu sync.Mutex
-	var wg sync.WaitGroup
-	var firstErr error
+// fetchEach reads each listed item again by id, because AM list responses
+// leave out fields such as an application's settings.
+func fetchEach(items []json.RawMessage, get func(id string) (json.RawMessage, error)) ([]map[string]any, error) {
+	out := make([]map[string]any, 0, len(items))
+	for _, item := range items {
+		var ref struct {
+			ID string `json:"id"`
+		}
+		if err := json.Unmarshal(item, &ref); err != nil {
+			return nil, err
+		}
 
-	for _, job := range jobs {
-		wg.Add(1)
-		go func(j struct {
-			key string
-			fn  func() (json.RawMessage, error)
-		}) {
-			defer wg.Done()
-			data, err := j.fn()
-			mu.Lock()
-			defer mu.Unlock()
-			if err != nil && firstErr == nil {
-				firstErr = fmt.Errorf("fetch %s: %w", j.key, err)
-				return
-			}
-			results[j.key] = data
-		}(job)
-	}
-	wg.Wait()
-
-	if firstErr != nil {
-		return nil, firstErr
-	}
-	return results, nil
-}
-
-func fetchAllPaginated(f *factory.Factory, domainID, resource string) (json.RawMessage, error) {
-	var all []json.RawMessage
-	size := 100
-	for page := 0; page <= 1000; page++ {
-		q := url.Values{}
-		q.Set("page", strconv.Itoa(page))
-		q.Set("size", strconv.Itoa(size))
-		path := cmdutil.AMDomainPathFor(f, domainID, resource+"?"+q.Encode())
-		data, err := f.Client.Get(path)
+		data, err := get(ref.ID)
 		if err != nil {
 			return nil, err
 		}
-		var resp amPaginatedResponse
-		if err := json.Unmarshal(data, &resp); err != nil {
-			return nil, fmt.Errorf("failed to parse %s response: %w", resource, err)
+
+		m, err := toMap(data)
+		if err != nil {
+			return nil, err
 		}
-		all = append(all, resp.Data...)
-		if len(all) >= resp.TotalCount || len(resp.Data) < size {
-			break
+		out = append(out, m)
+	}
+
+	return out, nil
+}
+
+func toMap(data []byte) (map[string]any, error) {
+	var m map[string]any
+	if err := json.Unmarshal(data, &m); err != nil {
+		return nil, fmt.Errorf("failed to parse response: %w", err)
+	}
+
+	return m, nil
+}
+
+func toMaps(items []json.RawMessage) ([]map[string]any, error) {
+	out := make([]map[string]any, 0, len(items))
+	for _, item := range items {
+		m, err := toMap(item)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, m)
+	}
+
+	return out, nil
+}
+
+func withoutSystem(items []map[string]any) []map[string]any {
+	out := items[:0]
+	for _, item := range items {
+		if system, _ := item["system"].(bool); !system {
+			out = append(out, item)
 		}
 	}
-	b, err := json.Marshal(all)
+
+	return out
+}
+
+func stripFields(m map[string]any, keys ...string) {
+	for _, key := range keys {
+		delete(m, key)
+	}
+}
+
+func isYAMLFile(path string) bool {
+	ext := strings.ToLower(filepath.Ext(path))
+	return ext == ".yaml" || ext == ".yml"
+}
+
+func writeDocument(f *factory.Factory, doc *domainDocument, file string) error {
+	var (
+		out []byte
+		err error
+	)
+	if isYAMLFile(file) {
+		out, err = yaml.Marshal(doc)
+	} else {
+		out, err = json.MarshalIndent(doc, "", "  ")
+		out = append(out, '\n')
+	}
 	if err != nil {
-		return nil, err
+		return err
 	}
-	return json.RawMessage(b), nil
+
+	if file == "" {
+		_, err = f.IOStreams.Out.Write(out)
+		return err
+	}
+
+	if err := os.WriteFile(filepath.Clean(file), out, 0o600); err != nil {
+		return err
+	}
+
+	fmt.Fprintf(f.IOStreams.Err, "Exported domain to %s.\n", file)
+
+	return nil
 }

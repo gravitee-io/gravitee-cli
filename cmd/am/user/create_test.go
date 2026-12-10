@@ -67,6 +67,28 @@ func TestCreateUser(t *testing.T) {
 		testutil.AssertOutputContains(t, tc.Out, "Alice")
 	})
 
+	t.Run("sends the source identity provider", func(t *testing.T) {
+		domainID := "dom-1"
+		mock := &am.MockService{
+			CreateUserFunc: func(_ string, body json.RawMessage) (json.RawMessage, error) {
+				var m map[string]any
+				_ = json.Unmarshal(body, &m)
+				if m["source"] != "idp-1" {
+					t.Errorf("expected source 'idp-1', got %v", m["source"])
+				}
+
+				return json.Marshal(map[string]any{"id": "new-user", "username": "alice", "source": "idp-1"})
+			},
+		}
+		tc := testutil.NewFactory(nil)
+		newTestUser(tc, mock, domainID)
+
+		err := testutil.Execute(newCreateCmd(tc.Factory, &domainID),
+			"--username", "alice", "--email", "alice@example.com", "--source", "idp-1")
+
+		testutil.AssertNoError(t, err)
+	})
+
 	t.Run("returns JSON with -o json", func(t *testing.T) {
 		domainID := "dom-1"
 		mock := &am.MockService{

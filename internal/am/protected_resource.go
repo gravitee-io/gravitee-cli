@@ -34,17 +34,16 @@ type ProtectedResourceService interface {
 }
 
 func (s *service) ListProtectedResources(domainID string) ([]json.RawMessage, error) {
-	data, err := s.client.Get(s.domainPath(domainID, "protected-resources"))
-	if err != nil {
-		return nil, fmt.Errorf("protected resource list failed: %w", err)
-	}
+	const size = 100
 
-	var items []json.RawMessage
-	if err := json.Unmarshal(data, &items); err != nil {
-		return nil, fmt.Errorf("failed to parse protected resource list: %w", err)
-	}
+	return FetchAllPages(func(page int) (*PaginatedResponse, error) {
+		data, err := s.client.Get(s.domainPath(domainID, fmt.Sprintf("protected-resources?page=%d&size=%d", page, size)))
+		if err != nil {
+			return nil, fmt.Errorf("protected resource list failed: %w", err)
+		}
 
-	return items, nil
+		return parsePaginatedResponse(data)
+	}, size)
 }
 
 func (s *service) GetProtectedResource(domainID, protectedResourceID string) (json.RawMessage, error) {

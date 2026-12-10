@@ -23,31 +23,42 @@ import (
 )
 
 func newCreateCmd(f *factory.Factory, domainID *string) *cobra.Command {
-	var file string
+	var (
+		file       string
+		fileFields []string
+	)
 
 	cmd := &cobra.Command{
 		Use:   "create [-f <file>]",
 		Short: "Create a certificate from a JSON file or stdin",
 		Example: `  gctl am certificate create --domain my-domain --file cert.json
   gctl am cert create --domain my-domain -f cert.json
-  envsubst < cert.json | gctl am cert create --domain my-domain`,
+  envsubst < cert.json | gctl am cert create --domain my-domain
+  echo '{"name":"extra","type":"pkcs12-am-certificate","configuration":"{\"storepass\":\"changeit\",\"alias\":\"mykey\",\"keypass\":\"changeit\"}"}' \
+    | gctl am cert create --domain my-domain --file-field content=./cert.p12`,
 		Args: cobra.NoArgs,
 		RunE: func(_ *cobra.Command, _ []string) error {
 			if err := cmdutil.RequireContext(f); err != nil {
 				return err
 			}
 
-			return runCreate(f, *domainID, file)
+			return runCreate(f, *domainID, file, fileFields)
 		},
 	}
 
 	cmd.Flags().StringVarP(&file, "file", "f", "", "Path to a JSON file (optional - reads from stdin if omitted)")
+	cmd.Flags().StringArrayVar(&fileFields, "file-field", nil, "Set a file field of the configuration from a local file, as key=path (repeatable), e.g. content=./cert.p12")
 
 	return cmd
 }
 
-func runCreate(f *factory.Factory, domainID, file string) error {
+func runCreate(f *factory.Factory, domainID, file string, fileFields []string) error {
 	body, err := cmdutil.ReadJSONInput(file, f.IOStreams.In)
+	if err != nil {
+		return err
+	}
+
+	body, err = applyFileFields(body, fileFields)
 	if err != nil {
 		return err
 	}

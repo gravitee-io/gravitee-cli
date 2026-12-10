@@ -33,6 +33,7 @@ type createOptions struct {
 	passwordStdin      bool
 	firstName          string
 	lastName           string
+	source             string
 	preRegistration    bool
 	preRegistrationSet bool
 }
@@ -44,7 +45,8 @@ func newCreateCmd(f *factory.Factory, domainID *string) *cobra.Command {
 		Use:   "create --username <username> --email <email>",
 		Short: "Create a user",
 		Example: `  gctl am user create --domain my-domain --username john --email john@example.com
-  echo -n secret | gctl am user create --domain my-domain --username john --email john@example.com --password-stdin`,
+  echo -n secret | gctl am user create --domain my-domain --username john --email john@example.com --password-stdin
+  gctl am user create --domain my-domain --username john --email john@example.com --source my-idp-id`,
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			if err := cmdutil.RequireContext(f); err != nil {
@@ -68,6 +70,7 @@ func newCreateCmd(f *factory.Factory, domainID *string) *cobra.Command {
 	cmd.Flags().BoolVar(&opts.passwordStdin, "password-stdin", false, "Read password from stdin")
 	cmd.Flags().StringVar(&opts.firstName, "firstName", "", "First name")
 	cmd.Flags().StringVar(&opts.lastName, "lastName", "", "Last name")
+	cmd.Flags().StringVar(&opts.source, "source", "", "ID of the identity provider that stores the user (defaults to the domain's default IdP)")
 	cmd.Flags().BoolVar(&opts.preRegistration, "preRegistration", false, "Pre-registration flag")
 	_ = cmd.MarkFlagRequired("username")
 	_ = cmd.MarkFlagRequired("email")
@@ -93,6 +96,10 @@ func (o *createOptions) run() error {
 
 	if o.lastName != "" {
 		body["lastName"] = o.lastName
+	}
+
+	if o.source != "" {
+		body["source"] = o.source
 	}
 
 	if o.preRegistrationSet {
