@@ -18,6 +18,7 @@ package e2e
 
 import (
 	"encoding/json"
+	"os"
 	"strings"
 	"testing"
 )
@@ -25,21 +26,22 @@ import (
 func TestMemberAddRemove(t *testing.T) {
 	domainID := getDefaultDomainID(t)
 
-	// Member add requires an org-level user and an org-level role with assignableType=domain.
-	// 1. Get the org admin user ID.
-	orgUserOut := runCLIExpectSuccess(t, "am", "org", "user", "list", "-o", "json")
+	// AM 4.14 rejects membership changes for the domain's primary owner, so
+	// the test adds a throwaway org user rather than an existing one.
+	userFile := writeOrgTempJSON(t, map[string]any{
+		"username":        "e2e-member-user",
+		"firstName":       "E2E",
+		"lastName":        "Member",
+		"email":           "member@test.com",
+		"password":        "E2eTestPassword123!@#",
+		"preRegistration": false,
+	})
+	defer os.Remove(userFile)
 
-	var orgUsers struct {
-		Data []struct {
-			ID string `json:"id"`
-		} `json:"data"`
-	}
-
-	if err := json.Unmarshal([]byte(orgUserOut), &orgUsers); err != nil || len(orgUsers.Data) == 0 {
-		t.Fatal("no org users available for member test")
-	}
-
-	orgUserID := orgUsers.Data[0].ID
+	orgUserID := extractID(t, runCLIExpectSuccess(t, "am", "org", "user", "create", "--file", userFile, "-o", "json"))
+	t.Cleanup(func() {
+		_, _ = runCLI("am", "org", "user", "delete", orgUserID)
+	})
 
 	// 2. Get DOMAIN_USER role (org-level role with assignableType=domain).
 	orgRoleOut := runCLIExpectSuccess(t, "am", "org", "role", "list", "-o", "json")

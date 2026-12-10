@@ -26,7 +26,7 @@ type EnvironmentService interface {
 }
 
 func (s *service) ListEnvironments() (json.RawMessage, error) {
-	path := fmt.Sprintf("/management/organizations/%s/environments", s.resolved.Org)
+	path := s.orgV1("environments")
 
 	data, err := s.client.Get(path)
 	if err != nil {
@@ -37,7 +37,7 @@ func (s *service) ListEnvironments() (json.RawMessage, error) {
 }
 
 func (s *service) GetEnvironment(envID string) (json.RawMessage, error) {
-	path := fmt.Sprintf("/management/organizations/%s/environments/%s", s.resolved.Org, envID)
+	path := s.orgV1("environments/" + envID)
 
 	data, err := s.client.Get(path)
 	if err != nil {

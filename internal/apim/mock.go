@@ -80,6 +80,12 @@ type MockService struct {
 	ListEnvsFunc           func() (json.RawMessage, error)
 	GetEnvFunc             func(string) (json.RawMessage, error)
 	ListPluginsFunc        func(string) (json.RawMessage, error)
+	ListUsersFunc          func(string) (json.RawMessage, error)
+	GetUserFunc            func(string) (json.RawMessage, error)
+	DeleteUserFunc         func(string) error
+	PreRegisterUserFunc    func(PreRegisterUser) (json.RawMessage, error)
+	FinalizeRegFunc        func(FinalizeRegistration) (json.RawMessage, error)
+	AddUserRoleFunc        func(string, string, string) (json.RawMessage, error)
 }
 
 func unexpected(name string) error { return fmt.Errorf("unexpected call: %s", name) }
@@ -447,4 +453,46 @@ func (m *MockService) ListPlugins(t string) (json.RawMessage, error) {
 		return m.ListPluginsFunc(t)
 	}
 	return nil, unexpected("ListPlugins")
+}
+
+func (m *MockService) ListUsers(query string) (json.RawMessage, error) {
+	if m.ListUsersFunc != nil {
+		return m.ListUsersFunc(query)
+	}
+	return nil, unexpected("ListUsers")
+}
+
+func (m *MockService) GetUser(userID string) (json.RawMessage, error) {
+	if m.GetUserFunc != nil {
+		return m.GetUserFunc(userID)
+	}
+	return nil, unexpected("GetUser")
+}
+
+func (m *MockService) DeleteUser(userID string) error {
+	if m.DeleteUserFunc != nil {
+		return m.DeleteUserFunc(userID)
+	}
+	return unexpected("DeleteUser")
+}
+
+func (m *MockService) PreRegisterUser(req PreRegisterUser) (json.RawMessage, error) {
+	if m.PreRegisterUserFunc != nil {
+		return m.PreRegisterUserFunc(req)
+	}
+	return nil, unexpected("PreRegisterUser")
+}
+
+func (m *MockService) FinalizeRegistration(req FinalizeRegistration) (json.RawMessage, error) {
+	if m.FinalizeRegFunc != nil {
+		return m.FinalizeRegFunc(req)
+	}
+	return nil, unexpected("FinalizeRegistration")
+}
+
+func (m *MockService) AddUserRole(userID, scope, role string) (json.RawMessage, error) {
+	if m.AddUserRoleFunc != nil {
+		return m.AddUserRoleFunc(userID, scope, role)
+	}
+	return nil, unexpected("AddUserRole")
 }

@@ -59,6 +59,7 @@ func NewAuthorizationEngineCmd(f *factory.Factory) *cobra.Command {
 
 	cmd.AddCommand(newListCmd(f, &domainID))
 	cmd.AddCommand(newGetCmd(f, &domainID))
+	cmd.AddCommand(newCreateCmd(f, &domainID))
 	cmd.AddCommand(newUpdateCmd(f, &domainID))
 
 	return cmd

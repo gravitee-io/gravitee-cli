@@ -157,6 +157,38 @@ func TestGetAuthorizationEngine(t *testing.T) {
 
 // --- Update ---
 
+func TestCreateAuthorizationEngine(t *testing.T) {
+	t.Run("creates an authorization engine from file", func(t *testing.T) {
+		tc := testutil.NewFactory(&testutil.NoOpClient)
+		mock := &am.MockService{
+			CreateAuthorizationEngineFunc: func(domainID string, body json.RawMessage) (json.RawMessage, error) {
+				if domainID != "dom-1" {
+					t.Errorf("expected domainID 'dom-1', got %q", domainID)
+				}
+
+				var m map[string]any
+				_ = json.Unmarshal(body, &m)
+				if m["type"] != "openfga" {
+					t.Errorf("expected type 'openfga', got %v", m["type"])
+				}
+
+				return json.Marshal(map[string]any{
+					"id": "ae-new", "name": "FGA", "type": "openfga",
+				})
+			},
+		}
+		tc.Factory.SetAMService(mock)
+
+		tmpFile := writeTempJSON(t, `{"type":"openfga","name":"FGA","configuration":"{}"}`)
+
+		cmd := NewAuthorizationEngineCmd(tc.Factory)
+		err := testutil.Execute(cmd, "--domain", "dom-1", "create", "-f", tmpFile)
+
+		testutil.AssertNoError(t, err)
+		testutil.AssertOutputContains(t, tc.Out, "ae-new")
+	})
+}
+
 func TestUpdateAuthorizationEngine(t *testing.T) {
 	t.Run("updates an authorization engine from file", func(t *testing.T) {
 		tc := testutil.NewFactory(&testutil.NoOpClient)

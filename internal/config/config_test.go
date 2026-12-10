@@ -375,6 +375,26 @@ func TestResolve_TypeAndDomainFromContext(t *testing.T) {
 	}
 }
 
+func TestResolve_TypeDefaultsToProductWhenUnset(t *testing.T) {
+	cfg := &Config{
+		Current: "token-ctx",
+		Contexts: map[string]*Context{
+			"token-ctx": {
+				AM: &ProductConfig{URL: "https://am.example.com", Token: "am-token"},
+			},
+		},
+	}
+
+	resolved, err := cfg.Resolve(Overrides{}, "am")
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	if resolved.Type != "am" {
+		t.Errorf("expected type 'am', got %q", resolved.Type)
+	}
+}
+
 func TestResolve_DomainOverride(t *testing.T) {
 	cfg := &Config{
 		Current: "am-ctx",

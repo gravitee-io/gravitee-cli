@@ -252,9 +252,16 @@ type MockService struct {
 	// AuthorizationEngine
 	ListAuthorizationEnginesFunc  func(string) ([]json.RawMessage, error)
 	GetAuthorizationEngineFunc    func(string, string) (json.RawMessage, error)
+	CreateAuthorizationEngineFunc func(string, json.RawMessage) (json.RawMessage, error)
 	UpdateAuthorizationEngineFunc func(string, string, json.RawMessage) (json.RawMessage, error)
 
 	// ProtectedResource
+	ListTrustedDomainsFunc  func(string) ([]json.RawMessage, error)
+	GetTrustedDomainFunc    func(string, string) (json.RawMessage, error)
+	CreateTrustedDomainFunc func(string, json.RawMessage) (json.RawMessage, error)
+	UpdateTrustedDomainFunc func(string, string, json.RawMessage) (json.RawMessage, error)
+	DeleteTrustedDomainFunc func(string, string) error
+
 	ListProtectedResourcesFunc        func(string) ([]json.RawMessage, error)
 	GetProtectedResourceFunc          func(string, string) (json.RawMessage, error)
 	CreateProtectedResourceFunc       func(string, json.RawMessage) (json.RawMessage, error)
@@ -1829,6 +1836,14 @@ func (m *MockService) GetAuthorizationEngine(domainID, engineID string) (json.Ra
 	return nil, unexpected("GetAuthorizationEngine")
 }
 
+func (m *MockService) CreateAuthorizationEngine(domainID string, body json.RawMessage) (json.RawMessage, error) {
+	if m.CreateAuthorizationEngineFunc != nil {
+		return m.CreateAuthorizationEngineFunc(domainID, body)
+	}
+
+	return nil, unexpected("CreateAuthorizationEngine")
+}
+
 func (m *MockService) UpdateAuthorizationEngine(domainID, engineID string, body json.RawMessage) (json.RawMessage, error) {
 	if m.UpdateAuthorizationEngineFunc != nil {
 		return m.UpdateAuthorizationEngineFunc(domainID, engineID, body)
@@ -2509,4 +2524,44 @@ func (m *MockService) RevokeOrgUserToken(userID, tokenID string) error {
 	}
 
 	return unexpected("RevokeOrgUserToken")
+}
+
+func (m *MockService) ListTrustedDomains(domainID string) ([]json.RawMessage, error) {
+	if m.ListTrustedDomainsFunc != nil {
+		return m.ListTrustedDomainsFunc(domainID)
+	}
+
+	return nil, unexpected("ListTrustedDomains")
+}
+
+func (m *MockService) GetTrustedDomain(domainID, trustedDomainID string) (json.RawMessage, error) {
+	if m.GetTrustedDomainFunc != nil {
+		return m.GetTrustedDomainFunc(domainID, trustedDomainID)
+	}
+
+	return nil, unexpected("GetTrustedDomain")
+}
+
+func (m *MockService) CreateTrustedDomain(domainID string, body json.RawMessage) (json.RawMessage, error) {
+	if m.CreateTrustedDomainFunc != nil {
+		return m.CreateTrustedDomainFunc(domainID, body)
+	}
+
+	return nil, unexpected("CreateTrustedDomain")
+}
+
+func (m *MockService) UpdateTrustedDomain(domainID, trustedDomainID string, body json.RawMessage) (json.RawMessage, error) {
+	if m.UpdateTrustedDomainFunc != nil {
+		return m.UpdateTrustedDomainFunc(domainID, trustedDomainID, body)
+	}
+
+	return nil, unexpected("UpdateTrustedDomain")
+}
+
+func (m *MockService) DeleteTrustedDomain(domainID, trustedDomainID string) error {
+	if m.DeleteTrustedDomainFunc != nil {
+		return m.DeleteTrustedDomainFunc(domainID, trustedDomainID)
+	}
+
+	return unexpected("DeleteTrustedDomain")
 }

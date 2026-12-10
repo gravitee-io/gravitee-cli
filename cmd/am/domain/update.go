@@ -32,6 +32,7 @@ type updateOptions struct {
 	description     string
 	allowLocalhost  bool
 	allowHTTPScheme bool
+	file            string
 }
 
 func newUpdateCmd(f *factory.Factory) *cobra.Command {
@@ -42,7 +43,9 @@ func newUpdateCmd(f *factory.Factory) *cobra.Command {
 		Short: "Update a security domain",
 		Example: `  gctl am domain update my-domain-id --name "New Name"
   gctl am domain update my-domain-id --description "Updated description"
-  gctl am domain update my-domain-id --allow-localhost-redirect --allow-http-redirect`,
+  gctl am domain update my-domain-id --allow-localhost-redirect --allow-http-redirect
+  gctl am domain update my-domain-id -f patch.json
+  echo '{"selfServiceAccountManagementSettings":{"enabled":true}}' | gctl am domain update my-domain-id -f -`,
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := cmdutil.RequireContext(f); err != nil {
@@ -59,6 +62,7 @@ func newUpdateCmd(f *factory.Factory) *cobra.Command {
 	cmd.Flags().StringVar(&opts.description, "description", "", "Domain description")
 	cmd.Flags().BoolVar(&opts.allowLocalhost, "allow-localhost-redirect", false, "Allow loopback (localhost / 127.0.0.1) redirect URIs on registered clients")
 	cmd.Flags().BoolVar(&opts.allowHTTPScheme, "allow-http-redirect", false, "Allow http:// scheme redirect URIs on registered clients")
+	cmd.Flags().StringVarP(&opts.file, "file", "f", "", "JSON patch body to send, '-' for stdin; other flags override its top-level fields")
 
 	return cmd
 }
@@ -66,7 +70,11 @@ func newUpdateCmd(f *factory.Factory) *cobra.Command {
 func (o *updateOptions) run(cmd *cobra.Command) error {
 	f := o.factory
 
-	body := map[string]any{}
+	body, err := cmdutil.ReadPatchFile(o.file, f.IOStreams.In)
+	if err != nil {
+		return err
+	}
+
 	if o.name != "" {
 		body["name"] = o.name
 	}
@@ -79,15 +87,19 @@ func (o *updateOptions) run(cmd *cobra.Command) error {
 	allowHTTPSet := cmd.Flags().Changed("allow-http-redirect")
 
 	if allowLocalhostSet || allowHTTPSet {
-		oidc, err := mergeClientRegistrationRedirectFlags(f, o.domainID, o.allowLocalhost, allowLocalhostSet, o.allowHTTPScheme, allowHTTPSet)
-		if err != nil {
-			return err
+		if _, ok := body["oidc"]; ok {
+			return fmt.Errorf("--allow-localhost-redirect and --allow-http-redirect cannot be combined with an 'oidc' block in --file; set oidc.clientRegistrationSettings in the file instead")
+		}
+
+		oidc, mergeErr := mergeClientRegistrationRedirectFlags(f, o.domainID, o.allowLocalhost, allowLocalhostSet, o.allowHTTPScheme, allowHTTPSet)
+		if mergeErr != nil {
+			return mergeErr
 		}
 		body["oidc"] = oidc
 	}
 
 	if len(body) == 0 {
-		return fmt.Errorf("at least one flag (--name, --description, --allow-localhost-redirect, --allow-http-redirect) is required")
+		return fmt.Errorf("at least one flag (--name, --description, --allow-localhost-redirect, --allow-http-redirect, --file) is required")
 	}
 
 	raw, _ := json.Marshal(body)

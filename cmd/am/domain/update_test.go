@@ -16,6 +16,7 @@ package domain
 
 import (
 	"encoding/json"
+	"strings"
 	"testing"
 
 	"gravitee.io/gctl/internal/client"
@@ -153,5 +154,37 @@ func TestUpdateDomain(t *testing.T) {
 		if _, set := crs["allowHttpSchemeRedirectUri"]; set {
 			t.Error("expected allowHttpSchemeRedirectUri not to be set when its flag was not provided")
 		}
+	})
+
+	t.Run("sends the patch file", func(t *testing.T) {
+		fake := &client.FakeClient{
+			PatchFunc: func(_ string, body any) ([]byte, error) {
+				b, _ := json.Marshal(body)
+				var m map[string]any
+				_ = json.Unmarshal(b, &m)
+
+				login, _ := m["loginSettings"].(map[string]any)
+				if login["passwordlessEnabled"] != true {
+					t.Errorf("expected loginSettings from the file, got %v", m["loginSettings"])
+				}
+
+				return json.Marshal(map[string]any{"id": "dom-1", "name": "Domain"})
+			},
+		}
+		tc := testutil.NewFactory(fake)
+		tc.Factory.IOStreams.In = strings.NewReader(`{"loginSettings":{"inherited":false,"passwordlessEnabled":true}}`)
+
+		err := testutil.Execute(newUpdateCmd(tc.Factory), "dom-1", "-f", "-")
+
+		testutil.AssertNoError(t, err)
+	})
+
+	t.Run("rejects redirect flags with an oidc block in the file", func(t *testing.T) {
+		tc := testutil.NewFactory(&testutil.NoOpClient)
+		tc.Factory.IOStreams.In = strings.NewReader(`{"oidc":{}}`)
+
+		err := testutil.Execute(newUpdateCmd(tc.Factory), "dom-1", "-f", "-", "--allow-http-redirect")
+
+		testutil.AssertErrorContains(t, err, "cannot be combined")
 	})
 }

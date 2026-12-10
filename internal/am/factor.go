@@ -17,7 +17,23 @@ package am
 import (
 	"encoding/json"
 	"fmt"
+	"strings"
 )
+
+// AM answers any factorType outside this list with a bare HTTP 500.
+var FactorTypes = []string{"TOTP", "SMS", "EMAIL", "CALL", "HTTP", "RECOVERY CODE", "FIDO2", "MOCK"}
+
+// AM returns the enum name (otp) but accepts only the create value (TOTP).
+func FactorCreateType(factorType string) string {
+	switch strings.ToUpper(factorType) {
+	case "OTP":
+		return "TOTP"
+	case "RECOVERY_CODE":
+		return "RECOVERY CODE"
+	default:
+		return strings.ToUpper(factorType)
+	}
+}
 
 // FactorService defines factor-related operations.
 type FactorService interface {

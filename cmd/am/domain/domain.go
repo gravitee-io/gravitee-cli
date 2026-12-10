@@ -35,6 +35,7 @@ func NewDomainCmdRO(f *factory.Factory) *cobra.Command {
 	cmd.AddCommand(newGetCmd(f))
 	cmd.AddCommand(newEntrypointsCmdRO(f))
 	cmd.AddCommand(newCIMDCmdRO(f))
+	cmd.AddCommand(newExportCmd(f))
 
 	return cmd
 }
@@ -59,6 +60,11 @@ func NewDomainCmd(f *factory.Factory) *cobra.Command {
 	cmd.AddCommand(newUpdateCertSettingsCmd(f))
 	cmd.AddCommand(newEntrypointsCmd(f))
 	cmd.AddCommand(newCIMDCmd(f))
+	cmd.AddCommand(newWaitCmd(f))
+	cmd.AddCommand(newExportCmd(f))
+	cmd.AddCommand(newApplyCmd(f))
+	cmd.AddCommand(newImportCmd(f))
+	cmd.AddCommand(newCopyCmd(f))
 
 	return cmd
 }

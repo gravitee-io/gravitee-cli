@@ -89,6 +89,7 @@ func ResolveProductContext(f *factory.Factory, product string) error {
 			Name:  "env",
 			URL:   envURL,
 			Token: envToken,
+			Type:  product,
 			Org:   envOrDefault(EnvOrg, f.Overrides.Org, config.DefaultOrg),
 			Env:   envOrDefault(EnvEnv, f.Overrides.EnvID, config.DefaultEnv),
 		}
@@ -208,6 +209,36 @@ func AMDomainPath(f *factory.Factory, path string) string {
 	return client.AMDomainPath(f.Resolved.Org, f.Resolved.Env, f.Resolved.Domain, path)
 }
 
+func AMGatewayURL(f *factory.Factory, flag, domainID string) (string, error) {
+	if flag != "" {
+		return strings.TrimRight(flag, "/"), nil
+	}
+
+	if env := os.Getenv("AM_GATEWAY"); env != "" {
+		return strings.TrimRight(env, "/"), nil
+	}
+
+	data, err := f.AM().GetEntrypoints(domainID)
+	if err != nil {
+		return "", fmt.Errorf("cannot read the gateway URL of domain %s, pass --gateway: %w", domainID, err)
+	}
+
+	var entrypoints []struct {
+		URL string `json:"url"`
+	}
+	if err := json.Unmarshal(data, &entrypoints); err != nil {
+		return "", fmt.Errorf("failed to parse the entrypoints of domain %s: %w", domainID, err)
+	}
+
+	for _, e := range entrypoints {
+		if e.URL != "" {
+			return strings.TrimRight(e.URL, "/"), nil
+		}
+	}
+
+	return "", fmt.Errorf("domain %s has no gateway entrypoint, pass --gateway", domainID)
+}
+
 // AMDomainPathFor builds a domain-scoped path using an explicit domainID.
 func AMDomainPathFor(f *factory.Factory, domainID, path string) string {
 	return client.AMDomainPath(f.Resolved.Org, f.Resolved.Env, domainID, path)
@@ -274,6 +305,31 @@ func ReadJSONInput(path string, r io.Reader) (json.RawMessage, error) {
 		return nil, fmt.Errorf("stdin: invalid JSON")
 	}
 	return data, nil
+}
+
+func ReadPatchFile(path string, r io.Reader) (map[string]any, error) {
+	body := map[string]any{}
+	if path == "" {
+		return body, nil
+	}
+
+	if path == "-" {
+		path = ""
+	}
+
+	data, err := ReadJSONInput(path, r)
+	if err != nil {
+		return nil, err
+	}
+
+	if err := json.Unmarshal(data, &body); err != nil {
+		return nil, fmt.Errorf("patch file must hold a JSON object: %w", err)
+	}
+	if body == nil {
+		return nil, fmt.Errorf("patch file must hold a JSON object, not null")
+	}
+
+	return body, nil
 }
 
 func isTerminal(r io.Reader) bool {

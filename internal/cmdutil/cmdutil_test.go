@@ -23,9 +23,11 @@ import (
 	"strings"
 	"testing"
 
+	"gravitee.io/gctl/internal/client"
 	"gravitee.io/gctl/internal/config"
 	"gravitee.io/gctl/internal/factory"
 	"gravitee.io/gctl/internal/printer"
+	"gravitee.io/gctl/internal/testutil"
 )
 
 func TestRequireContext_ReturnsResolveError(t *testing.T) {
@@ -663,5 +665,73 @@ func TestReadJSONInput_NilReader(t *testing.T) {
 	_, err := ReadJSONInput("", nil)
 	if err == nil || !contains(err.Error(), "no input") {
 		t.Fatalf("expected 'no input' error for nil reader, got: %v", err)
+	}
+}
+
+func TestResolveProductContext_EnvBypassSetsProductType(t *testing.T) {
+	t.Setenv("GCTL_AM_URL", "https://envhost")
+	t.Setenv("GCTL_AM_TOKEN", "env_tok")
+
+	f := &factory.Factory{
+		IOStreams: factory.IOStreams{Out: &bytes.Buffer{}, Err: &bytes.Buffer{}},
+	}
+
+	if err := ResolveProductContext(f, "am"); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	if err := RequireAMContext(f); err != nil {
+		t.Errorf("expected env-bypass context to pass the AM guard, got: %v", err)
+	}
+}
+
+func TestAMGatewayURL(t *testing.T) {
+	entrypoints := func(body string) *factory.Factory {
+		return testutil.NewAMTestFactory(&client.FakeClient{
+			GetFunc: func(path string) ([]byte, error) {
+				if !strings.HasSuffix(path, "/domains/dom-1/entrypoints") {
+					t.Errorf("unexpected path: %s", path)
+				}
+				return []byte(body), nil
+			},
+		}, "dom-1").Factory
+	}
+
+	t.Run("uses the domain entrypoint", func(t *testing.T) {
+		t.Setenv("AM_GATEWAY", "")
+		got, err := AMGatewayURL(entrypoints(`[{"url":"https://gw.example.com/"}]`), "", "dom-1")
+		if err != nil || got != "https://gw.example.com" {
+			t.Errorf("got %q, %v", got, err)
+		}
+	})
+
+	t.Run("fails when the domain has no entrypoint", func(t *testing.T) {
+		t.Setenv("AM_GATEWAY", "")
+		if _, err := AMGatewayURL(entrypoints(`[]`), "", "dom-1"); err == nil || !strings.Contains(err.Error(), "--gateway") {
+			t.Errorf("expected an error that names --gateway, got %v", err)
+		}
+	})
+
+	t.Run("AM_GATEWAY wins over the entrypoint", func(t *testing.T) {
+		t.Setenv("AM_GATEWAY", "http://env-gw:9000/")
+		got, _ := AMGatewayURL(entrypoints(`[{"url":"https://gw.example.com"}]`), "", "dom-1")
+		if got != "http://env-gw:9000" {
+			t.Errorf("got %q", got)
+		}
+	})
+
+	t.Run("the flag wins over AM_GATEWAY", func(t *testing.T) {
+		t.Setenv("AM_GATEWAY", "http://env-gw:9000")
+		got, _ := AMGatewayURL(entrypoints(`[]`), "http://gw.flag/", "dom-1")
+		if got != "http://gw.flag" {
+			t.Errorf("got %q", got)
+		}
+	})
+}
+
+func TestReadPatchFileRejectsNull(t *testing.T) {
+	_, err := ReadPatchFile("-", strings.NewReader("null"))
+	if err == nil || !strings.Contains(err.Error(), "not null") {
+		t.Errorf("expected a null error, got %v", err)
 	}
 }

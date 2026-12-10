@@ -20,7 +20,6 @@ import (
 	"fmt"
 	"io"
 	"net/http"
-	"os"
 	"sort"
 	"time"
 
@@ -32,15 +31,19 @@ import (
 func newDiscoverCmd(f *factory.Factory) *cobra.Command {
 	var gatewayFlag string
 
-	return &cobra.Command{
+	cmd := &cobra.Command{
 		Use:   "discover",
 		Short: "Fetch and display the OIDC discovery document",
 		Args:  cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
+			applyDomainFlag(cmd, f)
 			if err := cmdutil.RequireAMDomain(f); err != nil {
 				return err
 			}
-			gw := gatewayURL(gatewayFlag, os.Getenv("AM_GATEWAY"), f.Resolved.URL)
+			gw, err := cmdutil.AMGatewayURL(f, gatewayFlag, f.Resolved.Domain)
+			if err != nil {
+				return err
+			}
 			domainPath, err := fetchDomainPath(f)
 			if err != nil {
 				return err
@@ -55,25 +58,32 @@ func newDiscoverCmd(f *factory.Factory) *cobra.Command {
 				return err
 			}
 			fmt.Fprintf(f.IOStreams.Out, "OIDC Discovery for %s%s\n\n", gw, domainPath)
-			keys := make([]string, 0, len(discovery))
-			for k := range discovery {
-				keys = append(keys, k)
-			}
-			sort.Strings(keys)
-			for _, key := range keys {
-				val := discovery[key]
-				switch v := val.(type) {
-				case []interface{}:
-					fmt.Fprintf(f.IOStreams.Out, "%s:\n", key)
-					for _, item := range v {
-						fmt.Fprintf(f.IOStreams.Out, "  - %v\n", item)
-					}
-				default:
-					fmt.Fprintf(f.IOStreams.Out, "%s: %v\n", key, v)
-				}
-			}
+			printDiscovery(f.IOStreams.Out, discovery)
 			return nil
 		},
+	}
+
+	cmd.Flags().StringVar(&gatewayFlag, "gateway", "", "Gateway URL")
+
+	return cmd
+}
+
+func printDiscovery(out io.Writer, discovery map[string]interface{}) {
+	keys := make([]string, 0, len(discovery))
+	for k := range discovery {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	for _, key := range keys {
+		switch v := discovery[key].(type) {
+		case []interface{}:
+			fmt.Fprintf(out, "%s:\n", key)
+			for _, item := range v {
+				fmt.Fprintf(out, "  - %v\n", item)
+			}
+		default:
+			fmt.Fprintf(out, "%s: %v\n", key, v)
+		}
 	}
 }
 

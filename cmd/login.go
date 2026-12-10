@@ -22,6 +22,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	amauth "gravitee.io/gctl/cmd/am/auth"
 	"gravitee.io/gctl/internal/cmdutil"
 	"gravitee.io/gctl/internal/config"
 	"gravitee.io/gctl/internal/factory"
@@ -37,13 +38,17 @@ Three modes:
       bypass the config file entirely, no 'gctl login' needed.`
 
 type loginProductOptions struct {
-	factory     *factory.Factory
-	product     string
-	url         string
-	token       string
-	contextName string
-	org         string
-	envID       string
+	factory       *factory.Factory
+	product       string
+	url           string
+	token         string
+	contextName   string
+	org           string
+	envID         string
+	user          string
+	password      string
+	passwordStdin bool
+	tokenName     string
 }
 
 func newLoginCmd(f *factory.Factory) *cobra.Command {
@@ -95,11 +100,28 @@ func newLoginProductCmd(f *factory.Factory, product string) *cobra.Command {
 	cmd.Flags().StringVar(&opts.org, "org", config.DefaultOrg, "Organization ID")
 	cmd.Flags().StringVar(&opts.envID, "env", config.DefaultEnv, "Environment ID")
 
+	if product == "am" {
+		cmd.Example += `
+
+  echo -n adminadmin | gctl login am --url http://localhost:8093 --user admin --password-stdin --context local
+      Log in with a username and password, mint a token, and save it (for local stacks).`
+		cmd.Flags().StringVar(&opts.user, "user", "", "Username: log in and mint a Personal Access Token instead of passing --token")
+		cmd.Flags().StringVar(&opts.password, "password", "", "Password for --user (use --password-stdin to avoid leaks)")
+		cmd.Flags().BoolVar(&opts.passwordStdin, "password-stdin", false, "Read the --user password from stdin")
+		cmd.Flags().StringVar(&opts.tokenName, "token-name", "gctl", "Name of the token minted for --user")
+	}
+
 	return cmd
 }
 
 func (o *loginProductOptions) run(cmd *cobra.Command) error {
 	o.contextName = config.NormalizeContextName(o.contextName)
+
+	if o.user != "" {
+		if err := o.mintToken(cmd); err != nil {
+			return err
+		}
+	}
 
 	if o.url == "" && o.token == "" {
 		return runInteractiveLogin(o.factory, o.product)
@@ -135,6 +157,39 @@ func (o *loginProductOptions) run(cmd *cobra.Command) error {
 		orgFromURL || cmd.Flags().Changed("org"),
 		envFromURL || cmd.Flags().Changed("env"),
 	)
+}
+
+func (o *loginProductOptions) mintToken(cmd *cobra.Command) error {
+	if o.token != "" {
+		return fmt.Errorf("--user and --token cannot be used together")
+	}
+
+	if o.url == "" {
+		return fmt.Errorf("--url is required with --user")
+	}
+
+	baseURL, org, _, err := cmdutil.ParseLoginURL(o.url)
+	if err != nil {
+		return err
+	}
+
+	if org == "" || cmd.Flags().Changed("org") {
+		org = o.org
+	}
+
+	password, err := cmdutil.ResolvePassword(o.password, o.passwordStdin, fmt.Sprintf("Password for %s: ", o.user), o.factory.IOStreams.In, o.factory.IOStreams.Err)
+	if err != nil {
+		return err
+	}
+
+	token, err := amauth.MintPAT(cmd.Context(), baseURL, org, o.user, password, o.tokenName)
+	if err != nil {
+		return err
+	}
+
+	o.token = token
+
+	return nil
 }
 
 func (o *loginProductOptions) save(setOrg, setEnv bool) error {

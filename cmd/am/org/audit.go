@@ -20,6 +20,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"gravitee.io/gctl/cmd/am/audit"
 	"gravitee.io/gctl/internal/am"
 	"gravitee.io/gctl/internal/cmdutil"
 	"gravitee.io/gctl/internal/factory"
@@ -122,7 +123,7 @@ func (o *orgAuditListOptions) fetchPage(f *factory.Factory, p *printer.Printer, 
 		return p.PrintDetail(json.RawMessage(raw))
 	}
 
-	if err := p.PrintList(resp.Data, orgAuditColumns()); err != nil {
+	if err := p.PrintList(resp.Data, audit.Columns()); err != nil {
 		return err
 	}
 
@@ -152,7 +153,7 @@ func (o *orgAuditListOptions) fetchAll(f *factory.Factory, p *printer.Printer) e
 		return p.PrintDetail(allData)
 	}
 
-	if err := p.PrintList(allData, orgAuditColumns()); err != nil {
+	if err := p.PrintList(allData, audit.Columns()); err != nil {
 		return err
 	}
 
@@ -161,49 +162,6 @@ func (o *orgAuditListOptions) fetchAll(f *factory.Factory, p *printer.Printer) e
 	}
 
 	return nil
-}
-
-func orgAuditColumns() []printer.Column {
-	return []printer.Column{
-		{Name: "ID", Value: func(i any) string { return cmdutil.StringField(i, "id") }},
-		{Name: "Type", Value: func(i any) string { return cmdutil.StringField(i, "type") }},
-		{Name: "Status", Value: func(i any) string { return cmdutil.StringField(i, "status") }},
-		{Name: "Actor", Value: func(i any) string {
-			m, ok := i.(map[string]any)
-			if !ok {
-				return ""
-			}
-
-			actor, ok := m["actor"].(map[string]any)
-			if !ok {
-				return ""
-			}
-
-			if v, ok := actor["displayName"].(string); ok {
-				return v
-			}
-
-			return ""
-		}},
-		{Name: "Target", Value: func(i any) string {
-			m, ok := i.(map[string]any)
-			if !ok {
-				return ""
-			}
-
-			target, ok := m["target"].(map[string]any)
-			if !ok {
-				return ""
-			}
-
-			if v, ok := target["displayName"].(string); ok {
-				return v
-			}
-
-			return ""
-		}},
-		{Name: "Timestamp", Value: func(i any) string { return cmdutil.StringField(i, "timestamp") }},
-	}
 }
 
 // get

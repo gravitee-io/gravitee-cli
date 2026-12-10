@@ -18,6 +18,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"gravitee.io/gctl/internal/am"
@@ -184,6 +185,53 @@ func TestCreateCertificate(t *testing.T) {
 		testutil.AssertOutputContains(t, tc.Out, "new-cert")
 	})
 
+	t.Run("builds a file field from --file-field", func(t *testing.T) {
+		tc := testutil.NewFactory(&testutil.NoOpClient)
+		mock := &am.MockService{
+			CreateCertificateFunc: func(_ string, body json.RawMessage) (json.RawMessage, error) {
+				var m map[string]any
+				_ = json.Unmarshal(body, &m)
+
+				var config map[string]any
+				configuration, _ := m["configuration"].(string)
+				_ = json.Unmarshal([]byte(configuration), &config)
+				if config["storepass"] != "changeit" {
+					t.Errorf("expected the existing configuration to be kept, got %v", config)
+				}
+
+				var file map[string]string
+				content, _ := config["content"].(string)
+				_ = json.Unmarshal([]byte(content), &file)
+				if file["name"] != "cert.p12" || file["content"] != "AAEC" {
+					t.Errorf("expected content {name: cert.p12, content: AAEC}, got %v", file)
+				}
+
+				return json.Marshal(map[string]any{"id": "cert-1", "name": "extra"})
+			},
+		}
+		tc.Factory.SetAMService(mock)
+
+		dir := t.TempDir()
+		p12 := filepath.Join(dir, "cert.p12")
+		_ = os.WriteFile(p12, []byte{0, 1, 2}, 0o600)
+		body := writeTempJSON(t, `{"name":"extra","type":"pkcs12-am-certificate","configuration":"{\"storepass\":\"changeit\"}"}`)
+
+		cmd := NewCertificateCmd(tc.Factory)
+		err := testutil.Execute(cmd, "--domain", "dom-1", "create", "-f", body, "--file-field", "content="+p12)
+
+		testutil.AssertNoError(t, err)
+	})
+
+	t.Run("rejects a file field without a path", func(t *testing.T) {
+		tc := testutil.NewFactory(&testutil.NoOpClient)
+		body := writeTempJSON(t, `{"name":"extra"}`)
+
+		cmd := NewCertificateCmd(tc.Factory)
+		err := testutil.Execute(cmd, "--domain", "dom-1", "create", "-f", body, "--file-field", "content")
+
+		testutil.AssertErrorContains(t, err, "key=path")
+	})
+
 	t.Run("requires json input", func(t *testing.T) {
 		tc := testutil.NewFactory(&testutil.NoOpClient)
 
@@ -345,4 +393,23 @@ func writeTempJSON(t *testing.T, content string) string {
 	}
 
 	return path
+}
+
+func TestApplyFileFieldsBodies(t *testing.T) {
+	file := filepath.Join(t.TempDir(), "cert.p12")
+	if err := os.WriteFile(file, []byte("x"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	if _, err := applyFileFields(json.RawMessage(`null`), []string{"content=" + file}); err == nil {
+		t.Error("expected an error for a null body")
+	}
+
+	out, err := applyFileFields(json.RawMessage(`{"configuration":{"alias":"a"}}`), []string{"content=" + file})
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if !strings.Contains(string(out), `\"alias\":\"a\"`) {
+		t.Errorf("configuration object fields should be kept, got %s", out)
+	}
 }

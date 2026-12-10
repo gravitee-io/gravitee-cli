@@ -16,6 +16,7 @@ package app
 
 import (
 	"encoding/json"
+	"fmt"
 	"strings"
 
 	"github.com/spf13/cobra"
@@ -30,8 +31,12 @@ type createOptions struct {
 	domainID     *string
 	name         string
 	appType      string
+	kind         string
 	description  string
 	redirectURIs string
+	clientID     string
+	clientSecret string
+	idps         []string
 }
 
 func newCreateCmd(f *factory.Factory, domainID *string) *cobra.Command {
@@ -41,14 +46,22 @@ func newCreateCmd(f *factory.Factory, domainID *string) *cobra.Command {
 		Use:   "create --name <name> --type <type>",
 		Short: "Create an application",
 		Example: `  gctl am app create --domain my-domain --name "My App" --type web
-  gctl am app create --domain my-domain --name "My App" --type browser --redirect-uris "http://localhost:4200/callback"`,
+  gctl am app create --domain my-domain --name "My App" --type browser --redirect-uris "http://localhost:4200/callback"
+  gctl am app create --domain my-domain --name "Test" --type service --client-id test --client-secret s3cr3t
+  gctl am app create --domain my-domain --name "Portal" --type web --redirect-uris https://portal.example.com/cb --idp default-idp-my-domain
+  gctl am app create --domain my-domain --name "Agent" --type agent --kind AUTONOMOUS
+  gctl am app create --domain my-domain --name "Agent" --type agent --kind USER_EMBEDDED --redirect-uris "http://127.0.0.1:33418/callback"`,
 		Args: cobra.NoArgs,
 		RunE: func(_ *cobra.Command, _ []string) error {
 			if err := cmdutil.RequireContext(f); err != nil {
 				return err
 			}
 
-			if err := cmdutil.ValidateEnum(opts.appType, "type", []string{"web", "native", "browser", "service", "resource_server"}); err != nil {
+			if err := cmdutil.ValidateEnum(opts.appType, "type", []string{"web", "native", "browser", "service", "resource_server", "agent"}); err != nil {
+				return err
+			}
+
+			if err := opts.validateKind(); err != nil {
 				return err
 			}
 
@@ -57,13 +70,44 @@ func newCreateCmd(f *factory.Factory, domainID *string) *cobra.Command {
 	}
 
 	cmd.Flags().StringVar(&opts.name, "name", "", "Application name (required)")
-	cmd.Flags().StringVar(&opts.appType, "type", "", "Application type: web, native, browser, service, resource_server (required)")
+	cmd.Flags().StringVar(&opts.appType, "type", "", "Application type: web, native, browser, service, resource_server, agent (required)")
+	cmd.Flags().StringVar(&opts.kind, "kind", "", "Agent kind (required for --type agent): AUTONOMOUS, USER_EMBEDDED, HOSTED_DELEGATED")
 	cmd.Flags().StringVar(&opts.description, "description", "", "Application description")
 	cmd.Flags().StringVar(&opts.redirectURIs, "redirect-uris", "", "Comma-separated redirect URIs")
+	cmd.Flags().StringVar(&opts.clientID, "client-id", "", "OAuth2 client ID (generated when omitted; cannot be changed later)")
+	cmd.Flags().StringVar(&opts.clientSecret, "client-secret", "", "OAuth2 client secret (generated when omitted)")
+	cmd.Flags().StringArrayVar(&opts.idps, "idp", nil, "Identity provider ID to bind to the application (repeatable)")
 	_ = cmd.MarkFlagRequired("name")
 	_ = cmd.MarkFlagRequired("type")
 
 	return cmd
+}
+
+func (o *createOptions) validateKind() error {
+	if o.appType != "agent" {
+		if o.kind != "" {
+			return fmt.Errorf("--kind is only valid with --type agent")
+		}
+		return nil
+	}
+
+	if o.kind == "" {
+		return fmt.Errorf("--kind is required for --type agent (one of AUTONOMOUS, USER_EMBEDDED, HOSTED_DELEGATED)")
+	}
+
+	if err := cmdutil.ValidateEnum(o.kind, "kind", []string{"AUTONOMOUS", "USER_EMBEDDED", "HOSTED_DELEGATED"}); err != nil {
+		return err
+	}
+
+	if o.kind == "AUTONOMOUS" && o.redirectURIs != "" {
+		return fmt.Errorf("AUTONOMOUS agents must not have redirect URIs")
+	}
+
+	if o.kind != "AUTONOMOUS" && o.redirectURIs == "" {
+		return fmt.Errorf("%s agents require at least one redirect URI (--redirect-uris)", o.kind)
+	}
+
+	return nil
 }
 
 func (o *createOptions) run() error {
@@ -74,8 +118,21 @@ func (o *createOptions) run() error {
 		"type": o.appType,
 	}
 
+	if o.appType == "agent" {
+		body["type"] = "AGENT"
+		body["kind"] = o.kind
+	}
+
 	if o.description != "" {
 		body["description"] = o.description
+	}
+
+	if o.clientID != "" {
+		body["clientId"] = o.clientID
+	}
+
+	if o.clientSecret != "" {
+		body["clientSecret"] = o.clientSecret
 	}
 
 	if o.redirectURIs != "" {
@@ -99,6 +156,13 @@ func (o *createOptions) run() error {
 		return err
 	}
 
+	bound, err := o.bindIdps(data)
+	if err != nil {
+		_ = printInitialClientSecret(p, data)
+		return err
+	}
+	data = bound
+
 	if f.OutputFormat != printer.FormatTable {
 		return p.PrintDetail(data)
 	}
@@ -108,6 +172,55 @@ func (o *createOptions) run() error {
 	}
 
 	return printInitialClientSecret(p, data)
+}
+
+func (o *createOptions) bindIdps(created json.RawMessage) (json.RawMessage, error) {
+	var app map[string]any
+	if err := json.Unmarshal(created, &app); err != nil {
+		return nil, fmt.Errorf("failed to parse application: %w", err)
+	}
+
+	appID, _ := app["id"].(string)
+
+	if len(o.idps) == 0 {
+		if o.logsUsersIn() {
+			fmt.Fprintf(o.factory.IOStreams.Err, "Note: no identity provider is bound, so users cannot log in to this application.\nBind one with: gctl am app idp add %s <idpID> --domain %s\n", appID, *o.domainID)
+		}
+
+		return created, nil
+	}
+
+	bindings := make([]map[string]any, 0, len(o.idps))
+	for i, idp := range o.idps {
+		bindings = append(bindings, map[string]any{"identity": idp, "priority": i, "selectionRule": nil})
+	}
+
+	body, _ := json.Marshal(map[string]any{"identityProviders": bindings})
+
+	patched, err := o.factory.AM().PatchApplication(*o.domainID, appID, json.RawMessage(body))
+	if err != nil {
+		return nil, fmt.Errorf("application %s was created, but binding the identity providers failed: %w", appID, err)
+	}
+
+	var updated map[string]any
+	if err := json.Unmarshal(patched, &updated); err != nil {
+		return nil, fmt.Errorf("failed to parse application: %w", err)
+	}
+
+	app["identityProviders"] = updated["identityProviders"]
+
+	return json.Marshal(app)
+}
+
+func (o *createOptions) logsUsersIn() bool {
+	switch o.appType {
+	case "web", "browser", "native":
+		return true
+	case "agent":
+		return o.kind != "AUTONOMOUS"
+	default:
+		return false
+	}
 }
 
 // printInitialClientSecret surfaces the OAuth2 client secret that AM

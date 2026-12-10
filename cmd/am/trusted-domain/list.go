@@ -1,0 +1,57 @@
+// Copyright (C) 2015 The Gravitee team (http://gravitee.io)
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//         http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+package trusteddomain
+
+import (
+	"github.com/spf13/cobra"
+
+	"gravitee.io/gctl/internal/cmdutil"
+	"gravitee.io/gctl/internal/factory"
+	"gravitee.io/gctl/internal/printer"
+)
+
+func newListCmd(f *factory.Factory, domainID *string) *cobra.Command {
+	return &cobra.Command{
+		Use:     "list",
+		Short:   "List trusted domains",
+		Example: `  gctl am trusted-domain list --domain my-domain`,
+		Args:    cobra.NoArgs,
+		RunE: func(_ *cobra.Command, _ []string) error {
+			if err := cmdutil.RequireContext(f); err != nil {
+				return err
+			}
+
+			items, err := f.AM().ListTrustedDomains(*domainID)
+			if err != nil {
+				return err
+			}
+
+			p, err := cmdutil.NewPrinter(f)
+			if err != nil {
+				return err
+			}
+
+			if f.OutputFormat != printer.FormatTable {
+				return p.PrintDetail(items)
+			}
+
+			return p.PrintList(items, []printer.Column{
+				{Name: "Name", Value: func(i any) string { return cmdutil.StringField(i, "name") }},
+				{Name: "ID", Value: func(i any) string { return cmdutil.StringField(i, "id") }},
+				{Name: "Identifier", Value: func(i any) string { return cmdutil.StringField(i, "domainIdentifier") }},
+			})
+		},
+	}
+}

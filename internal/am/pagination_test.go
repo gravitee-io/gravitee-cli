@@ -64,8 +64,8 @@ func TestFetchAllPages_CapsAtMaxItems(t *testing.T) {
 		t.Fatalf("unexpected error: %v", err)
 	}
 
-	if len(result) > maxItems+perPage {
-		t.Errorf("expected at most %d items (with one page overshoot), got %d", maxItems+perPage, len(result))
+	if len(result) > MaxItems+perPage {
+		t.Errorf("expected at most %d items (with one page overshoot), got %d", MaxItems+perPage, len(result))
 	}
 }
 

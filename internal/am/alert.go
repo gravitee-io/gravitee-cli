@@ -90,7 +90,7 @@ func (s *service) GetAlertTriggers(domainID string) (json.RawMessage, error) {
 }
 
 func (s *service) UpdateAlertTriggers(domainID string, body json.RawMessage) (json.RawMessage, error) {
-	data, err := s.client.Put(s.domainPath(domainID, "alerts/triggers"), body)
+	data, err := s.client.Patch(s.domainPath(domainID, "alerts/triggers"), body)
 	if err != nil {
 		return nil, fmt.Errorf("alert trigger update failed: %w", err)
 	}
