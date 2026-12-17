@@ -263,8 +263,22 @@ func TestAPIListQueryAndEnvelope(t *testing.T) {
 	out := e.JSON(t)
 	pg, _ := out["pagination"].(map[string]any)
 
-	if out["truncated"] != true || pg["totalCount"] != float64(36) {
+	// one page of a longer list, like every other list: truncated means
+	// an --all cap, and stderr says how many there are.
+	if out["truncated"] != false || pg["totalCount"] != float64(36) || pg["pageCount"] != float64(36) {
 		t.Fatalf("envelope = %v", out)
+	}
+
+	if msg := e.Err.String(); !strings.Contains(msg, "showing 1 of 36; the server answers at most 20 APIs per search") ||
+		strings.Contains(msg, "truncated") || strings.Contains(msg, "--all") {
+		t.Fatalf("stderr = %q", msg)
+	}
+
+	// a complete answer prints no note
+	e3, root3 := newEnv(kit.NewServer().On("GET", kit.Edge+"/apis",
+		kit.OK(`{"items":[{"id":"a1","name":"one"}],"matchingApis":1,"truncated":false}`)))
+	if code := e3.Run(t, root3(), "api", "list"); code != 0 || e3.Err.String() != "" {
+		t.Fatalf("complete list: exit %d stderr %q", code, e3.Err.String())
 	}
 
 	e2, root2 := newEnv(kit.NewServer())

@@ -60,9 +60,10 @@ func newAPIListCmd(f *factory.Factory) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "list",
 		Short: "List edge APIs",
-		Long: "Search the gateway APIs an edge route can target (GET {EDGE}/apis?q=). The server returns at most 20 " +
-			"items and sets truncated when more match; narrow the search with --query. pagination.totalCount is the " +
-			"server's matchingApis.",
+		Long: "Search the gateway APIs an edge route can target (GET {EDGE}/apis?q=). The server answers at most 20 " +
+			"items per search and has no paging. When more match, the answer is one page of a longer list, as in " +
+			"every other list: pagination.totalCount is the server's matchingApis, truncated stays false (it means " +
+			"an --all cap) and stderr says \"showing N of TOTAL\"; narrow the search with --query.",
 		Example: "  gctl ai edge api list\n  gctl ai edge api list --query claude -o json",
 		Args:    aicmd.NoArgs,
 		RunE: func(_ *cobra.Command, _ []string) error {
@@ -80,7 +81,7 @@ func newAPIListCmd(f *factory.Factory) *cobra.Command {
 				return err
 			}
 
-			return aileaf.PrintPage(f, page, []aicmd.Column{
+			return aicmd.PrintList(f, edgeAPIEnvelope(page), []aicmd.Column{
 				aileaf.Col("ID", "id"), aileaf.Col("NAME", "name"), aileaf.Count("PATHS", "paths"),
 				aileaf.Count("PLANS", "plans"),
 			})
@@ -93,6 +94,19 @@ func newAPIListCmd(f *factory.Factory) *cobra.Command {
 	cmdmeta.UntrustedOutputFields(cmd, "name")
 
 	return cmd
+}
+
+// edgeAPIEnvelope reads the server's capped search as the first page of a
+// longer list: truncated means an --all cap in every list, so it stays
+// false, and the stderr note says how to see the rest.
+func edgeAPIEnvelope(page gamma.Page) aicmd.ListEnvelope {
+	env := aileaf.Envelope(page)
+	if page.Truncated {
+		env.Truncated = false
+		env.MoreHint = "the server answers at most 20 APIs per search: narrow it with --query"
+	}
+
+	return env
 }
 
 func newAPISubscriptionsCmd(f *factory.Factory) *cobra.Command {

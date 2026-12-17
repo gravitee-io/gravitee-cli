@@ -129,7 +129,7 @@ gctl ai edge api get <apiId> -o json
 
 List edge APIs
 
-Search the gateway APIs an edge route can target (GET {EDGE}/apis?q=). The server returns at most 20 items and sets truncated when more match; narrow the search with --query. pagination.totalCount is the server's matchingApis.
+Search the gateway APIs an edge route can target (GET {EDGE}/apis?q=). The server answers at most 20 items per search and has no paging. When more match, the answer is one page of a longer list, as in every other list: pagination.totalCount is the server's matchingApis, truncated stays false (it means an --all cap) and stderr says "showing N of TOTAL"; narrow the search with --query.
 
 ```text
 gctl ai edge api list

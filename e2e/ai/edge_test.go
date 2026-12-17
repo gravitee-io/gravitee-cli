@@ -134,6 +134,31 @@ func TestW1b1_EdgeReads(t *testing.T) {
 	}
 }
 
+// W1b.1b: edge api list reads like every other list: a search the server
+// caps is one page of a longer list (truncated false, totalCount the
+// server's count, a stderr note), never an --all cap.
+func TestW1b1b_EdgeAPIListPage(t *testing.T) {
+	requireLive(t)
+
+	out, r := w1CLIJSON(t, "W1b.1b", "gctl-ro", []int{0}, "ai", "edge", "api", "list")
+	data, _ := out["data"].([]any)
+	pg, _ := out["pagination"].(map[string]any)
+	total, _ := pg["totalCount"].(float64)
+
+	if out["truncated"] != false {
+		t.Fatalf("truncated = %v", out["truncated"])
+	}
+
+	if int(total) <= len(data) {
+		t.Skipf("external-drift: %d edge APIs fit one search", len(data))
+	}
+
+	if !strings.Contains(r.Stderr, "showing "+fmt.Sprint(len(data))+" of "+fmt.Sprint(int(total))) ||
+		!strings.Contains(r.Stderr, "--query") {
+		t.Fatalf("no paging note (stderr %d bytes)", len(r.Stderr))
+	}
+}
+
 // W1b.2: apply of the GET body with --dry-run sends _validate only (zero
 // PUT) and plans nothing.
 func TestW1b2_EdgeApplyDryRunIsANoOp(t *testing.T) {

@@ -51,6 +51,10 @@ type ListEnvelope struct {
 	Data       []json.RawMessage `json:"data"`
 	Pagination Pagination        `json:"pagination"`
 	Truncated  bool              `json:"truncated"`
+	// MoreHint replaces "add --all for every item, or --page" in the
+	// stderr note of a page shorter than its total, for a list that has
+	// no paging (a server-capped search).
+	MoreHint string `json:"-"`
 }
 
 // NewListEnvelope builds an envelope; data is never null and pageCount is
@@ -127,8 +131,12 @@ func PrintList(f *factory.Factory, env ListEnvelope, columns []Column) error {
 		p.Warn("output truncated at %d items; narrow the query", len(env.Data))
 	} else if n := len(env.Data); env.Pagination.TotalCount > n && env.Pagination.PageCount > 1 {
 		// One page of a longer list must not look complete.
-		p.Hint("showing %d of %d (page %d of %d); add --all for every item, or --page", n,
-			env.Pagination.TotalCount, env.Pagination.Page, env.Pagination.PageCount)
+		if env.MoreHint != "" {
+			p.Hint("showing %d of %d; %s", n, env.Pagination.TotalCount, env.MoreHint)
+		} else {
+			p.Hint("showing %d of %d (page %d of %d); add --all for every item, or --page", n,
+				env.Pagination.TotalCount, env.Pagination.Page, env.Pagination.PageCount)
+		}
 	}
 
 	switch p.format {
