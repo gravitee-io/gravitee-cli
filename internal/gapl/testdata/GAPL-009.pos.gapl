@@ -1,0 +1,3 @@
+// expect: GAPL-009 2:21
+permit(principal == ?principal, action, resource in ?resource);
+// expect: GAPL-009 2:53

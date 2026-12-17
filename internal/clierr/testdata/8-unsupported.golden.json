@@ -1,0 +1,13 @@
+{
+  "error": {
+    "code": "UNSUPPORTED",
+    "exitCode": 8,
+    "httpStatus": 404,
+    "technicalCode": "gamma.resource.kind.notFound",
+    "message": "this resource kind is not supported by the server",
+    "hint": "run 'gctl ai schema' to list the supported kinds",
+    "serverMessage": "Kind not found",
+    "retryable": false,
+    "details": null
+  }
+}

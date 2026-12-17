@@ -1,0 +1,67 @@
+{
+  "body": {
+    "data": [
+      {
+        "apiId": "189177bd-018d-5e43-9b71-cf25e35af662",
+        "characteristics": [],
+        "commentRequired": false,
+        "createdAt": "2026-01-01T00:00:00Z",
+        "definitionVersion": "V4",
+        "excludedGroups": [],
+        "flows": [],
+        "id": "ffcc4775-1891-509c-848f-91b6480933d5",
+        "mode": "STANDARD",
+        "name": "str-82a353",
+        "order": 1,
+        "publishedAt": "2026-01-01T00:00:00Z",
+        "security": {
+          "configuration": {
+            "enableCustomApiKeyHeader": false,
+            "propagateApiKey": false,
+            "source": "str-41cf67"
+          },
+          "type": "API_KEY"
+        },
+        "status": "PUBLISHED",
+        "tags": [],
+        "type": "API",
+        "updatedAt": "2026-01-01T00:00:00Z",
+        "validation": "str-98c41d"
+      },
+      {
+        "apiId": "189177bd-018d-5e43-9b71-cf25e35af662",
+        "characteristics": [],
+        "commentRequired": false,
+        "createdAt": "2026-01-01T00:00:00Z",
+        "definitionVersion": "V4",
+        "excludedGroups": [],
+        "flows": [],
+        "id": "669429dd-a370-54ec-a0f5-2a01f9e43024",
+        "mode": "STANDARD",
+        "name": "str-82a353",
+        "order": 2,
+        "publishedAt": "2026-01-01T00:00:00Z",
+        "security": {
+          "configuration": {},
+          "type": "KEY_LESS"
+        },
+        "status": "PUBLISHED",
+        "tags": [],
+        "type": "API",
+        "updatedAt": "2026-01-01T00:00:00Z",
+        "validation": "str-98c41d"
+      }
+    ],
+    "links": {
+      "self": "str-06c604"
+    },
+    "pagination": {
+      "page": 1,
+      "pageCount": 1,
+      "pageItemsCount": 2,
+      "perPage": 10,
+      "totalCount": 2
+    }
+  },
+  "status": 200
+}

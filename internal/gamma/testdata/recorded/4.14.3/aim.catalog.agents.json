@@ -1,0 +1,118 @@
+{
+  "body": {
+    "data": [
+      {
+        "canStop": false,
+        "catalogState": "REGISTERED",
+        "creationDate": "2026-01-01T00:00:00Z",
+        "definition": {
+          "k1": "str-6ab9f1",
+          "k2": "str-015f7e",
+          "k3": [],
+          "k4": [],
+          "k5": [],
+          "k6": [],
+          "k7": {}
+        },
+        "entityId": "str-556eb4",
+        "environmentId": "str-278c2d",
+        "governanceState": "DISCOVERED",
+        "id": "eaa84ccb-0d6d-5d3d-bb02-cc072a8cb094",
+        "kind": "agent",
+        "organizationId": "str-9a8635",
+        "origin": "CUSTOM",
+        "ownerId": "06eda839-e274-5ff5-a84a-50b810207585",
+        "ownerName": "str-f2a168",
+        "slug": "str-cd0386",
+        "sourceId": "c4de4e9d-8b36-5ece-b06d-6bb404fe1d4a",
+        "sourceKind": "manual",
+        "sourceName": "str-b2ee01",
+        "switchState": "RUNNING",
+        "updateDate": "2026-01-01T00:00:00Z"
+      },
+      {
+        "canStop": false,
+        "catalogState": "REGISTERED",
+        "creationDate": "2026-01-01T00:00:00Z",
+        "definition": {
+          "k1": "str-6ab9f1",
+          "k2": "str-015f7e",
+          "k3": [],
+          "k4": [],
+          "k5": [],
+          "k6": [],
+          "k7": {}
+        },
+        "entityId": "str-556eb4",
+        "environmentId": "str-278c2d",
+        "governanceState": "DISCOVERED",
+        "id": "852e71ec-0817-58ce-91c0-8e011b2e3b77",
+        "kind": "agent",
+        "organizationId": "str-9a8635",
+        "origin": "CUSTOM",
+        "ownerId": "06eda839-e274-5ff5-a84a-50b810207585",
+        "ownerName": "str-f2a168",
+        "slug": "str-cd0386",
+        "sourceId": "c4de4e9d-8b36-5ece-b06d-6bb404fe1d4a",
+        "sourceKind": "manual",
+        "sourceName": "str-b2ee01",
+        "switchState": "RUNNING",
+        "updateDate": "2026-01-01T00:00:00Z"
+      },
+      {
+        "canStop": true,
+        "catalogState": "REGISTERED",
+        "creationDate": "2026-01-01T00:00:00Z",
+        "definition": {
+          "k1": "str-6ab9f1",
+          "k10": [
+            {
+              "protocol": "str-2ea88c",
+              "url": "str-28e5eb"
+            }
+          ],
+          "k11": {
+            "entra-agent-blueprint-id": "bdbb9180-99f7-599b-965b-b5fc874e659c",
+            "entra-agent-identity-id": "e7de16a9-7edc-5174-8ea8-f5e10f7d0480"
+          },
+          "k2": "",
+          "k3": "str-2f5052",
+          "k4": "str-94091d",
+          "k5": "str-88dbf6",
+          "k6": "str-1d92ad",
+          "k7": [
+            "str-fb848c",
+            "str-fb848c"
+          ],
+          "k8": [],
+          "k9": [
+            {
+              "name": "str-82a353"
+            }
+          ]
+        },
+        "entityId": "str-556eb4",
+        "environmentId": "str-278c2d",
+        "externalId": "str-aad28d",
+        "governanceState": "DISCOVERED",
+        "id": "92205c92-10dc-56a1-a222-284f3edc27db",
+        "kind": "agent",
+        "metadata": {},
+        "organizationId": "str-9a8635",
+        "slug": "str-cd0386",
+        "sourceId": "5c31ce64-63a3-5726-b593-d5b0f1e85fe0",
+        "sourceKind": "agent.provider.azure-foundry",
+        "sourceName": "str-b2ee01",
+        "state": "RUNNING",
+        "switchState": "RUNNING",
+        "updateDate": "2026-01-01T00:00:00Z"
+      }
+    ],
+    "pagination": {
+      "page": 1,
+      "perPage": 50,
+      "totalCount": 7
+    }
+  },
+  "status": 200
+}

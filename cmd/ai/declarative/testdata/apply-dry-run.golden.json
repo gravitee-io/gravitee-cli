@@ -1,0 +1,85 @@
+{
+  "apiVersion": "gctl.gravitee.io/v1alpha1",
+  "kind": "ApplyResult",
+  "command": "apply",
+  "tier": "write",
+  "dryRun": true,
+  "serverDryRun": true,
+  "target": {
+    "context": "test",
+    "host": "https://apim.example.com",
+    "org": "DEFAULT",
+    "env": "DEFAULT",
+    "protected": false
+  },
+  "summary": {
+    "create": 1,
+    "update": 0,
+    "noop": 0,
+    "delete": 0,
+    "absent": 0,
+    "failed": 0,
+    "severe": 0
+  },
+  "items": [
+    {
+      "kind": "Application",
+      "hrid": "app-1",
+      "name": "app-1",
+      "source": "a.yaml#1",
+      "action": "create",
+      "status": "planned",
+      "reconcile": "server",
+      "tier": "write",
+      "tierReasons": [],
+      "securityRelevant": false,
+      "diff": [
+        {
+          "from": null,
+          "to": "(new object)",
+          "path": "/"
+        }
+      ],
+      "findings": {
+        "severe": [],
+        "warning": []
+      },
+      "lint": [],
+      "pendingRefs": []
+    }
+  ],
+  "warnings": [],
+  "notes": [],
+  "plan": {
+    "apiVersion": "gctl.gravitee.io/v1alpha1",
+    "kind": "Plan",
+    "command": "apply",
+    "tier": "write",
+    "target": {
+      "context": "test",
+      "host": "https://apim.example.com",
+      "org": "DEFAULT",
+      "env": "DEFAULT",
+      "protected": false
+    },
+    "items": [
+      {
+        "action": "create",
+        "method": "PUT",
+        "path": "/automation/organizations/DEFAULT/environments/DEFAULT/applications",
+        "kind": "Application",
+        "id": "app-1",
+        "name": "app-1",
+        "bodyDigest": "69a9a325baba106a"
+      }
+    ],
+    "notes": [
+      "Application objects created by apply are managed by Automation (origin KUBERNETES): the console shows them read-only"
+    ],
+    "dryRun": true,
+    "confirmToken": "<CONFIRM-TOKEN>",
+    "expiresAt": "<TS>",
+    "invocationId": "<INVOCATION>"
+  },
+  "invocationId": "<INVOCATION>"
+}

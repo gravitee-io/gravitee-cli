@@ -1,0 +1,16 @@
+{
+  "error": {
+    "code": "USAGE",
+    "exitCode": 2,
+    "httpStatus": null,
+    "technicalCode": null,
+    "message": "confirmation required: this command is dangerous",
+    "hint": "re-run with --confirm <token> after reviewing the plan",
+    "serverMessage": null,
+    "retryable": false,
+    "details": {
+      "confirmToken": "<CONFIRM-TOKEN>",
+      "reason": "confirmation-required"
+    }
+  }
+}

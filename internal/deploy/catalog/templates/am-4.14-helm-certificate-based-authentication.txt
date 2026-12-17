@@ -1,0 +1,4 @@
+gateway:
+  auth:
+    cba:
+      trustedCallbackHosts: auth.example.com,login.example.com

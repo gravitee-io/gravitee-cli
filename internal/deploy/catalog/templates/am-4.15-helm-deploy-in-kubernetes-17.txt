@@ -1,0 +1,139 @@
+api:
+  env:
+    - name: gravitee_services_core_http_enabled
+      value: "false"
+    - name: GRAVITEE_HTTP_CORS_ALLOWORIGIN
+      value: https://am.console.yourdomain.com
+    - name: gravitee_security_defaultAdmin
+      value: "false"
+    - name: gravitee_security_providers_0_type
+      value: memory
+    - name: gravitee_security_providers_0_enabled
+      value: "true"
+    - name: gravitee_security_providers_0_passwordencodingalgo
+      value: "BCrypt"
+    - name: gravitee_security_providers_0_users_0_username
+      value: "admin"
+    - name: gravitee_security_providers_0_users_0_firstname
+      value: "Administrator"
+    - name: gravitee_security_providers_0_users_0_lastname
+      value: "Administrator"
+    - name: gravitee_security_providers_0_users_0_role
+      value: "ORGANIZATION_OWNER"
+    - name: gravitee_security_providers_0_users_0_password
+      value: "$2a$..."
+    - name: gravitee_http_login_allowredirecturls
+      value: https://am.console.yourdomain.com/login/callback
+    - name: gravitee_http_logout_allowredirecturls
+      value: https://am.console.yourdomain.com/logout/callback
+  jwt:
+    secret: <random value of at least 32 bytes>
+    cookie:
+      domain: .yourdomain.com
+      secure: true
+  image:
+    tag: 3.18.0
+  autoscaling:
+    enabled: false
+  replicaCount: 1
+  deployment:
+    strategy:
+      rollingUpdate:
+        maxUnavailable: 0
+  ingress:
+    path: /management
+    hosts:
+      - am.api.yourdomain.com
+    tls:
+      - hosts:
+          - am.api.yourdomain.com
+        secretName: am-api-cert
+    annotations:
+      cert-manager.io/cluster-issuer: letsencrypt-prod
+  extraVolumeMounts: |
+    - name: gravitee-license
+      mountPath: /opt/graviteeio-am-management-api/license
+      readOnly: true
+  extraVolumes: |
+    - name: gravitee-license
+      secret:
+        secretName: gravitee-license
+
+gateway:
+  enabled: true
+  env:
+    - name: gravitee_services_core_http_enabled
+      value: "false"
+  http:
+    cookie:
+      secure: true
+    csrf:
+      secret: super_secret_CSRF_string
+    xframe:
+      action: DENY
+    csp:
+      script-inline-nonce: true
+      directives:
+        - "default-src 'self';"
+        - "script-src *.yourdomain.com https://cdn.jsdelivr.net/npm/@fingerprintjs/fingerprintjs@3/dist/fp.min.js https://cdn.jsdelivr.net/npm/@fingerprintjs/fingerprintjs-pro@3/dist/fp.min.js *.gstatic.com *.google.com;"
+        - "img-src *.yourdomain.com data: 'unsafe-inline';"
+        - "style-src *.yourdomain.com 'unsafe-inline';"
+        - "frame-ancestors 'none';"
+        - "frame-src 'self' https://www.google.com;"
+  jwt:
+    secret: <random value of at least 32 bytes>
+    cookie:
+      domain: .yourdomain.com
+      secure: true
+  image:
+    tag: 3.18.0
+  autoscaling:
+    enabled: false
+  replicaCount: 1
+  deployment:
+    strategy:
+      rollingUpdate:
+        maxUnavailable: 0
+  resources:
+    limits:
+      memory: 1024Mi
+    requests:
+      memory: 768Mi
+  ingress:
+    path: /
+    hosts:
+      - am.gateway.yourdomain.com
+    tls:
+      - hosts:
+          - am.gateway.yourdomain.com
+        secretName: am-gateway-cert
+    annotations:
+      cert-manager.io/cluster-issuer: letsencrypt-prod
+      nginx.ingress.kubernetes.io/proxy-buffer-size: "64k"
+      nginx.ingress.kubernetes.io/proxy-buffers-number: "8"
+      nginx.ingress.kubernetes.io/proxy-body-size: "5m"
+  extraVolumeMounts: |
+    - name: gravitee-license
+      mountPath: /opt/graviteeio-am-gateway/license
+      readOnly: true
+  extraVolumes: |
+    - name: gravitee-license
+      secret:
+        secretName: gravitee-license
+
+ui:
+  image:
+    tag: 3.18.0
+  autoscaling:
+    enabled: false
+  replicaCount: 1
+  ingress:
+    path: /
+    hosts:
+      - am.console.yourdomain.com
+    tls:
+      - hosts:
+          - am.console.yourdomain.com
+        secretName: am-console-cert
+    annotations:
+      cert-manager.io/cluster-issuer: letsencrypt-prod

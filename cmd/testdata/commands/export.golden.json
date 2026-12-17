@@ -1,0 +1,158 @@
+[
+  {
+    "annotated": true,
+    "args": "(\u003cKind\u003e \u003chrid\u003e | --from-console \u003ctype\u003e \u003cid\u003e)",
+    "availableInReadOnly": true,
+    "dryRun": "none",
+    "examples": [
+      "gctl ai export ApiV4Definition my-llm-proxy",
+      "gctl ai export --from-console llm-proxy 6c530064-0b2c-4004-9300-640b2ca00499 -f llm.yaml",
+      "gctl ai export Subscription my-sub --parent my-api -o json"
+    ],
+    "flags": [
+      {
+        "default": "-",
+        "enum": [],
+        "inherited": false,
+        "name": "filename",
+        "required": false,
+        "shorthand": "f",
+        "type": "string",
+        "usage": "Write to this new file (- for stdout)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "force",
+        "required": false,
+        "type": "bool",
+        "usage": "Replace an existing -f file"
+      },
+      {
+        "default": "gko",
+        "enum": [
+          "gko",
+          "spec"
+        ],
+        "inherited": false,
+        "name": "format",
+        "required": false,
+        "type": "string",
+        "usage": "Manifest shape: gko or spec"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "from-console",
+        "required": false,
+        "type": "string",
+        "usage": "Export a console-made object of this type: llm-proxy, mcp-proxy, a2a-proxy, provider, workflow-tool, guardrail (then give its id)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "hrid",
+        "required": false,
+        "type": "string",
+        "usage": "hrid of the exported manifest (--from-console; default: from the name)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "parent",
+        "required": false,
+        "type": "string",
+        "usage": "Parent hrid of a nested kind (apiHrid or portalHrid)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": true,
+    "maxTier": "read",
+    "path": "ai export",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Export a declared resource as a manifest",
+    "stub": false,
+    "surfaces": [
+      "automation",
+      "gamma"
+    ],
+    "tier": "read",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  }
+]

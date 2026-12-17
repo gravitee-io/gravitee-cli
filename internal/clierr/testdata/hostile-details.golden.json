@@ -1,0 +1,24 @@
+{
+  "error": {
+    "code": "USAGE",
+    "exitCode": 2,
+    "httpStatus": null,
+    "technicalCode": null,
+    "message": "confirmation required: this command is dangerous",
+    "hint": null,
+    "serverMessage": null,
+    "retryable": false,
+    "details": {
+      "confirmToken": "<CONFIRM-TOKEN>",
+      "plan": {
+        "items": [
+          {
+            "description": "rename a\u202Eb\u200Bc\u2028d",
+            "note": "uses key ********",
+            "secret": "********"
+          }
+        ]
+      }
+    }
+  }
+}

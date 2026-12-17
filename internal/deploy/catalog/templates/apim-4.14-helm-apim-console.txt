@@ -1,0 +1,4 @@
+api:
+  env:
+    - name: gravitee_console_dashboards_path
+      value: /opt/graviteeio-management-api/dashboards

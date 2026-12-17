@@ -1,0 +1,19 @@
+mongodb:
+  # example secret to resolve
+  password: secret://vault/secret/gravitee/mongo/pass
+apim:
+  # to force the SA name
+  serviceAccount: apim-sa
+secrets:
+  vault:
+    enabled: true
+    host: vault
+    port: 8200
+    auth:
+      method: kubernetes
+      config:
+        role: testrole
+        # default token location
+        # tokenPath: /var/run/secrets/kubernetes.io/serviceaccount/token
+license:
+  key: # here is your license key

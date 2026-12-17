@@ -1,0 +1,38 @@
+{
+  "body": {
+    "data": [
+      {
+        "creationDate": "2026-01-01T00:00:00Z",
+        "definition": {
+          "k1": "str-6ab9f1",
+          "k2": "str-015f7e",
+          "k3": {
+            "properties": {
+              "k1": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "entityId": "str-556eb4",
+        "environmentId": "str-278c2d",
+        "id": "eab93375-9216-58ff-a128-bf3cfad6418a",
+        "kind": "mcp-tool",
+        "organizationId": "str-9a8635",
+        "origin": "manual",
+        "parentId": "fba58f71-0c00-5bf2-b210-ae7a67b933e8",
+        "slug": "str-cd0386",
+        "sourceId": "b864f177-c062-59c2-8b0a-e6ccf1e9a6e4",
+        "sourceKind": "mcp.manual",
+        "updateDate": "2026-01-01T00:00:00Z"
+      }
+    ],
+    "pagination": {
+      "page": 1,
+      "perPage": 20,
+      "totalCount": 1
+    }
+  },
+  "status": 200
+}

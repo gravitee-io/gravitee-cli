@@ -1,0 +1,7 @@
+api:
+  additionalPlugins:
+    - https://download.gravitee.io/graviteeio-ee/am/plugins/certificates/gravitee-am-certificate-oci/gravitee-am-certificate-oci-<version>.zip
+
+gateway:
+  additionalPlugins:
+    - https://download.gravitee.io/graviteeio-ee/am/plugins/certificates/gravitee-am-certificate-oci/gravitee-am-certificate-oci-<version>.zip

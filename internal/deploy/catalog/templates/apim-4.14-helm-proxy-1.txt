@@ -1,0 +1,14 @@
+management:   
+  type: http 
+
+gateway:   
+  management:     
+    http:       
+      proxy:
+        enabled: true
+        type: HTTP
+        host: proxy.example.com
+        port: 8080
+        # username: proxy
+        # password: secret
+        # useSystemProxy: true # Reuses Gateway proxy config for other services too.

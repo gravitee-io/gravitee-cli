@@ -1,0 +1,9 @@
+api:
+  logging:
+    file:
+      enabled: false
+
+gateway:
+  logging:
+    file:
+      enabled: false

@@ -1,0 +1,4 @@
+api:
+  env:
+    - name: gravitee_portal_authentication_forcelogin_enabled
+      value: "true"

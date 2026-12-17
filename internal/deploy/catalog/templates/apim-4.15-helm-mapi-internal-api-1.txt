@@ -1,0 +1,11 @@
+api:
+  http:
+    services:
+      core:
+        http:
+          enabled: true
+          port: 18083
+          host: localhost
+          authentication:
+            type: basic
+            password: <redacted-by-gctl-default-password>

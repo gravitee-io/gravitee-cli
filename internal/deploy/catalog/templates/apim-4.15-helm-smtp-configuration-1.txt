@@ -1,0 +1,8 @@
+smtp:
+  enabled: true
+  host: smtp.my.domain
+  port: 465
+  from: noreply@my.domain
+  subject: "[Gravitee.io] %s"
+  username: user@my.domain
+  password: password

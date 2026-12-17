@@ -1,0 +1,2 @@
+permit(principal == User::"u1", action, resource == MCPServer::"mcp.github")
+when { context.verified == true };

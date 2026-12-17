@@ -1,0 +1,49 @@
+gateway:
+  services:
+    opentelemetry:
+      enabled: true
+      # Will add technical information spans
+      verbose: true
+      # Allow to add any extra attributes on all spans
+      extraAttributes:
+        - deployment.environment.name: production
+
+      # Kafka tracing filter
+      kafka:
+        # Restricts per-request spans to specific Kafka protocol types; empty list traces all types
+        tracedApiKeys:
+          - PRODUCE
+          - FETCH
+
+      exporter:
+        endpoint: <OPENTELEMETRY_ENDPOINT>
+        protocol: http/protobuf          # 'grpc' by default
+        compression: gzip                # 'none' by default (default)
+        # Key-value pairs used as headers of exporter requests
+        headers:
+          - X-Custom-Header: value
+        # collector max time to process a batch of telemetry data
+        timeout: 10000 # default
+
+        # proxy config (can reuse Gateway's)
+        proxy:
+          enable: true               # disabled by default
+          host: myproxy.acme.com
+          port: 1234
+
+        # if endpoint URL uses scheme https:// the following is used
+        ssl:
+          trustAll: true                 # false by default
+          verifyHostname: false          # true by default
+          # for mTLS
+          keystore:
+            type: pem                    # supports 'pkcs12' and 'jks'
+            certs:
+              - /path/to/certificate.pem
+            keys:
+              - /path/to/private_key.pem
+          # CA certs
+          truststore:
+            type: pkcs12                 # supports 'pem' and 'jks'
+            path: /path/to/certs.p12
+            password: password

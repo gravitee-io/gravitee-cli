@@ -1,0 +1,13 @@
+{
+  "error": {
+    "code": "TRANSIENT",
+    "exitCode": 9,
+    "httpStatus": 503,
+    "technicalCode": null,
+    "message": "the server failed to handle the request",
+    "hint": "retry later or check the Gravitee server status",
+    "serverMessage": "<html>Service Unavailable</html>",
+    "retryable": true,
+    "details": null
+  }
+}

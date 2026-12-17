@@ -30,6 +30,7 @@ import (
 	"gravitee.io/gctl/internal/cmdutil"
 	"gravitee.io/gctl/internal/config"
 	"gravitee.io/gctl/internal/factory"
+	"gravitee.io/gctl/internal/redact"
 )
 
 type bootstrapOptions struct {
@@ -62,7 +63,6 @@ authenticated user.
 Useful for local-stack first-time CLI setup, avoiding the manual curl that's
 currently required before 'gctl login apim'.`,
 		Example: `  gctl apim auth bootstrap --url http://localhost:8083 --user admin --password-stdin --save
-  gctl apim auth bootstrap --url http://localhost:8083 --user admin --password adminadmin
   gctl apim auth bootstrap --user admin --password-stdin --token-name ci-token --context apim-restapi --save`,
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
@@ -105,20 +105,37 @@ func (o *bootstrapOptions) run(ctx context.Context, httpClient bootstrapClient) 
 	}
 
 	out := o.factory.IOStreams.Out
-	fmt.Fprintf(out, "Minted PAT %q (ID: %s).\n", o.tokenName, tokenID)
-	fmt.Fprintln(out)
-	fmt.Fprintln(out, "Token value (store it now — it will not be shown again):")
-	fmt.Fprintf(out, "  %s\n", tokenValue)
 
+	// With --save the token goes to the config file only: it is never
+	// printed, so it cannot land in a terminal log or an agent transcript
+	// (SEC-G4).
 	if o.save {
 		if err := o.saveTokenToConfig(tokenValue); err != nil {
-			return err
+			return fmt.Errorf("minted PAT %q (ID: %s) but could not save it, so revoke it and retry: %w", o.tokenName, tokenID, err)
 		}
-		fmt.Fprintln(out)
-		fmt.Fprintf(out, "Saved to context %q in %s.\n", o.effectiveContext(), o.factory.ConfigPath)
+		fmt.Fprintf(out, "Minted PAT %q (ID: %s) and saved it to context %q in %s. The token value is not printed.\n",
+			o.tokenName, tokenID, o.effectiveContext(), o.factory.ConfigPath)
+
+		return nil
 	}
 
+	fmt.Fprintf(out, "Minted PAT %q (ID: %s).\n", o.tokenName, tokenID)
+	fmt.Fprintln(out)
+	fmt.Fprintln(out, "Token value (store it now — it will not be shown again; use --save to keep it off the screen):")
+	fmt.Fprintf(out, "  %s\n", tokenValue)
+
 	return nil
+}
+
+// failureBody is a server error body made safe to show: secrets masked,
+// control characters escaped, and cut to 200 characters (SEC-G4).
+func failureBody(raw []byte) string {
+	red, err := redact.JSON(raw)
+	if err != nil {
+		red = []byte(redact.String(string(raw)))
+	}
+
+	return redact.Truncate(redact.Sanitize(strings.TrimSpace(string(red))), 200)
 }
 
 func (o *bootstrapOptions) resolveURL() error {
@@ -133,6 +150,12 @@ func (o *bootstrapOptions) resolveURL() error {
 	}
 
 	return fmt.Errorf("no APIM URL: pass --url or configure a context with 'gctl login apim'")
+}
+
+// tokenExists reports a 400 token.alreadyExists: the user already has a
+// token with this name.
+func tokenExists(status int, body []byte) bool {
+	return status == http.StatusBadRequest && bytes.Contains(body, []byte("token.alreadyExists"))
 }
 
 func mintToken(ctx context.Context, httpClient bootstrapClient, apimURL, org, username, password, tokenName string) (value, id string, err error) {
@@ -153,9 +176,20 @@ func mintToken(ctx context.Context, httpClient bootstrapClient, apimURL, org, us
 	}
 	defer resp.Body.Close()
 
+	if resp.StatusCode >= 300 && resp.StatusCode < 400 {
+		return "", "", fmt.Errorf("token mint failed: the server answered a redirect (status %d), which is not followed; "+
+			"check the URL (scheme, host and path prefix)", resp.StatusCode)
+	}
+
 	if resp.StatusCode >= 400 {
 		raw, _ := io.ReadAll(io.LimitReader(resp.Body, 1024))
-		return "", "", fmt.Errorf("token mint failed (status %d): %s", resp.StatusCode, strings.TrimSpace(string(raw)))
+		if tokenExists(resp.StatusCode, raw) {
+			return "", "", fmt.Errorf("token mint failed: this user already has a token named %q; nothing was created\n"+
+				"Hint: pass another --token-name, or revoke the old token (console: user menu > Tokens, or "+
+				"'gctl apim user token list <userId>' then 'gctl apim user token delete <userId> <tokenId>')", tokenName)
+		}
+
+		return "", "", fmt.Errorf("token mint failed (status %d): %s", resp.StatusCode, failureBody(raw))
 	}
 
 	var payload struct {

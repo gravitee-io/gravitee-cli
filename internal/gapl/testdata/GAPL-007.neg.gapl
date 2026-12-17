@@ -1,0 +1,3 @@
+permit(principal in Group::"e236ef3c-1111-4222-8333-444455556666", action, resource)
+when { resource is MCPTool };
+permit(principal in Group::"e236ef3c-1111-4222-8333-444455556666", action, resource == MCPServer::"mcp.github");

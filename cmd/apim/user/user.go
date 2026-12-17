@@ -22,6 +22,13 @@ import (
 )
 
 func NewUserCmdRO(f *factory.Factory) *cobra.Command {
+	cmd := newUserGroup(f)
+	cmd.AddCommand(newTokenCmd(f, true))
+
+	return cmd
+}
+
+func newUserGroup(f *factory.Factory) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "user",
 		Short: "Manage APIM console users",
@@ -36,7 +43,8 @@ func NewUserCmdRO(f *factory.Factory) *cobra.Command {
 }
 
 func NewUserCmd(f *factory.Factory) *cobra.Command {
-	cmd := NewUserCmdRO(f)
+	cmd := newUserGroup(f)
+	cmd.AddCommand(newTokenCmd(f, false))
 
 	cmd.AddCommand(newCreateCmd(f))
 	cmd.AddCommand(newDeleteCmd(f))

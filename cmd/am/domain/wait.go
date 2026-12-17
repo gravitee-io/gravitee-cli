@@ -19,6 +19,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"os"
 	"strings"
 	"time"
 
@@ -36,6 +37,9 @@ type waitOptions struct {
 	timeout   time.Duration
 	interval  time.Duration
 	gateway   string
+	// fromEntrypoint is true when the gateway URL came from the domain's
+	// entrypoint (no flag, no AM_GATEWAY).
+	fromEntrypoint bool
 }
 
 func newWaitCmd(f *factory.Factory) *cobra.Command {
@@ -50,7 +54,14 @@ func newWaitCmd(f *factory.Factory) *cobra.Command {
            The gateway builds its routes after 'domain enable', so the first
            requests after enable can return 404. A domain in vhost mode is
            checked with its first virtual host in the Host header.
-  deleted  the management API returns 404 for the domain.`,
+  deleted  the management API returns 404 for the domain.
+
+The gateway URL is, in order: --gateway-url (or --gateway), the AM_GATEWAY
+environment variable, then the domain's entrypoint as AM reports it. AM builds
+that entrypoint from its gravitee_gateway_url setting, which defaults to
+http://localhost:8092: on a stack where the AM gateway listens elsewhere, pass
+--gateway-url. gctl says on stderr when it probes the entrypoint, and a timeout
+names the URL it probed.`,
 		Example: `  gctl am domain enable my-domain-id && gctl am domain wait my-domain-id --for serving
   gctl am domain delete my-domain-id && gctl am domain wait my-domain-id --for deleted --timeout 2m`,
 		Args: cobra.ExactArgs(1),
@@ -76,7 +87,8 @@ func newWaitCmd(f *factory.Factory) *cobra.Command {
 	cmd.Flags().StringVar(&opts.condition, "for", "serving", "State to wait for: serving, deleted")
 	cmd.Flags().DurationVar(&opts.timeout, "timeout", 60*time.Second, "Maximum time to wait")
 	cmd.Flags().DurationVar(&opts.interval, "interval", time.Second, "Time between checks")
-	cmd.Flags().StringVar(&opts.gateway, "gateway", "", "AM gateway URL (default: AM_GATEWAY, or the domain entrypoint)")
+	cmd.Flags().StringVar(&opts.gateway, "gateway-url", "", "AM gateway URL (default: AM_GATEWAY, or the domain entrypoint)")
+	cmd.Flags().StringVar(&opts.gateway, "gateway", "", "Same as --gateway-url")
 
 	return cmd
 }
@@ -111,7 +123,13 @@ func (o *waitOptions) run(cmd *cobra.Command) error {
 		}
 
 		if time.Now().Add(o.interval).After(deadline) {
-			return fmt.Errorf("domain '%s' is not %s after %s (last check: %s)", o.domainID, o.condition, o.timeout, last)
+			err := fmt.Errorf("domain '%s' is not %s after %s (last check: %s)", o.domainID, o.condition, o.timeout, last)
+			if o.fromEntrypoint {
+				err = fmt.Errorf("%w\nHint: the URL is the domain's entrypoint as AM reports it (gravitee_gateway_url, "+
+					"default http://localhost:8092); if the AM gateway listens elsewhere, pass --gateway-url <url> or set AM_GATEWAY", err)
+			}
+
+			return err
 		}
 
 		select {
@@ -149,6 +167,11 @@ func (o *waitOptions) discoveryTarget() (discoveryTarget, error) {
 	gw, err := cmdutil.AMGatewayURL(o.factory, o.gateway, o.domainID)
 	if err != nil {
 		return discoveryTarget{}, err
+	}
+
+	if o.gateway == "" && os.Getenv("AM_GATEWAY") == "" {
+		o.fromEntrypoint = true
+		_, _ = fmt.Fprintf(o.factory.IOStreams.Err, "Probing %s (the domain's entrypoint; --gateway-url overrides it).\n", gw)
 	}
 
 	path := domain.Path

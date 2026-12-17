@@ -1,0 +1,42 @@
+{
+  "body": [
+    {
+      "endpoints": [
+        {
+          "name": "str-82a353"
+        }
+      ],
+      "name": "str-82a353",
+      "sharedConfiguration": {
+        "http": {
+          "connectTimeout": 3000,
+          "followRedirects": false,
+          "idleTimeout": 0,
+          "keepAlive": true,
+          "keepAliveTimeout": 30000,
+          "maxConcurrentConnections": 20,
+          "pipelining": false,
+          "propagateClientHost": false,
+          "readTimeout": 600000,
+          "useCompression": true,
+          "version": "HTTP_1_1"
+        },
+        "proxy": {
+          "enabled": false,
+          "useSystemProxy": false
+        },
+        "ssl": {
+          "hostnameVerifier": true,
+          "keyStore": {
+            "type": "NONE"
+          },
+          "trustAll": false,
+          "trustStore": {
+            "type": "NONE"
+          }
+        }
+      }
+    }
+  ],
+  "status": 200
+}

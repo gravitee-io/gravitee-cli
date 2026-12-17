@@ -1,0 +1,38 @@
+mongo:
+    uri: mongodb+srv://xxxxxx:xxxxx@demo.xxxxx.gcp.mongodb.net/gio-apim-hybrid?retryWrites=true&w=majority
+es:
+    endpoints:
+        - https://xxxxxxxxx-elasticsearch.services.elasticcloud.com/
+    index: demo_hybrid_apim
+    security:
+        enabled: true
+        username: xxxxxx
+        password: xxxxxx
+management:
+    type: http
+api:
+    enabled: false
+gateway:
+    management:
+        http:
+            url: https://demo-hybrid-apim-bridge.cloud.gravitee.io/
+            authentication:
+                type: basic
+                basic:
+                    username: xxxxxxxxx
+                    password: xxxxxxxxx
+            ssl:
+                ### beware: since 4.4 default is false
+                trustAll: false
+    ingress:
+        path: /
+        hosts:
+            - demo-hybrid-apim-gw.cloud.gravitee.io
+        tls:
+        -   hosts:
+                - demo-hybrid-apim-gw.cloud.gravitee.io
+            secretName: cloud-gravitee-cert
+ui:
+    enabled: false
+portal:
+    enabled: false

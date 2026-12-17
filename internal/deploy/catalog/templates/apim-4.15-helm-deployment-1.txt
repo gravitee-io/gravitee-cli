@@ -1,0 +1,7 @@
+gateway:
+  additionalPlugins:
+  - http://host:port/path/to/my-plugin.zip
+  - http://host:port/path/to/my-gateway-plugin.zip
+api:
+  additionalPlugins:
+  - http://host:port/path/to/my-plugin.zip

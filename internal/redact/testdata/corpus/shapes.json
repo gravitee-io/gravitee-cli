@@ -1,0 +1,79 @@
+{
+  "area": "shapes",
+  "owner": "wp9-security",
+  "description": "Shape rule (WP9-R3-02): secrets whose key name is not secret by itself, masked at ingress for every response (first masked by the gctl-ro printer only). Values are placeholders expanded at test time.",
+  "cases": [
+    {
+      "name": "JWT plan with an HMAC signature: resolverParameter is the shared secret",
+      "input": {
+        "security": {
+          "type": "JWT",
+          "configuration": {"signature": "HMAC_HS256", "publicKeyResolver": "GIVEN_KEY", "resolverParameter": "{{secret}}", "useSystemProxy": false}
+        }
+      },
+      "keep": ["/security/type", "/security/configuration/signature", "/security/configuration/publicKeyResolver", "/security/configuration/useSystemProxy"]
+    },
+    {
+      "name": "JWT step with a lowercase hmac signature inside a stringified configuration",
+      "input": {"flows": [{"request": [{"policy": "jwt", "configuration": "{\"signature\":\"hmac_hs512\",\"resolverParameter\":\"{{secret}}\"}"}]}]},
+      "keep": ["/flows/0/request/0/policy"]
+    },
+    {
+      "name": "JWT with an RSA signature keeps its resolverParameter (a public key or JWKS URL)",
+      "input": {"configuration": {"signature": "RSA_RS256", "publicKeyResolver": "GIVEN_KEY", "resolverParameter": "-----BEGIN PUBLIC KEY-----MIIBIjAN-----END PUBLIC KEY-----"}},
+      "keep": ["/configuration/signature", "/configuration/resolverParameter"]
+    },
+    {
+      "name": "java keystore certificate: storepass and keypass, any case or prefix",
+      "input": {
+        "type": "javakeystore-am-certificate",
+        "configuration": {"jks": {"name": "server.jks", "content": "{{alnum}}"}, "storepass": "{{secret}}", "keypass": "{{secret}}", "alias": "am-server"},
+        "ssl": {"keyStorePass": "{{secret}}", "truststore_storepass": "{{secret}}", "KEYPASS": "{{secret}}"}
+      },
+      "keep": ["/type", "/configuration/alias", "/configuration/jks/name"]
+    },
+    {
+      "name": "keystore-typed content outside a keyStore key (trust store, certificate object)",
+      "input": {
+        "trustStore": {"type": "PKCS12", "content": "{{alnum}}"},
+        "cert": {"type": "jks", "content": "{{alnum}}"},
+        "files": [{"name": "client.p12", "content": "{{alnum}}"}, {"name": "tls.key", "content": "{{alnum}}"}, {"name": "server.PEM", "content": "{{alnum}}"}]
+      },
+      "keep": ["/trustStore/type", "/cert/type", "/files/0/name", "/files/1/name"]
+    },
+    {
+      "name": "a PEM trust store and a plain file keep their content (public certificates, text)",
+      "input": {
+        "trustStore": {"type": "PEM", "content": "-----BEGIN CERTIFICATE-----MIIC-----END CERTIFICATE-----"},
+        "doc": {"name": "readme.txt", "content": "hello"}
+      },
+      "keep": ["/trustStore/content", "/doc/content"]
+    },
+    {
+      "name": "encrypted property: its value is masked whatever the key is called",
+      "input": {
+        "properties": [
+          {"key": "upstream.note", "value": "{{secret}}", "encrypted": true},
+          {"key": "region", "value": "eu-west-1", "encrypted": false},
+          {"key": "flag", "value": "on"}
+        ]
+      },
+      "keep": ["/properties/0/key", "/properties/0/encrypted", "/properties/1/value", "/properties/2/value"]
+    },
+    {
+      "name": "auth-word header name/value pairs (X-Authorization-Extra, X-Auth-Mode, upstream_auth.v2)",
+      "input": {
+        "addHeaders": [
+          {"name": "X-Authorization-Extra", "value": "{{secret}}"},
+          {"name": "X-Auth-Mode", "value": "{{secret}}"},
+          {"name": "Accept", "value": "application/json"},
+          {"name": "X-Author", "value": "jane"},
+          {"name": "X-Authority", "value": "ca-1"}
+        ],
+        "properties": [{"key": "upstream_auth.v2", "value": "{{secret}}"}],
+        "stored": [{"headerName": "X-Authentication-Extra", "headerValue": "{{secret}}"}]
+      },
+      "keep": ["/addHeaders/0/name", "/addHeaders/2/value", "/addHeaders/3/value", "/addHeaders/4/value", "/properties/0/key", "/stored/0/headerName"]
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+gateway:
+  ssl:
+    enabled: true  # SSL must be enabled to use truststore
+    truststore:
+      type: jks # Supports jks, pem, 
+      path: ${gravitee.home}/security/truststore.jks
+      password: secret

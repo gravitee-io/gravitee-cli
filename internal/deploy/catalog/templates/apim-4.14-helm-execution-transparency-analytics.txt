@@ -1,0 +1,4 @@
+gateway:
+  reporters:
+    warnings:
+      enabled: true

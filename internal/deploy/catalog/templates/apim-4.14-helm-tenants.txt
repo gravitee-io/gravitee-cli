@@ -1,0 +1,9 @@
+# USA Region:
+gateway:
+  tenant: usa
+
+# ...or...
+
+# EU Region:
+gateway:
+  tenant: eu

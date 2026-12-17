@@ -1,0 +1,14 @@
+gateway:
+  # Enable Kubernetes secret provider for secret:// syntax
+  secrets:
+    kubernetes:
+      enabled: true
+  management:
+    http:
+      authentication:
+        basic:
+          username: secret://kubernetes/bridge-auth:username
+          password: secret://kubernetes/bridge-auth:password
+      proxy:
+        username: secret://kubernetes/proxy-credentials:username
+        password: secret://kubernetes/proxy-credentials:password

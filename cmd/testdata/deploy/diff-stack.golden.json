@@ -1,0 +1,178 @@
+{
+  "template": "apim-4.14-compose-self-hosted-installation-guides-docker-docker-compose-1",
+  "docsUrl": "https://documentation.gravitee.io/apim/4.14/self-hosted-installation-guides/docker/docker-compose#install-gravitee-apim",
+  "source": "testdata/deploy/stack.yaml",
+  "changes": [
+    {
+      "op": "removed",
+      "path": "networks",
+      "from": "{…}"
+    },
+    {
+      "op": "removed",
+      "path": "services.elasticsearch",
+      "from": "{…}"
+    },
+    {
+      "op": "removed",
+      "path": "services.gateway.container_name",
+      "from": "gio_apim_gateway"
+    },
+    {
+      "op": "removed",
+      "path": "services.gateway.depends_on",
+      "from": "{…}"
+    },
+    {
+      "op": "added",
+      "path": "services.gateway.environment.gravitee_management_mongodb_password",
+      "to": "[masked]",
+      "line": 24
+    },
+    {
+      "op": "changed",
+      "path": "services.gateway.environment.gravitee_management_mongodb_uri",
+      "from": "mongodb://mongodb:27017/gravitee?serverSelectionTimeoutMS=5000&connectTimeoutMS=5000&socketTimeoutMS=5000",
+      "to": "mongodb://localhost:27017/gravitee",
+      "line": 23
+    },
+    {
+      "op": "removed",
+      "path": "services.gateway.environment.gravitee_plugins_path_0",
+      "from": "/opt/graviteeio-gateway/plugins"
+    },
+    {
+      "op": "removed",
+      "path": "services.gateway.environment.gravitee_plugins_path_1",
+      "from": "/opt/graviteeio-gateway/plugins-ext"
+    },
+    {
+      "op": "removed",
+      "path": "services.gateway.environment.gravitee_ratelimit_mongodb_uri",
+      "from": "mongodb://mongodb:27017/gravitee?serverSelectionTimeoutMS=5000&connectTimeoutMS=5000&socketTimeoutMS=5000"
+    },
+    {
+      "op": "removed",
+      "path": "services.gateway.environment.gravitee_reporters_elasticsearch_endpoints_0",
+      "from": "http://elasticsearch:9200"
+    },
+    {
+      "op": "changed",
+      "path": "services.gateway.image",
+      "from": "graviteeio/apim-gateway:4.13",
+      "to": "graviteeio/apim-gateway:4.14.3",
+      "line": 21
+    },
+    {
+      "op": "removed",
+      "path": "services.gateway.networks",
+      "from": "{…}"
+    },
+    {
+      "op": "removed",
+      "path": "services.gateway.ports",
+      "from": "{…}"
+    },
+    {
+      "op": "removed",
+      "path": "services.gateway.restart",
+      "from": "always"
+    },
+    {
+      "op": "removed",
+      "path": "services.gateway.volumes",
+      "from": "{…}"
+    },
+    {
+      "op": "removed",
+      "path": "services.management_api.container_name",
+      "from": "mgmtapi"
+    },
+    {
+      "op": "removed",
+      "path": "services.management_api.depends_on[elasticsearch]"
+    },
+    {
+      "op": "removed",
+      "path": "services.management_api.depends_on[mongodb]"
+    },
+    {
+      "op": "added",
+      "path": "services.management_api.depends_on[redis]",
+      "line": 28
+    },
+    {
+      "op": "removed",
+      "path": "services.management_api.environment",
+      "from": "{…}"
+    },
+    {
+      "op": "removed",
+      "path": "services.management_api.links",
+      "from": "{…}"
+    },
+    {
+      "op": "removed",
+      "path": "services.management_api.networks",
+      "from": "{…}"
+    },
+    {
+      "op": "removed",
+      "path": "services.management_api.ports",
+      "from": "{…}"
+    },
+    {
+      "op": "removed",
+      "path": "services.management_api.restart",
+      "from": "always"
+    },
+    {
+      "op": "removed",
+      "path": "services.management_api.volumes",
+      "from": "{…}"
+    },
+    {
+      "op": "removed",
+      "path": "services.management_ui",
+      "from": "{…}"
+    },
+    {
+      "op": "removed",
+      "path": "services.mongodb.container_name",
+      "from": "gio_apim_mongodb"
+    },
+    {
+      "op": "changed",
+      "path": "services.mongodb.image",
+      "from": "mongo:7.0",
+      "to": "mongo:8.0.4",
+      "line": 17
+    },
+    {
+      "op": "removed",
+      "path": "services.mongodb.networks",
+      "from": "{…}"
+    },
+    {
+      "op": "removed",
+      "path": "services.mongodb.restart",
+      "from": "always"
+    },
+    {
+      "op": "removed",
+      "path": "services.portal_ui",
+      "from": "{…}"
+    },
+    {
+      "op": "removed",
+      "path": "version",
+      "from": "3.5"
+    }
+  ],
+  "added": 2,
+  "removed": 27,
+  "changed": 3,
+  "upgradeTemplates": [
+    "apim-4.15-compose-self-hosted-installation-guides-docker-docker-compose-1"
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "body": {
+    "enabled": false,
+    "encryptOnFetch": false,
+    "headers": [],
+    "httpClientOptions": {
+      "connectTimeout": 5000,
+      "followRedirects": false,
+      "idleTimeout": 60000,
+      "keepAlive": true,
+      "keepAliveTimeout": 30000,
+      "maxConcurrentConnections": 20,
+      "maxConnectionLifetime": 0,
+      "maxWaitQueueSize": -1,
+      "pipelining": false,
+      "propagateClientAcceptEncoding": false,
+      "readTimeout": 10000,
+      "useCompression": true
+    },
+    "method": "str-5b7e6b",
+    "proxy": {
+      "enabled": false,
+      "hasPassword": false,
+      "port": 0,
+      "type": "HTTP",
+      "useSystemProxy": false
+    },
+    "ssl": {
+      "keyStore": {
+        "hasContent": false,
+        "hasKeyContent": false,
+        "hasKeyPassword": false,
+        "hasPassword": false,
+        "type": "NONE"
+      },
+      "trustAll": false,
+      "trustStore": {
+        "hasPassword": false,
+        "type": "NONE"
+      },
+      "verifyHostname": true
+    }
+  },
+  "status": 200
+}

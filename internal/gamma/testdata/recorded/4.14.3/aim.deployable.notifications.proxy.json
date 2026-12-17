@@ -1,0 +1,58 @@
+{
+  "body": {
+    "generic": [
+      {
+        "config": "str-b79606",
+        "groups": [],
+        "hooks": [
+          "str-a9fa9f",
+          "str-a9fa9f",
+          "str-a9fa9f"
+        ],
+        "id": "7639fe41-24e0-519e-a6a0-f1e4b332b706",
+        "name": "str-82a353",
+        "notifier": "str-6a7694",
+        "useSystemProxy": false
+      }
+    ],
+    "groups": [],
+    "hooks": [
+      {
+        "category": "str-edb2cd",
+        "description": "str-c9046f",
+        "id": "str-a56145",
+        "label": "str-1aca80"
+      },
+      {
+        "category": "str-edb2cd",
+        "description": "str-c9046f",
+        "id": "str-a56145",
+        "label": "str-1aca80"
+      },
+      {
+        "category": "str-edb2cd",
+        "description": "str-c9046f",
+        "id": "str-a56145",
+        "label": "str-1aca80"
+      }
+    ],
+    "isPrimaryOwner": true,
+    "notifiers": [
+      {
+        "id": "str-a56145",
+        "name": "str-82a353",
+        "type": "EMAIL"
+      },
+      {
+        "id": "str-a56145",
+        "name": "str-82a353",
+        "type": "WEBHOOK"
+      }
+    ],
+    "portal": {
+      "groups": [],
+      "hooks": []
+    }
+  },
+  "status": 200
+}

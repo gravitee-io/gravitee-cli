@@ -1,0 +1,6 @@
+gateway:
+  env:
+    - name: gravitee_services_core_endpoints_heapdump_enabled
+      value: "true"
+    - name: gravitee_services_core_endpoints_threaddump_enabled
+      value: "true"

@@ -1,0 +1,55 @@
+{
+  "area": "observe",
+  "owner": "wp12-observe",
+  "description": "Secret-bearing shapes of observability logs, decisions and traces (07 §16.2). Values are placeholders expanded at test time.",
+  "cases": [
+    {
+      "name": "log detail: request and response headers and payloads",
+      "input": {
+        "requestId": "req-1",
+        "request": {
+          "headers": {"Authorization": ["{{bearer}}"], "X-Api-Key": ["{{secret}}"], "Cookie": ["{{secret}}"], "Content-Type": ["application/json"]},
+          "body": "{\"query\": \"token {{jwt}} at {{userinfo-url}}\"}"
+        },
+        "response": {"headers": {"Set-Cookie": ["{{secret}}"], "Content-Type": ["application/json"]}, "body": "auth {{bearer}} key {{sk}}"},
+        "uri": "{{query-key-url}}"
+      },
+      "keep": ["/requestId", "/request/headers/Content-Type/0", "/response/headers/Content-Type/0"]
+    },
+    {
+      "name": "log list item: uri and message text",
+      "input": {"requestId": "req-2", "status": 401, "uri": "{{query-key-url}}", "message": "rejected {{bearer}}", "errorKey": "API_KEY_INVALID"},
+      "keep": ["/requestId", "/status", "/errorKey"]
+    },
+    {
+      "name": "decision record: the authz request JSON carried as a string",
+      "input": {
+        "authz": {"eventId": "ev-1", "decision": "FORBID", "subjectId": "subject-1", "reasons": ["matched {{jwt}}"]},
+        "additionalMetrics": {"json_authz_request": "{\"principal\":{\"token\":\"{{jwt}}\"},\"header\":\"{{bearer}}\",\"db\":\"{{userinfo-url}}\"}"}
+      },
+      "keep": ["/authz/eventId", "/authz/decision", "/authz/subjectId"]
+    },
+    {
+      "name": "trace spans: header attributes and payload logs",
+      "input": {
+        "traceId": "trace-1",
+        "spans": [{"spanId": "s1", "attributes": {"http.method": "POST", "http.request.header.authorization": "{{bearer}}", "url.full": "{{query-key-url}}"},
+          "payloadLogs": [{"attributes": {"body": "{\"access_token\": \"{{jwt}}\"}"}}]}]
+      },
+      "keep": ["/traceId", "/spans/0/spanId", "/spans/0/attributes/http.method"]
+    },
+    {
+      "name": "metric definition record: the derived raw key and type kept, a label carrying a pasted bearer token",
+      "input": {"name": "additional-metrics.keyword_sub_user", "rawKey": "keyword_sub_user", "valueType": "KEYWORD", "label": "caller {{bearer}}", "exposed": true, "unit": "COUNT"},
+      "keep": ["/name", "/rawKey", "/valueType", "/exposed", "/unit"]
+    },
+    {
+      "name": "trace filter definitions: enum values and the number range kept",
+      "input": {
+        "data": [{"name": "HTTP_METHOD", "label": "HTTP method", "type": "enum", "operators": ["EQ"], "enumValues": ["GET", "POST"]},
+          {"name": "HTTP_STATUS_CODE", "label": "HTTP status code", "type": "number", "operators": ["EQ"], "range": {"min": 100, "max": 599}}]
+      },
+      "keep": ["/data/0/name", "/data/0/enumValues/0", "/data/0/operators/0", "/data/1/range/min", "/data/1/range/max"]
+    }
+  ]
+}

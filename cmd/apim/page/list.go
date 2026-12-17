@@ -32,9 +32,10 @@ func newListCmd(f *factory.Factory) *cobra.Command {
 	opts := &listOptions{factory: f}
 
 	cmd := &cobra.Command{
-		Use:   "list --api <apiId>",
+		Use:   "list (<apiId> | --api <apiId>)",
 		Short: "List pages for an API",
-		Example: `  gctl apim page list --api /my/api
+		Example: `  gctl apim page list /my/api
+  gctl apim page list --api /my/api
   gctl apim page list --api 8a7b3c4d-1234-5678-abcd-ef0123456789 --parent ROOT`,
 		Args: cobra.NoArgs,
 		RunE: func(_ *cobra.Command, _ []string) error {
@@ -46,7 +47,7 @@ func newListCmd(f *factory.Factory) *cobra.Command {
 		},
 	}
 
-	cmdutil.AddAPIFlag(cmd, &opts.apiID)
+	cmdutil.AddAPIFlagOrArg(f, cmd, &opts.apiID)
 	cmd.Flags().StringVar(&opts.parentID, "parent", "", "Parent folder ID (or ROOT for top-level pages)")
 
 	return cmd

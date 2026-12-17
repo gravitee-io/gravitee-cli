@@ -1,0 +1,10 @@
+api:
+  env:
+    - name: gravitee_management_jdbc_prefix
+      value: prefix_
+gateway:
+  env:
+    - name: gravitee_management_jdbc_prefix
+      value: prefix_
+    - name: gravitee_ratelimit_jdbc_prefix
+      value: prefix_

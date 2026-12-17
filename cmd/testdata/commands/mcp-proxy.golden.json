@@ -1,0 +1,2718 @@
+[
+  {
+    "annotated": true,
+    "args": "",
+    "availableInReadOnly": false,
+    "dryRun": "client",
+    "examples": [
+      "gctl ai mcp-proxy create --name weather --context-path /weather --server-url https://mcp.example.com/mcp",
+      "gctl ai mcp-proxy create --name weather --context-path /weather --server-url https://mcp.example.com/mcp --upstream-auth-file auth.json --dry-run -o json",
+      "gctl ai mcp-proxy create -f proxy.json",
+      "gctl ai mcp-proxy create --name weather --context-path /weather --server-url https://mcp.example.com/mcp --tag internal --dry-run -o json"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "confirm",
+        "required": false,
+        "type": "string",
+        "usage": "Run the plan confirmed by this token (from --dry-run or the exit-2 error envelope; valid 10 minutes)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "context-path",
+        "required": false,
+        "type": "string",
+        "usage": "Gateway context path, e.g. /weather"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "description",
+        "required": false,
+        "type": "string",
+        "usage": "Proxy description"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "dry-run",
+        "required": false,
+        "type": "bool",
+        "usage": "Print the plan and its confirm token on stdout, change nothing"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "file",
+        "required": false,
+        "shorthand": "f",
+        "type": "string",
+        "usage": "Create from this JSON or YAML request body (AIM create shape)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "name",
+        "required": false,
+        "type": "string",
+        "usage": "Proxy name"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "no-deploy",
+        "required": false,
+        "type": "bool",
+        "usage": "Create without deploying (the proxy stays STOPPED)"
+      },
+      {
+        "default": "Default",
+        "enum": [],
+        "inherited": false,
+        "name": "plan-name",
+        "required": false,
+        "type": "string",
+        "usage": "Name of the plan"
+      },
+      {
+        "default": "api-key",
+        "enum": [
+          "api-key",
+          "keyless"
+        ],
+        "inherited": false,
+        "name": "plan-security",
+        "required": false,
+        "type": "string",
+        "usage": "Security of the plan: api-key or keyless"
+      },
+      {
+        "default": "[]",
+        "enum": [],
+        "inherited": false,
+        "name": "protocol-version",
+        "required": false,
+        "type": "stringSlice",
+        "usage": "Supported MCP protocol version (repeatable; server default when omitted)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "server-url",
+        "required": false,
+        "type": "string",
+        "usage": "Upstream MCP server URL"
+      },
+      {
+        "default": "[]",
+        "enum": [],
+        "inherited": false,
+        "name": "tag",
+        "required": false,
+        "type": "stringSlice",
+        "usage": "Sharding tag key or id of the new API (repeatable): only gateways with a matching tag, or without tags, deploy it"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "upstream-auth-file",
+        "required": false,
+        "type": "string",
+        "usage": "JSON or YAML upstream auth object ({type: bearer|api-key|basic|passthrough|none, …})"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "yes",
+        "required": false,
+        "type": "bool",
+        "usage": "Confirm interactively; accepted only when stdin is a terminal (agents and CI use --confirm)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": false,
+    "maxTier": "dangerous",
+    "path": "ai mcp-proxy create",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Create an MCP proxy",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "write",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "\u003capiId\u003e",
+    "availableInReadOnly": false,
+    "dryRun": "client",
+    "examples": [
+      "gctl ai mcp-proxy delete 2f1c0e5a-0000-4000-8000-000000000001 --dry-run -o json",
+      "gctl ai mcp-proxy delete 2f1c0e5a-0000-4000-8000-000000000001 --confirm \u003ctoken\u003e"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "confirm",
+        "required": false,
+        "type": "string",
+        "usage": "Run the plan confirmed by this token (from --dry-run or the exit-2 error envelope; valid 10 minutes)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "dry-run",
+        "required": false,
+        "type": "bool",
+        "usage": "Print the plan and its confirm token on stdout, change nothing"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "yes",
+        "required": false,
+        "type": "bool",
+        "usage": "Confirm interactively; accepted only when stdin is a terminal (agents and CI use --confirm)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": false,
+    "maxTier": "dangerous",
+    "path": "ai mcp-proxy delete",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Delete an MCP proxy and its backing API",
+    "stub": false,
+    "surfaces": [
+      "management",
+      "gamma"
+    ],
+    "tier": "dangerous",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "\u003capiId\u003e",
+    "availableInReadOnly": false,
+    "dryRun": "client",
+    "examples": [
+      "gctl ai mcp-proxy deploy 2f1c0e5a-0000-4000-8000-000000000001",
+      "gctl ai mcp-proxy deploy 2f1c0e5a-0000-4000-8000-000000000001 --label \"rotate upstream\" --dry-run -o json",
+      "gctl ai mcp-proxy deploy 2f1c0e5a-0000-4000-8000-000000000001 --force --wait-gateways -o json"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "confirm",
+        "required": false,
+        "type": "string",
+        "usage": "Run the plan confirmed by this token (from --dry-run or the exit-2 error envelope; valid 10 minutes)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "dry-run",
+        "required": false,
+        "type": "bool",
+        "usage": "Print the plan and its confirm token on stdout, change nothing"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "force",
+        "required": false,
+        "type": "bool",
+        "usage": "Deploy even when the API is already DEPLOYED"
+      },
+      {
+        "default": "gctl ai mcp-proxy deploy",
+        "enum": [],
+        "inherited": false,
+        "name": "label",
+        "required": false,
+        "type": "string",
+        "usage": "Deployment label (cut to 32 characters)"
+      },
+      {
+        "default": "10s",
+        "enum": [],
+        "inherited": false,
+        "name": "sync-margin",
+        "required": false,
+        "type": "duration",
+        "usage": "How long after the deployment a gateway heartbeat counts as synced"
+      },
+      {
+        "default": "1m0s",
+        "enum": [],
+        "inherited": false,
+        "name": "timeout",
+        "required": false,
+        "type": "duration",
+        "usage": "Maximum time --wait-gateways waits"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "wait-gateways",
+        "required": false,
+        "type": "bool",
+        "usage": "After the deploy, wait until the running gateways that deploy the API have synced"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "yes",
+        "required": false,
+        "type": "bool",
+        "usage": "Confirm interactively; accepted only when stdin is a terminal (agents and CI use --confirm)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": true,
+    "maxTier": "write",
+    "path": "ai mcp-proxy deploy",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Deploy the pending changes of an MCP proxy",
+    "stub": false,
+    "surfaces": [
+      "management",
+      "gamma"
+    ],
+    "tier": "write",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "\u003capiId\u003e",
+    "availableInReadOnly": false,
+    "dryRun": "client",
+    "examples": [
+      "gctl ai mcp-proxy duplicate 2f1c0e5a-0000-4000-8000-000000000001 --context-path /weather-copy"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "confirm",
+        "required": false,
+        "type": "string",
+        "usage": "Run the plan confirmed by this token (from --dry-run or the exit-2 error envelope; valid 10 minutes)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "context-path",
+        "required": false,
+        "type": "string",
+        "usage": "Context path of the copy"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "dry-run",
+        "required": false,
+        "type": "bool",
+        "usage": "Print the plan and its confirm token on stdout, change nothing"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "version",
+        "required": false,
+        "type": "string",
+        "usage": "API version of the copy"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "yes",
+        "required": false,
+        "type": "bool",
+        "usage": "Confirm interactively; accepted only when stdin is a terminal (agents and CI use --confirm)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": false,
+    "maxTier": "dangerous",
+    "path": "ai mcp-proxy duplicate",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Duplicate an MCP proxy",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "write",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "\u003capiId\u003e",
+    "availableInReadOnly": false,
+    "dryRun": "none",
+    "examples": [
+      "gctl ai mcp-proxy export 2f1c0e5a-0000-4000-8000-000000000001 -o json",
+      "gctl ai mcp-proxy export 2f1c0e5a-0000-4000-8000-000000000001 --out proxy.json"
+    ],
+    "flags": [
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "force",
+        "required": false,
+        "type": "bool",
+        "usage": "Overwrite --out when it exists"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "out",
+        "required": false,
+        "type": "string",
+        "usage": "Write the export to this file (mode 0600) instead of stdout"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": true,
+    "maxTier": "read",
+    "path": "ai mcp-proxy export",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Export an MCP proxy (secrets redacted)",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "read",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "\u003capiId\u003e",
+    "availableInReadOnly": false,
+    "dryRun": "client",
+    "examples": [
+      "gctl ai mcp-proxy fga disable 2f1c0e5a-0000-4000-8000-000000000001 --dry-run -o json",
+      "gctl ai mcp-proxy fga disable 2f1c0e5a-0000-4000-8000-000000000001 --confirm \u003ctoken\u003e"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "confirm",
+        "required": false,
+        "type": "string",
+        "usage": "Run the plan confirmed by this token (from --dry-run or the exit-2 error envelope; valid 10 minutes)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "dry-run",
+        "required": false,
+        "type": "bool",
+        "usage": "Print the plan and its confirm token on stdout, change nothing"
+      },
+      {
+        "default": "gctl ai mcp-proxy fga",
+        "enum": [],
+        "inherited": false,
+        "name": "label",
+        "required": false,
+        "type": "string",
+        "usage": "Deployment label (cut to 32 characters)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "no-deploy",
+        "required": false,
+        "type": "bool",
+        "usage": "Change the setting without redeploying (governed stays false)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "yes",
+        "required": false,
+        "type": "bool",
+        "usage": "Confirm interactively; accepted only when stdin is a terminal (agents and CI use --confirm)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": true,
+    "maxTier": "dangerous",
+    "path": "ai mcp-proxy fga disable",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Disable FGA on an MCP studio and redeploy",
+    "stub": false,
+    "surfaces": [
+      "management",
+      "gamma"
+    ],
+    "tier": "dangerous",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "\u003capiId\u003e",
+    "availableInReadOnly": false,
+    "dryRun": "client",
+    "examples": [
+      "gctl ai mcp-proxy fga enable 2f1c0e5a-0000-4000-8000-000000000001 --dry-run -o json",
+      "gctl ai mcp-proxy fga enable 2f1c0e5a-0000-4000-8000-000000000001 --confirm \u003ctoken\u003e"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "confirm",
+        "required": false,
+        "type": "string",
+        "usage": "Run the plan confirmed by this token (from --dry-run or the exit-2 error envelope; valid 10 minutes)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "dry-run",
+        "required": false,
+        "type": "bool",
+        "usage": "Print the plan and its confirm token on stdout, change nothing"
+      },
+      {
+        "default": "gctl ai mcp-proxy fga",
+        "enum": [],
+        "inherited": false,
+        "name": "label",
+        "required": false,
+        "type": "string",
+        "usage": "Deployment label (cut to 32 characters)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "no-deploy",
+        "required": false,
+        "type": "bool",
+        "usage": "Change the setting without redeploying (governed stays false)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "yes",
+        "required": false,
+        "type": "bool",
+        "usage": "Confirm interactively; accepted only when stdin is a terminal (agents and CI use --confirm)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": true,
+    "maxTier": "write",
+    "path": "ai mcp-proxy fga enable",
+    "requires": [],
+    "securityRelevant": true,
+    "short": "Enable FGA on an MCP studio and redeploy",
+    "stub": false,
+    "surfaces": [
+      "management",
+      "gamma"
+    ],
+    "tier": "write",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "\u003capiId\u003e",
+    "availableInReadOnly": false,
+    "dryRun": "client",
+    "examples": [
+      "gctl ai mcp-proxy filter-tools-list disable 2f1c0e5a-0000-4000-8000-000000000001 --dry-run -o json",
+      "gctl ai mcp-proxy filter-tools-list disable 2f1c0e5a-0000-4000-8000-000000000001 --confirm \u003ctoken\u003e"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "confirm",
+        "required": false,
+        "type": "string",
+        "usage": "Run the plan confirmed by this token (from --dry-run or the exit-2 error envelope; valid 10 minutes)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "dry-run",
+        "required": false,
+        "type": "bool",
+        "usage": "Print the plan and its confirm token on stdout, change nothing"
+      },
+      {
+        "default": "gctl ai mcp-proxy filter",
+        "enum": [],
+        "inherited": false,
+        "name": "label",
+        "required": false,
+        "type": "string",
+        "usage": "Deployment label (cut to 32 characters)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "no-deploy",
+        "required": false,
+        "type": "bool",
+        "usage": "Change the setting without redeploying (governed stays false)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "yes",
+        "required": false,
+        "type": "bool",
+        "usage": "Confirm interactively; accepted only when stdin is a terminal (agents and CI use --confirm)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": true,
+    "maxTier": "dangerous",
+    "path": "ai mcp-proxy filter-tools-list disable",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "List every tool to every caller again, and redeploy",
+    "stub": false,
+    "surfaces": [
+      "management",
+      "gamma"
+    ],
+    "tier": "dangerous",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "\u003capiId\u003e",
+    "availableInReadOnly": false,
+    "dryRun": "client",
+    "examples": [
+      "gctl ai mcp-proxy filter-tools-list enable 2f1c0e5a-0000-4000-8000-000000000001 --dry-run -o json",
+      "gctl ai mcp-proxy filter-tools-list enable 2f1c0e5a-0000-4000-8000-000000000001 --confirm \u003ctoken\u003e"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "confirm",
+        "required": false,
+        "type": "string",
+        "usage": "Run the plan confirmed by this token (from --dry-run or the exit-2 error envelope; valid 10 minutes)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "dry-run",
+        "required": false,
+        "type": "bool",
+        "usage": "Print the plan and its confirm token on stdout, change nothing"
+      },
+      {
+        "default": "gctl ai mcp-proxy filter",
+        "enum": [],
+        "inherited": false,
+        "name": "label",
+        "required": false,
+        "type": "string",
+        "usage": "Deployment label (cut to 32 characters)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "no-deploy",
+        "required": false,
+        "type": "bool",
+        "usage": "Change the setting without redeploying (governed stays false)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "yes",
+        "required": false,
+        "type": "bool",
+        "usage": "Confirm interactively; accepted only when stdin is a terminal (agents and CI use --confirm)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": true,
+    "maxTier": "write",
+    "path": "ai mcp-proxy filter-tools-list enable",
+    "requires": [],
+    "securityRelevant": true,
+    "short": "Hide from tools/list the tools a caller may not call, and redeploy",
+    "stub": false,
+    "surfaces": [
+      "management",
+      "gamma"
+    ],
+    "tier": "write",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "\u003capiId\u003e",
+    "availableInReadOnly": true,
+    "dryRun": "none",
+    "examples": [
+      "gctl ai mcp-proxy get 2f1c0e5a-0000-4000-8000-000000000001",
+      "gctl ai mcp-proxy get 2f1c0e5a-0000-4000-8000-000000000001 -o json"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": true,
+    "maxTier": "read",
+    "path": "ai mcp-proxy get",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Show an MCP proxy (secrets redacted)",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "read",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "\u003capiId\u003e",
+    "availableInReadOnly": false,
+    "dryRun": "client",
+    "examples": [
+      "gctl ai mcp-proxy human-approval disable 2f1c0e5a-0000-4000-8000-000000000001 --dry-run -o json"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "confirm",
+        "required": false,
+        "type": "string",
+        "usage": "Run the plan confirmed by this token (from --dry-run or the exit-2 error envelope; valid 10 minutes)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "dry-run",
+        "required": false,
+        "type": "bool",
+        "usage": "Print the plan and its confirm token on stdout, change nothing"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "yes",
+        "required": false,
+        "type": "bool",
+        "usage": "Confirm interactively; accepted only when stdin is a terminal (agents and CI use --confirm)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": true,
+    "maxTier": "dangerous",
+    "path": "ai mcp-proxy human-approval disable",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Turn off human approval for an MCP proxy",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "dangerous",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "\u003capiId\u003e",
+    "availableInReadOnly": false,
+    "dryRun": "client",
+    "examples": [
+      "gctl ai mcp-proxy human-approval enable 2f1c0e5a-0000-4000-8000-000000000001 --dry-run -o json"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "confirm",
+        "required": false,
+        "type": "string",
+        "usage": "Run the plan confirmed by this token (from --dry-run or the exit-2 error envelope; valid 10 minutes)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "dry-run",
+        "required": false,
+        "type": "bool",
+        "usage": "Print the plan and its confirm token on stdout, change nothing"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "yes",
+        "required": false,
+        "type": "bool",
+        "usage": "Confirm interactively; accepted only when stdin is a terminal (agents and CI use --confirm)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": true,
+    "maxTier": "write",
+    "path": "ai mcp-proxy human-approval enable",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Turn on human approval for an MCP proxy and redeploy",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "write",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "\u003capiId\u003e",
+    "availableInReadOnly": true,
+    "dryRun": "none",
+    "examples": [
+      "gctl ai mcp-proxy human-approval get 2f1c0e5a-0000-4000-8000-000000000001 -o json"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": true,
+    "maxTier": "read",
+    "path": "ai mcp-proxy human-approval get",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Show whether human approval is on for an MCP proxy",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "read",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "",
+    "availableInReadOnly": false,
+    "dryRun": "server",
+    "examples": [
+      "gctl ai mcp-proxy import -f proxy.json --dry-run -o json",
+      "gctl ai mcp-proxy import -f proxy.json"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "confirm",
+        "required": false,
+        "type": "string",
+        "usage": "Run the plan confirmed by this token (from --dry-run or the exit-2 error envelope; valid 10 minutes)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "dry-run",
+        "required": false,
+        "type": "bool",
+        "usage": "Print the plan and its confirm token on stdout, change nothing"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "file",
+        "required": false,
+        "shorthand": "f",
+        "type": "string",
+        "usage": "Exported definition (JSON or YAML)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "yes",
+        "required": false,
+        "type": "bool",
+        "usage": "Confirm interactively; accepted only when stdin is a terminal (agents and CI use --confirm)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": false,
+    "maxTier": "dangerous",
+    "path": "ai mcp-proxy import",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Import an MCP proxy from a definition",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "write",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "",
+    "availableInReadOnly": true,
+    "dryRun": "none",
+    "examples": [
+      "gctl ai mcp-proxy list",
+      "gctl ai mcp-proxy list --mode studio -o json",
+      "gctl ai mcp-proxy list --all -o id"
+    ],
+    "flags": [
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "all",
+        "required": false,
+        "type": "bool",
+        "usage": "Fetch every page (same JSON envelope as a single page)"
+      },
+      {
+        "default": "",
+        "enum": [
+          "proxy",
+          "studio"
+        ],
+        "inherited": false,
+        "name": "mode",
+        "required": false,
+        "type": "string",
+        "usage": "Keep only proxies of this mode: proxy or studio"
+      },
+      {
+        "default": "1",
+        "enum": [],
+        "inherited": false,
+        "name": "page",
+        "required": false,
+        "type": "int",
+        "usage": "Page number (1-based)"
+      },
+      {
+        "default": "10",
+        "enum": [],
+        "inherited": false,
+        "name": "per-page",
+        "required": false,
+        "type": "int",
+        "usage": "Items per page"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": true,
+    "maxTier": "read",
+    "outputShape": "envelope",
+    "path": "ai mcp-proxy list",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "List MCP proxies",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "read",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "\u003capiId\u003e",
+    "availableInReadOnly": false,
+    "dryRun": "server",
+    "examples": [
+      "gctl ai mcp-proxy reimport 2f1c0e5a-0000-4000-8000-000000000001 -f proxy.json --dry-run -o json"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "confirm",
+        "required": false,
+        "type": "string",
+        "usage": "Run the plan confirmed by this token (from --dry-run or the exit-2 error envelope; valid 10 minutes)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "dry-run",
+        "required": false,
+        "type": "bool",
+        "usage": "Print the plan and its confirm token on stdout, change nothing"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "file",
+        "required": false,
+        "shorthand": "f",
+        "type": "string",
+        "usage": "Definition to import (JSON or YAML)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "yes",
+        "required": false,
+        "type": "bool",
+        "usage": "Confirm interactively; accepted only when stdin is a terminal (agents and CI use --confirm)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": false,
+    "maxTier": "dangerous",
+    "path": "ai mcp-proxy reimport",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Re-import the whole definition of an MCP proxy",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "dangerous",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "\u003capiId\u003e",
+    "availableInReadOnly": false,
+    "dryRun": "client",
+    "examples": [
+      "gctl ai mcp-proxy set 2f1c0e5a-0000-4000-8000-000000000001 --section entrypoints -f entrypoints.json",
+      "gctl ai mcp-proxy set 2f1c0e5a-0000-4000-8000-000000000001 --section protocol-versions -f versions.json --dry-run -o json"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "confirm",
+        "required": false,
+        "type": "string",
+        "usage": "Run the plan confirmed by this token (from --dry-run or the exit-2 error envelope; valid 10 minutes)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "dry-run",
+        "required": false,
+        "type": "bool",
+        "usage": "Print the plan and its confirm token on stdout, change nothing"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "file",
+        "required": false,
+        "shorthand": "f",
+        "type": "string",
+        "usage": "Section document (JSON or YAML)"
+      },
+      {
+        "default": "gctl ai mcp-proxy set",
+        "enum": [],
+        "inherited": false,
+        "name": "label",
+        "required": false,
+        "type": "string",
+        "usage": "Deployment label (cut to 32 characters)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "no-deploy",
+        "required": false,
+        "type": "bool",
+        "usage": "Change the section without redeploying"
+      },
+      {
+        "default": "",
+        "enum": [
+          "entrypoints",
+          "protocol-versions"
+        ],
+        "inherited": false,
+        "name": "section",
+        "required": false,
+        "type": "string",
+        "usage": "Section to replace: entrypoints or protocol-versions"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "yes",
+        "required": false,
+        "type": "bool",
+        "usage": "Confirm interactively; accepted only when stdin is a terminal (agents and CI use --confirm)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": true,
+    "maxTier": "write",
+    "path": "ai mcp-proxy set",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Replace one section of an MCP proxy",
+    "stub": false,
+    "surfaces": [
+      "management",
+      "gamma"
+    ],
+    "tier": "write",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "\u003capiId\u003e",
+    "availableInReadOnly": false,
+    "dryRun": "client",
+    "examples": [
+      "gctl ai mcp-proxy set-connection 2f1c0e5a-0000-4000-8000-000000000001 -f connection.json --dry-run -o json"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "confirm",
+        "required": false,
+        "type": "string",
+        "usage": "Run the plan confirmed by this token (from --dry-run or the exit-2 error envelope; valid 10 minutes)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "dry-run",
+        "required": false,
+        "type": "bool",
+        "usage": "Print the plan and its confirm token on stdout, change nothing"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "file",
+        "required": false,
+        "shorthand": "f",
+        "type": "string",
+        "usage": "Connection document (JSON or YAML) with the upstream credential"
+      },
+      {
+        "default": "gctl ai mcp-proxy connection",
+        "enum": [],
+        "inherited": false,
+        "name": "label",
+        "required": false,
+        "type": "string",
+        "usage": "Deployment label (cut to 32 characters)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "no-deploy",
+        "required": false,
+        "type": "bool",
+        "usage": "Change the connection without redeploying"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "yes",
+        "required": false,
+        "type": "bool",
+        "usage": "Confirm interactively; accepted only when stdin is a terminal (agents and CI use --confirm)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": false,
+    "maxTier": "dangerous",
+    "path": "ai mcp-proxy set-connection",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Replace the upstream connection of an MCP proxy",
+    "stub": false,
+    "surfaces": [
+      "management",
+      "gamma"
+    ],
+    "tier": "dangerous",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "\u003capiId\u003e",
+    "availableInReadOnly": true,
+    "dryRun": "none",
+    "examples": [
+      "gctl ai mcp-proxy stats 2f1c0e5a-0000-4000-8000-000000000001 --since 7d",
+      "gctl ai mcp-proxy stats 2f1c0e5a-0000-4000-8000-000000000001 --from <TS> --to <TS> -o json"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "from",
+        "required": false,
+        "type": "string",
+        "usage": "Window start: RFC3339 or epoch milliseconds (overrides --since)"
+      },
+      {
+        "default": "24h",
+        "enum": [],
+        "inherited": false,
+        "name": "since",
+        "required": false,
+        "type": "string",
+        "usage": "Window ending now: a duration such as 30m, 24h or 7d"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "to",
+        "required": false,
+        "type": "string",
+        "usage": "Window end: RFC3339 or epoch milliseconds (default now)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": true,
+    "maxTier": "read",
+    "path": "ai mcp-proxy stats",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Show request counts for an MCP proxy",
+    "stub": false,
+    "surfaces": [
+      "management"
+    ],
+    "tier": "read",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "\u003capiId\u003e",
+    "availableInReadOnly": true,
+    "dryRun": "none",
+    "examples": [
+      "gctl ai mcp-proxy unavailable-tools 2f1c0e5a-0000-4000-8000-000000000001 -o json"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": true,
+    "maxTier": "read",
+    "path": "ai mcp-proxy unavailable-tools",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "List studio tools whose catalog source is gone",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "read",
+    "untrustedOutputFields": [
+      "name"
+    ],
+    "verifiedOn": "4.14.3"
+  }
+]

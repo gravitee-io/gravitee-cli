@@ -1,0 +1,20 @@
+{
+  "body": {
+    "apiKeys": [],
+    "applicationId": "76bcccff-b198-5f5e-ba5e-bdae70c21539",
+    "applicationName": "str-55ebf5",
+    "applicationOwnerName": "str-08b9f7",
+    "clientId": "str-918933",
+    "consumerStatus": "str-ea0d3c",
+    "createdAt": "2026-01-01T00:00:00Z",
+    "id": "13045dc0-0343-5f6e-8fab-700e1779e7a5",
+    "planId": "2d07ee29-bb88-5b31-a90f-fd80fd5c2555",
+    "processedAt": "2026-01-01T00:00:00Z",
+    "startingAt": "2026-01-01T00:00:00Z",
+    "status": "ACCEPTED",
+    "subscribedBy": "06eda839-e274-5ff5-a84a-50b810207585",
+    "subscribedByName": "str-34b3ab",
+    "updatedAt": "2026-01-01T00:00:00Z"
+  },
+  "status": 200
+}

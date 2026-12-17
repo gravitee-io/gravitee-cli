@@ -1,0 +1,13 @@
+{
+  "error": {
+    "code": "ERROR",
+    "exitCode": 1,
+    "httpStatus": null,
+    "technicalCode": null,
+    "message": "unexpected failure",
+    "hint": null,
+    "serverMessage": null,
+    "retryable": false,
+    "details": null
+  }
+}

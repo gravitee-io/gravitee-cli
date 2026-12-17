@@ -86,6 +86,32 @@ type MockService struct {
 	PreRegisterUserFunc    func(PreRegisterUser) (json.RawMessage, error)
 	FinalizeRegFunc        func(FinalizeRegistration) (json.RawMessage, error)
 	AddUserRoleFunc        func(string, string, string) (json.RawMessage, error)
+	ListAPIEventsFunc      func(string, ListEventsParams) (*PaginatedResponse, error)
+	GetAPIEventFunc        func(string, string) (json.RawMessage, error)
+	ListInstancesFunc      func(ListInstancesParams) (*PaginatedResponse, error)
+	GetInstanceFunc        func(string) (json.RawMessage, error)
+	ListTagsFunc           func() (json.RawMessage, error)
+	GetTagFunc             func(string) (json.RawMessage, error)
+	CreateTagFunc          func(NewTag) (json.RawMessage, error)
+	DeleteTagFunc          func(string) error
+	GetAPIWithETagFunc     func(string) (json.RawMessage, string, error)
+	ListSPGFunc            func(string, int, int) (*PaginatedResponse, error)
+	GetSPGFunc             func(string) (json.RawMessage, error)
+	CreateSPGFunc          func(json.RawMessage) (json.RawMessage, error)
+	UpdateSPGFunc          func(string, json.RawMessage) (json.RawMessage, error)
+	DeploySPGFunc          func(string) (json.RawMessage, error)
+	UndeploySPGFunc        func(string) (json.RawMessage, error)
+	DeleteSPGFunc          func(string) error
+	GetPluginSchemaFunc    func(string, string) (json.RawMessage, error)
+	ListUserTokensFunc     func(string) (json.RawMessage, error)
+	CreateUserTokenFunc    func(string, string) (json.RawMessage, error)
+	DeleteUserTokenFunc    func(string, string) error
+	CurrentUserIDFunc      func() (string, error)
+	ListAPIAuditsFunc      func(string, ListAuditsParams) (*PaginatedResponse, error)
+	ListAuditEventsFunc    func(string) (json.RawMessage, error)
+	UpdateFromImportFunc   func(string, json.RawMessage) (json.RawMessage, error)
+	VerifyPathsFunc        func(string, []string) (bool, string, error)
+	UpdateAPIIfMatchFunc   func(string, json.RawMessage, string) (json.RawMessage, error)
 }
 
 func unexpected(name string) error { return fmt.Errorf("unexpected call: %s", name) }
@@ -495,4 +521,186 @@ func (m *MockService) AddUserRole(userID, scope, role string) (json.RawMessage, 
 		return m.AddUserRoleFunc(userID, scope, role)
 	}
 	return nil, unexpected("AddUserRole")
+}
+
+func (m *MockService) ListAPIEvents(id string, p ListEventsParams) (*PaginatedResponse, error) {
+	if m.ListAPIEventsFunc != nil {
+		return m.ListAPIEventsFunc(id, p)
+	}
+	return nil, unexpected("ListAPIEvents")
+}
+
+func (m *MockService) GetAPIEvent(id, eventID string) (json.RawMessage, error) {
+	if m.GetAPIEventFunc != nil {
+		return m.GetAPIEventFunc(id, eventID)
+	}
+	return nil, unexpected("GetAPIEvent")
+}
+
+func (m *MockService) ListInstances(p ListInstancesParams) (*PaginatedResponse, error) {
+	if m.ListInstancesFunc != nil {
+		return m.ListInstancesFunc(p)
+	}
+	return nil, unexpected("ListInstances")
+}
+
+func (m *MockService) GetInstance(id string) (json.RawMessage, error) {
+	if m.GetInstanceFunc != nil {
+		return m.GetInstanceFunc(id)
+	}
+	return nil, unexpected("GetInstance")
+}
+
+func (m *MockService) ListTags() (json.RawMessage, error) {
+	if m.ListTagsFunc != nil {
+		return m.ListTagsFunc()
+	}
+	return nil, unexpected("ListTags")
+}
+
+func (m *MockService) GetTag(id string) (json.RawMessage, error) {
+	if m.GetTagFunc != nil {
+		return m.GetTagFunc(id)
+	}
+	return nil, unexpected("GetTag")
+}
+
+func (m *MockService) CreateTag(t NewTag) (json.RawMessage, error) {
+	if m.CreateTagFunc != nil {
+		return m.CreateTagFunc(t)
+	}
+	return nil, unexpected("CreateTag")
+}
+
+func (m *MockService) DeleteTag(id string) error {
+	if m.DeleteTagFunc != nil {
+		return m.DeleteTagFunc(id)
+	}
+	return unexpected("DeleteTag")
+}
+
+func (m *MockService) GetAPIWithETag(id string) (json.RawMessage, string, error) {
+	if m.GetAPIWithETagFunc != nil {
+		return m.GetAPIWithETagFunc(id)
+	}
+	return nil, "", unexpected("GetAPIWithETag")
+}
+
+func (m *MockService) UpdateAPIIfMatch(id string, b json.RawMessage, etag string) (json.RawMessage, error) {
+	if m.UpdateAPIIfMatchFunc != nil {
+		return m.UpdateAPIIfMatchFunc(id, b, etag)
+	}
+	return nil, unexpected("UpdateAPIIfMatch")
+}
+
+func (m *MockService) ListSharedPolicyGroups(q string, page, perPage int) (*PaginatedResponse, error) {
+	if m.ListSPGFunc != nil {
+		return m.ListSPGFunc(q, page, perPage)
+	}
+	return nil, unexpected("ListSharedPolicyGroups")
+}
+
+func (m *MockService) GetSharedPolicyGroup(id string) (json.RawMessage, error) {
+	if m.GetSPGFunc != nil {
+		return m.GetSPGFunc(id)
+	}
+	return nil, unexpected("GetSharedPolicyGroup")
+}
+
+func (m *MockService) CreateSharedPolicyGroup(body json.RawMessage) (json.RawMessage, error) {
+	if m.CreateSPGFunc != nil {
+		return m.CreateSPGFunc(body)
+	}
+	return nil, unexpected("CreateSharedPolicyGroup")
+}
+
+func (m *MockService) UpdateSharedPolicyGroup(id string, body json.RawMessage) (json.RawMessage, error) {
+	if m.UpdateSPGFunc != nil {
+		return m.UpdateSPGFunc(id, body)
+	}
+	return nil, unexpected("UpdateSharedPolicyGroup")
+}
+
+func (m *MockService) DeploySharedPolicyGroup(id string) (json.RawMessage, error) {
+	if m.DeploySPGFunc != nil {
+		return m.DeploySPGFunc(id)
+	}
+	return nil, unexpected("DeploySharedPolicyGroup")
+}
+
+func (m *MockService) UndeploySharedPolicyGroup(id string) (json.RawMessage, error) {
+	if m.UndeploySPGFunc != nil {
+		return m.UndeploySPGFunc(id)
+	}
+	return nil, unexpected("UndeploySharedPolicyGroup")
+}
+
+func (m *MockService) DeleteSharedPolicyGroup(id string) error {
+	if m.DeleteSPGFunc != nil {
+		return m.DeleteSPGFunc(id)
+	}
+	return unexpected("DeleteSharedPolicyGroup")
+}
+
+func (m *MockService) GetPluginSchema(pluginType, id string) (json.RawMessage, error) {
+	if m.GetPluginSchemaFunc != nil {
+		return m.GetPluginSchemaFunc(pluginType, id)
+	}
+	return nil, unexpected("GetPluginSchema")
+}
+
+func (m *MockService) ListUserTokens(userID string) (json.RawMessage, error) {
+	if m.ListUserTokensFunc != nil {
+		return m.ListUserTokensFunc(userID)
+	}
+	return nil, unexpected("ListUserTokens")
+}
+
+func (m *MockService) CreateUserToken(userID, name string) (json.RawMessage, error) {
+	if m.CreateUserTokenFunc != nil {
+		return m.CreateUserTokenFunc(userID, name)
+	}
+	return nil, unexpected("CreateUserToken")
+}
+
+func (m *MockService) DeleteUserToken(userID, tokenID string) error {
+	if m.DeleteUserTokenFunc != nil {
+		return m.DeleteUserTokenFunc(userID, tokenID)
+	}
+	return unexpected("DeleteUserToken")
+}
+
+func (m *MockService) CurrentUserID() (string, error) {
+	if m.CurrentUserIDFunc != nil {
+		return m.CurrentUserIDFunc()
+	}
+	return "", unexpected("CurrentUserID")
+}
+
+func (m *MockService) ListAPIAudits(apiID string, p ListAuditsParams) (*PaginatedResponse, error) {
+	if m.ListAPIAuditsFunc != nil {
+		return m.ListAPIAuditsFunc(apiID, p)
+	}
+	return nil, unexpected("ListAPIAudits")
+}
+
+func (m *MockService) ListAPIAuditEvents(apiID string) (json.RawMessage, error) {
+	if m.ListAuditEventsFunc != nil {
+		return m.ListAuditEventsFunc(apiID)
+	}
+	return nil, unexpected("ListAPIAuditEvents")
+}
+
+func (m *MockService) UpdateAPIFromImport(apiID string, body json.RawMessage) (json.RawMessage, error) {
+	if m.UpdateFromImportFunc != nil {
+		return m.UpdateFromImportFunc(apiID, body)
+	}
+	return nil, unexpected("UpdateAPIFromImport")
+}
+
+func (m *MockService) VerifyAPIPaths(apiID string, paths []string) (bool, string, error) {
+	if m.VerifyPathsFunc != nil {
+		return m.VerifyPathsFunc(apiID, paths)
+	}
+	return false, "", unexpected("VerifyAPIPaths")
 }

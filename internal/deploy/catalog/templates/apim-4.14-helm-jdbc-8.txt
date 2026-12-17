@@ -1,0 +1,8 @@
+jdbc:
+  driverSource: download
+  url: jdbc:mysql://mysql-apim-mysql:3306/graviteeapim
+  driver: https://repo1.maven.org/maven2/com/mysql/mysql-connector-j/9.3.0/mysql-connector-j-9.3.0.jar
+  username: gravitee
+  password: P@ssw0rd
+management:
+  type: jdbc

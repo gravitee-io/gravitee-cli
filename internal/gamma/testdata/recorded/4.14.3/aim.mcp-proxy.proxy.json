@@ -1,0 +1,48 @@
+{
+  "body": {
+    "apiVersion": "1.0",
+    "contextPath": "str-9f9584",
+    "createdAt": "2026-01-01T00:00:00Z",
+    "description": "str-c9046f",
+    "endpointGroups": [
+      {
+        "endpoints": [
+          {
+            "configuration": {
+              "target": "str-34a040",
+              "upstreamAuth": {
+                "apiKeyHeader": "str-121a96",
+                "type": "passthrough"
+              }
+            },
+            "name": "str-82a353",
+            "secondary": false,
+            "type": "mcp-proxy",
+            "weight": 1
+          }
+        ],
+        "loadBalancer": {
+          "type": "ROUND_ROBIN"
+        },
+        "name": "str-82a353",
+        "type": "mcp-proxy"
+      }
+    ],
+    "fgaEnabled": false,
+    "filterToolsList": false,
+    "id": "91b4d8f1-2d72-59a9-8073-7ea05e0638d4",
+    "mcpUrl": "str-0c9fac",
+    "mode": "PROXY",
+    "name": "str-82a353",
+    "primaryOwner": {
+      "displayName": "str-e10039",
+      "id": "06eda839-e274-5ff5-a84a-50b810207585",
+      "type": "USER"
+    },
+    "serverUrl": "str-b2e951",
+    "status": "RUNNING",
+    "updatedAt": "2026-01-01T00:00:00Z",
+    "visibility": "PRIVATE"
+  },
+  "status": 200
+}

@@ -1,0 +1,16 @@
+{
+  "body": {
+    "createdAt": 1796758759138,
+    "entityId": "str-556eb4",
+    "environmentId": "str-278c2d",
+    "id": "91a2aead-3956-573d-9932-4e4c0b37dd6f",
+    "kind": "GLOBAL",
+    "name": "str-82a353",
+    "policyText": "str-ebd11c",
+    "policyType": "MCP",
+    "status": "DEPLOYED",
+    "targets": [],
+    "updatedAt": 1796758759172
+  },
+  "status": 200
+}

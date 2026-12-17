@@ -1,0 +1,7 @@
+gateway:
+  ssl:
+    enabled: true
+    keystore:
+      type: bcfks
+      path: /certificates/server.bcfks
+      password: secret

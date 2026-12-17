@@ -1,0 +1,17 @@
+{
+  "body": {
+    "entityId": "str-556eb4",
+    "id": "dcbe709c-a407-5bc4-bd09-76035cebc29a",
+    "importedAt": "2026-01-01T00:00:00Z",
+    "name": "str-82a353",
+    "providerId": "a0ab5bf4-3feb-5efb-a13e-3ff5933839c4",
+    "providerName": "str-97dd58",
+    "providerOwner": {
+      "id": "06eda839-e274-5ff5-a84a-50b810207585"
+    },
+    "providerServiceType": "openai-compatible",
+    "providerSlug": "str-26281c",
+    "taskType": "CHAT"
+  },
+  "status": 200
+}

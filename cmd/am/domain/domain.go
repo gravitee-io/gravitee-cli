@@ -36,6 +36,9 @@ func NewDomainCmdRO(f *factory.Factory) *cobra.Command {
 	cmd.AddCommand(newEntrypointsCmdRO(f))
 	cmd.AddCommand(newCIMDCmdRO(f))
 	cmd.AddCommand(newExportCmd(f))
+	// wait only reads (the domain, its entrypoints, the gateway's discovery
+	// document): gctl-ro has it, --for included (FB-29).
+	cmd.AddCommand(newWaitCmd(f))
 
 	return cmd
 }

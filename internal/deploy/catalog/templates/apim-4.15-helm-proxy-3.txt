@@ -1,0 +1,10 @@
+gateway:
+  env:
+    - name: gravitee_cloud_client_proxy_enabled
+      value: "true"
+    - name: gravitee_cloud_client_proxy_type
+      value: "HTTP"
+    - name: gravitee_cloud_client_proxy_host
+      value: "proxy.example.com"
+    - name: gravitee_cloud_client_proxy_port
+      value: "8080"

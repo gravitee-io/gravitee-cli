@@ -155,6 +155,42 @@ List commands share these flags:
 
 See `gctl am --help` for the full command tree.
 
+## AI and Gamma (`gctl ai`)
+
+`gctl ai` operates the Gamma modules of APIM 4.14: LLM, MCP and A2A proxies, providers and models, the AI catalog,
+agent identity, GAPL authorization, guardrails, approvals, the edge module, credentials, observability, ESM and the
+developer portal. It can stand a whole governed AI stack up from the command line, imperatively or from manifests
+(`gctl ai apply -f stack.yaml`).
+
+```bash
+gctl ai capabilities              # which modules and command groups this server offers
+gctl ai status                    # every LLM, MCP and A2A proxy and its deployment state
+gctl ai doctor                    # read-only health and governance checks (exit 10 on a failing check)
+gctl commands --json --prefix ai  # every ai command with its flags, tier and read-only availability
+```
+
+Every `ai` command has a tier (read, write or dangerous) and stable exit codes (0 to 10). Write and dangerous commands
+take `--dry-run`, which prints the plan and a confirm token; a dangerous command changes nothing until it is re-run
+with `--confirm <token>`. A confirm token is a guard against acting on an unread plan, not an authorization control:
+it is valid for 10 minutes, can be reused within that time, and is not bound to secret values (two runs that differ
+only in a secret share a token). `gctl-ro ai` holds only the commands whose highest tier is read.
+
+Guides:
+
+- [Getting started](./docs/ai/getting-started.md): login, contexts, protected contexts, a least-privilege token,
+  Gravitee Cloud
+- [Stand up a governed AI stack](./docs/ai/standup.md): LLM proxy with a guardrail and a governed call, MCP proxy
+  with a GAPL policy (one tool allowed, one denied), A2A proxy and the kill switch, edge configuration, a bundle
+- [Day-2 operations](./docs/ai/operations.md), [confirmation](./docs/ai/confirmation.md),
+  [two creation paths](./docs/ai/creation-paths.md), [security notes](./docs/ai/security.md)
+- [Command reference](./docs/ai/reference/README.md), generated from `gctl commands --json`
+- [Deployment templates](./docs/ai/guides/deploy.md): `gctl deploy` finds, prints, lints and diffs the Docker Compose and
+  Helm templates of the official Gravitee documentation (it never runs them)
+- For AI agents: [AGENTS.md](./AGENTS.md), the [agent contract](./docs/ai/agent-contract.md) and a packaged
+  [skill](./docs/ai/skill/SKILL.md)
+
+Every example in these guides runs against a live APIM 4.14 stack in the project's tests.
+
 ## Configuration
 
 After a successful login, `gctl` persists your contexts in `~/.gctl/config.yaml` with file mode `0600` (owner read/write only). Example:
@@ -183,11 +219,13 @@ Switch between contexts with `--context <name>` on any command, or by editing th
 - **Quiet by default**: terse output keeps agent context windows small
 - **Actionable errors**: failures explain what went wrong, and often how to fix it
 - **Predictable exit codes**: automation can branch on success or failure
+- **Agent rules**: [AGENTS.md](./AGENTS.md) lists the rules an agent operating Gravitee should follow, with a sample permission block
 - **`gctl-ro`**: a read-only binary with no write commands. If the CLI is the agent's only access, it cannot modify anything, period. It is not a sandbox, though: give the agent a shell and the config token and it can call the API directly. The guarantee is only as strong as the tools you hand it, so back it with a read-only service-account token.
 
 ## Documentation and support
 
 - [Gravitee product documentation](https://documentation.gravitee.io/)
+- [`gctl ai` guides](./docs/ai/README.md)
 - [Report an issue](https://github.com/gravitee-io/gravitee-cli/issues)
 - [Latest release and changelog](https://github.com/gravitee-io/gravitee-cli/releases/latest)
 

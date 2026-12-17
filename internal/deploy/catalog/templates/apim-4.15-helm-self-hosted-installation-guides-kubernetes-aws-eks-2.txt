@@ -1,0 +1,14 @@
+gateway:
+  env:
+    - name: gravitee_system_proxy_enabled
+      value: "true"
+    - name: gravitee_system_proxy_type
+      value: "HTTP"
+    - name: gravitee_system_proxy_host
+      value: "<proxy-host>"
+    - name: gravitee_system_proxy_port
+      value: "<proxy-port>"
+    - name: gravitee_system_proxy_https_host
+      value: "<proxy-host>"
+    - name: gravitee_system_proxy_https_port
+      value: "<proxy-port>"

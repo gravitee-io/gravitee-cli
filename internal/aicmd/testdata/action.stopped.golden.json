@@ -1,0 +1,20 @@
+{
+  "id": "a1",
+  "status": "stopped",
+  "canStop": true,
+  "switch": {
+    "levers": [
+      "subscriptions"
+    ],
+    "state": "STOPPED"
+  },
+  "target": {
+    "context": "ctx-a",
+    "host": "https://apim.example.com:8443",
+    "basePath": "/base",
+    "org": "DEFAULT",
+    "env": "DEFAULT",
+    "protected": false
+  },
+  "invocationId": "<INVOCATION>"
+}

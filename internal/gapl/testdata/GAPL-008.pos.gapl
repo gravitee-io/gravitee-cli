@@ -1,0 +1,2 @@
+// expect: GAPL-008 2:62
+permit(principal == User::"u1", action, resource == MCPTool::"mcp-tool.github.list_issues");

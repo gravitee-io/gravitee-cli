@@ -1,0 +1,156 @@
+[
+  {
+    "id": "apim-4.14-compose-classic-cloud-docker-docker-compose-1",
+    "rules": [
+      "DEP-C005"
+    ],
+    "note": "The gateway depends_on a redis service that the page leaves commented out, so docker compose config fails (depends on undefined service). Fix: uncomment the redis service or drop it from depends_on."
+  },
+  {
+    "id": "apim-4.14-compose-gateway-cluster-sync-with-redis-using-docker",
+    "rules": [
+      "DEP-C003"
+    ],
+    "note": "The block is titled docker-compose.yml but holds gravitee.yml settings (services.sync \u2026): in a Compose file it declares a service with no valid attribute and docker compose config rejects it. Fix: title it gravitee.yml, or give the Compose environment variables instead."
+  },
+  {
+    "id": "apim-4.14-compose-self-hosted-installation-guides-docker-docker-compose-1",
+    "rules": [
+      "DEP-P016"
+    ],
+    "note": "The Elasticsearch healthcheck URL is wrapped in < > (a Markdown autolink left in the YAML), so curl gets the literal text and the probe never passes. Fix: remove the angle brackets."
+  },
+  {
+    "id": "apim-4.14-helm-configure-and-deploy-kafka-console-1",
+    "rules": [
+      "DEP-H004"
+    ],
+    "note": "kafkaConsole.jwt.secret is given as a string, but the chart reads kafkaConsole.jwt.secret.value, so helm template fails. Fix: jwt: {secret: {value: \u2026}} (or valueFrom)."
+  },
+  {
+    "id": "apim-4.14-helm-configure-your-http-server-11",
+    "rules": [
+      "DEP-H005"
+    ],
+    "note": "The snippet sets gateway.ssl.enabled: true without a gateway.ssl.keystore; the chart renders the keystore without a guard, so helm template fails (nil pointer on gateway.ssl.keystore.type). Fix: show the keystore block (type, path or secret) in the snippet."
+  },
+  {
+    "id": "apim-4.14-helm-configure-your-http-server-12",
+    "rules": [
+      "DEP-H005"
+    ],
+    "note": "The snippet sets gateway.ssl.enabled: true without a gateway.ssl.keystore; the chart renders the keystore without a guard, so helm template fails (nil pointer on gateway.ssl.keystore.type). Fix: show the keystore block (type, path or secret) in the snippet."
+  },
+  {
+    "id": "apim-4.14-helm-configure-your-http-server-14",
+    "rules": [
+      "DEP-H005"
+    ],
+    "note": "The gateway.servers entries have no service.externalPort; the chart's gateway Service reads it for every server, so helm template fails (nil pointer on $server.service.externalPort). Fix: add service: {type, externalPort} to each server."
+  },
+  {
+    "id": "apim-4.14-helm-configure-your-http-server-6",
+    "rules": [
+      "DEP-H005"
+    ],
+    "note": "The snippet sets gateway.ssl.enabled: true without a gateway.ssl.keystore; the chart renders the keystore without a guard, so helm template fails (nil pointer on gateway.ssl.keystore.type). Fix: show the keystore block (type, path or secret) in the snippet."
+  },
+  {
+    "id": "apim-4.14-helm-configure-your-http-server-9",
+    "rules": [
+      "DEP-H005"
+    ],
+    "note": "The gateway.servers entries have no service.externalPort; the chart's gateway Service reads it for every server, so helm template fails (nil pointer on $server.service.externalPort). Fix: add service: {type, externalPort} to each server."
+  },
+  {
+    "id": "apim-4.14-helm-mtls-1",
+    "rules": [
+      "DEP-H005"
+    ],
+    "note": "The snippet elides the keystore (a comment under keystore:), so as written the chart fails on gateway.ssl.keystore.type. Fix: show at least keystore type and path, or say the block must be completed."
+  },
+  {
+    "id": "apim-4.14-helm-self-hosted-installation-guides-kubernetes-openshift-4",
+    "rules": [
+      "DEP-H005"
+    ],
+    "note": "The snippet sets gateway.ssl.enabled: true without a gateway.ssl.keystore; the chart renders the keystore without a guard, so helm template fails (nil pointer on gateway.ssl.keystore.type). Fix: show the keystore block (type, path or secret) in the snippet."
+  },
+  {
+    "id": "apim-4.15-compose-classic-cloud-docker-docker-compose-1",
+    "rules": [
+      "DEP-C005"
+    ],
+    "note": "The gateway depends_on a redis service that the page leaves commented out, so docker compose config fails (depends on undefined service). Fix: uncomment the redis service or drop it from depends_on."
+  },
+  {
+    "id": "apim-4.15-compose-gateway-cluster-sync-with-redis-using-docker",
+    "rules": [
+      "DEP-C003"
+    ],
+    "note": "The block is titled docker-compose.yml but holds gravitee.yml settings (services.sync \u2026): in a Compose file it declares a service with no valid attribute and docker compose config rejects it. Fix: title it gravitee.yml, or give the Compose environment variables instead."
+  },
+  {
+    "id": "apim-4.15-compose-self-hosted-installation-guides-docker-docker-compose-1",
+    "rules": [
+      "DEP-P016"
+    ],
+    "note": "The Elasticsearch healthcheck URL is wrapped in < > (a Markdown autolink left in the YAML), so curl gets the literal text and the probe never passes. Fix: remove the angle brackets."
+  },
+  {
+    "id": "apim-4.15-helm-configure-and-deploy-kafka-console-1",
+    "rules": [
+      "DEP-H004"
+    ],
+    "note": "kafkaConsole.jwt.secret is given as a string, but the chart reads kafkaConsole.jwt.secret.value, so helm template fails. Fix: jwt: {secret: {value: \u2026}} (or valueFrom)."
+  },
+  {
+    "id": "apim-4.15-helm-configure-your-http-server-11",
+    "rules": [
+      "DEP-H005"
+    ],
+    "note": "The snippet sets gateway.ssl.enabled: true without a gateway.ssl.keystore; the chart renders the keystore without a guard, so helm template fails (nil pointer on gateway.ssl.keystore.type). Fix: show the keystore block (type, path or secret) in the snippet."
+  },
+  {
+    "id": "apim-4.15-helm-configure-your-http-server-12",
+    "rules": [
+      "DEP-H005"
+    ],
+    "note": "The snippet sets gateway.ssl.enabled: true without a gateway.ssl.keystore; the chart renders the keystore without a guard, so helm template fails (nil pointer on gateway.ssl.keystore.type). Fix: show the keystore block (type, path or secret) in the snippet."
+  },
+  {
+    "id": "apim-4.15-helm-configure-your-http-server-14",
+    "rules": [
+      "DEP-H005"
+    ],
+    "note": "The gateway.servers entries have no service.externalPort; the chart's gateway Service reads it for every server, so helm template fails (nil pointer on $server.service.externalPort). Fix: add service: {type, externalPort} to each server."
+  },
+  {
+    "id": "apim-4.15-helm-configure-your-http-server-6",
+    "rules": [
+      "DEP-H005"
+    ],
+    "note": "The snippet sets gateway.ssl.enabled: true without a gateway.ssl.keystore; the chart renders the keystore without a guard, so helm template fails (nil pointer on gateway.ssl.keystore.type). Fix: show the keystore block (type, path or secret) in the snippet."
+  },
+  {
+    "id": "apim-4.15-helm-configure-your-http-server-9",
+    "rules": [
+      "DEP-H005"
+    ],
+    "note": "The gateway.servers entries have no service.externalPort; the chart's gateway Service reads it for every server, so helm template fails (nil pointer on $server.service.externalPort). Fix: add service: {type, externalPort} to each server."
+  },
+  {
+    "id": "apim-4.15-helm-mtls-1",
+    "rules": [
+      "DEP-H005"
+    ],
+    "note": "The snippet elides the keystore (a comment under keystore:), so as written the chart fails on gateway.ssl.keystore.type. Fix: show at least keystore type and path, or say the block must be completed."
+  },
+  {
+    "id": "apim-4.15-helm-self-hosted-installation-guides-kubernetes-openshift-4",
+    "rules": [
+      "DEP-H005"
+    ],
+    "note": "The snippet sets gateway.ssl.enabled: true without a gateway.ssl.keystore; the chart renders the keystore without a guard, so helm template fails (nil pointer on gateway.ssl.keystore.type). Fix: show the keystore block (type, path or secret) in the snippet."
+  }
+]

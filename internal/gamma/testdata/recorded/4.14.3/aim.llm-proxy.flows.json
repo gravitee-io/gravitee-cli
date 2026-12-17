@@ -1,0 +1,68 @@
+{
+  "body": {
+    "apiType": "LLM_PROXY",
+    "flowExecution": {
+      "matchRequired": false,
+      "mode": "DEFAULT"
+    },
+    "flows": [
+      {
+        "enabled": true,
+        "id": "0b6926bd-c958-5c49-8c64-9ffa9f5e5b8b",
+        "name": "str-82a353",
+        "publish": [],
+        "request": [
+          {
+            "configuration": {
+              "promptPreset": "str-971b6b",
+              "requestPolicy": "str-971629",
+              "resourceName": "str-191bf4",
+              "sensitivityThreshold": 0.2
+            },
+            "description": "str-c9046f",
+            "enabled": true,
+            "name": "str-82a353",
+            "policy": "str-823412"
+          },
+          {
+            "configuration": {
+              "categories": [
+                "str-a6216e",
+                "str-a6216e",
+                "str-a6216e"
+              ],
+              "resourceName": "str-191bf4",
+              "skipResponsePayloadFiltering": false,
+              "threshold": 0.5
+            },
+            "enabled": true,
+            "name": "str-82a353",
+            "policy": "str-823412"
+          }
+        ],
+        "response": [],
+        "selectors": [
+          {
+            "methods": [],
+            "path": "str-a0af9f",
+            "pathOperator": "str-af55f5",
+            "type": "HTTP"
+          }
+        ],
+        "subscribe": [],
+        "tags": []
+      }
+    ],
+    "resources": [
+      {
+        "name": "str-82a353",
+        "type": "ai-model-text-classification"
+      },
+      {
+        "name": "str-82a353",
+        "type": "ai-model-token-classification"
+      }
+    ]
+  },
+  "status": 200
+}

@@ -1,0 +1,277 @@
+{
+  "area": "catalog",
+  "owner": "wp5-agent",
+  "description": "Secret-bearing shapes of the catalog routes: source definitions (LLM provider headers and credentials, agent-provider authentication), discovery and model-import requests that carry a token. Values are placeholders expanded at test time.",
+  "cases": [
+    {
+      "name": "catalog source definition: LLM provider custom headers and credentials",
+      "input": {
+        "id": "s1",
+        "sourceKind": "llm.provider.custom",
+        "definition": {
+          "type": "llm-provider",
+          "name": "custom",
+          "format": "OPEN_AI_COMPATIBLE",
+          "authMethod": "API_KEY",
+          "baseUrl": "{{userinfo-url}}",
+          "credentialId": "cred-1",
+          "customHeaders": [
+            {
+              "name": "Authorization",
+              "value": "{{bearer}}"
+            },
+            {
+              "name": "X-Region",
+              "value": "eu"
+            }
+          ],
+          "credentials": {
+            "apiKey": "{{secret}}"
+          }
+        }
+      },
+      "keep": [
+        "/id",
+        "/sourceKind",
+        "/definition/type",
+        "/definition/name",
+        "/definition/format",
+        "/definition/authMethod",
+        "/definition/credentialId",
+        "/definition/customHeaders/1/value"
+      ]
+    },
+    {
+      "name": "agent-provider source: authentication object and Azure discovery token",
+      "input": {
+        "definition": {
+          "type": "agent-provider",
+          "name": "foundry",
+          "providerId": "azure-foundry",
+          "authentication": {
+            "type": "CLIENT_CREDENTIALS",
+            "tenantId": "t1",
+            "clientId": "c1",
+            "clientSecret": "{{secret}}"
+          }
+        },
+        "importCandidates": {
+          "azureToken": "{{secret}}"
+        },
+        "azureDeployments": {
+          "subscriptionId": "sub-1",
+          "resourceGroup": "rg",
+          "accountName": "acct",
+          "azureToken": "{{jwt}}"
+        }
+      },
+      "keep": [
+        "/definition/type",
+        "/definition/providerId",
+        "/definition/authentication/type",
+        "/definition/authentication/clientId",
+        "/azureDeployments/subscriptionId",
+        "/azureDeployments/accountName"
+      ]
+    },
+    {
+      "name": "agent-provider source as answered live (WP5-R5): plugin configuration as a JSON string with an Entra client secret and a Google service account key",
+      "input": {
+        "id": "s-1",
+        "sourceKind": "agent.provider.google-agent",
+        "definition": {
+          "type": "agent-provider",
+          "name": "gp",
+          "providerId": "google-agent",
+          "configuration": "{\"authentication\":{\"type\":\"SERVICE_ACCOUNT_KEY\",\"serviceAccountKey\":\"{{secret}}\"},\"projectId\":\"p1\"}"
+        },
+        "foundry": {
+          "definition": {
+            "type": "agent-provider",
+            "name": "af",
+            "providerId": "azure-foundry",
+            "configuration": "{\"url\":\"https://foundry.example.com/api/projects/p\",\"authentication\":{\"type\":\"CLIENT_SECRET\",\"tenantId\":\"t1\",\"clientId\":\"c1\",\"clientSecret\":\"{{secret}}\"}}"
+          }
+        }
+      },
+      "keep": [
+        "/id",
+        "/sourceKind",
+        "/definition/type",
+        "/definition/name",
+        "/definition/providerId",
+        "/foundry/definition/type",
+        "/foundry/definition/name",
+        "/foundry/definition/providerId"
+      ]
+    },
+    {
+      "name": "sources/_discover request: MCP endpoint header and OAuth client",
+      "input": {
+        "endpoint": "https://mcp.example.com/mcp",
+        "transport": "http",
+        "authHeaderName": "X-Api-Key",
+        "oauth": {
+          "clientId": "c1",
+          "clientSecret": "{{secret}}",
+          "tokenUrl": "https://idp.example.com/token"
+        }
+      },
+      "keep": [
+        "/endpoint",
+        "/transport",
+        "/authHeaderName",
+        "/oauth/clientId",
+        "/oauth/tokenUrl"
+      ]
+    },
+    {
+      "name": "knowledge entry with a remote URI that carries a key",
+      "input": {
+        "kind": "knowledge",
+        "definition": {
+          "name": "runbook",
+          "type": "url",
+          "uri": "{{query-key-url}}",
+          "content": "{{pem}}"
+        }
+      },
+      "keep": [
+        "/kind",
+        "/definition/name",
+        "/definition/type"
+      ]
+    },
+    {
+      "name": "catalog item (mcp-server) with the stored upstream header credential, and a card fetch body",
+      "input": {
+        "id": "i-1",
+        "kind": "mcp-server",
+        "sourceKind": "mcp.server",
+        "definition": {
+          "name": "weather"
+        },
+        "extensions": {
+          "endpoint": "https://mcp.example.com/mcp",
+          "transport": "http",
+          "authHeaderName": "X-Api-Key",
+          "authHeaderValue": "{{secret}}"
+        },
+        "fetchCard": {
+          "url": "https://agents.example.com/billing",
+          "authHeaderName": "Authorization",
+          "authHeaderValue": "{{sk}}"
+        }
+      },
+      "keep": [
+        "/kind",
+        "/definition/name",
+        "/extensions/endpoint",
+        "/extensions/authHeaderName",
+        "/fetchCard/url",
+        "/fetchCard/authHeaderName"
+      ]
+    },
+    {
+      "name": "sources/_test request and answer (WP5-R6): a google-agent configuration as a JSON string with the service account key, tested against a source",
+      "input": {
+        "providerId": "google-agent",
+        "sourceId": "s-1",
+        "configuration": "{\"authentication\":{\"type\":\"SERVICE_ACCOUNT_KEY\",\"serviceAccountKey\":\"{{secret}}\"},\"projectId\":\"p1\",\"locations\":[\"us-central1\"]}",
+        "result": {
+          "success": false,
+          "message": "Invalid Google service account key: its token_uri must be Google's token endpoint",
+          "elapsedMillis": 3
+        }
+      },
+      "keep": [
+        "/providerId",
+        "/sourceId",
+        "/result/success",
+        "/result/message",
+        "/result/elapsedMillis"
+      ]
+    },
+    {
+      "name": "sync run read (WP5-R7): a provider failure message and an agent record reason that echo a bearer token, a JWT and a URL with userinfo",
+      "input": {
+        "id": "6ff5d707-8022-5ebd-ad37-b5945b30d9a7",
+        "outcome": "FAILED",
+        "trigger": "Manual",
+        "position": 1,
+        "total": 2,
+        "counters": {
+          "created": 0,
+          "updated": 0,
+          "unchanged": 0,
+          "skipped": 0,
+          "failed": 1
+        },
+        "failureMessage": "provider refused {{bearer}} at {{userinfo-url}}",
+        "records": {
+          "data": [
+            {
+              "id": "r-1",
+              "agentName": "Sales",
+              "providerAgentId": "p-1",
+              "result": "FAILED",
+              "reason": "token {{jwt}} rejected"
+            }
+          ],
+          "pagination": {
+            "page": 1,
+            "perPage": 20,
+            "totalCount": 1
+          }
+        }
+      },
+      "keep": [
+        "/id",
+        "/outcome",
+        "/trigger",
+        "/position",
+        "/total",
+        "/counters/failed",
+        "/records/data/0/agentName",
+        "/records/data/0/providerAgentId",
+        "/records/data/0/result",
+        "/records/pagination/totalCount"
+      ]
+    },
+    {
+      "name": "knowledge/_fetchRemote answer (WP5-R12): a fetched document whose content and URI echo credentials",
+      "input": {
+        "name": "runbook.md",
+        "description": "On-call runbook",
+        "uri": "{{query-key-url}}",
+        "contentType": "text/markdown",
+        "sizeBytes": 512,
+        "content": "export OPENAI_API_KEY={{sk}}\ncurl -H 'Authorization: {{bearer}}' {{userinfo-url}}\n{{aws}}"
+      },
+      "keep": [
+        "/name",
+        "/description",
+        "/contentType",
+        "/sizeBytes"
+      ]
+    },
+    {
+      "name": "409 model.in_use answer (WP5-R12): the proxies named in details and the message, with a JWT echoed in the message",
+      "input": {
+        "code": "model.in_use",
+        "message": "This model is used by the LLM proxies team-llm and cannot be deleted ({{jwt}}).",
+        "details": {
+          "count": 1,
+          "proxies": [
+            "team-llm"
+          ]
+        }
+      },
+      "keep": [
+        "/code",
+        "/details/count",
+        "/details/proxies/0"
+      ]
+    }
+  ]
+}

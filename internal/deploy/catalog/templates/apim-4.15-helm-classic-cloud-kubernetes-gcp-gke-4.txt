@@ -1,0 +1,27 @@
+management:
+  type: http
+gateway:
+  management:
+    http:
+      url: https://bridge-gateway-url:bridge-gateway-port
+      authentication:
+        type: basic
+        basic:
+          username: secrets://kubernetes/<my-secret-name>:<my-secret-key>
+          password: secrets://kubernetes/<my-secret-name>:<my-secret-key>
+  reporters:
+    elasticsearch:
+      enabled: false
+    tcp:
+      enabled: true
+      host: logstash
+      port: 8379
+      output: elasticsearch
+alerts:
+  enabled: true
+  endpoints:
+    - https://alert-engine-url:alert-engine-port
+  security:
+    enabled: true
+    username: secrets://kubernetes/<my-secret-name>:<my-secret-key>
+    password: secrets://kubernetes/<my-secret-name>:<my-secret-key>

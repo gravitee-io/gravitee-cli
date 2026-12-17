@@ -1,0 +1,81 @@
+{
+  "body": {
+    "apiTypes": [
+      "str-ba4c8c"
+    ],
+    "deployedAt": "2026-01-01T00:00:00Z",
+    "deployedBy": {
+      "displayName": "str-e10039",
+      "id": "06eda839-e274-5ff5-a84a-50b810207585"
+    },
+    "id": "18bbff39-22a3-548f-898f-aca05cdac80b",
+    "name": "str-82a353",
+    "phase": "str-02195b",
+    "policies": [
+      {
+        "configuration": {
+          "action": "str-bd938c",
+          "pattern": "str-1fd38d"
+        },
+        "enabled": true,
+        "name": "str-82a353",
+        "policy": "str-823412"
+      },
+      {
+        "configuration": {
+          "question": "str-1f5087",
+          "resource": "str-5de953",
+          "sensitivity": "str-5c1625"
+        },
+        "enabled": true,
+        "name": "str-82a353",
+        "policy": "str-823412"
+      }
+    ],
+    "resources": [
+      {
+        "configuration": {
+          "advanced": false,
+          "authentication": {
+            "type": "NONE"
+          },
+          "model": "str-9372c4",
+          "protocol": "str-2ea88c",
+          "uri": "str-70e5d7"
+        },
+        "enabled": true,
+        "name": "str-82a353",
+        "type": "ai-model-decision-remote"
+      },
+      {
+        "configuration": {
+          "model": {
+            "type": "DSLIM_DISTILBERT_NER"
+          }
+        },
+        "enabled": true,
+        "name": "str-82a353",
+        "type": "ai-model-token-classification"
+      },
+      {
+        "configuration": {
+          "advanced": false,
+          "authentication": {
+            "token": "str-3c469e",
+            "type": "BEARER"
+          },
+          "catalog": "str-652f55",
+          "catalogLabels": "str-2ff8b4",
+          "labels": "str-d772eb",
+          "mapping": "str-a6375e",
+          "model": "str-9372c4",
+          "uri": "str-70e5d7"
+        },
+        "enabled": true,
+        "name": "str-82a353",
+        "type": "ai-model-token-classification-remote"
+      }
+    ]
+  },
+  "status": 200
+}

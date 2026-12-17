@@ -1,0 +1,38 @@
+{
+  "body": {
+    "data": [
+      {
+        "deployedAt": "2026-01-01T00:00:00Z",
+        "deployedBy": {
+          "displayName": "str-e10039",
+          "id": "06eda839-e274-5ff5-a84a-50b810207585"
+        },
+        "id": "18bbff39-22a3-548f-898f-aca05cdac80b"
+      },
+      {
+        "deployedAt": "2026-01-01T00:00:00Z",
+        "deployedBy": {
+          "displayName": "str-e10039",
+          "id": "06eda839-e274-5ff5-a84a-50b810207585"
+        },
+        "id": "6dec6c9c-5706-502a-ad5b-fd5ae7caf109"
+      },
+      {
+        "deployedAt": "2026-01-01T00:00:00Z",
+        "deployedBy": {
+          "displayName": "str-e10039",
+          "id": "06eda839-e274-5ff5-a84a-50b810207585"
+        },
+        "id": "13971005-eda1-5cad-8f7f-023929297ed0"
+      }
+    ],
+    "pagination": {
+      "page": 1,
+      "pageCount": 1,
+      "pageItemsCount": 3,
+      "perPage": 10,
+      "totalCount": 3
+    }
+  },
+  "status": 200
+}

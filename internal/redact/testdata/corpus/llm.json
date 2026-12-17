@@ -1,0 +1,320 @@
+{
+  "area": "llm",
+  "owner": "wp4-llm",
+  "description": "LLM proxy shapes seen on 4.14.3 (04 §2.1, paths only; values synthetic).",
+  "cases": [
+    {
+      "name": "AIM llm-proxies/{id}: provider keys",
+      "input": {
+        "providers": [
+          {
+            "name": "p1",
+            "type": "openai",
+            "authentication": {
+              "type": "api-key",
+              "apiKey": "{{sk}}"
+            }
+          },
+          {
+            "name": "p2",
+            "credentials": {
+              "apiKey": "{{secret}}"
+            }
+          }
+        ]
+      },
+      "keep": [
+        "/providers/0/name",
+        "/providers/0/type",
+        "/providers/0/authentication/type",
+        "/providers/1/name"
+      ]
+    },
+    {
+      "name": "v2 LLM_PROXY detail: endpoint key and AM resource secrets",
+      "input": {
+        "endpointGroups": [
+          {
+            "endpoints": [
+              {
+                "configuration": {
+                  "authentication": {
+                    "type": "API_KEY",
+                    "apiKey": "{{secret}}"
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "resources": [
+          {
+            "type": "oauth2-am-resource",
+            "configuration": {
+              "clientId": "c1",
+              "clientSecret": "{{secret}}"
+            }
+          },
+          {
+            "type": "http",
+            "configuration": {
+              "authentication": {
+                "token": "{{jwt}}"
+              }
+            }
+          }
+        ]
+      },
+      "keep": [
+        "/endpointGroups/0/endpoints/0/configuration/authentication/type",
+        "/resources/0/configuration/clientId",
+        "/resources/1/type"
+      ]
+    },
+    {
+      "name": "AIM llm-proxies/{id}: inline bearer and service account, catalog credentials",
+      "input": {
+        "providers": [
+          {
+            "kind": "inline",
+            "name": "p1",
+            "provider": "OPEN_AI_COMPATIBLE",
+            "target": "https://llm.example.com/v1",
+            "authentication": {
+              "type": "BEARER",
+              "bearer": "{{secret}}"
+            }
+          },
+          {
+            "kind": "inline",
+            "name": "p2",
+            "authentication": {
+              "type": "SERVICE_ACCOUNT",
+              "serviceAccountKey": "{{pem}}"
+            }
+          },
+          {
+            "kind": "catalog",
+            "catalogSourceId": "s1",
+            "credentials": {
+              "apiKey": "{{secret}}",
+              "bearer": "{{secret}}"
+            },
+            "credentialId": "c1"
+          }
+        ]
+      },
+      "keep": [
+        "/providers/0/name",
+        "/providers/0/target",
+        "/providers/0/authentication/type",
+        "/providers/1/authentication/type",
+        "/providers/2/catalogSourceId",
+        "/providers/2/credentialId"
+      ]
+    },
+    {
+      "name": "AIM llm-proxies/{id}/_export envelope",
+      "input": {
+        "api": {
+          "name": "p",
+          "endpointGroups": [
+            {
+              "endpoints": [
+                {
+                  "configuration": {
+                    "authentication": {
+                      "type": "API_KEY",
+                      "apiKey": "{{secret}}"
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "resources": [
+            {
+              "type": "oauth2-am-resource",
+              "configuration": {
+                "clientId": "c1",
+                "clientSecret": "{{secret}}"
+              }
+            }
+          ]
+        },
+        "gamma": {
+          "entityId": "llm-proxy.p",
+          "providers": [
+            {
+              "name": "p1",
+              "auth": {
+                "type": "API_KEY",
+                "apiKey": "{{sk}}"
+              }
+            }
+          ]
+        },
+        "plans": [
+          {
+            "name": "plan",
+            "security": {
+              "type": "API_KEY"
+            }
+          }
+        ]
+      },
+      "keep": [
+        "/api/name",
+        "/gamma/entityId",
+        "/gamma/providers/0/name",
+        "/plans/0/name",
+        "/api/resources/0/configuration/clientId"
+      ]
+    },
+    {
+      "name": "AIM providers create/update body: connection headers",
+      "input": {
+        "name": "p",
+        "slug": "p",
+        "connection": {
+          "type": "openai-compatible",
+          "targetUri": "https://llm.example.com/v1",
+          "headers": {
+            "Authorization": "{{bearer}}",
+            "X-Api-Key": "{{secret}}"
+          }
+        }
+      },
+      "keep": [
+        "/name",
+        "/slug",
+        "/connection/type",
+        "/connection/targetUri"
+      ]
+    },
+    {
+      "name": "AIM providers/{id} read shape: header names only",
+      "input": {
+        "connection": {
+          "type": "openai-compatible",
+          "targetUri": "{{userinfo-url}}",
+          "headerNames": [
+            "X-Team"
+          ]
+        },
+        "authProfileId": "a1",
+        "models": [
+          {
+            "name": "m1",
+            "pricingOverride": {
+              "inputPer1M": 1,
+              "currency": "USD"
+            }
+          }
+        ]
+      },
+      "keep": [
+        "/connection/headerNames/0",
+        "/authProfileId",
+        "/models/0/name",
+        "/models/0/pricingOverride/inputPer1M"
+      ]
+    },
+    {
+      "name": "AIM llm-proxies/{id}/endpoint-groups: shared configuration headers, proxy password and key store",
+      "input": {
+        "sharedConfiguration": {
+          "http": {
+            "readTimeout": 1000
+          },
+          "headers": [
+            {
+              "name": "Authorization",
+              "value": "{{bearer}}"
+            }
+          ],
+          "proxy": {
+            "password": "{{secret}}"
+          },
+          "ssl": {
+            "keyStore": {
+              "type": "PEM",
+              "keyContent": "{{pem}}",
+              "password": "{{secret}}"
+            }
+          }
+        },
+        "providers": [
+          {
+            "name": "p1",
+            "sharedConfiguration": {
+              "proxy": {
+                "password": "{{secret}}"
+              }
+            }
+          }
+        ]
+      },
+      "keep": [
+        "/sharedConfiguration/http/readTimeout",
+        "/providers/0/name"
+      ]
+    },
+    {
+      "name": "AIM llm-proxies/{id}/providers PUT body: inline API_KEY and catalog credentials",
+      "input": [
+        {
+          "kind": "inline",
+          "name": "p1",
+          "authentication": {
+            "type": "API_KEY",
+            "headerName": "x",
+            "apiKey": "{{sk}}"
+          }
+        },
+        {
+          "kind": "catalog",
+          "catalogSourceId": "s1",
+          "credentials": {
+            "apiKey": "{{secret}}"
+          }
+        }
+      ],
+      "keep": [
+        "/0/name",
+        "/0/authentication/type",
+        "/1/catalogSourceId"
+      ]
+    },
+    {
+      "name": "AIM deployable/{id}/audits of an LLM proxy: definition secrets inside a stringified patch",
+      "input": {
+        "data": [
+          {
+            "id": "a1",
+            "event": "API_UPDATED",
+            "user": "u1",
+            "patch": "[{\"op\":\"replace\",\"path\":\"/sharedConfiguration/proxy/password\",\"value\":\"{{secret}}\"},{\"op\":\"add\",\"path\":\"/providers/0/authentication\",\"value\":{\"type\":\"API_KEY\",\"apiKey\":\"{{sk}}\"}}]"
+          },
+          {
+            "id": "a2",
+            "event": "API_UPDATED",
+            "user": "u1",
+            "patch": "{\"sharedConfiguration\":{\"headers\":[{\"name\":\"Authorization\",\"value\":\"{{bearer}}\"}]}}"
+          }
+        ],
+        "pagination": {
+          "page": 1,
+          "perPage": 10,
+          "totalCount": 2
+        }
+      },
+      "keep": [
+        "/data/0/id",
+        "/data/0/event",
+        "/data/1/user",
+        "/pagination/totalCount"
+      ]
+    }
+  ]
+}

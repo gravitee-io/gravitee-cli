@@ -1,0 +1,4 @@
+api:
+  env:
+    - name: gravitee_portal_authentication_locallogin_enabled
+      value: "true"

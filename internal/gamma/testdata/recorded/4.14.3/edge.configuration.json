@@ -1,0 +1,48 @@
+{
+  "body": {
+    "gatewayUrl": "str-bc2a19",
+    "proxy": {
+      "apps": [
+        {
+          "domains": [
+            {
+              "name": "str-82a353"
+            }
+          ],
+          "format": "str-e904c9",
+          "name": "str-82a353",
+          "routes": [
+            {
+              "apiId": "b7639b7f-2ce1-5bed-a472-3d83ff59ccd6",
+              "apiPath": "str-3767fc",
+              "path": "str-a0af9f",
+              "planId": "cbd21581-8fe2-54ed-845c-e9ce4a7515d8"
+            },
+            {
+              "apiId": "136b15a5-871f-595d-89e0-c8a110c8b229",
+              "apiPath": "str-3767fc",
+              "path": "str-a0af9f",
+              "planId": "f530b9d6-79e9-5238-9f70-fd712f54cb08"
+            }
+          ],
+          "vendor": "str-630ba0"
+        }
+      ],
+      "dnsDomains": [],
+      "routes": []
+    },
+    "reactorUrl": "str-3ef749",
+    "shadowAi": {
+      "domains": [
+        {
+          "name": "str-82a353"
+        },
+        {
+          "name": "str-82a353"
+        }
+      ],
+      "reportInterval": "str-c73ea3"
+    }
+  },
+  "status": 200
+}

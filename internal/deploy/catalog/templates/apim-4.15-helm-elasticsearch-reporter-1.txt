@@ -1,0 +1,10 @@
+es:
+  index_mode: data_stream
+  lifecycle:
+    retention:
+      request: 30d
+      log: 7d
+      monitor: 7d
+      health: 3d
+      eventMetrics: 30d
+      decisions: 30d

@@ -19,33 +19,37 @@ import (
 	"fmt"
 
 	"github.com/spf13/cobra"
+	"gravitee.io/gctl/internal/clierr"
+	"gravitee.io/gctl/internal/cmdmeta"
 	"gravitee.io/gctl/internal/cmdutil"
 	"gravitee.io/gctl/internal/factory"
 	"gravitee.io/gctl/internal/printer"
+	"gravitee.io/gctl/internal/secretout"
 )
 
 func newListCmd(f *factory.Factory) *cobra.Command {
 	var userID string
 	cmd := &cobra.Command{
-		Use:     "list",
-		Short:   "List user tokens",
-		Example: `  gctl am token list --user user-uuid`,
-		Args:    cobra.NoArgs,
+		Use:   "list",
+		Short: "List the access tokens of an organization user",
+		Example: `  gctl am token list --user user-uuid
+  gctl am token list --user user-uuid -o json`,
+		Args: cobra.NoArgs,
 		RunE: func(_ *cobra.Command, _ []string) error {
-			if err := cmdutil.RequireAMDomain(f); err != nil {
+			if err := cmdutil.RequireContext(f); err != nil {
 				return err
 			}
 			return runList(f, userID)
 		},
 	}
-	cmd.Flags().StringVar(&userID, "user", "", "User ID (required)")
+	cmd.Flags().StringVar(&userID, "user", "", "Organization user ID (required)")
 	_ = cmd.MarkFlagRequired("user")
+	cmdmeta.SecretOutputFields(cmd, "[].token", "data[].token")
 	return cmd
 }
 
 func runList(f *factory.Factory, userID string) error {
-	path := cmdutil.AMDomainPath(f, fmt.Sprintf("users/%s/tokens", userID))
-	data, err := f.Client.Get(path)
+	data, err := listTokens(f, userID)
 	if err != nil {
 		return err
 	}
@@ -55,9 +59,44 @@ func runList(f *factory.Factory, userID string) error {
 		return err
 	}
 	if f.OutputFormat != printer.FormatTable {
-		return p.PrintDetail(json.RawMessage(data))
+		// One rule for secrets in output (FB-E6): a token value never
+		// reaches structured output either.
+		masked, _ := secretout.MaskPaths(data, "[].token", "token", "data[].token")
+
+		return p.PrintDetail(masked)
 	}
-	return p.PrintList(json.RawMessage(data), tokenColumns())
+	return p.PrintList(data, tokenColumns())
+}
+
+// listTokens reads the organization route. Earlier builds called a route
+// under the security domain, which AM does not serve (a bare 404); it is
+// tried only when the organization route answers 404 and a domain is set,
+// so a server that has it keeps working. Both 404s end in one not-found
+// error that says what the command manages.
+func listTokens(f *factory.Factory, userID string) (json.RawMessage, error) {
+	data, err := f.AM().ListOrgUserTokens(userID)
+	if err == nil || clierr.Classify(err).Code != clierr.CodeNotFound {
+		return data, err
+	}
+
+	if f.Resolved.Domain != "" {
+		raw, derr := f.Client.Get(cmdutil.AMDomainPath(f, fmt.Sprintf("users/%s/tokens", userID)))
+		if derr == nil {
+			return json.RawMessage(raw), nil
+		}
+
+		if clierr.Classify(derr).Code != clierr.CodeNotFound {
+			return nil, derr
+		}
+	}
+
+	return nil, notAnOrgUser(f, userID)
+}
+
+func notAnOrgUser(f *factory.Factory, userID string) error {
+	return clierr.NotFound("organization %s has no user %q", clierr.Sanitize(f.Resolved.Org), clierr.Sanitize(userID)).
+		WithHint("'gctl am token' manages the management API tokens of organization users; to end a domain " +
+			"user's tokens, run 'gctl am user disable <id> --domain <domain>' or 'gctl am user delete'")
 }
 
 func tokenColumns() []printer.Column {

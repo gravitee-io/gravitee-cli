@@ -1,0 +1,18 @@
+{
+  "cli": {
+    "version": "0.0.0-test"
+  },
+  "server": {
+    "apim": "4.14.3",
+    "modules": {
+      "aim": "6.0.0",
+      "apim": "4.14.3",
+      "authz": "3.25.3",
+      "edge": "3.0.1",
+      "esm": "2.0.2",
+      "platform": "4.14.3",
+      "portals": "4.14.3"
+    }
+  },
+  "verified": true
+}

@@ -1,0 +1,3 @@
+# METHOD path-template used by AnalyticsService (owner: WP0). Never AIM /stats (D10).
+GET /management/v2/organizations/{org}/environments/{env}/apis/{id}/analytics/requests-count?from&to
+GET /management/v2/organizations/{org}/environments/{env}/apis/{id}/analytics/response-status-ranges?from&to

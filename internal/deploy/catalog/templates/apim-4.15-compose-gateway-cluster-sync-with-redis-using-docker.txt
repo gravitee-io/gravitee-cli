@@ -1,0 +1,13 @@
+services:
+     # Synchronization daemon used to keep the gateway state in sync with the configuration from the management repository
+     # Be aware that, by disabling it, the gateway will not be sync with the configuration done through management API
+     # and management UI
+     sync:
+       # Synchronization is done each 5 seconds
+       delay: 5000
+       unit: MILLISECONDS
+       repository:
+         enabled : true
+       distributed:
+         enabled : true # By enabling this mode, data synchronization process is distributed over clustered API gateways. You must configure distributed-sync repository.
+       bulk_items: 100 # Defines the number of items to retrieve during synchronization (events, plans, API Keys, ...).

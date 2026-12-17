@@ -1,0 +1,19 @@
+services:
+  integration-agent:
+    image: ${APIM_REGISTRY:-graviteeio}/federation-agent-sap-api-management:${AGENT_VERSION}
+    restart: always
+    environment:
+      - gravitee_integration_connector_ws_endpoints_0=${WS_ENDPOINTS}
+      - gravitee_integration_connector_ws_headers_0_name=Authorization
+      - gravitee_integration_connector_ws_headers_0_value=Bearer ${WS_AUTH_TOKEN}
+      - gravitee_integration_providers_0_integrationId=${INTEGRATION_ID}
+      - gravitee_integration_providers_0_type=sap-api-management
+      - gravitee_integration_providers_0_configuration_apiPortal_url=${API_PORTAL_URL}
+      - gravitee_integration_providers_0_configuration_apiPortal_tokenUrl=${API_PORTAL_TOKEN_URL}
+      - gravitee_integration_providers_0_configuration_apiPortal_clientId=${API_PORTAL_CLIENT_ID}
+      - gravitee_integration_providers_0_configuration_apiPortal_clientSecret=${API_PORTAL_CLIENT_SECRET}
+      - gravitee_integration_providers_0_configuration_developerHub_url=${DEVELOPER_HUB_URL}
+      - gravitee_integration_providers_0_configuration_developerHub_tokenUrl=${DEVELOPER_HUB_TOKEN_URL}
+      - gravitee_integration_providers_0_configuration_developerHub_clientId=${DEVELOPER_HUB_CLIENT_ID}
+      - gravitee_integration_providers_0_configuration_developerHub_clientSecret=${DEVELOPER_HUB_CLIENT_SECRET}
+      - gravitee_integration_providers_0_configuration_developerHub_developerId=${DEVELOPER_HUB_DEVELOPER_ID}

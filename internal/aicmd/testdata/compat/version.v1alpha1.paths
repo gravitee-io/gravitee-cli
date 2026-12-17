@@ -1,0 +1,14 @@
+/	object
+/cli	object
+/cli/version	string
+/server	object
+/server/apim	string
+/server/modules	object
+/server/modules/aim	string
+/server/modules/apim	string
+/server/modules/authz	string
+/server/modules/edge	string
+/server/modules/esm	string
+/server/modules/platform	string
+/server/modules/portals	string
+/verified	bool

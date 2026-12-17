@@ -1,0 +1,604 @@
+{
+  "body": {
+    "data": [
+      {
+        "_links": {
+          "backgroundUrl": "str-2bf4a1",
+          "pictureUrl": "str-492c48"
+        },
+        "allowMultiJwtOauth2Subscriptions": false,
+        "analytics": {
+          "connectionEvents": [],
+          "enabled": true
+        },
+        "apiVersion": "1.0.0",
+        "categories": [],
+        "createdAt": "2026-01-01T00:00:00Z",
+        "definitionContext": {
+          "mode": "FULLY_MANAGED",
+          "origin": "MANAGEMENT",
+          "syncFrom": "str-1f029b"
+        },
+        "definitionVersion": "V4",
+        "deployedAt": "2026-01-01T00:00:00Z",
+        "disableMembershipNotifications": false,
+        "endpointGroups": [
+          {
+            "endpoints": [
+              {
+                "configuration": {
+                  "groupName": "str-51a461",
+                  "protocolVersion": "2025-11-25",
+                  "specification": {
+                    "prompts": [],
+                    "resources": [],
+                    "tools": [
+                      {
+                        "description": "str-c9046f",
+                        "entityId": "str-556eb4",
+                        "id": "629d7d81-59ca-54dc-ad46-30af797ceb91",
+                        "inputSchema": {
+                          "k1": "str-6ab9f1",
+                          "k2": {
+                            "cloudId": {
+                              "description": "str-c9046f",
+                              "type": "string"
+                            },
+                            "objectIdentifier": {
+                              "description": "str-c9046f",
+                              "maxLength": 500,
+                              "type": "string"
+                            },
+                            "relationshipType": {
+                              "description": "str-c9046f",
+                              "enum": [
+                                "str-f3ebea",
+                                "str-f3ebea",
+                                "str-f3ebea"
+                              ],
+                              "type": "string"
+                            },
+                            "targetObjectIdentifier": {
+                              "description": "str-c9046f",
+                              "maxLength": 500,
+                              "type": "string"
+                            },
+                            "title": {
+                              "description": "str-c9046f",
+                              "maxLength": 500,
+                              "type": "string"
+                            }
+                          },
+                          "k3": [
+                            "str-2f5052",
+                            "str-2f5052",
+                            "str-2f5052"
+                          ],
+                          "k4": false
+                        },
+                        "name": "str-82a353"
+                      },
+                      {
+                        "description": "str-c9046f",
+                        "entityId": "str-556eb4",
+                        "id": "0f4f2520-ef33-56c4-b6ec-c501342ad2b0",
+                        "inputSchema": {
+                          "k1": "str-6ab9f1",
+                          "k2": {}
+                        },
+                        "name": "str-82a353"
+                      },
+                      {
+                        "description": "str-c9046f",
+                        "entityId": "str-556eb4",
+                        "id": "d16f6533-f272-5c58-af23-efac58a22b29",
+                        "inputSchema": {
+                          "k1": "str-6ab9f1",
+                          "k2": {}
+                        },
+                        "name": "str-82a353"
+                      }
+                    ]
+                  },
+                  "target": "str-34a040",
+                  "upstreamAuth": {
+                    "apiKeyHeader": "str-121a96",
+                    "authorizeUrl": "str-12f6a4",
+                    "clientId": "str-918933",
+                    "clientSecret": "str-9a5f75",
+                    "scopes": [],
+                    "tokenUrl": "str-097aa9",
+                    "type": "elicitation-oauth"
+                  }
+                },
+                "inheritConfiguration": false,
+                "name": "str-82a353",
+                "secondary": false,
+                "services": {},
+                "tenants": [],
+                "type": "tools-mcp",
+                "weight": 1
+              }
+            ],
+            "loadBalancer": {
+              "type": "ROUND_ROBIN"
+            },
+            "name": "str-82a353",
+            "services": {},
+            "type": "tools-mcp"
+          }
+        ],
+        "flowExecution": {
+          "matchRequired": false,
+          "mode": "DEFAULT"
+        },
+        "flows": [
+          {
+            "enabled": true,
+            "entrypointConnect": [],
+            "interact": [],
+            "name": "str-82a353",
+            "publish": [],
+            "request": [
+              {
+                "configuration": {
+                  "actionExpr": "str-005b48",
+                  "denyStatus": 403,
+                  "evalTimeoutMs": 250,
+                  "logDecisions": true,
+                  "noSnapshotMaxWaitMs": 1500,
+                  "noSnapshotPolicy": "DENY",
+                  "noSnapshotRetryDelayMs": 200,
+                  "resourceExpr": "str-6da083",
+                  "resourceType": "MCPTool",
+                  "subjectExpr": "str-faffe3",
+                  "subjectType": "User",
+                  "tracingEnabled": false,
+                  "tracingRecordIds": false
+                },
+                "enabled": true,
+                "name": "str-82a353",
+                "policy": "str-823412"
+              }
+            ],
+            "response": [],
+            "selectors": [
+              {
+                "methods": [
+                  "str-3f3867"
+                ],
+                "type": "MCP"
+              }
+            ],
+            "subscribe": [],
+            "tags": []
+          },
+          {
+            "enabled": true,
+            "entrypointConnect": [],
+            "interact": [],
+            "name": "str-82a353",
+            "publish": [],
+            "request": [],
+            "response": [
+              {
+                "configuration": {
+                  "actionExpr": "str-005b48",
+                  "entryAttribute": "str-c54c49",
+                  "evalTimeoutMs": 250,
+                  "logDecisions": true,
+                  "noSnapshotMaxWaitMs": 1500,
+                  "noSnapshotPolicy": "DENY",
+                  "noSnapshotRetryDelayMs": 200,
+                  "preset": "str-d41085",
+                  "resourceExpr": "str-6da083",
+                  "resourceType": "MCPTool",
+                  "subjectExpr": "str-faffe3",
+                  "subjectType": "User",
+                  "tracingEnabled": false,
+                  "tracingRecordIds": false
+                },
+                "enabled": true,
+                "name": "str-82a353",
+                "policy": "str-823412"
+              }
+            ],
+            "selectors": [
+              {
+                "methods": [
+                  "str-3f3867"
+                ],
+                "type": "MCP"
+              }
+            ],
+            "subscribe": [],
+            "tags": []
+          }
+        ],
+        "groups": [],
+        "id": "189177bd-018d-5e43-9b71-cf25e35af662",
+        "labels": [],
+        "lifecycleState": "CREATED",
+        "listeners": [
+          {
+            "entrypoints": [
+              {
+                "configuration": {
+                  "supportedProtocolVersions": [
+                    "str-3e172c",
+                    "str-3e172c",
+                    "str-3e172c"
+                  ],
+                  "supportedTransports": [
+                    "str-773b41"
+                  ]
+                },
+                "qos": "str-06d503",
+                "type": "mcp-studio"
+              }
+            ],
+            "pathMappings": [],
+            "paths": [
+              {
+                "overrideAccess": false,
+                "path": "str-a0af9f"
+              }
+            ],
+            "requestValidation": {
+              "rejectNullByte": true
+            },
+            "servers": [],
+            "type": "HTTP"
+          }
+        ],
+        "name": "str-82a353",
+        "originContext": {
+          "origin": "MANAGEMENT"
+        },
+        "properties": [],
+        "resources": [],
+        "responseTemplates": {},
+        "state": "STARTED",
+        "tags": [],
+        "type": "MCP_PROXY",
+        "updatedAt": "2026-01-01T00:00:00Z",
+        "visibility": "PUBLIC"
+      },
+      {
+        "_links": {
+          "backgroundUrl": "str-2bf4a1",
+          "pictureUrl": "str-492c48"
+        },
+        "allowMultiJwtOauth2Subscriptions": false,
+        "allowedInApiProducts": true,
+        "analytics": {
+          "connectionEvents": [],
+          "enabled": true
+        },
+        "apiVersion": "1.0",
+        "categories": [],
+        "createdAt": "2026-01-01T00:00:00Z",
+        "crossId": "bc99f202-89a1-513d-9342-121c946cce38",
+        "definitionContext": {
+          "mode": "FULLY_MANAGED",
+          "origin": "MANAGEMENT",
+          "syncFrom": "str-1f029b"
+        },
+        "definitionVersion": "V4",
+        "deployedAt": "2026-01-01T00:00:00Z",
+        "disableMembershipNotifications": false,
+        "endpointGroups": [
+          {
+            "endpoints": [
+              {
+                "configuration": {
+                  "authentication": {
+                    "apiKey": "str-61ea41",
+                    "headerName": "str-18a610",
+                    "type": "API_KEY"
+                  },
+                  "modelGovernance": {
+                    "aliasOnly": false,
+                    "modelPattern": "",
+                    "prefixPolicy": {
+                      "policy": "str-823412"
+                    }
+                  },
+                  "models": [
+                    {
+                      "inputPrice": 2.0,
+                      "name": "str-82a353",
+                      "outputPrice": 10.0
+                    },
+                    {
+                      "inputPrice": 5.0,
+                      "name": "str-82a353",
+                      "outputPrice": 25.0
+                    }
+                  ],
+                  "provider": "str-5c4c19",
+                  "target": "str-34a040"
+                },
+                "inheritConfiguration": true,
+                "name": "24fe2e96-014b-59ea-ab2e-5649c35015f7",
+                "secondary": false,
+                "services": {},
+                "tenants": [],
+                "type": "llm-proxy",
+                "weight": 1
+              }
+            ],
+            "loadBalancer": {
+              "type": "ROUND_ROBIN"
+            },
+            "name": "str-82a353",
+            "services": {},
+            "sharedConfiguration": {},
+            "type": "llm-proxy"
+          }
+        ],
+        "flowExecution": {
+          "matchRequired": false,
+          "mode": "DEFAULT"
+        },
+        "flows": [
+          {
+            "enabled": true,
+            "entrypointConnect": [],
+            "interact": [],
+            "name": "str-82a353",
+            "publish": [],
+            "request": [],
+            "response": [],
+            "selectors": [
+              {
+                "condition": "str-596d40",
+                "type": "CONDITION"
+              }
+            ],
+            "subscribe": [],
+            "tags": []
+          },
+          {
+            "enabled": true,
+            "entrypointConnect": [],
+            "interact": [],
+            "name": "str-82a353",
+            "publish": [],
+            "request": [],
+            "response": [],
+            "selectors": [
+              {
+                "condition": "str-596d40",
+                "type": "CONDITION"
+              }
+            ],
+            "subscribe": [],
+            "tags": []
+          },
+          {
+            "enabled": true,
+            "entrypointConnect": [],
+            "interact": [],
+            "name": "str-82a353",
+            "publish": [],
+            "request": [],
+            "response": [],
+            "selectors": [
+              {
+                "methods": [
+                  "str-3f3867"
+                ],
+                "path": "str-a0af9f",
+                "pathOperator": "str-af55f5",
+                "type": "HTTP"
+              }
+            ],
+            "subscribe": [],
+            "tags": []
+          }
+        ],
+        "groups": [],
+        "id": "c6dffe2b-c7cd-5de7-8977-dd4b7f1643da",
+        "labels": [],
+        "lifecycleState": "CREATED",
+        "listeners": [
+          {
+            "entrypoints": [
+              {
+                "configuration": {
+                  "audioInputFilter": "str-57c4ed",
+                  "enforceUsage": true,
+                  "fileInputFilter": "str-5a4bf5",
+                  "imageInputFilter": "str-120128",
+                  "injectTokenHeaders": true,
+                  "videoInputFilter": "str-23cfbb"
+                },
+                "qos": "str-06d503",
+                "type": "llm-proxy"
+              }
+            ],
+            "pathMappings": [],
+            "paths": [
+              {
+                "overrideAccess": false,
+                "path": "str-a0af9f"
+              }
+            ],
+            "requestValidation": {
+              "rejectNullByte": true
+            },
+            "servers": [],
+            "type": "HTTP"
+          }
+        ],
+        "name": "str-82a353",
+        "originContext": {
+          "origin": "MANAGEMENT"
+        },
+        "properties": [],
+        "state": "STARTED",
+        "tags": [],
+        "type": "LLM_PROXY",
+        "updatedAt": "2026-01-01T00:00:00Z",
+        "visibility": "PUBLIC"
+      },
+      {
+        "_links": {
+          "backgroundUrl": "str-2bf4a1",
+          "pictureUrl": "str-492c48"
+        },
+        "allowMultiJwtOauth2Subscriptions": false,
+        "allowedInApiProducts": false,
+        "analytics": {
+          "connectionEvents": [],
+          "enabled": true,
+          "logging": {
+            "content": {
+              "headers": true,
+              "messageHeaders": false,
+              "messageMetadata": false,
+              "messagePayload": false,
+              "payload": true
+            },
+            "mode": {
+              "endpoint": true,
+              "entrypoint": true
+            },
+            "phase": {
+              "request": true,
+              "response": true
+            }
+          },
+          "otelLogs": {
+            "enabled": false
+          },
+          "tracing": {
+            "enabled": false,
+            "verbose": false
+          }
+        },
+        "apiVersion": "1",
+        "categories": [],
+        "createdAt": "2026-01-01T00:00:00Z",
+        "definitionContext": {
+          "mode": "FULLY_MANAGED",
+          "origin": "MANAGEMENT",
+          "syncFrom": "str-1f029b"
+        },
+        "definitionVersion": "V4",
+        "deployedAt": "2026-01-01T00:00:00Z",
+        "description": "",
+        "disableMembershipNotifications": false,
+        "endpointGroups": [
+          {
+            "endpoints": [
+              {
+                "configuration": {
+                  "target": "str-34a040"
+                },
+                "inheritConfiguration": true,
+                "name": "str-82a353",
+                "secondary": false,
+                "services": {},
+                "tenants": [],
+                "type": "http-proxy",
+                "weight": 1
+              }
+            ],
+            "loadBalancer": {
+              "type": "ROUND_ROBIN"
+            },
+            "name": "str-82a353",
+            "services": {},
+            "sharedConfiguration": {
+              "http": {
+                "connectTimeout": 3000,
+                "followRedirects": false,
+                "idleTimeout": 0,
+                "keepAlive": true,
+                "keepAliveTimeout": 30000,
+                "maxConcurrentConnections": 20,
+                "pipelining": false,
+                "propagateClientHost": false,
+                "readTimeout": 10000,
+                "useCompression": true,
+                "version": "HTTP_1_1"
+              },
+              "proxy": {
+                "enabled": false,
+                "useSystemProxy": false
+              },
+              "ssl": {
+                "hostnameVerifier": true,
+                "keyStore": {
+                  "type": "NONE"
+                },
+                "trustAll": false,
+                "trustStore": {
+                  "type": "NONE"
+                }
+              }
+            },
+            "type": "http-proxy"
+          }
+        ],
+        "flowExecution": {
+          "matchRequired": false,
+          "mode": "DEFAULT"
+        },
+        "flows": [],
+        "groups": [],
+        "id": "136b15a5-871f-595d-89e0-c8a110c8b229",
+        "labels": [],
+        "lifecycleState": "CREATED",
+        "listeners": [
+          {
+            "entrypoints": [
+              {
+                "configuration": {},
+                "qos": "str-06d503",
+                "type": "http-proxy"
+              }
+            ],
+            "pathMappings": [],
+            "paths": [
+              {
+                "overrideAccess": false,
+                "path": "str-a0af9f"
+              }
+            ],
+            "requestValidation": {
+              "rejectNullByte": true
+            },
+            "servers": [],
+            "type": "HTTP"
+          }
+        ],
+        "name": "str-82a353",
+        "originContext": {
+          "origin": "MANAGEMENT"
+        },
+        "properties": [],
+        "resources": [],
+        "responseTemplates": {},
+        "state": "STARTED",
+        "tags": [],
+        "type": "PROXY",
+        "updatedAt": "2026-01-01T00:00:00Z",
+        "visibility": "PRIVATE"
+      }
+    ],
+    "links": {
+      "self": "str-06c604"
+    },
+    "pagination": {
+      "page": 1,
+      "pageCount": 1,
+      "pageItemsCount": 36,
+      "perPage": 100,
+      "totalCount": 36
+    }
+  },
+  "status": 200
+}

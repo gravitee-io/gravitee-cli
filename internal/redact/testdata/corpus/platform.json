@@ -1,0 +1,17 @@
+{
+  "area": "platform",
+  "owner": "wp1-discovery",
+  "description": "Secret-bearing shapes of the platform module's AM connection. The server returns hasAccessToken only; a token value under a secret key is masked if it ever appears.",
+  "cases": [
+    {
+      "name": "am-config: an access token is masked, hasAccessToken stays a boolean",
+      "input": {"baseUrl": "https://am.example.com", "hasAccessToken": true, "accessToken": "{{secret}}", "defaultDomainHrid": "agents"},
+      "keep": ["/hasAccessToken", "/baseUrl", "/defaultDomainHrid"]
+    },
+    {
+      "name": "am-config/_test answer (4.14.3 keys, spike WP1-C1) and the domain entrypoints: a token under a secret key is masked, the answer and the URLs stay",
+      "input": {"test": {"ok": false, "status": 401, "message": "Access Management rejected the connection"}, "entrypoints": [{"id": "ep-1", "name": "default", "url": "https://am-gw.example.com/agents", "defaultEntrypoint": true}], "accessToken": "{{secret}}"},
+      "keep": ["/test/ok", "/test/status", "/test/message", "/entrypoints/0/url", "/entrypoints/0/defaultEntrypoint"]
+    }
+  ]
+}

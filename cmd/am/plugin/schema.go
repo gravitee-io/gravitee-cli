@@ -15,6 +15,7 @@
 package plugin
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"sort"
@@ -23,6 +24,8 @@ import (
 	"github.com/spf13/cobra"
 	"gravitee.io/gctl/internal/cmdutil"
 	"gravitee.io/gctl/internal/factory"
+	"gravitee.io/gctl/internal/printer"
+	"gravitee.io/gctl/internal/redact"
 )
 
 func newSchemaCmd(f *factory.Factory) *cobra.Command {
@@ -30,7 +33,10 @@ func newSchemaCmd(f *factory.Factory) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "schema <type> <pluginId>",
 		Short: "Show configuration schema for a plugin",
-		Args:  cobra.ExactArgs(2),
+		Long: "Show the configuration schema of a plugin. Types: " + sortedKeys(pluginTypes) + ". The table lists " +
+			"the properties; -o json or yaml (or --raw) prints the schema document.",
+		Example: "  gctl am plugin schema idp mongo-am-idp\n  gctl am plugin schema idp mongo-am-idp -o json",
+		Args:    cobra.ExactArgs(2),
 		RunE: func(_ *cobra.Command, args []string) error {
 			if err := cmdutil.RequireAMContext(f); err != nil {
 				return err
@@ -45,9 +51,8 @@ func newSchemaCmd(f *factory.Factory) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			if raw {
-				fmt.Fprintln(f.IOStreams.Out, string(data))
-				return nil
+			if raw || f.OutputFormat == printer.FormatJSON || f.OutputFormat == printer.FormatYAML {
+				return printSchemaDocument(f, data, raw)
 			}
 			var schema map[string]interface{}
 			if err := json.Unmarshal(data, &schema); err != nil {
@@ -60,6 +65,28 @@ func newSchemaCmd(f *factory.Factory) *cobra.Command {
 	}
 	cmd.Flags().BoolVar(&raw, "raw", false, "Show raw JSON schema")
 	return cmd
+}
+
+// printSchemaDocument prints the schema document under the schema rule
+// (FB-25): secret-named properties keep their vocabulary, in gctl and
+// gctl-ro alike. --raw writes the JSON as is; -o json|yaml (FB-29) goes
+// through the printer.
+func printSchemaDocument(f *factory.Factory, data []byte, raw bool) error {
+	redacted, err := redact.Schema(data)
+	if err != nil {
+		return err
+	}
+
+	if raw {
+		return printer.WriteSchema(f.IOStreams.Out, append(bytes.TrimRight(redacted, "\n"), '\n'))
+	}
+
+	p, err := cmdutil.NewPrinter(f)
+	if err != nil {
+		return err
+	}
+
+	return p.PrintSchema(redacted)
 }
 
 func printSchema(f *factory.Factory, schema map[string]interface{}, pluginID string) {

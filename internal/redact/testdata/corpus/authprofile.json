@@ -1,0 +1,74 @@
+{
+  "area": "authprofile",
+  "owner": "wp4-llm",
+  "description": "Secret-bearing shapes of this area. The owning work package adds a case for every secret-bearing field it finds (values are placeholders expanded at test time).",
+  "cases": [
+    {
+      "name": "AIM auth-profiles create/rotate bodies: every strategy",
+      "input": {
+        "credentials": [
+          {
+            "type": "bearer",
+            "token": "{{secret}}"
+          },
+          {
+            "type": "api-key",
+            "headerName": "Authorization",
+            "value": "{{secret}}"
+          },
+          {
+            "type": "oauth2",
+            "tokenUrl": "https://idp.example.com/token",
+            "clientId": "c1",
+            "clientSecret": "{{secret}}"
+          },
+          {
+            "type": "basic",
+            "username": "u1",
+            "password": "{{secret}}"
+          },
+          {
+            "type": "service-account",
+            "serviceAccountKey": "{{pem}}"
+          }
+        ]
+      },
+      "keep": []
+    },
+    {
+      "name": "AIM auth-profiles/{id} read shape: credentialContext is not secret",
+      "input": {
+        "id": "a1",
+        "name": "team",
+        "strategy": "API_KEY",
+        "credentialsRotatedAt": "2026-01-01T00:00:00Z",
+        "credentialContext": {
+          "headerName": "Authorization",
+          "tokenUrl": "https://idp.example.com/token",
+          "clientId": "c1"
+        },
+        "apiKey": "{{secret}}"
+      },
+      "keep": [
+        "/name",
+        "/strategy",
+        "/credentialsRotatedAt",
+        "/credentialContext/headerName"
+      ]
+    },
+    {
+      "name": "AIM auth-profiles/{id}/_test request",
+      "input": {
+        "providerId": "p1",
+        "credentials": {
+          "type": "api-key",
+          "headerName": "x-api-key",
+          "value": "{{sk}}"
+        }
+      },
+      "keep": [
+        "/providerId"
+      ]
+    }
+  ]
+}

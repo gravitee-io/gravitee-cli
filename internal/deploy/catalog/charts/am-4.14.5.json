@@ -1,0 +1,1465 @@
+{
+  "chart": "am",
+  "chartVersion": "4.14.5",
+  "appVersion": "4.14.5",
+  "subcharts": [],
+  "top": [
+    "alerts",
+    "am",
+    "api",
+    "applications",
+    "chaos",
+    "cloud",
+    "cockpit",
+    "console",
+    "dataPlanes",
+    "datasources",
+    "domains",
+    "encryptionKeys",
+    "extraObjects",
+    "gateway",
+    "global",
+    "httpClient",
+    "initContainers",
+    "jdbc",
+    "kubeVersion",
+    "labels",
+    "license",
+    "management",
+    "mongo",
+    "nameOverride",
+    "networkPolicy",
+    "oauth2",
+    "openshift",
+    "path",
+    "plugins",
+    "reporters",
+    "repositories",
+    "secrets",
+    "smtp",
+    "ui",
+    "userManagement"
+  ],
+  "names": [
+    "AppVersion",
+    "AsyncAppender",
+    "BasePath",
+    "Capabilities",
+    "Chart",
+    "ConsoleAppender",
+    "JacksonJsonFormatter",
+    "JsonLayout",
+    "KubeVersion",
+    "LayoutWrappingEncoder",
+    "Name",
+    "Namespace",
+    "PatternLayoutEncoder",
+    "Release",
+    "RollingFileAppender",
+    "SSSXX",
+    "Service",
+    "Template",
+    "Value",
+    "Values",
+    "Version",
+    "acceptors",
+    "accesslog",
+    "accountAccessTokens",
+    "acquireRetry",
+    "additionalPlugins",
+    "affinity",
+    "alerts",
+    "algorithm",
+    "alias",
+    "alpha",
+    "alpn",
+    "am",
+    "annotations",
+    "apache",
+    "api",
+    "apiVersion",
+    "appName",
+    "appProtocol",
+    "applications",
+    "auth",
+    "authentication",
+    "authorization",
+    "automation",
+    "autoscaling",
+    "baseURL",
+    "cache",
+    "capabilities",
+    "certificate",
+    "certificateHeader",
+    "certificates",
+    "chaos",
+    "ciphers",
+    "class",
+    "classic",
+    "client-secret",
+    "clientAuth",
+    "cloud",
+    "cockpit",
+    "computeLivenessProbe",
+    "computeReadinessProbe",
+    "computeStartupProbe",
+    "connectTimeoutMS",
+    "connector",
+    "consent",
+    "console",
+    "context",
+    "contrib",
+    "controller",
+    "cookie",
+    "core",
+    "cors",
+    "cpu",
+    "cronExpression",
+    "csp",
+    "csrf",
+    "dataPlanes",
+    "database",
+    "datasources",
+    "dbhost",
+    "dbname",
+    "dbport",
+    "debug",
+    "default",
+    "defaultAdmin",
+    "delay",
+    "deployment",
+    "dir",
+    "disableSslHostnameVerification",
+    "domain",
+    "domainSync",
+    "domains",
+    "driver",
+    "drivers",
+    "eclipse",
+    "email",
+    "enable",
+    "enabled",
+    "encoder",
+    "encoderPattern",
+    "encryptionKeys",
+    "endpoints",
+    "engines",
+    "entrypoint",
+    "env",
+    "envFrom",
+    "expireAfter",
+    "expiryEmailSubject",
+    "expiryThresholds",
+    "extPlugins",
+    "externalConfig",
+    "externalPort",
+    "externalTrafficPolicy",
+    "extraContainers",
+    "extraEnvs",
+    "extraInitContainers",
+    "extraLoggers",
+    "extraObjects",
+    "extraVolumeMounts",
+    "extraVolumes",
+    "failureThreshold",
+    "file",
+    "fullname",
+    "gateway",
+    "gatewayServiceCoreScheme",
+    "global",
+    "gravitee",
+    "graviteeLevel",
+    "graviteeSourceLevel",
+    "graviteesource",
+    "handlers",
+    "home",
+    "host",
+    "hostAliases",
+    "hosts",
+    "http",
+    "httpClient",
+    "httpGet",
+    "httpHeadersProbes",
+    "identities",
+    "idleTimeout",
+    "image",
+    "imagePullPolicy",
+    "ingress",
+    "ingress.kubernetes.io/configuration-snippet",
+    "ingressClassName",
+    "initContainers",
+    "initialDelaySeconds",
+    "initialSize",
+    "internalPort",
+    "internalPortName",
+    "io",
+    "ip",
+    "issuer",
+    "jackson",
+    "jdbc",
+    "jdbcDriverInitContainers",
+    "jdbcDrivers",
+    "jetty",
+    "jettyLevel",
+    "json",
+    "jwks",
+    "jwt",
+    "k8s",
+    "key",
+    "keypass",
+    "keysize",
+    "keystore",
+    "kid",
+    "kubeVersion",
+    "kubernetes",
+    "kubernetes.io/app-root",
+    "kubernetes.io/ingress.class",
+    "kubernetes.io/rewrite-target",
+    "labels",
+    "license",
+    "lifecycle",
+    "limit",
+    "limits",
+    "liquibase",
+    "livenessProbe",
+    "log",
+    "logback",
+    "logbackVolumeName",
+    "logging",
+    "managedServiceAccount",
+    "management",
+    "maxAcquireTime",
+    "maxChunkSize",
+    "maxCreateConnectionTime",
+    "maxFormAttributeSize",
+    "maxHeaderSize",
+    "maxIdleTime",
+    "maxInitialLineLength",
+    "maxLifeTime",
+    "maxReplicas",
+    "maxSize",
+    "maxThreads",
+    "maxUnavailable",
+    "memory",
+    "metrics",
+    "mfa_rate",
+    "minAvailable",
+    "minReplicas",
+    "minThreads",
+    "mode",
+    "mongo",
+    "mongodb",
+    "mtls_aliases",
+    "name",
+    "nameOverride",
+    "networkPolicy",
+    "nginx.ingress.kubernetes.io/enable-rewrite-log",
+    "nodeSelector",
+    "notifier",
+    "notifiers",
+    "oauth2",
+    "openshift",
+    "options",
+    "org",
+    "outputBufferSize",
+    "p12",
+    "password",
+    "passwordEncoder",
+    "path",
+    "pathType",
+    "pdb",
+    "periodSeconds",
+    "pluginInitContainers",
+    "pluginVolumeMounts",
+    "pluginVolumes",
+    "plugins",
+    "podAnnotations",
+    "podSecurityContext",
+    "policy",
+    "pool",
+    "port",
+    "postStart",
+    "preStop",
+    "priorityClassName",
+    "prometheus",
+    "properties",
+    "protocols",
+    "providers",
+    "pullPolicy",
+    "pullSecrets",
+    "purge",
+    "qos",
+    "queueSize",
+    "ratelimit",
+    "readinessProbe",
+    "reflections",
+    "refresh",
+    "reloadOnConfigChange",
+    "render",
+    "replicaCount",
+    "reporters",
+    "repositories",
+    "repository",
+    "requestHeaderSize",
+    "requests",
+    "resilience",
+    "resources",
+    "responseHeaderSize",
+    "restartPolicy",
+    "revisionHistoryLimit",
+    "roleRules",
+    "rolling",
+    "rollingPolicy",
+    "rollingUpdate",
+    "rounds",
+    "rs",
+    "rsEnabled",
+    "runAsGroup",
+    "runAsNonRoot",
+    "runAsUser",
+    "sameSite",
+    "schema",
+    "scope",
+    "secret",
+    "secrets",
+    "secure",
+    "secured",
+    "security",
+    "securityContext",
+    "selectors",
+    "sendClientCertificateAuthorities",
+    "servers",
+    "service",
+    "serviceAccount",
+    "serviceAccountAnnotations",
+    "services",
+    "session",
+    "settings",
+    "sh",
+    "sharding_tags",
+    "smtp",
+    "socketKeepAlive",
+    "source",
+    "springframework",
+    "ssl",
+    "sslEnabled",
+    "sslMode",
+    "sslServerCert",
+    "startupProbe",
+    "statistics",
+    "stdout",
+    "storepass",
+    "strategy",
+    "supportsAppProtocol",
+    "supportsIngressClassname",
+    "sync",
+    "tag",
+    "targetAverageUtilization",
+    "targetMemoryAverageUtilization",
+    "terminationGracePeriod",
+    "the",
+    "timePeriod",
+    "timeUnit",
+    "timeout",
+    "tls",
+    "tlsProtocols",
+    "to",
+    "tolerations",
+    "topologySpreadConstraints",
+    "triggers",
+    "trust",
+    "trustServerCertificate",
+    "trustStore",
+    "truststore",
+    "tryAvoidDuplicateNotification",
+    "type",
+    "ui",
+    "updateStrategy",
+    "upgrader",
+    "uri",
+    "url",
+    "user-agent",
+    "userManagement",
+    "username",
+    "validity",
+    "value",
+    "verifyHost",
+    "verifyHostname",
+    "watch",
+    "ws",
+    "xframe",
+    "xml",
+    "yaml",
+    "yml"
+  ],
+  "open": [
+    "affinity",
+    "annotations",
+    "auth",
+    "cache",
+    "consent",
+    "cors",
+    "csp",
+    "csrf",
+    "datasources",
+    "deploymentAnnotations",
+    "deploymentLabels",
+    "encryptionKeys",
+    "engines",
+    "env",
+    "envFrom",
+    "extraContainers",
+    "extraInitContainers",
+    "extraVolumeMounts",
+    "extraVolumes",
+    "handlers",
+    "hostAliases",
+    "hosts",
+    "httpClient",
+    "keystore",
+    "labels",
+    "livenessProbe",
+    "mfa_rate",
+    "networkPolicy",
+    "nodeSelector",
+    "notifier",
+    "options",
+    "password",
+    "plugins",
+    "podAnnotations",
+    "podLabels",
+    "podSecurityContext",
+    "pool",
+    "prometheus",
+    "purge",
+    "readinessProbe",
+    "reporters",
+    "resilience",
+    "resources",
+    "roleRules",
+    "security",
+    "securityContext",
+    "settings",
+    "strategy",
+    "sync",
+    "tls",
+    "tolerations",
+    "topologySpreadConstraints",
+    "triggers",
+    "trustStore",
+    "truststore",
+    "userManagement",
+    "xframe"
+  ],
+  "tree": {
+    "alerts": {
+      "c": {
+        "enabled": {},
+        "endpoints": {
+          "o": true
+        },
+        "security": {
+          "c": {
+            "enabled": {},
+            "password": {},
+            "username": {}
+          }
+        }
+      }
+    },
+    "am": {
+      "c": {
+        "managedServiceAccount": {},
+        "name": {},
+        "roleRules": {
+          "o": true
+        },
+        "serviceAccount": {}
+      }
+    },
+    "api": {
+      "c": {
+        "additionalPlugins": {
+          "o": true
+        },
+        "autoscaling": {
+          "c": {
+            "enabled": {},
+            "maxReplicas": {},
+            "minReplicas": {},
+            "targetAverageUtilization": {},
+            "targetMemoryAverageUtilization": {}
+          }
+        },
+        "deployment": {
+          "c": {
+            "affinity": {
+              "o": true
+            },
+            "annotations": {
+              "o": true
+            },
+            "envFrom": {
+              "o": true
+            },
+            "hostAliases": {
+              "o": true
+            },
+            "labels": {
+              "o": true
+            },
+            "nodeSelector": {
+              "o": true
+            },
+            "podSecurityContext": {
+              "o": true
+            },
+            "securityContext": {
+              "c": {
+                "runAsNonRoot": {},
+                "runAsUser": {}
+              }
+            },
+            "strategy": {
+              "c": {
+                "rollingUpdate": {
+                  "c": {
+                    "maxUnavailable": {}
+                  }
+                },
+                "type": {}
+              }
+            },
+            "tolerations": {
+              "o": true
+            },
+            "topologySpreadConstraints": {
+              "o": true
+            }
+          }
+        },
+        "domains": {
+          "c": {
+            "certificates": {
+              "c": {
+                "default": {
+                  "c": {
+                    "algorithm": {},
+                    "alias": {},
+                    "keypass": {},
+                    "keysize": {},
+                    "name": {},
+                    "refresh": {
+                      "c": {
+                        "delay": {},
+                        "timeUnit": {}
+                      }
+                    },
+                    "storepass": {},
+                    "validity": {}
+                  }
+                }
+              }
+            },
+            "identities": {
+              "c": {
+                "default": {
+                  "c": {
+                    "passwordEncoder": {
+                      "c": {
+                        "algorithm": {},
+                        "properties": {
+                          "c": {
+                            "rounds": {}
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "reporters": {
+              "c": {
+                "default": {
+                  "c": {
+                    "enabled": {}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "enabled": {},
+        "env": {
+          "o": true
+        },
+        "http": {
+          "c": {
+            "services": {
+              "c": {
+                "core": {
+                  "c": {
+                    "http": {
+                      "c": {
+                        "authentication": {
+                          "c": {
+                            "password": {}
+                          }
+                        },
+                        "enabled": {},
+                        "host": {},
+                        "port": {}
+                      }
+                    },
+                    "ingress": {
+                      "c": {
+                        "annotations": {
+                          "o": true
+                        },
+                        "enabled": {},
+                        "ingressClassName": {},
+                        "pathType": {}
+                      }
+                    },
+                    "service": {
+                      "c": {
+                        "enabled": {}
+                      }
+                    }
+                  }
+                },
+                "metrics": {
+                  "c": {
+                    "enabled": {},
+                    "prometheus": {
+                      "c": {
+                        "enabled": {}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "image": {
+          "c": {
+            "pullPolicy": {},
+            "repository": {}
+          }
+        },
+        "ingress": {
+          "c": {
+            "annotations": {
+              "c": {
+                "ingress.kubernetes.io/configuration-snippet": {},
+                "kubernetes.io/ingress.class": {}
+              }
+            },
+            "enabled": {},
+            "hosts": {
+              "o": true
+            },
+            "ingressClassName": {},
+            "path": {},
+            "pathType": {}
+          }
+        },
+        "jwt": {
+          "c": {
+            "cookie": {
+              "c": {
+                "path": {},
+                "secure": {}
+              }
+            },
+            "expireAfter": {},
+            "issuer": {},
+            "kid": {},
+            "secret": {}
+          }
+        },
+        "liquibase": {
+          "c": {
+            "enabled": {}
+          }
+        },
+        "livenessProbe": {
+          "o": true
+        },
+        "logging": {
+          "c": {
+            "debug": {},
+            "file": {
+              "c": {
+                "enabled": {},
+                "encoderPattern": {},
+                "rollingPolicy": {}
+              }
+            },
+            "graviteeLevel": {},
+            "graviteeSourceLevel": {},
+            "jettyLevel": {},
+            "stdout": {
+              "c": {
+                "encoderPattern": {},
+                "json": {}
+              }
+            }
+          }
+        },
+        "name": {},
+        "notifiers": {
+          "c": {
+            "email": {
+              "c": {
+                "enabled": {}
+              }
+            },
+            "ui": {
+              "c": {
+                "enabled": {}
+              }
+            }
+          }
+        },
+        "pdb": {
+          "c": {
+            "enabled": {},
+            "maxUnavailable": {},
+            "minAvailable": {}
+          }
+        },
+        "podAnnotations": {
+          "o": true
+        },
+        "priorityClassName": {},
+        "readinessProbe": {
+          "o": true
+        },
+        "reloadOnConfigChange": {},
+        "replicaCount": {},
+        "resources": {
+          "c": {
+            "limits": {
+              "c": {
+                "cpu": {},
+                "memory": {}
+              }
+            },
+            "requests": {
+              "c": {
+                "cpu": {},
+                "memory": {}
+              }
+            }
+          }
+        },
+        "restartPolicy": {},
+        "security": {
+          "c": {
+            "accountAccessTokens": {
+              "c": {
+                "encoder": {
+                  "c": {
+                    "settings": {
+                      "c": {
+                        "rounds": {}
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "defaultAdmin": {},
+            "providers": {
+              "o": true
+            }
+          }
+        },
+        "securityContext": {
+          "c": {
+            "runAsNonRoot": {},
+            "runAsUser": {}
+          }
+        },
+        "service": {
+          "c": {
+            "externalPort": {},
+            "externalTrafficPolicy": {},
+            "internalPort": {},
+            "internalPortName": {},
+            "type": {}
+          }
+        },
+        "services": {
+          "c": {
+            "certificate": {
+              "c": {
+                "cronExpression": {},
+                "enabled": {},
+                "expiryEmailSubject": {},
+                "expiryThresholds": {}
+              }
+            },
+            "notifier": {
+              "c": {
+                "client-secret": {
+                  "c": {
+                    "cronExpression": {},
+                    "enabled": {},
+                    "expiryEmailSubject": {},
+                    "expiryThresholds": {}
+                  }
+                },
+                "enabled": {},
+                "tryAvoidDuplicateNotification": {}
+              }
+            }
+          }
+        },
+        "ssl": {
+          "c": {
+            "clientAuth": {},
+            "enabled": {}
+          }
+        },
+        "startupProbe": {
+          "o": true
+        },
+        "terminationGracePeriod": {},
+        "updateStrategy": {
+          "c": {
+            "rollingUpdate": {
+              "c": {
+                "maxUnavailable": {}
+              }
+            },
+            "type": {}
+          }
+        }
+      }
+    },
+    "applications": {
+      "c": {
+        "secret": {
+          "c": {
+            "algorithm": {}
+          }
+        }
+      }
+    },
+    "chaos": {
+      "c": {
+        "enabled": {}
+      }
+    },
+    "cloud": {
+      "c": {
+        "connector": {
+          "c": {
+            "ws": {
+              "c": {
+                "ssl": {
+                  "c": {
+                    "keystore": {
+                      "c": {
+                        "password": {
+                          "o": true
+                        },
+                        "value": {}
+                      }
+                    },
+                    "verifyHost": {}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "controller": {},
+        "enabled": {},
+        "url": {}
+      }
+    },
+    "cockpit": {
+      "c": {
+        "controller": {},
+        "enabled": {},
+        "keystore": {
+          "c": {
+            "password": {
+              "o": true
+            },
+            "value": {}
+          }
+        },
+        "ssl": {
+          "c": {
+            "verifyHostname": {}
+          }
+        },
+        "url": {}
+      }
+    },
+    "console": {
+      "c": {
+        "api": {
+          "c": {
+            "url": {}
+          }
+        },
+        "ui": {
+          "c": {
+            "url": {}
+          }
+        }
+      }
+    },
+    "encryptionKeys": {
+      "o": true
+    },
+    "extraObjects": {
+      "o": true
+    },
+    "gateway": {
+      "c": {
+        "additionalPlugins": {
+          "o": true
+        },
+        "autoscaling": {
+          "c": {
+            "enabled": {},
+            "maxReplicas": {},
+            "minReplicas": {},
+            "targetAverageUtilization": {},
+            "targetMemoryAverageUtilization": {}
+          }
+        },
+        "consent": {
+          "c": {
+            "ip": {},
+            "user-agent": {}
+          }
+        },
+        "deployment": {
+          "c": {
+            "affinity": {
+              "o": true
+            },
+            "annotations": {
+              "o": true
+            },
+            "envFrom": {
+              "o": true
+            },
+            "hostAliases": {
+              "o": true
+            },
+            "labels": {
+              "o": true
+            },
+            "nodeSelector": {
+              "o": true
+            },
+            "podSecurityContext": {
+              "o": true
+            },
+            "securityContext": {
+              "c": {
+                "runAsNonRoot": {},
+                "runAsUser": {}
+              }
+            },
+            "strategy": {
+              "c": {
+                "rollingUpdate": {
+                  "c": {
+                    "maxUnavailable": {}
+                  }
+                },
+                "type": {}
+              }
+            },
+            "tolerations": {
+              "o": true
+            },
+            "topologySpreadConstraints": {
+              "o": true
+            }
+          }
+        },
+        "enabled": {},
+        "env": {
+          "o": true
+        },
+        "http": {
+          "c": {
+            "alpn": {},
+            "maxChunkSize": {},
+            "maxFormAttributeSize": {},
+            "maxHeaderSize": {},
+            "maxInitialLineLength": {}
+          }
+        },
+        "image": {
+          "c": {
+            "pullPolicy": {},
+            "repository": {}
+          }
+        },
+        "ingress": {
+          "c": {
+            "annotations": {
+              "c": {
+                "kubernetes.io/app-root": {},
+                "kubernetes.io/ingress.class": {},
+                "kubernetes.io/rewrite-target": {},
+                "nginx.ingress.kubernetes.io/enable-rewrite-log": {}
+              }
+            },
+            "enabled": {},
+            "hosts": {
+              "o": true
+            },
+            "ingressClassName": {},
+            "path": {},
+            "pathType": {}
+          }
+        },
+        "jwt": {
+          "c": {
+            "cookie": {
+              "c": {
+                "path": {},
+                "secure": {}
+              }
+            },
+            "expireAfter": {},
+            "issuer": {},
+            "kid": {},
+            "secret": {}
+          }
+        },
+        "liquibase": {
+          "c": {
+            "enabled": {}
+          }
+        },
+        "livenessProbe": {
+          "o": true
+        },
+        "logging": {
+          "c": {
+            "debug": {},
+            "file": {
+              "c": {
+                "enabled": {},
+                "encoderPattern": {},
+                "rollingPolicy": {}
+              }
+            },
+            "graviteeLevel": {},
+            "graviteeSourceLevel": {},
+            "jettyLevel": {},
+            "stdout": {
+              "c": {
+                "encoderPattern": {},
+                "json": {}
+              }
+            }
+          }
+        },
+        "mfa_rate": {
+          "c": {
+            "enabled": {},
+            "limit": {},
+            "timePeriod": {},
+            "timeUnit": {}
+          }
+        },
+        "name": {},
+        "pdb": {
+          "c": {
+            "enabled": {},
+            "maxUnavailable": {},
+            "minAvailable": {}
+          }
+        },
+        "podAnnotations": {
+          "o": true
+        },
+        "priorityClassName": {},
+        "readinessProbe": {
+          "c": {
+            "domainSync": {}
+          }
+        },
+        "reloadOnConfigChange": {},
+        "replicaCount": {},
+        "resources": {
+          "c": {
+            "limits": {
+              "c": {
+                "cpu": {},
+                "memory": {}
+              }
+            },
+            "requests": {
+              "c": {
+                "cpu": {},
+                "memory": {}
+              }
+            }
+          }
+        },
+        "securityContext": {
+          "c": {
+            "runAsNonRoot": {},
+            "runAsUser": {}
+          }
+        },
+        "service": {
+          "c": {
+            "externalPort": {},
+            "externalTrafficPolicy": {},
+            "internalPort": {},
+            "internalPortName": {},
+            "type": {}
+          }
+        },
+        "services": {
+          "c": {
+            "core": {
+              "c": {
+                "http": {
+                  "c": {
+                    "authentication": {
+                      "c": {
+                        "password": {},
+                        "type": {}
+                      }
+                    },
+                    "enabled": {},
+                    "host": {},
+                    "port": {},
+                    "secured": {},
+                    "ssl": {
+                      "c": {
+                        "keystore": {
+                          "c": {
+                            "path": {},
+                            "type": {}
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "ingress": {
+                  "c": {
+                    "annotations": {
+                      "o": true
+                    },
+                    "enabled": {},
+                    "hosts": {
+                      "o": true
+                    },
+                    "ingressClassName": {},
+                    "path": {},
+                    "pathType": {}
+                  }
+                },
+                "service": {
+                  "c": {
+                    "enabled": {}
+                  }
+                }
+              }
+            },
+            "metrics": {
+              "c": {
+                "enabled": {},
+                "prometheus": {
+                  "c": {
+                    "enabled": {}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ssl": {
+          "c": {
+            "clientAuth": {},
+            "enabled": {},
+            "tlsProtocols": {}
+          }
+        },
+        "startupProbe": {
+          "o": true
+        },
+        "terminationGracePeriod": {},
+        "type": {}
+      }
+    },
+    "initContainers": {
+      "c": {
+        "env": {
+          "o": true
+        },
+        "image": {},
+        "imagePullPolicy": {},
+        "securityContext": {
+          "c": {
+            "runAsNonRoot": {},
+            "runAsUser": {}
+          }
+        }
+      }
+    },
+    "jdbc": {
+      "c": {
+        "database": {},
+        "driver": {},
+        "drivers": {
+          "o": true
+        },
+        "host": {},
+        "password": {
+          "o": true
+        },
+        "pool": {
+          "c": {
+            "acquireRetry": {},
+            "initialSize": {},
+            "maxAcquireTime": {},
+            "maxCreateConnectionTime": {},
+            "maxIdleTime": {},
+            "maxLifeTime": {},
+            "maxSize": {}
+          }
+        },
+        "port": {},
+        "username": {
+          "o": true
+        }
+      }
+    },
+    "license": {
+      "c": {
+        "name": {}
+      }
+    },
+    "management": {
+      "c": {
+        "type": {}
+      }
+    },
+    "mongo": {
+      "c": {
+        "auth": {
+          "c": {
+            "enabled": {},
+            "password": {
+              "o": true
+            },
+            "source": {},
+            "username": {
+              "o": true
+            }
+          }
+        },
+        "connectTimeoutMS": {},
+        "dbhost": {},
+        "dbname": {},
+        "dbport": {},
+        "rs": {},
+        "rsEnabled": {},
+        "socketKeepAlive": {},
+        "sslEnabled": {}
+      }
+    },
+    "networkPolicy": {
+      "o": true
+    },
+    "oauth2": {
+      "c": {
+        "type": {}
+      }
+    },
+    "plugins": {
+      "o": true
+    },
+    "smtp": {
+      "c": {
+        "enabled": {}
+      }
+    },
+    "ui": {
+      "c": {
+        "autoscaling": {
+          "c": {
+            "enabled": {},
+            "maxReplicas": {},
+            "minReplicas": {},
+            "targetAverageUtilization": {},
+            "targetMemoryAverageUtilization": {}
+          }
+        },
+        "deployment": {
+          "c": {
+            "affinity": {
+              "o": true
+            },
+            "annotations": {
+              "o": true
+            },
+            "envFrom": {
+              "o": true
+            },
+            "hostAliases": {
+              "o": true
+            },
+            "labels": {
+              "o": true
+            },
+            "nodeSelector": {
+              "o": true
+            },
+            "podSecurityContext": {
+              "o": true
+            },
+            "securityContext": {
+              "c": {
+                "runAsGroup": {},
+                "runAsNonRoot": {},
+                "runAsUser": {}
+              }
+            },
+            "strategy": {
+              "c": {
+                "rollingUpdate": {
+                  "c": {
+                    "maxUnavailable": {}
+                  }
+                },
+                "type": {}
+              }
+            },
+            "tolerations": {
+              "o": true
+            },
+            "topologySpreadConstraints": {
+              "o": true
+            }
+          }
+        },
+        "enabled": {},
+        "env": {
+          "o": true
+        },
+        "image": {
+          "c": {
+            "pullPolicy": {},
+            "repository": {}
+          }
+        },
+        "ingress": {
+          "c": {
+            "annotations": {
+              "c": {
+                "ingress.kubernetes.io/configuration-snippet": {},
+                "kubernetes.io/app-root": {},
+                "kubernetes.io/ingress.class": {},
+                "kubernetes.io/rewrite-target": {}
+              }
+            },
+            "enabled": {},
+            "hosts": {
+              "o": true
+            },
+            "ingressClassName": {},
+            "path": {},
+            "pathType": {}
+          }
+        },
+        "livenessProbe": {
+          "c": {
+            "failureThreshold": {},
+            "httpGet": {
+              "c": {
+                "path": {},
+                "port": {}
+              }
+            },
+            "initialDelaySeconds": {},
+            "periodSeconds": {}
+          }
+        },
+        "name": {},
+        "pdb": {
+          "c": {
+            "enabled": {},
+            "maxUnavailable": {},
+            "minAvailable": {}
+          }
+        },
+        "podAnnotations": {
+          "o": true
+        },
+        "priorityClassName": {},
+        "readinessProbe": {
+          "c": {
+            "failureThreshold": {},
+            "httpGet": {
+              "c": {
+                "path": {},
+                "port": {}
+              }
+            },
+            "initialDelaySeconds": {},
+            "periodSeconds": {}
+          }
+        },
+        "replicaCount": {},
+        "resources": {
+          "c": {
+            "limits": {
+              "c": {
+                "cpu": {},
+                "memory": {}
+              }
+            },
+            "requests": {
+              "c": {
+                "cpu": {},
+                "memory": {}
+              }
+            }
+          }
+        },
+        "securityContext": {
+          "c": {
+            "runAsGroup": {},
+            "runAsNonRoot": {},
+            "runAsUser": {}
+          }
+        },
+        "service": {
+          "c": {
+            "externalPort": {},
+            "externalTrafficPolicy": {},
+            "internalPort": {},
+            "internalPortName": {},
+            "name": {},
+            "type": {}
+          }
+        },
+        "terminationGracePeriod": {}
+      }
+    }
+  },
+  "defaults": {}
+}

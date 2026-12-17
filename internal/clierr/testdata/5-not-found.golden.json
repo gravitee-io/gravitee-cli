@@ -1,0 +1,13 @@
+{
+  "error": {
+    "code": "NOT_FOUND",
+    "exitCode": 5,
+    "httpStatus": 404,
+    "technicalCode": "hrid.notFound",
+    "message": "McpProxy \"github-mcp\" not found",
+    "hint": "run 'gctl ai mcp-proxy list'",
+    "serverMessage": "HRID [github-mcp] cannot be found.",
+    "retryable": false,
+    "details": null
+  }
+}

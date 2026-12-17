@@ -1,0 +1,17 @@
+gateway:
+  ingress:
+    enabled: false
+  services:
+    sync:
+      enabled: false
+    bridge:
+      enabled: true
+      authentication:
+        type: basic
+        users:
+          bridge-user: your-password
+      ingress:
+        enabled: true
+        path: /_bridge
+        hosts:
+          - bridge.example.com

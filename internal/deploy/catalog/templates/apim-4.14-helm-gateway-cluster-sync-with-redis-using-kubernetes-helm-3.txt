@@ -1,0 +1,19 @@
+gateway:
+     ratelimit:
+       redis:
+         cluster:
+           nodes:
+             - host: redis-node-1.example.com
+               port: 6379
+             - host: redis-node-2.example.com
+               port: 6379
+     cacheRedis:
+       maxPoolSize: 10
+       maxPoolWaiting: 2048
+       poolCleanerInterval: 30000
+       poolRecycleTimeout: 180000
+       maxWaitingHandlers: 1024
+       connectTimeout: 2000
+     aiVectorStoreRedis:
+       maxPoolSize: 10
+       maxPoolWaiting: 2048

@@ -1,0 +1,11 @@
+/	object
+/data	array
+/data/*	object
+/data/*/id	string
+/data/*/name	string
+/pagination	object
+/pagination/page	number
+/pagination/pageCount	number
+/pagination/perPage	number
+/pagination/totalCount	number
+/truncated	bool

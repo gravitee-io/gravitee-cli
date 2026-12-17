@@ -1,0 +1,49 @@
+{
+  "body": {
+    "data": [
+      {
+        "createdAt": 1796758759138,
+        "entityId": "str-556eb4",
+        "environmentId": "str-278c2d",
+        "id": "91a2aead-3956-573d-9932-4e4c0b37dd6f",
+        "kind": "GLOBAL",
+        "name": "str-82a353",
+        "policyText": "str-ebd11c",
+        "policyType": "MCP",
+        "status": "DEPLOYED",
+        "targets": [],
+        "updatedAt": 1796758759172
+      },
+      {
+        "createdAt": 1796231160390,
+        "entityId": "str-556eb4",
+        "environmentId": "str-278c2d",
+        "id": "3718d99a-fc98-58d2-8616-f3ac9de3883a",
+        "kind": "GLOBAL",
+        "name": "str-82a353",
+        "policyText": "str-ebd11c",
+        "policyType": "MCP",
+        "status": "DEPLOYED",
+        "targets": [],
+        "updatedAt": 1796231160419
+      },
+      {
+        "createdAt": 1793901547552,
+        "entityId": "str-556eb4",
+        "environmentId": "str-278c2d",
+        "id": "3f6304a1-0630-5cd7-a6f3-4c93dbb82bd7",
+        "kind": "RESOURCE",
+        "name": "str-82a353",
+        "policyText": "str-ebd11c",
+        "policyType": "MCP",
+        "status": "DEPLOYED",
+        "targets": [],
+        "updatedAt": 1793901547566
+      }
+    ],
+    "page": 1,
+    "perPage": 100,
+    "total": 16
+  },
+  "status": 200
+}

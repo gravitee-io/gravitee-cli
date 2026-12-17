@@ -52,6 +52,7 @@ func newListCmd(f *factory.Factory) *cobra.Command {
 		applicationIDs []string
 		planIDs        []string
 		methods        []string
+		statuses       []int
 		from           int64
 		to             int64
 		page           int
@@ -65,10 +66,11 @@ func newListCmd(f *factory.Factory) *cobra.Command {
 		Short: "List API connection logs",
 		Example: `  gctl apim log list --api /my/api --from 1711497600000 --to 1711584000000
   gctl apim log list --api /my/api --methods GET --per-page 20
+  gctl apim log list --api /my/api --status 500 --status 502 -o json
   gctl apim log list --api /my/api --follow`,
 		Args: cobra.NoArgs,
 		RunE: func(_ *cobra.Command, _ []string) error {
-			return runList(f, apiID, applicationIDs, planIDs, methods, from, to, page, perPage, all, follow)
+			return runListStatus(f, apiID, applicationIDs, planIDs, methods, statuses, from, to, page, perPage, all, follow)
 		},
 	}
 
@@ -78,6 +80,7 @@ func newListCmd(f *factory.Factory) *cobra.Command {
 	cmd.Flags().StringArrayVar(&applicationIDs, "application-ids", nil, "Filter by application IDs")
 	cmd.Flags().StringArrayVar(&planIDs, "plan-ids", nil, "Filter by plan IDs")
 	cmd.Flags().StringArrayVar(&methods, "methods", nil, "Filter by HTTP methods")
+	cmd.Flags().IntSliceVar(&statuses, "status", nil, "Filter by HTTP status code (repeatable), e.g. --status 500")
 	cmd.Flags().IntVar(&page, "page", 1, "Page number")
 	cmd.Flags().IntVar(&perPage, "per-page", 10, "Results per page")
 	cmd.Flags().BoolVar(&all, "all", false, "Fetch all pages")
@@ -127,7 +130,7 @@ func newGetCmd(f *factory.Factory) *cobra.Command {
 	return cmd
 }
 
-func runList(f *factory.Factory, apiID string, applicationIDs, planIDs, methods []string, from, to int64, page, perPage int, all, follow bool) error {
+func runListStatus(f *factory.Factory, apiID string, applicationIDs, planIDs, methods []string, statuses []int, from, to int64, page, perPage int, all, follow bool) error {
 	if err := cmdutil.RequireContext(f); err != nil {
 		return err
 	}
@@ -142,6 +145,7 @@ func runList(f *factory.Factory, apiID string, applicationIDs, planIDs, methods 
 			ApplicationIDs: applicationIDs,
 			PlanIDs:        planIDs,
 			Methods:        methods,
+			Statuses:       statuses,
 			From:           from,
 			Page:           1,
 			PerPage:        100,
@@ -158,6 +162,7 @@ func runList(f *factory.Factory, apiID string, applicationIDs, planIDs, methods 
 			ApplicationIDs: applicationIDs,
 			PlanIDs:        planIDs,
 			Methods:        methods,
+			Statuses:       statuses,
 			From:           from,
 			To:             to,
 			Page:           pg,

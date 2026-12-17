@@ -15,10 +15,14 @@
 package am
 
 import (
+	"errors"
 	"fmt"
+	"net/http"
+	"strings"
 
 	"github.com/spf13/cobra"
 
+	"gravitee.io/gctl/internal/client"
 	"gravitee.io/gctl/internal/cmdutil"
 	"gravitee.io/gctl/internal/factory"
 )
@@ -50,6 +54,14 @@ func newDoctorCmd(f *factory.Factory) *cobra.Command {
 func runDoctorChecks(f *factory.Factory) []doctorCheck {
 	var checks []doctorCheck
 
+	// GCTL_AM_URL and GCTL_AM_TOKEN bypass the config file: check the URL
+	// they give instead of reporting a missing context.
+	if f.Resolved != nil && f.Resolved.Name == "env" && f.Client != nil {
+		return append(checks,
+			doctorCheck{"context", "OK", "env (GCTL_AM_URL, GCTL_AM_TOKEN) @ " + cmdutil.DisplayURL(f.Resolved.URL)},
+			connectCheck(f))
+	}
+
 	// 1. Config
 	if f.Config == nil || len(f.Config.Contexts) == 0 {
 		checks = append(checks, doctorCheck{"config", "FAIL", "No contexts configured — run 'gctl login am'"})
@@ -75,7 +87,7 @@ func runDoctorChecks(f *factory.Factory) []doctorCheck {
 		amURL = ctx.AM.URL
 	}
 
-	checks = append(checks, doctorCheck{"context", "OK", fmt.Sprintf("%s @ %s", f.Config.Current, amURL)})
+	checks = append(checks, doctorCheck{"context", "OK", fmt.Sprintf("%s @ %s", f.Config.Current, cmdutil.DisplayURL(amURL))})
 
 	// 3. Token
 	if ctx.AM == nil || ctx.AM.Token == "" {
@@ -102,11 +114,33 @@ func runDoctorChecks(f *factory.Factory) []doctorCheck {
 		checks = append(checks, doctorCheck{"connect", "WARN", "Skipped — AM context not active"})
 	} else if f.Client == nil {
 		checks = append(checks, doctorCheck{"connect", "FAIL", "No HTTP client available"})
-	} else if _, err := f.Client.Get("/management/user"); err != nil {
-		checks = append(checks, doctorCheck{"connect", "FAIL", fmt.Sprintf("Cannot reach AM: %v", err)})
 	} else {
-		checks = append(checks, doctorCheck{"connect", "OK", "AM management API reachable"})
+		checks = append(checks, connectCheck(f))
 	}
 
 	return checks
+}
+
+// connectCheck GETs /management/user and names the full URL it tried
+// (userinfo, query and fragment left out), so a wrong reverse-proxy path
+// prefix is visible.
+func connectCheck(f *factory.Factory) doctorCheck {
+	const path = "/management/user"
+
+	tried := strings.TrimRight(cmdutil.DisplayURL(f.Resolved.URL), "/") + path
+
+	if _, err := f.Client.Get(path); err != nil {
+		detail := fmt.Sprintf("Cannot reach AM at %s: %v", tried, err)
+
+		var apiErr *client.APIError
+		if errors.As(err, &apiErr) && apiErr.Status == http.StatusNotFound {
+			detail += "\n         Hint: the path prefix of the URL may be wrong. If AM is served under a prefix " +
+				"(for example https://host/am), include it: gctl login am --url https://host/am. " +
+				"If the URL is a console or UI URL (for example https://host/am/ui), use the management API URL instead."
+		}
+
+		return doctorCheck{"connect", "FAIL", detail}
+	}
+
+	return doctorCheck{"connect", "OK", "AM management API reachable at " + tried}
 }

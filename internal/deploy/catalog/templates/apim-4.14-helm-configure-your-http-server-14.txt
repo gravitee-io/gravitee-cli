@@ -1,0 +1,14 @@
+gateway:
+  servers:
+    - type: http
+      port: 8092
+    - type: http
+      port: 8443
+      secured: true
+      alpn: true
+      ssl:
+        keystore:
+          type: jks
+          path: ${gravitee.home}/security/keystore.jks
+        sni: true
+        openssl: true

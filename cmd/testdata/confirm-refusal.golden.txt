@@ -1,0 +1,5 @@
+Error: confirmation required: this command is dangerous
+Plan for "ai zz-dangerous-probe" (dangerous) on context lab (https://apim.example.com, org DEFAULT, env DEFAULT):
+  1. stop POST /gamma/organizations/DEFAULT/environments/DEFAULT/modules/aim/catalog/agents/a1/_stop [a1]
+Token expires at <TS>
+Hint: review the plan above, then re-run with --confirm <CONFIRM-TOKEN>

@@ -1,0 +1,13 @@
+{
+  "error": {
+    "code": "AUTH",
+    "exitCode": 3,
+    "httpStatus": 401,
+    "technicalCode": null,
+    "message": "authentication failed",
+    "hint": "check GCTL_APIM_TOKEN or run 'gctl login apim'",
+    "serverMessage": null,
+    "retryable": false,
+    "details": null
+  }
+}

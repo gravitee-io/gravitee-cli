@@ -1,0 +1,9 @@
+gateway:
+  ssl:
+    enabled: true
+    clientAuth: required
+    sendClientCertificateAuthorities: true
+    truststore:
+      type: jks
+      path: /path/to/truststore.jks
+      password: <redacted-by-gctl-default-password>

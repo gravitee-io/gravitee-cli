@@ -1,0 +1,4 @@
+gateway:
+  env:
+    - name: gravitee_http_ssl_clientAuthHeader_name
+      value: X-Gravitee-Client-Cert

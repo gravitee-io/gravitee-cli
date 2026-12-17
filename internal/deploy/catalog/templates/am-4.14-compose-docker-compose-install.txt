@@ -1,0 +1,20 @@
+  management:
+    image: graviteeio/am-management-api:4.13
+    container_name: gio_am_management
+    volumes:
+      - /path/to/plugins-dir:/opt/graviteeio-am-management-api/plugins-ee
+      - /path/to/license-dir/license.key:/opt/graviteeio-am-management-api/license/license.key
+    environment:
+      - GRAVITEE_PLUGINS_PATH_0=/opt/graviteeio-am-management-api/plugins
+      - GRAVITEE_PLUGINS_PATH_1=/opt/graviteeio-am-management-api/plugins-ee
+
+  gateway:
+    image: graviteeio/am-gateway:4.13
+    container_name: gio_am_gateway
+    restart: always
+    volumes:
+      - /path/to/plugins-dir:/opt/graviteeio-am-gateway/plugins-ee
+      - /path/to/license/license.key:/opt/graviteeio-am-gateway/license/license.key
+    environment:
+      - GRAVITEE_PLUGINS_PATH_0=/opt/graviteeio-am-gateway/plugins
+      - GRAVITEE_PLUGINS_PATH_1=/opt/graviteeio-am-gateway/plugins-ee

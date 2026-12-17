@@ -1,0 +1,7 @@
+jdbc:
+  driverSource: auto
+  url: jdbc:sqlserver://sqlserver-apim-mssql:1433;databaseName=graviteeapim
+  username: sa
+  password: P@ssw0rd
+management:
+  type: jdbc

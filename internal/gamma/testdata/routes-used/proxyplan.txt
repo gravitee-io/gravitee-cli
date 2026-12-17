@@ -1,0 +1,24 @@
+# Routes used by the proxyplan area (owner: wp11-platform), one "METHOD template"
+# per line. The route probe is in routes_proxyplan_test.go (wp11-platform).
+GET /gamma/organizations/{org}/environments/{env}/modules/aim/a2a-proxies/{id}/plans
+GET /gamma/organizations/{org}/environments/{env}/modules/aim/llm-proxies/{id}/plans
+GET /gamma/organizations/{org}/environments/{env}/modules/aim/mcp-proxies/{id}/plans
+GET /management/v2/organizations/{org}/environments/{env}/apis/{id}
+POST /gamma/organizations/{org}/environments/{env}/modules/aim/a2a-proxies/{id}/plans
+POST /gamma/organizations/{org}/environments/{env}/modules/aim/a2a-proxies/{id}/plans/{id}/_close
+POST /gamma/organizations/{org}/environments/{env}/modules/aim/a2a-proxies/{id}/plans/{id}/_deprecate
+POST /gamma/organizations/{org}/environments/{env}/modules/aim/a2a-proxies/{id}/plans/{id}/_publish
+POST /gamma/organizations/{org}/environments/{env}/modules/aim/a2a-proxies/{id}/plans/{id}/_reorder
+POST /gamma/organizations/{org}/environments/{env}/modules/aim/llm-proxies/{id}/plans
+POST /gamma/organizations/{org}/environments/{env}/modules/aim/llm-proxies/{id}/plans/{id}/_close
+POST /gamma/organizations/{org}/environments/{env}/modules/aim/llm-proxies/{id}/plans/{id}/_deprecate
+POST /gamma/organizations/{org}/environments/{env}/modules/aim/llm-proxies/{id}/plans/{id}/_publish
+POST /gamma/organizations/{org}/environments/{env}/modules/aim/llm-proxies/{id}/plans/{id}/_reorder
+POST /gamma/organizations/{org}/environments/{env}/modules/aim/mcp-proxies/{id}/plans
+POST /gamma/organizations/{org}/environments/{env}/modules/aim/mcp-proxies/{id}/plans/{id}/_close
+POST /gamma/organizations/{org}/environments/{env}/modules/aim/mcp-proxies/{id}/plans/{id}/_deprecate
+POST /gamma/organizations/{org}/environments/{env}/modules/aim/mcp-proxies/{id}/plans/{id}/_publish
+POST /gamma/organizations/{org}/environments/{env}/modules/aim/mcp-proxies/{id}/plans/{id}/_reorder
+PUT /gamma/organizations/{org}/environments/{env}/modules/aim/a2a-proxies/{id}/plans/{id}
+PUT /gamma/organizations/{org}/environments/{env}/modules/aim/llm-proxies/{id}/plans/{id}
+PUT /gamma/organizations/{org}/environments/{env}/modules/aim/mcp-proxies/{id}/plans/{id}

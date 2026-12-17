@@ -1,0 +1,9 @@
+gateway:
+     extraVolumes: |
+       - name: hazelcast-config
+         configMap:
+           name: hazelcast-config
+     extraVolumeMounts: |
+       - name: hazelcast-config
+         mountPath: /opt/graviteeio-gateway/config/hazelcast.xml
+         subPath: hazelcast.xml

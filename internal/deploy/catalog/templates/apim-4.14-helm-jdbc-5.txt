@@ -1,0 +1,7 @@
+jdbc:
+  driverSource: auto
+  url: jdbc:mariadb://mariadb-apim-mariadb:3306/graviteeapim
+  username: gravitee
+  password: P@ssw0rd
+management:
+  type: jdbc

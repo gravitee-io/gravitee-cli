@@ -1,0 +1,36 @@
+docs/apim/4.14/self-hosted-installation-guides/docker/docker-compose.md: compose, apim 4.14
+LINE  SEVERITY  RULE      MESSAGE
+16    info      DEP-C009  version: "3.5" is ignored by Compose v2
+20    info      DEP-P017  network "frontend" uses the global name "frontend"
+22    info      DEP-P017  network "storage" uses the global name "storage"
+26    info      DEP-P012  mongodb: tag 7.0 follows a release line
+26    warning   DEP-P013  mongodb (mongo) has no healthcheck
+27    info      DEP-P017  fixed container_name on 6 service(s): gio_apim_mongodb, gio_apim_elasticsearch, gio_apim_gateway, mgmtapi, gio_apim_management_ui, gio_apim_portal_ui
+40    warning   DEP-P015  elasticsearch: no volume is mounted on /usr/share/elasticsearch/data, so the index data is not persisted
+56    error     DEP-P016  elasticsearch: the healthcheck URL is wrapped in < >, so the probe never succeeds
+64    info      DEP-P012  gateway: tag 4.13 follows a release line
+64    warning   DEP-V002  gateway runs 4.13, the target version is 4.14
+75    warning   DEP-P002  gateway: the licence is mounted read-write
+87    warning   DEP-P009  management_api: no admin password override, so the console admin keeps the documented default credentials
+87    warning   DEP-P010  management_api: gravitee_jwt_secret is not set, so console tokens are signed with the documented default secret
+87    info      DEP-P012  management_api: tag 4.13 follows a release line
+87    warning   DEP-V002  management_api runs 4.13, the target version is 4.14
+100   warning   DEP-P002  management_api: the licence is mounted read-write
+114   info      DEP-P012  management_ui: tag 4.13 follows a release line
+114   warning   DEP-V002  management_ui runs 4.13, the target version is 4.14
+129   info      DEP-P012  portal_ui: tag 4.13 follows a release line
+129   warning   DEP-V002  portal_ui runs 4.13, the target version is 4.14
+
+Fixes:
+  DEP-C009  remove version:; Compose v2 ignores it and warns (https://documentation.gravitee.io/apim/4.14/self-hosted-installation-guides/docker/docker-compose)
+  DEP-P017  drop container_name and networks.*.name, or make them unique, so two stacks can run on one host (docs/ai/guides/deploy.md#dep-p017)
+  DEP-P012  pin a patch release (4.14.3, not 4.14) so a redeploy cannot change versions (docs/ai/guides/deploy.md#dep-p012)
+  DEP-P013  add a healthcheck and make the Gravitee services depend on it with condition: service_healthy (docs/ai/guides/deploy.md#dep-p013)
+  DEP-P015  mount the data volume on /usr/share/elasticsearch/data (docs/ai/guides/deploy.md#dep-p015)
+  DEP-P016  remove the < > around the URL: the probe calls the literal text and always fails (docs/ai/guides/deploy.md#dep-p016)
+  DEP-V002  pin the images or chart tags to the version you deploy (docs/ai/guides/deploy.md#dep-v002)
+  DEP-P002  append :ro to the licence bind mount (https://documentation.gravitee.io/apim/4.14/introduction/enterprise-edition-installation)
+  DEP-P009  set your own admin password (bcrypt) or disable the in-memory admin account (docs/ai/guides/deploy.md#dep-p009)
+  DEP-P010  set jwtSecret (Helm) or gravitee_jwt_secret (Compose) to a random value of 32 characters or more (docs/ai/guides/deploy.md#dep-p010)
+
+Known documentation issue (DEP-P016): The Elasticsearch healthcheck URL is wrapped in < > (a Markdown autolink left in the YAML), so curl gets the literal text and the probe never passes. Fix: remove the angle brackets.

@@ -23,8 +23,11 @@ import (
 
 func newDeleteCmd(f *factory.Factory, domainID *string) *cobra.Command {
 	return &cobra.Command{
-		Use:     "delete <userID>",
-		Short:   "Delete a user",
+		Use:   "delete <userID>",
+		Short: "Delete a user",
+		Long: `Delete a user from the security domain. AM deletes the user's tokens with it;
+an API on a JWT plan still accepts a JWT already issued until it expires.
+` + accessHelp,
 		Example: `  gctl am user delete user-id --domain my-domain`,
 		Args:    cobra.ExactArgs(1),
 		RunE: func(_ *cobra.Command, args []string) error {

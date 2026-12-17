@@ -1,0 +1,46 @@
+{
+  "area": "esm",
+  "owner": "wp12-observe",
+  "description": "Secret-bearing shapes of ESM (Kafka explorer) connections and messages (07 §16.2). Values are placeholders expanded at test time.",
+  "cases": [
+    {
+      "name": "connection: SASL password, OAuth client secret and token, SSL stores",
+      "input": {
+        "id": "conn-1", "name": "placeholder",
+        "target": {"type": "DIRECT_BROKER", "bootstrapServers": "broker.example.com:9092"},
+        "security": {
+          "protocol": "SASL_SSL",
+          "sasl": {"mechanism": {"type": "PLAIN", "username": "svc-user", "password": "{{secret}}"}},
+          "ssl": {"keyStore": {"type": "PKCS12", "password": "{{secret}}", "keyPassword": "{{secret}}", "content": "{{pem}}"}, "trustStore": {"password": "{{secret}}"}}
+        },
+        "oauth": {"mechanism": {"type": "OAUTHBEARER", "tokenUrl": "https://idp.example.com/token", "clientId": "client-1", "clientSecret": "{{secret}}"}},
+        "bearerToken": {"mechanism": {"type": "OAUTHBEARER_TOKEN", "token": "{{secret}}"}}
+      },
+      "keep": ["/id", "/target/bootstrapServers", "/security/protocol", "/security/sasl/mechanism/type", "/security/sasl/mechanism/username", "/oauth/mechanism/clientId", "/oauth/mechanism/tokenUrl"]
+    },
+    {
+      "name": "connection: sasl.jaas.config carries the password",
+      "input": {"properties": {"sasl.jaas.config": "org.apache.kafka.common.security.plain.PlainLoginModule required username=\"svc-user\" password=\"{{secret}}\";", "sasl.mechanism": "PLAIN"}},
+      "keep": ["/properties/sasl.mechanism"]
+    },
+    {
+      "name": "browsed messages: tokens in keys, values and headers; timestamps and totalFetched kept",
+      "input": {"data": [{"partition": 0, "offset": 7, "timestamp": 1765800000000, "key": "{{bearer}}", "value": "{\"token\": \"{{jwt}}\", \"db\": \"{{userinfo-url}}\"}", "headers": [{"key": "Authorization", "value": "{{bearer}}"}]}], "totalFetched": 3},
+      "keep": ["/data/0/partition", "/data/0/offset", "/data/0/timestamp", "/totalFetched"]
+    },
+    {
+      "name": "topic describe (keys of spike WP12-R2S4): partitions and plain configs kept, a secret in a config value masked",
+      "input": {"name": "orders", "internal": false, "partitions": [{"id": 0, "leader": {"id": 0, "host": "broker.example.com", "port": 9092}, "replicas": [], "isr": [], "offline": []}],
+        "configs": [{"name": "cleanup.policy", "value": "delete"}, {"name": "sasl.jaas.config", "value": "org.apache.kafka.common.security.plain.PlainLoginModule required username=\"u\" password=\"{{secret}}\";"}]},
+      "keep": ["/name", "/internal", "/partitions/0/id", "/partitions/0/leader/host", "/configs/0/name", "/configs/0/value", "/configs/1/name"]
+    },
+    {
+      "name": "connection schema: secret-named properties carry vocabulary; a secret shipped as a default or example is masked (gamma.RedactSchema keeps the vocabulary: internal/gamma/esm_schema_test.go)",
+      "input": {"type": "object", "properties": {"protocol": {"type": "string", "enum": ["PLAINTEXT", "SASL_PLAINTEXT", "SASL_SSL", "SSL"]},
+        "mechanism": {"type": "object", "properties": {"password": {"type": "string", "title": "Password", "default": "{{secret}}"}, "clientSecret": {"type": "string", "examples": ["{{secret}}"]}, "token": {"type": "string", "description": "The token to use."}}},
+        "keyStore": {"type": "object", "properties": {"keyPassword": {"$ref": "#/gioExternalDefinitions/sslKeyStoreKeyPassword"}}}},
+        "gioExternalDefinitions": {"sslKeyStoreKeyPassword": {"type": "string", "format": "password", "title": "Key Password", "default": "{{secret}}"}}},
+      "keep": ["/type", "/properties/protocol/type", "/properties/protocol/enum/2", "/properties/mechanism/type", "/properties/keyStore/type"]
+    }
+  ]
+}

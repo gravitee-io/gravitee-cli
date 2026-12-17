@@ -1,0 +1,32 @@
+management:
+  type: http
+gateway:
+  management:
+    http:
+      url: https://bridge-gateway-url:bridge-gateway-port
+      # the following still works but is deprecated 
+      # username: kubernetes://<namespace>/secrets/<my-secret-name>/<my-secret-key>
+      # password: kubernetes://<namespace>/secrets/<my-secret-name>/<my-secret-key>
+      authentication:
+        type: basic
+        basic:
+          username: secret://kubernetes/<my-secret-name>:<my-secret-key>
+          password: secret://kubernetes/<my-secret-name>:<my-secret-key>
+      # ssl:
+      #   ### beware: since 4.4 default is false (see upgrade guide) 
+      #   trustall: true
+      #   verifyHostname: true
+      #   keystore:
+      #     type: jks # Supports jks, pem, pkcs12
+      #     path: ${gravitee.home}/security/keystore.jks
+      #     password: secret
+      #   truststore:
+      #     type: jks # Supports jks, pem, pkcs12
+      #     path: ${gravitee.home}/security/truststore.jks
+      #     password: secret
+      # proxy:
+      #   host:
+      #   port:
+      #   type: http
+      #   username:
+      #   password:

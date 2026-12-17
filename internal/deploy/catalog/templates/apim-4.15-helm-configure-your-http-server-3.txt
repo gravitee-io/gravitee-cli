@@ -1,0 +1,11 @@
+gateway:
+  ssl:
+    enabled: true
+    clientAuth: none # Supports none, request, required
+    keystore:
+      type: jks # Supports jks, pem, pkcs12, bcfks, self-signed
+      path: /path/to/keystore.jks
+      password: <redacted-by-gctl-default-password>
+      watch: true
+    truststore:
+      type: jks # Supports jks, pem, pkcs12, bcfks, pem-folder

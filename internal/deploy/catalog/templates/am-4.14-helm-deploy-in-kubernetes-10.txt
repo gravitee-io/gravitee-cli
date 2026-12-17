@@ -1,0 +1,4 @@
+api:
+  env:
+    - name: gravitee_services_core_http_enabled
+      value: "false"

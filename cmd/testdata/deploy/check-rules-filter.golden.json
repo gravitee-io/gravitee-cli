@@ -1,0 +1,29 @@
+{
+  "source": "docs/apim/4.14/self-hosted-installation-guides/docker/docker-compose.md",
+  "kind": "compose",
+  "product": "apim",
+  "version": "4.14",
+  "fragment": false,
+  "findings": [
+    {
+      "rule": "DEP-C009",
+      "severity": "info",
+      "path": "version",
+      "line": 16,
+      "message": "version: \"3.5\" is ignored by Compose v2",
+      "fix": "remove version:; Compose v2 ignores it and warns",
+      "docs": "https://documentation.gravitee.io/apim/4.14/self-hosted-installation-guides/docker/docker-compose"
+    }
+  ],
+  "errors": 0,
+  "warnings": 0,
+  "infos": 1,
+  "template": "apim-4.14-compose-self-hosted-installation-guides-docker-docker-compose-1",
+  "knownIssue": {
+    "id": "apim-4.14-compose-self-hosted-installation-guides-docker-docker-compose-1",
+    "rules": [
+      "DEP-P016"
+    ],
+    "note": "The Elasticsearch healthcheck URL is wrapped in < > (a Markdown autolink left in the YAML), so curl gets the literal text and the probe never passes. Fix: remove the angle brackets."
+  }
+}

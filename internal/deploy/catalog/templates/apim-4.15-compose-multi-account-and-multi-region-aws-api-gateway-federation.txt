@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  integration-agent:
+    image: ${APIM_REGISTRY:-graviteeio}/federation-agent-aws-api-gateway:${AGENT_VERSION:-latest}
+    restart: always
+    platform: linux/amd64
+    environment:
+      # Gravitee connection
+      - gravitee_integration_connector_ws_endpoints_0=${WS_ENDPOINTS}
+      - gravitee_integration_connector_ws_headers_0_name=Authorization
+      - gravitee_integration_connector_ws_headers_0_value=bearer ${WS_AUTH_TOKEN}
+      
+      # AWS credentials
+      - gravitee_integration_providers_0_configuration_accessKeyId=${AWS_ACCESS_KEY_ID}
+      - gravitee_integration_providers_0_configuration_secretAccessKey=${AWS_SECRET_ACCESS_KEY}
+      
+      # AWS provider configuration
+      - gravitee_integration_providers_0_type=aws-api-gateway
+      - gravitee_integration_providers_0_integrationId=${INTEGRATION_ID}
+      
+      # Multi-account and multi-region settings
+      - gravitee_integration_providers_0_configuration_region=${AWS_REGION}
+      - gravitee_integration_providers_0_configuration_roleArn=${AWS_ROLE_ARNS:-}
+      
+      # Additional options
+      - gravitee_integration_providers_0_configuration_acceptApiWithoutUsagePlan=${ACCEPT_API_WITHOUT_USAGE_PLAN:-false}
+      
+      # Stage configurations (optional)
+      - gravitee_integration_providers_0_configuration_0_stage=${AWS_0_STAGE:-}
+      - gravitee_integration_providers_0_configuration_1_stage=${AWS_1_STAGE:-}

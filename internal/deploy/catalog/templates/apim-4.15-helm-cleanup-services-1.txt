@@ -1,0 +1,7 @@
+api:
+  services:
+    events:
+      enabled: true
+      cron: "@daily"
+      keep: 5
+      timeToLive: 30

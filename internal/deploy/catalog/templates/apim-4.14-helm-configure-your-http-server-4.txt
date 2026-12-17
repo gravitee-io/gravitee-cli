@@ -1,0 +1,8 @@
+gateway:
+  ssl:
+    enabled: true
+    keystore:
+      type: pem
+      certificates:
+        - cert: /path/to/mycompany.org.pem
+          key: /path/to/mycompany.org.key

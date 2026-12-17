@@ -20,6 +20,8 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"gravitee.io/gctl/internal/clierr"
+	"gravitee.io/gctl/internal/cmdmeta"
 	"gravitee.io/gctl/internal/cmdutil"
 	"gravitee.io/gctl/internal/factory"
 	"gravitee.io/gctl/internal/printer"
@@ -34,6 +36,7 @@ type updateOptions struct {
 	enabled     string
 	template    string
 	file        string
+	secretStdin bool
 }
 
 func newUpdateCmd(f *factory.Factory, domainID *string) *cobra.Command {
@@ -45,7 +48,8 @@ func newUpdateCmd(f *factory.Factory, domainID *string) *cobra.Command {
 		Example: `  gctl am app update my-app-id --domain my-domain --name "New Name"
   gctl am app update my-app-id --domain my-domain --enabled false
   gctl am app update my-app-id --domain my-domain -f patch.json
-  echo '{"settings":{"oauth":{"grantTypes":["authorization_code","refresh_token"]}}}' | gctl am app update my-app-id --domain my-domain -f -`,
+  echo '{"settings":{"oauth":{"grantTypes":["authorization_code","refresh_token"]}}}' | gctl am app update my-app-id --domain my-domain -f -
+  printf '%s' "$SECRET" | gctl am app update my-app-id --domain my-domain --client-secret-stdin`,
 		Args: cobra.ExactArgs(1),
 		RunE: func(_ *cobra.Command, args []string) error {
 			if err := cmdutil.RequireContext(f); err != nil {
@@ -63,6 +67,9 @@ func newUpdateCmd(f *factory.Factory, domainID *string) *cobra.Command {
 	cmd.Flags().StringVar(&opts.enabled, "enabled", "", "Enable or disable application (true/false)")
 	cmd.Flags().StringVar(&opts.template, "template", "", "Mark application as a template (true/false)")
 	cmd.Flags().StringVarP(&opts.file, "file", "f", "", "JSON patch body to send, '-' for stdin; other flags override its top-level fields")
+	cmd.Flags().BoolVar(&opts.secretStdin, "client-secret-stdin", false,
+		"Read a new OAuth2 client secret from stdin and send it as settings.oauth.clientSecret (cannot be combined with -f -)")
+	cmdmeta.SecretOutputFields(cmd, "settings.oauth.clientSecret", "secrets[].secret")
 
 	return cmd
 }
@@ -70,9 +77,22 @@ func newUpdateCmd(f *factory.Factory, domainID *string) *cobra.Command {
 func (o *updateOptions) run() error {
 	f := o.factory
 
+	if o.secretStdin && o.file == "-" {
+		return clierr.Usage("--client-secret-stdin and -f - both read stdin")
+	}
+
+	secret, err := clientSecretArg("", o.secretStdin, f.IOStreams.In, f.IOStreams.Err)
+	if err != nil {
+		return err
+	}
+
 	body, err := cmdutil.ReadPatchFile(o.file, f.IOStreams.In)
 	if err != nil {
 		return err
+	}
+
+	if secret != "" {
+		setClientSecret(body, secret)
 	}
 
 	if o.name != "" {
@@ -106,15 +126,18 @@ func (o *updateOptions) run() error {
 	}
 
 	if len(body) == 0 {
-		return fmt.Errorf("at least one flag (--name, --description, --enabled, --template, --file) is required")
+		return fmt.Errorf("at least one flag (--name, --description, --enabled, --template, --client-secret-stdin, --file) is required")
 	}
 
 	raw, _ := json.Marshal(body)
 
-	data, err := f.AM().PatchApplication(*o.domainID, o.appID, json.RawMessage(raw))
+	patched, err := f.AM().PatchApplication(*o.domainID, o.appID, json.RawMessage(raw))
 	if err != nil {
 		return err
 	}
+
+	data, found := maskApp(patched)
+	defer noteMaskedSecret(f.IOStreams.Err, found, o.appID)
 
 	p, err := cmdutil.NewPrinter(f)
 	if err != nil {
@@ -126,4 +149,22 @@ func (o *updateOptions) run() error {
 	}
 
 	return printAppDetail(p, data)
+}
+
+// setClientSecret puts secret at settings.oauth.clientSecret of a patch
+// body, keeping what -f already set there.
+func setClientSecret(body map[string]any, secret string) {
+	settings, _ := body["settings"].(map[string]any)
+	if settings == nil {
+		settings = map[string]any{}
+		body["settings"] = settings
+	}
+
+	oauth, _ := settings["oauth"].(map[string]any)
+	if oauth == nil {
+		oauth = map[string]any{}
+		settings["oauth"] = oauth
+	}
+
+	oauth["clientSecret"] = secret
 }

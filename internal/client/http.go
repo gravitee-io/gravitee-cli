@@ -21,36 +21,92 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"strings"
 	"time"
 )
 
 // HTTPClient implements GraviteeClient using net/http.
 type HTTPClient struct {
-	httpClient *http.Client
-	debugOut   io.Writer
-	baseURL    string
-	token      string
-	debug      bool
+	httpClient        *http.Client
+	debugOut          io.Writer
+	baseURL           string
+	token             string
+	userAgent         string
+	invocationID      string
+	debug             bool
+	hardened          bool
+	allowInsecureHTTP bool
 }
 
-// HTTPClientConfig holds the configuration for creating an HTTPClient.
+// HTTPClientConfig holds the configuration for creating an HTTPClient. The
+// zero value of every field added for the ai subtree keeps the historical
+// behaviour, so apim/am callers are unchanged.
 type HTTPClientConfig struct {
 	DebugOut io.Writer
 	BaseURL  string
 	Token    string
-	Debug    bool
+	// Version, when set, sends "User-Agent: gctl/<Version>" (SEC-12).
+	Version string
+	// Agent is appended to the User-Agent as " (agent=<Agent>)" when it
+	// matches ^[A-Za-z0-9._-]{1,32}$; any other value is dropped.
+	Agent string
+	// InvocationID, when set, is sent as X-Gctl-Invocation-Id.
+	InvocationID string
+	Debug        bool
+	// Hardened pins the bearer to the context host (SEC-08): proxy
+	// environment variables are ignored, redirects are refused, bodies are capped at MaxResponseBytes, plain http is refused
+	// for non-loopback hosts unless AllowInsecureHTTP, and the --debug token
+	// mask has a constant length.
+	Hardened          bool
+	AllowInsecureHTTP bool
 }
 
 // NewHTTPClient creates a new HTTPClient.
 func NewHTTPClient(cfg HTTPClientConfig) *HTTPClient {
-	return &HTTPClient{
-		baseURL:    strings.TrimRight(cfg.BaseURL, "/"),
-		token:      cfg.Token,
-		httpClient: &http.Client{Timeout: 30 * time.Second},
-		debug:      cfg.Debug,
-		debugOut:   cfg.DebugOut,
+	c := &HTTPClient{
+		baseURL:           strings.TrimRight(cfg.BaseURL, "/"),
+		token:             cfg.Token,
+		httpClient:        &http.Client{Timeout: 30 * time.Second},
+		debug:             cfg.Debug,
+		debugOut:          cfg.DebugOut,
+		invocationID:      cfg.InvocationID,
+		hardened:          cfg.Hardened,
+		allowInsecureHTTP: cfg.AllowInsecureHTTP,
 	}
+
+	if cfg.Version != "" {
+		c.userAgent = UserAgent(cfg.Version, cfg.Agent)
+	}
+
+	if cfg.Hardened {
+		// Never use a proxy from HTTP_PROXY/HTTPS_PROXY: it would receive
+		// the bearer (in clear text for an http:// context such as
+		// *.localhost, which Go does not exempt) and could answer as the
+		// server. The context host is the only outbound host (SEC-08, SEC-12).
+		c.httpClient.Transport = directTransport()
+
+		// Never follow a redirect: Go re-sends Authorization when only the
+		// hostname matches, even https -> http. doRequest turns the 3xx into
+		// a RedirectError.
+		c.httpClient.CheckRedirect = func(_ *http.Request, _ []*http.Request) error {
+			return http.ErrUseLastResponse
+		}
+	}
+
+	return c
+}
+
+// directTransport is a clone of the default transport that never proxies.
+func directTransport() *http.Transport {
+	if def, ok := http.DefaultTransport.(*http.Transport); ok {
+		t := def.Clone()
+		t.Proxy = nil
+
+		return t
+	}
+
+	return &http.Transport{}
 }
 
 // V2Path builds a v2 management API path.
@@ -96,58 +152,149 @@ func (c *HTTPClient) Delete(path string) error {
 }
 
 func (c *HTTPClient) doRequest(method, path string, body any) ([]byte, error) {
-	url := c.baseURL + path
+	return c.doRequestWithHeaders(method, path, body, nil)
+}
+
+// doRequestWithHeaders is doRequest plus extra request headers (If-Match,
+// ifmatch.go). Extra headers never replace Authorization, Content-Type,
+// User-Agent or the invocation id: those are set after them.
+func (c *HTTPClient) doRequestWithHeaders(method, path string, body any, extra http.Header) ([]byte, error) {
+	data, _, err := c.doRequestFull(method, path, body, extra)
+
+	return data, err
+}
+
+// doRequestFull is doRequestWithHeaders that also returns the response
+// headers of a successful request (the ETag of a read, etag.go).
+func (c *HTTPClient) doRequestFull(method, path string, body any, extra http.Header) ([]byte, http.Header, error) {
+	target := c.baseURL + path
+
+	if c.hardened && !c.allowInsecureHTTP {
+		if err := CheckTransportSecurity(c.baseURL); err != nil {
+			return nil, nil, err
+		}
+	}
 
 	var reqBody io.Reader
 	if body != nil {
 		data, err := json.Marshal(body)
 		if err != nil {
-			return nil, fmt.Errorf("failed to marshal request body: %w", err)
+			return nil, nil, fmt.Errorf("failed to marshal request body: %w", err)
 		}
 
 		reqBody = bytes.NewReader(data)
 	}
 
-	req, err := http.NewRequestWithContext(context.Background(), method, url, reqBody)
+	req, err := http.NewRequestWithContext(context.Background(), method, target, reqBody)
 	if err != nil {
-		return nil, fmt.Errorf("failed to create request: %w", err)
+		return nil, nil, fmt.Errorf("failed to create request: %w", err)
 	}
 
-	req.Header.Set("Authorization", "Bearer "+c.token)
-	req.Header.Set("Content-Type", "application/json")
+	c.setHeaders(req, extra)
 
 	if c.debug && c.debugOut != nil {
-		c.logRequest(method, path)
+		c.logRequest(method, debugURL(target))
 	}
 
 	resp, err := c.httpClient.Do(req)
 	if err != nil {
-		if c.debug {
-			return nil, fmt.Errorf("request failed: %w", err)
-		}
-
-		return nil, fmt.Errorf("connection failed\nHint: check that the server is running and the URL is correct (use --debug for details)")
+		return nil, nil, &TransportError{Err: err, Debug: c.debug}
 	}
 	defer resp.Body.Close()
 
-	respBody, err := io.ReadAll(resp.Body)
+	respBody, err := c.readBody(resp.Body)
 	if err != nil {
-		return nil, fmt.Errorf("failed to read response: %w", err)
+		return nil, nil, err
 	}
 
 	if c.debug && c.debugOut != nil {
 		c.logResponse(resp.StatusCode)
 	}
 
-	if resp.StatusCode >= 400 {
-		return nil, MapHTTPError(resp.StatusCode, respBody)
+	if c.hardened && resp.StatusCode >= 300 && resp.StatusCode < 400 {
+		return nil, nil, &RedirectError{Status: resp.StatusCode, LocationHost: locationHost(resp.Header.Get("Location"))}
 	}
 
-	return respBody, nil
+	if resp.StatusCode >= 400 {
+		return nil, nil, MapHTTPError(resp.StatusCode, respBody)
+	}
+
+	return respBody, resp.Header, nil
+}
+
+// setHeaders adds the extra headers, then sets the ones gctl owns, so an
+// extra header can never replace them.
+func (c *HTTPClient) setHeaders(req *http.Request, extra http.Header) {
+	for k, vs := range extra {
+		for _, v := range vs {
+			req.Header.Add(k, v)
+		}
+	}
+
+	req.Header.Set("Authorization", "Bearer "+c.token)
+	req.Header.Set("Content-Type", "application/json")
+
+	if c.userAgent != "" {
+		req.Header.Set("User-Agent", c.userAgent)
+	}
+
+	if c.invocationID != "" {
+		req.Header.Set(InvocationIDHeader, c.invocationID)
+	}
+}
+
+// readBody reads the response body; hardened clients cap it and fail rather
+// than return a partial body.
+func (c *HTTPClient) readBody(body io.Reader) ([]byte, error) {
+	if !c.hardened {
+		data, err := io.ReadAll(body)
+		if err != nil {
+			return nil, fmt.Errorf("failed to read response: %w", err)
+		}
+
+		return data, nil
+	}
+
+	data, err := io.ReadAll(io.LimitReader(body, MaxResponseBytes+1))
+	if err != nil {
+		return nil, &TransportError{Err: err, Debug: c.debug}
+	}
+
+	if int64(len(data)) > MaxResponseBytes {
+		return nil, &BodyTooLargeError{Limit: MaxResponseBytes}
+	}
+
+	return data, nil
+}
+
+func locationHost(location string) string {
+	u, err := url.Parse(location)
+	if err != nil {
+		return ""
+	}
+
+	return u.Hostname()
+}
+
+// debugURL is the request URL as --debug shows it: scheme, host, any base
+// path prefix and the API path, so a missing reverse-proxy prefix is
+// visible. Userinfo is never shown.
+func debugURL(target string) string {
+	u, err := url.Parse(target)
+	if err != nil || u.User == nil {
+		return target
+	}
+
+	u.User = nil
+
+	return u.String()
 }
 
 func (c *HTTPClient) logRequest(method, path string) {
 	maskedToken := maskToken(c.token)
+	if c.hardened {
+		maskedToken = ConstantMask(c.token)
+	}
 	fmt.Fprintf(c.debugOut, "> %s %s\n> Authorization: Bearer %s\n>\n", method, path, maskedToken)
 }
 

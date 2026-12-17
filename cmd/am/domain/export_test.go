@@ -308,8 +308,14 @@ func TestApplyMapsDefaultCertificateAndReportsClientSecret(t *testing.T) {
 	if !strings.Contains(patched, `"certificate":"c-tdef"`) {
 		t.Errorf("patch body = %s, want the target default certificate", patched)
 	}
-	if len(a.notes) != 1 || !strings.Contains(a.notes[0], "s3cret") {
-		t.Errorf("notes = %v, want the created client secret", a.notes)
+	// FB-28: the note names a 0600 file holding the secret, not the secret.
+	if len(a.notes) != 1 || strings.Contains(a.notes[0], "s3cret") || !strings.Contains(a.notes[0], "client secret of application Web was written to") {
+		t.Fatalf("notes = %v, want the path of the saved client secret", a.notes)
+	}
+
+	path := strings.Fields(strings.SplitN(a.notes[0], "written to ", 2)[1])[0]
+	if data, err := os.ReadFile(path); err != nil || strings.TrimSpace(string(data)) != "s3cret" { //nolint:gosec // test file
+		t.Errorf("the secret file %s holds %q (%v)", path, data, err)
 	}
 }
 
@@ -363,5 +369,35 @@ func TestApplyRejectsOtherFiles(t *testing.T) {
 	cmd.SetArgs([]string{"-f", file})
 	if err := cmd.Execute(); err == nil || !strings.Contains(err.Error(), "not a 'domain export' file") {
 		t.Fatalf("err = %v", err)
+	}
+}
+
+// FB-28: a client secret that cannot be saved is noted with the way to
+// rotate it, never printed; an answer without a secret adds no note.
+func TestApplySaveClientSecretFailureAndAbsence(t *testing.T) {
+	a := &applier{}
+	a.saveClientSecret("Web", map[string]any{"id": "app-1"})
+
+	if len(a.notes) != 0 {
+		t.Fatalf("notes = %v", a.notes)
+	}
+
+	home, _ := os.UserHomeDir()
+	dir := home + "/.gctl/secrets"
+
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := os.Chmod(dir, 0o755); err != nil { //nolint:gosec // the test opens the mode on purpose
+		t.Fatal(err)
+	}
+
+	t.Cleanup(func() { _ = os.Chmod(dir, 0o700) })
+
+	a.saveClientSecret("Web", map[string]any{"settings": map[string]any{"oauth": map[string]any{"clientSecret": "not-saved-secret-1"}}})
+
+	if len(a.notes) != 1 || strings.Contains(a.notes[0], "not-saved-secret-1") || !strings.Contains(a.notes[0], "am app secret renew") {
+		t.Fatalf("notes = %v", a.notes)
 	}
 }

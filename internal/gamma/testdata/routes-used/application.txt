@@ -1,0 +1,3 @@
+# Routes used by the application area (owner: wp11-platform), one "METHOD template"
+# per line. The route probe is in routes_application_test.go (wp11-platform).
+GET /gamma/organizations/{org}/environments/{env}/modules/aim/applications

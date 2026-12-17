@@ -1,0 +1,49 @@
+{
+  "body": {
+    "apiVersion": "1.0",
+    "contextPath": "str-9f9584",
+    "cost": 0.0,
+    "createdAt": "2026-01-01T00:00:00Z",
+    "entityId": "str-556eb4",
+    "id": "b7639b7f-2ce1-5bed-a472-3d83ff59ccd6",
+    "modelCount": 1,
+    "name": "str-82a353",
+    "primaryOwner": {
+      "id": "06eda839-e274-5ff5-a84a-50b810207585"
+    },
+    "providers": [
+      {
+        "authentication": {
+          "type": "NONE"
+        },
+        "entityId": "str-556eb4",
+        "kind": "inline",
+        "modelGovernance": {
+          "aliasOnly": false,
+          "modelPattern": "str-5467f5",
+          "prefixPolicy": {
+            "policy": "str-823412"
+          }
+        },
+        "models": [
+          {
+            "aliases": [],
+            "inputPrice": 500.0,
+            "name": "str-82a353",
+            "outputPrice": 250.0
+          }
+        ],
+        "name": "str-82a353",
+        "provider": "str-5c4c19",
+        "routingName": "str-67c2ef",
+        "target": "str-34a040"
+      }
+    ],
+    "routing": "RANDOM",
+    "status": "running",
+    "type": "universal",
+    "updatedAt": "2026-01-01T00:00:00Z",
+    "visibility": "PRIVATE"
+  },
+  "status": 200
+}

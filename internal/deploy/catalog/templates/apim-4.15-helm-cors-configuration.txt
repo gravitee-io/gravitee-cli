@@ -1,0 +1,18 @@
+api:
+  env:
+    - name: gravitee_http_api_management_allow-origin
+      value: http://developer.mycompany.com
+    - name: gravitee_http_api_management_allow-headers
+      value: X-Requested-With
+    - name: gravitee_http_api_management_allow-methods
+      value: 'OPTIONS; GET; POST; PUT; DELETE'
+    - name: gravitee_http_api_management_max-age
+      value: "864000"
+    - name: gravitee_http_api_portal_allow-origin
+      value: http://developer.mycompany.com
+    - name: gravitee_http_api_portal_allow-headers
+      value: X-Requested-With
+    - name: gravitee_http_api_portal_allow-methods
+      value: 'OPTIONS; GET; POST; PUT; DELETE'
+    - name: gravitee_http_api_portal_max-age
+      value: "864000"

@@ -1,0 +1,13 @@
+{
+  "error": {
+    "code": "INVALID",
+    "exitCode": 7,
+    "httpStatus": 400,
+    "technicalCode": "InvalidArgument",
+    "message": "the server rejected the request as invalid",
+    "hint": null,
+    "serverMessage": "page must be greater than 0",
+    "retryable": false,
+    "details": null
+  }
+}

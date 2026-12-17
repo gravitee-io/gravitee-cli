@@ -1,0 +1,144 @@
+{
+  "area": "workflow",
+  "owner": "wp3-mcp",
+  "description": "Secret-bearing shapes of this area. The owning work package adds a case for every secret-bearing field it finds (values are placeholders expanded at test time).",
+  "cases": [
+    {
+      "name": "workflow tool: sourceAuth references an auth profile, never a secret",
+      "input": {
+        "id": "w1",
+        "name": "onboard",
+        "status": "DRAFT",
+        "entityId": "workflow-tool.onboard",
+        "sourceAuth": [
+          {
+            "sourceRef": "identity",
+            "apiEntityId": "api.x",
+            "authProfileId": "ap-1"
+          }
+        ],
+        "draftArazzo": "arazzo: 1.1.0",
+        "credentials": {
+          "apiKey": "{{secret}}"
+        }
+      },
+      "keep": [
+        "/name",
+        "/status",
+        "/entityId",
+        "/sourceAuth/0/sourceRef",
+        "/sourceAuth/0/authProfileId",
+        "/draftArazzo"
+      ]
+    },
+    {
+      "name": "api-tool _generateCapabilities: tool definitions with header names",
+      "input": {
+        "data": [
+          {
+            "apiId": "a1",
+            "tools": [
+              {
+                "toolDefinition": {
+                  "name": "getThing",
+                  "inputSchema": {
+                    "type": "object"
+                  }
+                },
+                "gatewayMapping": {
+                  "http": {
+                    "method": "GET",
+                    "path": "/things/{id}",
+                    "headers": [
+                      "X-Api-Key"
+                    ]
+                  }
+                }
+              }
+            ],
+            "errors": [
+              {
+                "key": "missingOas",
+                "message": "no page"
+              }
+            ],
+            "token": "{{secret}}"
+          }
+        ]
+      },
+      "keep": [
+        "/data/0/tools/0/toolDefinition/name",
+        "/data/0/tools/0/gatewayMapping/http/headers/0",
+        "/data/0/errors/0/key"
+      ]
+    },
+    {
+      "name": "AIM workflow-tools/{id}: a bearer and a key in the Arazzo text of a step (completion r1s5)",
+      "input": {
+        "id": "3c9e0d1a-0000-4000-8000-0000000000a1",
+        "name": "onboard",
+        "entityId": "workflow-tool.onboard",
+        "status": "ACTIVE",
+        "publishedMcpToolId": "5d0e1f2a-0000-4000-8000-0000000000c3",
+        "draftArazzo": "arazzo: 1.1.0\nworkflows:\n  - workflowId: wf\n    steps:\n      - stepId: s1\n        parameters:\n          - name: Authorization\n            in: header\n            value: Bearer {{bearer}}\n          - name: X-Api-Key\n            in: header\n            value: {{ghp}}\n",
+        "sourceAuth": [
+          {
+            "sourceRef": "src",
+            "authProfileId": "ap-1"
+          }
+        ]
+      },
+      "keep": [
+        "/name",
+        "/entityId",
+        "/status",
+        "/publishedMcpToolId",
+        "/sourceAuth/0/sourceRef",
+        "/sourceAuth/0/authProfileId"
+      ]
+    },
+    {
+      "name": "POST workflow-tools/{id}/publish response: the tool echo and the studios to save again (completion r1s5)",
+      "input": {
+        "deployedToGateway": false,
+        "mustBeResavedIn": [
+          {
+            "id": "189177bd-018d-5e43-9b71-cf25e35af662",
+            "name": "toolbelt",
+            "contextPath": "/toolbelt"
+          }
+        ],
+        "tool": {
+          "id": "3c9e0d1a-0000-4000-8000-0000000000a1",
+          "name": "onboard",
+          "publishedMcpToolId": "5d0e1f2a-0000-4000-8000-0000000000c3",
+          "draftArazzo": "arazzo: 1.1.0\n# token: {{jwt}}\n",
+          "clientSecret": "{{secret}}"
+        }
+      },
+      "keep": [
+        "/mustBeResavedIn/0/id",
+        "/mustBeResavedIn/0/contextPath",
+        "/tool/name",
+        "/tool/publishedMcpToolId"
+      ]
+    },
+    {
+      "name": "POST workflow-tools/validate response: an issue that quotes a credential from the draft (completion r1s5)",
+      "input": {
+        "valid": false,
+        "issues": [
+          {
+            "path": "workflows[0].steps[0].parameters[0]",
+            "message": "unknown header value Bearer {{bearer}} at {{userinfo-url}}"
+          }
+        ],
+        "token": "{{secret}}"
+      },
+      "keep": [
+        "/valid",
+        "/issues/0/path"
+      ]
+    }
+  ]
+}

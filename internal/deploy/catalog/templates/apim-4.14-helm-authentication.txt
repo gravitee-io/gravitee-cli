@@ -1,0 +1,8 @@
+security:
+  providers:
+    - type: oidc
+      id: entra
+      # credentials and endpoints
+      activations:
+        - "DEFAULT"
+        - "DEFAULT:DEFAULT"

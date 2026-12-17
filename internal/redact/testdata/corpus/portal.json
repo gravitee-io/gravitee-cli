@@ -1,0 +1,21 @@
+{
+  "area": "portal",
+  "owner": "wp6-declarative",
+  "description": "Developer-portal shapes (management v2 portals, navigation, subscription forms): no field is secret by design, so the cases pin the value-pattern rules on the free-text fields and keep the structural ones.",
+  "cases": [
+    {
+      "name": "Portal with URLs carrying userinfo and a query key",
+      "input": {"id": "0f0f0f0f-0000-4000-8000-000000000001", "name": "Developer Portal", "default": true,
+        "url": "{{userinfo-url}}", "logoUrl": "{{query-key-url}}", "publishedApisCount": 2},
+      "keep": ["/id", "/name", "/default", "/publishedApisCount"]
+    },
+    {
+      "name": "Navigation LINK item and a subscription form with tokens in free text",
+      "input": {"items": [{"id": "0f0f0f0f-0000-4000-8000-000000000002", "type": "LINK", "title": "Docs", "url": "{{userinfo-url}}",
+          "area": "TOP_NAVBAR", "published": true, "visibility": "PUBLIC"}],
+        "form": {"id": "550e8400-e29b-41d4-a716-446655440000", "name": "Partner onboarding", "enabled": false,
+          "gmdContent": "<gmd-input name=\"k\"/> {{bearer}} {{jwt}}", "apiIds": []}},
+      "keep": ["/items/0/type", "/items/0/title", "/items/0/area", "/form/name", "/form/enabled"]
+    }
+  ]
+}

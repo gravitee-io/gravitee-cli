@@ -1,0 +1,15 @@
+kafkaConsole:
+ # Contact your customer team for access to the container image
+  image: <CONTACT_YOUR_CUSTOMER_TEAM_FOR_IMAGE_ACCESS>
+  container_name: gio_apim_kafka_console
+  networks:
+    - kafkaConsole
+  depends_on:
+    - management_api
+  links:
+    - management_api:mapi
+  environment:
+    - AUTH_JWT_SECRET=YOUR_32_CHARACTER_SECRET
+    - KAFKA_GRAVITEE_MANAGEMENTAPIURL=http://mapi:8083/management/v2/organizations/DEFAULT/environments/DEFAULT
+    - KAFKA_GRAVITEE_MANAGEMENTAPIORGADMINUSERNAME=admin
+    - KAFKA_GRAVITEE_MANAGEMENTAPIORGADMINPASSWORD=admin

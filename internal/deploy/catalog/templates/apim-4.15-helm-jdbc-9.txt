@@ -1,0 +1,8 @@
+jdbc:
+  driverSource: auto
+  url: jdbc:customdb://customdb:1234/graviteeapim
+  driver: https://artifacts.example.com/jdbc/customdb-driver.jar
+  username: gravitee
+  password: P@ssw0rd
+management:
+  type: jdbc

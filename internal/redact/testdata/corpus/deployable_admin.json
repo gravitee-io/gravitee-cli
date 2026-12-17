@@ -1,0 +1,110 @@
+{
+  "area": "deployable_admin",
+  "owner": "wp11-platform",
+  "description": "Secret-bearing shapes of this area. The owning work package adds a case for every secret-bearing field it finds (values are placeholders expanded at test time).",
+  "cases": [
+    {
+      "name": "resources: AM and cache resources carry clientSecret and passwords",
+      "input": {
+        "resources": [
+          {
+            "name": "am",
+            "type": "oauth2-am-resource",
+            "enabled": true,
+            "configuration": {
+              "serverURL": "https://am.example.com",
+              "clientId": "cid",
+              "clientSecret": "{{secret}}",
+              "securityDomain": "d"
+            }
+          },
+          {
+            "name": "redis",
+            "type": "cache-redis",
+            "configuration": {
+              "password": "{{secret}}",
+              "host": "redis.example.com"
+            }
+          }
+        ]
+      },
+      "keep": [
+        "/resources/0/name",
+        "/resources/0/configuration/clientId",
+        "/resources/0/configuration/serverURL",
+        "/resources/1/configuration/host"
+      ]
+    },
+    {
+      "name": "dynamic properties: headers and auth of the provider call",
+      "input": {
+        "enabled": true,
+        "method": "GET",
+        "headers": [
+          {
+            "name": "Authorization",
+            "value": "{{bearer}}"
+          },
+          {
+            "name": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "httpClientOptions": {
+          "proxy": {
+            "password": "{{secret}}",
+            "host": "proxy.example.com"
+          }
+        },
+        "url": "{{userinfo-url}}"
+      },
+      "keep": [
+        "/method",
+        "/headers/1/value",
+        "/httpClientOptions/proxy/host"
+      ]
+    },
+    {
+      "name": "properties: an encrypted or secret-named property value is masked",
+      "input": {
+        "properties": [
+          {
+            "key": "upstream-token",
+            "value": "{{secret}}",
+            "encrypted": false
+          },
+          {
+            "key": "region",
+            "value": "eu-west-1",
+            "encrypted": false
+          }
+        ]
+      },
+      "keep": [
+        "/properties/0/key",
+        "/properties/1/value"
+      ]
+    },
+    {
+      "name": "notifications: webhook config with userinfo URL",
+      "input": {
+        "generic": [
+          {
+            "id": "n1",
+            "name": "hook",
+            "notifier": "default-webhook",
+            "config": "{{userinfo-url}}",
+            "hooks": [
+              "APIKEY_REVOKED"
+            ]
+          }
+        ]
+      },
+      "keep": [
+        "/generic/0/name",
+        "/generic/0/notifier",
+        "/generic/0/hooks/0"
+      ]
+    }
+  ]
+}

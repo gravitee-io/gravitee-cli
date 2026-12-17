@@ -1,0 +1,13 @@
+{
+  "error": {
+    "code": "FINDINGS",
+    "exitCode": 10,
+    "httpStatus": null,
+    "technicalCode": null,
+    "message": "doctor found 2 failing error-severity checks",
+    "hint": null,
+    "serverMessage": null,
+    "retryable": false,
+    "details": null
+  }
+}

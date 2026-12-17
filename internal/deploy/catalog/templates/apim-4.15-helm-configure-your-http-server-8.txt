@@ -1,0 +1,5 @@
+gateway:
+  http:
+    http2:
+      connectionWindowSize: 20971520
+      streamWindowSize: 20971520

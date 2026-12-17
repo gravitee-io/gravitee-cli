@@ -1,0 +1,9 @@
+gateway:
+  jwt:
+    secret: <random value of at least 32 bytes>
+    cookie:
+      domain: .yourdomain.com
+      secure: true
+  http:
+    cookie:
+      secure: true

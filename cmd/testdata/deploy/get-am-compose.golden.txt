@@ -1,0 +1,27 @@
+# gctl deploy template am-4.14-compose-docker-compose-install
+# Source: Gravitee documentation, docs/am/4.14/getting-started/install-and-upgrade-guides/run-in-docker/docker-compose-install.md line 52
+# Section: Docker Compose Install > EE deployment
+# Docs: https://documentation.gravitee.io/am/4.14/getting-started/install-and-upgrade-guides/run-in-docker/docker-compose-install#ee-deployment
+# Pinned docs commit: 7a601fa59e4e (https://github.com/gravitee-io/gravitee-platform-docs, 2026-12-15), Apache-2.0
+# Note: a fragment, to merge into a full file (check it with --fragment)
+# Verbatim below this line (except any redaction noted above).
+  management:
+    image: graviteeio/am-management-api:4.13
+    container_name: gio_am_management
+    volumes:
+      - /path/to/plugins-dir:/opt/graviteeio-am-management-api/plugins-ee
+      - /path/to/license-dir/license.key:/opt/graviteeio-am-management-api/license/license.key
+    environment:
+      - GRAVITEE_PLUGINS_PATH_0=/opt/graviteeio-am-management-api/plugins
+      - GRAVITEE_PLUGINS_PATH_1=/opt/graviteeio-am-management-api/plugins-ee
+
+  gateway:
+    image: graviteeio/am-gateway:4.13
+    container_name: gio_am_gateway
+    restart: always
+    volumes:
+      - /path/to/plugins-dir:/opt/graviteeio-am-gateway/plugins-ee
+      - /path/to/license/license.key:/opt/graviteeio-am-gateway/license/license.key
+    environment:
+      - GRAVITEE_PLUGINS_PATH_0=/opt/graviteeio-am-gateway/plugins
+      - GRAVITEE_PLUGINS_PATH_1=/opt/graviteeio-am-gateway/plugins-ee

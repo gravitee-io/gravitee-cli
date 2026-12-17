@@ -1,0 +1,5 @@
+gateway:
+  ssl:
+    crl:
+      path: /path/to/crl
+      watch: true

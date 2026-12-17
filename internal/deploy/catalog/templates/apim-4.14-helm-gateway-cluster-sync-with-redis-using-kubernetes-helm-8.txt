@@ -1,0 +1,2 @@
+license:
+     name: licensekey-apim   # K8s secret name holding key 'licensekey'

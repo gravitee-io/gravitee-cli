@@ -1,0 +1,15 @@
+{
+  "id": "dash-1",
+  "status": "updated",
+  "module": "aim",
+  "title": "t9",
+  "version": 4,
+  "target": {
+    "context": "test",
+    "host": "https://apim.example.com",
+    "org": "DEFAULT",
+    "env": "DEFAULT",
+    "protected": false
+  },
+  "invocationId": "<INVOCATION>"
+}

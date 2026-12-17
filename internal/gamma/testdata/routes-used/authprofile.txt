@@ -1,0 +1,10 @@
+# Routes used by the authprofile area (owner: wp4-llm), one "METHOD template"
+# per line. Register a route probe in routes_authprofile_test.go when you add the
+# first route; an empty file needs no probe.
+DELETE /gamma/organizations/{org}/environments/{env}/modules/aim/auth-profiles/{id}
+GET /gamma/organizations/{org}/environments/{env}/modules/aim/auth-profiles/{id}
+GET /gamma/organizations/{org}/environments/{env}/modules/aim/auth-profiles/{id}/usages
+GET /gamma/organizations/{org}/environments/{env}/modules/aim/auth-profiles?page&perPage
+POST /gamma/organizations/{org}/environments/{env}/modules/aim/auth-profiles
+POST /gamma/organizations/{org}/environments/{env}/modules/aim/auth-profiles/{id}/_test
+PUT /gamma/organizations/{org}/environments/{env}/modules/aim/auth-profiles/{id}

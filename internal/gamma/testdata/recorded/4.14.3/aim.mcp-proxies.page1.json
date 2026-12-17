@@ -1,0 +1,18 @@
+{
+  "body": {
+    "content": [
+      {
+        "contextPath": "str-9f9584",
+        "entityId": "str-556eb4",
+        "id": "600c04be-e2f4-5d1e-b27c-914c8a67bb75",
+        "mode": "STUDIO",
+        "name": "str-82a353",
+        "status": "RUNNING"
+      }
+    ],
+    "pageElements": 10,
+    "pageNumber": 1,
+    "totalElements": 11
+  },
+  "status": 200
+}

@@ -1,0 +1,2 @@
+// A harmless policy: it forbids one principal that does not exist.
+forbid(principal == User::"nobody", action, resource == MCPTool::"none.tool");

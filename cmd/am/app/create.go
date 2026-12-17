@@ -21,9 +21,11 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"gravitee.io/gctl/internal/cmdmeta"
 	"gravitee.io/gctl/internal/cmdutil"
 	"gravitee.io/gctl/internal/factory"
 	"gravitee.io/gctl/internal/printer"
+	"gravitee.io/gctl/internal/secretout"
 )
 
 type createOptions struct {
@@ -36,6 +38,8 @@ type createOptions struct {
 	redirectURIs string
 	clientID     string
 	clientSecret string
+	secretStdin  bool
+	secretFile   string
 	idps         []string
 }
 
@@ -45,9 +49,14 @@ func newCreateCmd(f *factory.Factory, domainID *string) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "create --name <name> --type <type>",
 		Short: "Create an application",
-		Example: `  gctl am app create --domain my-domain --name "My App" --type web
+		Long: `Create an application. AM returns the client secret once: it is never printed (the
+output masks it). It is written to --secret-file (a new file, mode 0600), or
+without the flag to a new 0600 file under ~/.gctl/secrets whose path is printed
+on stderr. To choose the secret yourself, pipe it to --client-secret-stdin
+(--client-secret still works but warns: argv is visible in process listings).`,
+		Example: `  gctl am app create --domain my-domain --name "My App" --type web --secret-file ./my-app.secret
   gctl am app create --domain my-domain --name "My App" --type browser --redirect-uris "http://localhost:4200/callback"
-  gctl am app create --domain my-domain --name "Test" --type service --client-id test --client-secret s3cr3t
+  printf '%s' "$SECRET" | gctl am app create --domain my-domain --name "Test" --type service --client-id test --client-secret-stdin
   gctl am app create --domain my-domain --name "Portal" --type web --redirect-uris https://portal.example.com/cb --idp default-idp-my-domain
   gctl am app create --domain my-domain --name "Agent" --type agent --kind AUTONOMOUS
   gctl am app create --domain my-domain --name "Agent" --type agent --kind USER_EMBEDDED --redirect-uris "http://127.0.0.1:33418/callback"`,
@@ -65,6 +74,17 @@ func newCreateCmd(f *factory.Factory, domainID *string) *cobra.Command {
 				return err
 			}
 
+			if err := secretout.CheckPath(opts.secretFile); err != nil {
+				return err
+			}
+
+			secret, err := clientSecretArg(opts.clientSecret, opts.secretStdin, f.IOStreams.In, f.IOStreams.Err)
+			if err != nil {
+				return err
+			}
+
+			opts.clientSecret = secret
+
 			return opts.run()
 		},
 	}
@@ -75,7 +95,10 @@ func newCreateCmd(f *factory.Factory, domainID *string) *cobra.Command {
 	cmd.Flags().StringVar(&opts.description, "description", "", "Application description")
 	cmd.Flags().StringVar(&opts.redirectURIs, "redirect-uris", "", "Comma-separated redirect URIs")
 	cmd.Flags().StringVar(&opts.clientID, "client-id", "", "OAuth2 client ID (generated when omitted; cannot be changed later)")
-	cmd.Flags().StringVar(&opts.clientSecret, "client-secret", "", "OAuth2 client secret (generated when omitted)")
+	cmd.Flags().StringVar(&opts.clientSecret, "client-secret", "", "OAuth2 client secret (generated when omitted; DEPRECATED: visible in process listings, prefer --client-secret-stdin)")
+	cmd.Flags().BoolVar(&opts.secretStdin, "client-secret-stdin", false, "Read the OAuth2 client secret from stdin (one line)")
+	secretout.AddFileFlag(cmd, &opts.secretFile, "the client secret AM returns")
+	cmdmeta.SecretOutputFields(cmd, "settings.oauth.clientSecret", "secrets[].secret")
 	cmd.Flags().StringArrayVar(&opts.idps, "idp", nil, "Identity provider ID to bind to the application (repeatable)")
 	_ = cmd.MarkFlagRequired("name")
 	_ = cmd.MarkFlagRequired("type")
@@ -146,9 +169,19 @@ func (o *createOptions) run() error {
 
 	raw, _ := json.Marshal(body)
 
-	data, err := f.AM().CreateApplication(*o.domainID, json.RawMessage(raw))
+	created, err := f.AM().CreateApplication(*o.domainID, json.RawMessage(raw))
 	if err != nil {
 		return err
+	}
+
+	// The secret is saved before anything else can fail: AM shows it once.
+	// A secret the caller chose is not written to an automatic file.
+	data, found := maskApp(created)
+
+	if _, derr := secretout.Deliver(f.IOStreams.Err, found, secretout.Delivery{
+		Path: o.secretFile, What: "the client secret", ID: o.name, Once: o.clientSecret == "",
+	}); derr != nil {
+		return derr
 	}
 
 	p, err := cmdutil.NewPrinter(f)
@@ -158,7 +191,6 @@ func (o *createOptions) run() error {
 
 	bound, err := o.bindIdps(data)
 	if err != nil {
-		_ = printInitialClientSecret(p, data)
 		return err
 	}
 	data = bound
@@ -171,7 +203,7 @@ func (o *createOptions) run() error {
 		return err
 	}
 
-	return printInitialClientSecret(p, data)
+	return printClientID(p, data)
 }
 
 func (o *createOptions) bindIdps(created json.RawMessage) (json.RawMessage, error) {
@@ -227,7 +259,9 @@ func (o *createOptions) logsUsersIn() bool {
 // auto-generates for service apps on create. The secret is only present in
 // the create response — subsequent reads omit it, so we make sure the user
 // sees it the one time they can.
-func printInitialClientSecret(p *printer.Printer, data []byte) error {
+// printClientID prints the client id of a new application; the secret is
+// never printed (see Deliver's note on stderr).
+func printClientID(p *printer.Printer, data []byte) error {
 	var m map[string]any
 	if err := json.Unmarshal(data, &m); err != nil {
 		return err
@@ -242,17 +276,10 @@ func printInitialClientSecret(p *printer.Printer, data []byte) error {
 		return nil
 	}
 
-	clientID, _ := oauth["clientId"].(string)
-	secret, _ := oauth["clientSecret"].(string)
-	if secret == "" {
-		return nil
-	}
-
-	p.PrintMessage("")
-	if clientID != "" {
+	if clientID, _ := oauth["clientId"].(string); clientID != "" {
+		p.PrintMessage("")
 		p.PrintMessage("Client ID:      %s", clientID)
 	}
-	p.PrintMessage("Client secret (store it now — it will not be shown again):")
-	p.PrintMessage("  %s", secret)
+
 	return nil
 }

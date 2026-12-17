@@ -1,0 +1,65 @@
+{
+  "body": {
+    "data": [
+      {
+        "actor": {
+          "displayName": "str-e10039",
+          "id": "06eda839-e274-5ff5-a84a-50b810207585"
+        },
+        "createdAt": "2026-01-01T00:00:00Z",
+        "event": "str-b8e1f8",
+        "id": "c394afa1-b244-53c9-b239-83245523a7bd",
+        "patch": "str-a4895e",
+        "properties": {
+          "k1": "2d07ee29-bb88-5b31-a90f-fd80fd5c2555"
+        },
+        "target": {
+          "id": "91b4d8f1-2d72-59a9-8073-7ea05e0638d4",
+          "name": "str-82a353",
+          "type": "API"
+        }
+      },
+      {
+        "actor": {
+          "displayName": "str-e10039",
+          "id": "06eda839-e274-5ff5-a84a-50b810207585"
+        },
+        "createdAt": "2026-01-01T00:00:00Z",
+        "event": "str-b8e1f8",
+        "id": "257f4436-1224-5c29-b211-29fd0780c4f1",
+        "patch": "str-a4895e",
+        "properties": {
+          "k1": "2d07ee29-bb88-5b31-a90f-fd80fd5c2555"
+        },
+        "target": {
+          "id": "91b4d8f1-2d72-59a9-8073-7ea05e0638d4",
+          "name": "str-82a353",
+          "type": "API"
+        }
+      },
+      {
+        "actor": {
+          "displayName": "str-e10039",
+          "id": "06eda839-e274-5ff5-a84a-50b810207585"
+        },
+        "createdAt": "2026-01-01T00:00:00Z",
+        "event": "str-b8e1f8",
+        "id": "24d8b474-aa47-5d02-b8d9-330fad5c70a3",
+        "patch": "str-a4895e",
+        "properties": {
+          "k1": "2d07ee29-bb88-5b31-a90f-fd80fd5c2555"
+        },
+        "target": {
+          "id": "91b4d8f1-2d72-59a9-8073-7ea05e0638d4",
+          "name": "str-82a353",
+          "type": "API"
+        }
+      }
+    ],
+    "page": 1,
+    "pageCount": 2,
+    "perPage": 10,
+    "totalCount": 13
+  },
+  "status": 200
+}

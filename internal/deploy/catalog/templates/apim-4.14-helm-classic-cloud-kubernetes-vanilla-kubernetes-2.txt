@@ -1,0 +1,8 @@
+alerts:
+  enabled: true
+  endpoints:
+    - https://alert-engine-url:alert-engine-port
+  security:
+    enabled: true
+    username: kubernetes://<namespace>/secrets/<my-secret-name>/<my-secret-key>
+    password: kubernetes://<namespace>/secrets/<my-secret-name>/<my-secret-key>

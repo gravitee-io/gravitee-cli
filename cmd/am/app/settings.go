@@ -22,6 +22,7 @@ import (
 	"strings"
 
 	"github.com/spf13/cobra"
+	"gravitee.io/gctl/internal/cmdmeta"
 	"gravitee.io/gctl/internal/cmdutil"
 	"gravitee.io/gctl/internal/factory"
 	"gravitee.io/gctl/internal/printer"
@@ -71,6 +72,7 @@ func newSettingsCmd(f *factory.Factory) *cobra.Command {
 	cmd.Flags().IntVar(&tokenLifetime, "token-lifetime", 0, "Access token lifetime in seconds")
 	cmd.Flags().IntVar(&refreshTokenLifetime, "refresh-token-lifetime", 0, "Refresh token lifetime in seconds")
 	cmd.Flags().IntVar(&idTokenLifetime, "id-token-lifetime", 0, "ID token lifetime in seconds")
+	cmdmeta.SecretOutputFields(cmd, "settings.oauth.clientSecret", "secrets[].secret")
 
 	return cmd
 }
@@ -78,10 +80,13 @@ func newSettingsCmd(f *factory.Factory) *cobra.Command {
 func runSettingsView(f *factory.Factory, appID string) error {
 	path := cmdutil.AMDomainPath(f, fmt.Sprintf("applications/%s", appID))
 
-	data, err := f.Client.Get(path)
+	raw, err := f.Client.Get(path)
 	if err != nil {
 		return err
 	}
+
+	data, found := maskApp(raw)
+	defer noteMaskedSecret(f.IOStreams.Err, found, appID)
 
 	p, err := cmdutil.NewPrinter(f)
 	if err != nil {
@@ -89,7 +94,7 @@ func runSettingsView(f *factory.Factory, appID string) error {
 	}
 
 	if f.OutputFormat != printer.FormatTable {
-		return p.PrintDetail(json.RawMessage(data))
+		return p.PrintDetail(data)
 	}
 
 	var m map[string]interface{}
@@ -191,10 +196,13 @@ func runSettingsUpdate(f *factory.Factory, appID, grantTypes, responseTypes, red
 
 	path := cmdutil.AMDomainPath(f, fmt.Sprintf("applications/%s", appID))
 
-	data, err := f.Client.Patch(path, body)
+	raw, err := f.Client.Patch(path, body)
 	if err != nil {
 		return fmt.Errorf("application settings update failed: %w", err)
 	}
+
+	data, found := maskApp(raw)
+	defer noteMaskedSecret(f.IOStreams.Err, found, appID)
 
 	p, err := cmdutil.NewPrinter(f)
 	if err != nil {
@@ -202,7 +210,7 @@ func runSettingsUpdate(f *factory.Factory, appID, grantTypes, responseTypes, red
 	}
 
 	if f.OutputFormat != printer.FormatTable {
-		return p.PrintDetail(json.RawMessage(data))
+		return p.PrintDetail(data)
 	}
 
 	return printAppDetail(p, data)

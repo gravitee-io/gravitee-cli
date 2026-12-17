@@ -1,0 +1,27 @@
+# METHOD path-template used by the esm area (owner: wp12-observe). Probe: routes_wp12_test.go.
+DELETE /gamma/organizations/{org}/environments/{env}/modules/esm/kafka-explorer/connections/{id}
+DELETE /gamma/organizations/{org}/environments/{env}/modules/esm/kafka-explorer/connections/{id}/members/groups/{id}
+DELETE /gamma/organizations/{org}/environments/{env}/modules/esm/kafka-explorer/connections/{id}/members/{id}
+GET /gamma/organizations/{org}/environments/{env}/modules/esm/kafka-explorer/connections/schema?target
+GET /gamma/organizations/{org}/environments/{env}/modules/esm/kafka-explorer/connections/{id}
+GET /gamma/organizations/{org}/environments/{env}/modules/esm/kafka-explorer/connections/{id}/members
+GET /gamma/organizations/{org}/environments/{env}/modules/esm/kafka-explorer/connections/{id}/members/groups
+GET /gamma/organizations/{org}/environments/{env}/modules/esm/kafka-explorer/connections/{id}/permissions
+GET /gamma/organizations/{org}/environments/{env}/modules/esm/kafka-explorer/connections?page&perPage&q
+POST /gamma/organizations/{org}/environments/{env}/modules/esm/kafka-explorer/browse-messages?limit
+POST /gamma/organizations/{org}/environments/{env}/modules/esm/kafka-explorer/connections
+POST /gamma/organizations/{org}/environments/{env}/modules/esm/kafka-explorer/connections/_test
+POST /gamma/organizations/{org}/environments/{env}/modules/esm/kafka-explorer/connections/{id}/members
+POST /gamma/organizations/{org}/environments/{env}/modules/esm/kafka-explorer/connections/{id}/members/_transfer-ownership
+POST /gamma/organizations/{org}/environments/{env}/modules/esm/kafka-explorer/connections/{id}/members/groups
+POST /gamma/organizations/{org}/environments/{env}/modules/esm/kafka-explorer/describe-broker
+POST /gamma/organizations/{org}/environments/{env}/modules/esm/kafka-explorer/describe-cluster
+POST /gamma/organizations/{org}/environments/{env}/modules/esm/kafka-explorer/describe-consumer-group
+POST /gamma/organizations/{org}/environments/{env}/modules/esm/kafka-explorer/describe-topic
+POST /gamma/organizations/{org}/environments/{env}/modules/esm/kafka-explorer/list-consumer-groups
+POST /gamma/organizations/{org}/environments/{env}/modules/esm/kafka-explorer/list-consumer-groups?page&perPage
+POST /gamma/organizations/{org}/environments/{env}/modules/esm/kafka-explorer/list-topics
+POST /gamma/organizations/{org}/environments/{env}/modules/esm/kafka-explorer/list-topics?page&perPage
+PUT /gamma/organizations/{org}/environments/{env}/modules/esm/kafka-explorer/connections/{id}
+PUT /gamma/organizations/{org}/environments/{env}/modules/esm/kafka-explorer/connections/{id}/members/groups/{id}
+PUT /gamma/organizations/{org}/environments/{env}/modules/esm/kafka-explorer/connections/{id}/members/{id}

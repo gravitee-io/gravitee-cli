@@ -1,0 +1,33 @@
+oidcAuth:
+  enabled: true
+  id: keycloak # defaults to the type when omitted
+  clientId: gravitee
+  clientSecret: 3aea136c-f056-49a8-80f4-a6ea521b0c94
+  tokenIntrospectionEndpoint: http://localhost:8080/auth/realms/master/protocol/openid-connect/token/introspect
+  tokenEndpoint: http://localhost:8080/auth/realms/master/protocol/openid-connect/token
+  authorizeEndpoint: http://localhost:8080/auth/realms/master/protocol/openid-connect/auth
+  userInfoEndpoint: http://localhost:8080/auth/realms/master/protocol/openid-connect/userinfo
+  userLogoutEndpoint: http://localhost:8080/auth/realms/master/protocol/openid-connect/logout
+  color: "#0076b4"
+  syncMappings: false
+  scopes:
+    - openid
+    - profile
+  userMapping:
+    id: sub
+    email: email
+    lastname: family_name
+    firstname: given_name
+    picture: picture
+  groupMapping:
+    - condition: "{#jsonPath(#profile, '$.identity_provider_id') == 'PARTNERS' && #jsonPath(#profile, '$.job_id') != 'API_MANAGER'}"
+      groups:
+        - Group 1
+        - Group 2
+  roleMapping:
+    - condition: "{#jsonPath(#profile, '$.job_id') != 'API_MANAGER'}"
+      roles:
+        - "ORGANIZATION:USER"
+        - "ENVIRONMENT:API_CONSUMER"
+        - "ENVIRONMENT:DEFAULT:API_CONSUMER"
+        - "ENVIRONMENT:<ENVIRONMENT_ID>:API_CONSUMER"

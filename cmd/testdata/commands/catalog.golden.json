@@ -1,0 +1,4857 @@
+[
+  {
+    "annotated": true,
+    "args": "\u003cid\u003e",
+    "availableInReadOnly": false,
+    "dryRun": "client",
+    "examples": [
+      "gctl ai catalog item delete \u003cid\u003e --dry-run -o json",
+      "gctl ai catalog item delete \u003cid\u003e --confirm \u003ctoken\u003e -o json"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "confirm",
+        "required": false,
+        "type": "string",
+        "usage": "Run the plan confirmed by this token (from --dry-run or the exit-2 error envelope; valid 10 minutes)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "dry-run",
+        "required": false,
+        "type": "bool",
+        "usage": "Print the plan and its confirm token on stdout, change nothing"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "yes",
+        "required": false,
+        "type": "bool",
+        "usage": "Confirm interactively; accepted only when stdin is a terminal (agents and CI use --confirm)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": false,
+    "maxTier": "dangerous",
+    "path": "ai catalog item delete",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Delete a catalog item",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "dangerous",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "\u003cid\u003e",
+    "availableInReadOnly": true,
+    "dryRun": "none",
+    "examples": [
+      "gctl ai catalog item get \u003cid\u003e -o json"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": true,
+    "maxTier": "read",
+    "path": "ai catalog item get",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Show a catalog item",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "read",
+    "untrustedOutputFields": [
+      "definition.description"
+    ],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "",
+    "availableInReadOnly": true,
+    "dryRun": "none",
+    "examples": [
+      "gctl ai catalog item list --kind mcp-tool --all -o json",
+      "gctl ai catalog item list --source \u003csourceId\u003e --q weather -o json"
+    ],
+    "flags": [
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "all",
+        "required": false,
+        "type": "bool",
+        "usage": "Fetch every page (same JSON envelope as a single page)"
+      },
+      {
+        "default": "",
+        "enum": [
+          "model",
+          "mcp-server",
+          "mcp-tool",
+          "mcp-prompt",
+          "mcp-resource",
+          "skill",
+          "knowledge",
+          "agent"
+        ],
+        "inherited": false,
+        "name": "kind",
+        "required": false,
+        "type": "string",
+        "usage": "Item kind: model, mcp-server, mcp-tool, mcp-prompt, mcp-resource, skill, knowledge, agent"
+      },
+      {
+        "default": "1",
+        "enum": [],
+        "inherited": false,
+        "name": "page",
+        "required": false,
+        "type": "int",
+        "usage": "Page number (1-based)"
+      },
+      {
+        "default": "10",
+        "enum": [],
+        "inherited": false,
+        "name": "per-page",
+        "required": false,
+        "type": "int",
+        "usage": "Items per page"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "q",
+        "required": false,
+        "type": "string",
+        "usage": "Keep items whose name contains this text"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "source",
+        "required": false,
+        "type": "string",
+        "usage": "Keep items of this source id"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "source-kind",
+        "required": false,
+        "type": "string",
+        "usage": "Keep items of this source kind (exact, e.g. llm.provider.openai)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": true,
+    "maxTier": "read",
+    "outputShape": "envelope",
+    "path": "ai catalog item list",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "List catalog items",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "read",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "",
+    "availableInReadOnly": false,
+    "dryRun": "client",
+    "examples": [
+      "gctl ai catalog knowledge create -f knowledge.yaml --dry-run",
+      "gctl ai catalog knowledge create -f knowledge.yaml --confirm \u003ctoken\u003e -o json"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "confirm",
+        "required": false,
+        "type": "string",
+        "usage": "Run the plan confirmed by this token (from --dry-run or the exit-2 error envelope; valid 10 minutes)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "dry-run",
+        "required": false,
+        "type": "bool",
+        "usage": "Print the plan and its confirm token on stdout, change nothing"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "file",
+        "required": false,
+        "shorthand": "f",
+        "type": "string",
+        "usage": "Request document (JSON or YAML; - for stdin)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "yes",
+        "required": false,
+        "type": "bool",
+        "usage": "Confirm interactively; accepted only when stdin is a terminal (agents and CI use --confirm)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": true,
+    "maxTier": "write",
+    "path": "ai catalog knowledge create",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Create a knowledge entry",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "write",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "\u003cid\u003e",
+    "availableInReadOnly": false,
+    "dryRun": "client",
+    "examples": [
+      "gctl ai catalog knowledge delete \u003cid\u003e --dry-run -o json",
+      "gctl ai catalog knowledge delete \u003cid\u003e --confirm \u003ctoken\u003e -o json"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "confirm",
+        "required": false,
+        "type": "string",
+        "usage": "Run the plan confirmed by this token (from --dry-run or the exit-2 error envelope; valid 10 minutes)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "dry-run",
+        "required": false,
+        "type": "bool",
+        "usage": "Print the plan and its confirm token on stdout, change nothing"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "yes",
+        "required": false,
+        "type": "bool",
+        "usage": "Confirm interactively; accepted only when stdin is a terminal (agents and CI use --confirm)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": false,
+    "maxTier": "dangerous",
+    "path": "ai catalog knowledge delete",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Delete a knowledge entry",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "dangerous",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "",
+    "availableInReadOnly": false,
+    "dryRun": "client",
+    "examples": [
+      "gctl ai catalog knowledge fetch-remote --uri https://docs.example.com/runbook.md --dry-run -o json"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "confirm",
+        "required": false,
+        "type": "string",
+        "usage": "Run the plan confirmed by this token (from --dry-run or the exit-2 error envelope; valid 10 minutes)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "dry-run",
+        "required": false,
+        "type": "bool",
+        "usage": "Print the plan and its confirm token on stdout, change nothing"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "uri",
+        "required": false,
+        "type": "string",
+        "usage": "Document URI (http or https)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "yes",
+        "required": false,
+        "type": "bool",
+        "usage": "Confirm interactively; accepted only when stdin is a terminal (agents and CI use --confirm)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": false,
+    "maxTier": "write",
+    "path": "ai catalog knowledge fetch-remote",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Fetch a remote document through the control plane",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "write",
+    "untrustedOutputFields": [
+      "content",
+      "description",
+      "name"
+    ],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "\u003cid\u003e",
+    "availableInReadOnly": true,
+    "dryRun": "none",
+    "examples": [
+      "gctl ai catalog knowledge get \u003cid\u003e -o json"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": true,
+    "maxTier": "read",
+    "path": "ai catalog knowledge get",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Show a knowledge entry",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "read",
+    "untrustedOutputFields": [
+      "definition.content",
+      "definition.description"
+    ],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "",
+    "availableInReadOnly": true,
+    "dryRun": "none",
+    "examples": [
+      "gctl ai catalog knowledge list --q runbook --type text --all -o json"
+    ],
+    "flags": [
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "all",
+        "required": false,
+        "type": "bool",
+        "usage": "Fetch every page (same JSON envelope as a single page)"
+      },
+      {
+        "default": "1",
+        "enum": [],
+        "inherited": false,
+        "name": "page",
+        "required": false,
+        "type": "int",
+        "usage": "Page number (1-based)"
+      },
+      {
+        "default": "10",
+        "enum": [],
+        "inherited": false,
+        "name": "per-page",
+        "required": false,
+        "type": "int",
+        "usage": "Items per page"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "q",
+        "required": false,
+        "type": "string",
+        "usage": "Keep entries whose name contains this text (ignoring case)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "type",
+        "required": false,
+        "type": "string",
+        "usage": "Keep entries of this content type (definition.type, e.g. text)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": true,
+    "maxTier": "read",
+    "outputShape": "envelope",
+    "path": "ai catalog knowledge list",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "List knowledge entries",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "read",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "\u003cid\u003e",
+    "availableInReadOnly": false,
+    "dryRun": "client",
+    "examples": [
+      "gctl ai catalog knowledge update \u003cid\u003e -f patch.yaml --dry-run -o json"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "confirm",
+        "required": false,
+        "type": "string",
+        "usage": "Run the plan confirmed by this token (from --dry-run or the exit-2 error envelope; valid 10 minutes)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "dry-run",
+        "required": false,
+        "type": "bool",
+        "usage": "Print the plan and its confirm token on stdout, change nothing"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "file",
+        "required": false,
+        "shorthand": "f",
+        "type": "string",
+        "usage": "Merge-patch document (JSON or YAML; - for stdin)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "yes",
+        "required": false,
+        "type": "bool",
+        "usage": "Confirm interactively; accepted only when stdin is a terminal (agents and CI use --confirm)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": true,
+    "maxTier": "write",
+    "path": "ai catalog knowledge update",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Update a knowledge entry from a merge-patch document",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "write",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "",
+    "availableInReadOnly": false,
+    "dryRun": "client",
+    "examples": [
+      "gctl ai catalog model create --source \u003csourceId\u003e --definition-file model.yaml --dry-run",
+      "gctl ai catalog model create -f model-request.yaml --confirm \u003ctoken\u003e -o json"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "confirm",
+        "required": false,
+        "type": "string",
+        "usage": "Run the plan confirmed by this token (from --dry-run or the exit-2 error envelope; valid 10 minutes)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "definition-file",
+        "required": false,
+        "type": "string",
+        "usage": "The model definition (JSON or YAML)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "dry-run",
+        "required": false,
+        "type": "bool",
+        "usage": "Print the plan and its confirm token on stdout, change nothing"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "file",
+        "required": false,
+        "shorthand": "f",
+        "type": "string",
+        "usage": "Request document (JSON or YAML; - for stdin)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "source",
+        "required": false,
+        "type": "string",
+        "usage": "Catalog source id"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "yes",
+        "required": false,
+        "type": "bool",
+        "usage": "Confirm interactively; accepted only when stdin is a terminal (agents and CI use --confirm)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": true,
+    "maxTier": "write",
+    "path": "ai catalog model create",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Create a catalog model",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "write",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "\u003cid\u003e",
+    "availableInReadOnly": false,
+    "dryRun": "client",
+    "examples": [
+      "gctl ai catalog model delete \u003cid\u003e --dry-run -o json",
+      "gctl ai catalog model delete \u003cid\u003e --confirm \u003ctoken\u003e -o json"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "confirm",
+        "required": false,
+        "type": "string",
+        "usage": "Run the plan confirmed by this token (from --dry-run or the exit-2 error envelope; valid 10 minutes)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "dry-run",
+        "required": false,
+        "type": "bool",
+        "usage": "Print the plan and its confirm token on stdout, change nothing"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "yes",
+        "required": false,
+        "type": "bool",
+        "usage": "Confirm interactively; accepted only when stdin is a terminal (agents and CI use --confirm)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": false,
+    "maxTier": "dangerous",
+    "path": "ai catalog model delete",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Delete a catalog model",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "dangerous",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "\u003cid\u003e",
+    "availableInReadOnly": true,
+    "dryRun": "none",
+    "examples": [
+      "gctl ai catalog model get \u003cid\u003e -o json"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": true,
+    "maxTier": "read",
+    "path": "ai catalog model get",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Show a catalog model",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "read",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "",
+    "availableInReadOnly": true,
+    "dryRun": "none",
+    "examples": [
+      "gctl ai catalog model list --q gpt --all -o json",
+      "gctl ai catalog model list --providers -o json"
+    ],
+    "flags": [
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "all",
+        "required": false,
+        "type": "bool",
+        "usage": "Fetch every page (same JSON envelope as a single page)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "all-providers",
+        "required": false,
+        "type": "bool",
+        "usage": "List every model of every provider (catalog/models/_all)"
+      },
+      {
+        "default": "1",
+        "enum": [],
+        "inherited": false,
+        "name": "page",
+        "required": false,
+        "type": "int",
+        "usage": "Page number (1-based)"
+      },
+      {
+        "default": "10",
+        "enum": [],
+        "inherited": false,
+        "name": "per-page",
+        "required": false,
+        "type": "int",
+        "usage": "Items per page"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "providers",
+        "required": false,
+        "type": "bool",
+        "usage": "List the provider names only"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "q",
+        "required": false,
+        "type": "string",
+        "usage": "Keep models whose name or queryName contains this text"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": true,
+    "maxTier": "read",
+    "outputShape": "envelope",
+    "path": "ai catalog model list",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "List catalog models",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "read",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "\u003cid\u003e",
+    "availableInReadOnly": false,
+    "dryRun": "client",
+    "examples": [
+      "gctl ai catalog model update \u003cid\u003e -f patch.yaml --dry-run -o json"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "confirm",
+        "required": false,
+        "type": "string",
+        "usage": "Run the plan confirmed by this token (from --dry-run or the exit-2 error envelope; valid 10 minutes)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "dry-run",
+        "required": false,
+        "type": "bool",
+        "usage": "Print the plan and its confirm token on stdout, change nothing"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "file",
+        "required": false,
+        "shorthand": "f",
+        "type": "string",
+        "usage": "Merge-patch document (JSON or YAML; - for stdin)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "yes",
+        "required": false,
+        "type": "bool",
+        "usage": "Confirm interactively; accepted only when stdin is a terminal (agents and CI use --confirm)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": true,
+    "maxTier": "dangerous",
+    "path": "ai catalog model update",
+    "requires": [],
+    "securityRelevant": true,
+    "short": "Update a catalog model from a merge-patch document",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "write",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "",
+    "availableInReadOnly": true,
+    "dryRun": "none",
+    "examples": [
+      "gctl ai catalog price-list list -o json"
+    ],
+    "flags": [
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "all",
+        "required": false,
+        "type": "bool",
+        "usage": "Accepted for uniformity: this list is not paged and always returns every item"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": true,
+    "maxTier": "read",
+    "outputShape": "envelope",
+    "path": "ai catalog price-list list",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "List the model price lists",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "read",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "\u003cid\u003e",
+    "availableInReadOnly": false,
+    "dryRun": "client",
+    "examples": [
+      "gctl ai catalog skill delete \u003cid\u003e --dry-run -o json",
+      "gctl ai catalog skill delete \u003cid\u003e --confirm \u003ctoken\u003e -o json"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "confirm",
+        "required": false,
+        "type": "string",
+        "usage": "Run the plan confirmed by this token (from --dry-run or the exit-2 error envelope; valid 10 minutes)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "dry-run",
+        "required": false,
+        "type": "bool",
+        "usage": "Print the plan and its confirm token on stdout, change nothing"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "yes",
+        "required": false,
+        "type": "bool",
+        "usage": "Confirm interactively; accepted only when stdin is a terminal (agents and CI use --confirm)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": false,
+    "maxTier": "dangerous",
+    "path": "ai catalog skill delete",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Delete a catalog skill",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "dangerous",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "\u003cid\u003e",
+    "availableInReadOnly": true,
+    "dryRun": "none",
+    "examples": [
+      "gctl ai catalog skill get \u003cid\u003e -o json"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": true,
+    "maxTier": "read",
+    "path": "ai catalog skill get",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Show a catalog skill",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "read",
+    "untrustedOutputFields": [
+      "definition.content",
+      "definition.description"
+    ],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "",
+    "availableInReadOnly": true,
+    "dryRun": "none",
+    "examples": [
+      "gctl ai catalog skill list --all -o json",
+      "gctl ai catalog skill list --q review -o json"
+    ],
+    "flags": [
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "all",
+        "required": false,
+        "type": "bool",
+        "usage": "Fetch every page (same JSON envelope as a single page)"
+      },
+      {
+        "default": "1",
+        "enum": [],
+        "inherited": false,
+        "name": "page",
+        "required": false,
+        "type": "int",
+        "usage": "Page number (1-based)"
+      },
+      {
+        "default": "10",
+        "enum": [],
+        "inherited": false,
+        "name": "per-page",
+        "required": false,
+        "type": "int",
+        "usage": "Items per page"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "q",
+        "required": false,
+        "type": "string",
+        "usage": "Keep skills whose name contains this text (any case)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": true,
+    "maxTier": "read",
+    "outputShape": "envelope",
+    "path": "ai catalog skill list",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "List catalog skills",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "read",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "\u003cid\u003e",
+    "availableInReadOnly": false,
+    "dryRun": "client",
+    "examples": [
+      "gctl ai catalog source add-models \u003cid\u003e -f models.yaml --dry-run -o json",
+      "gctl ai catalog source add-models \u003cid\u003e -f models.yaml --confirm \u003ctoken\u003e -o json"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "confirm",
+        "required": false,
+        "type": "string",
+        "usage": "Run the plan confirmed by this token (from --dry-run or the exit-2 error envelope; valid 10 minutes)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "dry-run",
+        "required": false,
+        "type": "bool",
+        "usage": "Print the plan and its confirm token on stdout, change nothing"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "file",
+        "required": false,
+        "shorthand": "f",
+        "type": "string",
+        "usage": "ProviderModelsRequest document (JSON or YAML)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "yes",
+        "required": false,
+        "type": "bool",
+        "usage": "Confirm interactively; accepted only when stdin is a terminal (agents and CI use --confirm)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": false,
+    "maxTier": "write",
+    "path": "ai catalog source add-models",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Add models by hand to an LLM provider source",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "write",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "",
+    "availableInReadOnly": false,
+    "dryRun": "client",
+    "examples": [
+      "gctl ai catalog source azure-deployments -f azure.yaml --dry-run -o json",
+      "gctl ai catalog source azure-deployments -f azure.yaml --confirm \u003ctoken\u003e -o json"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "confirm",
+        "required": false,
+        "type": "string",
+        "usage": "Run the plan confirmed by this token (from --dry-run or the exit-2 error envelope; valid 10 minutes)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "dry-run",
+        "required": false,
+        "type": "bool",
+        "usage": "Print the plan and its confirm token on stdout, change nothing"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "file",
+        "required": false,
+        "shorthand": "f",
+        "type": "string",
+        "usage": "AzureDeploymentsRequest document (JSON or YAML)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "yes",
+        "required": false,
+        "type": "bool",
+        "usage": "Confirm interactively; accepted only when stdin is a terminal (agents and CI use --confirm)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": false,
+    "maxTier": "write",
+    "path": "ai catalog source azure-deployments",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "List the deployments of an Azure account no provider holds yet",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "write",
+    "untrustedOutputFields": []
+  },
+  {
+    "annotated": true,
+    "args": "",
+    "availableInReadOnly": false,
+    "dryRun": "client",
+    "examples": [
+      "gctl ai catalog source create --kind manual --dry-run -o json",
+      "gctl ai catalog source create --kind manual --confirm \u003ctoken\u003e -o json",
+      "gctl ai catalog source create --kind mcp.server --definition-file def.yaml --dry-run",
+      "gctl ai catalog source create -f source.yaml -o json"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "confirm",
+        "required": false,
+        "type": "string",
+        "usage": "Run the plan confirmed by this token (from --dry-run or the exit-2 error envelope; valid 10 minutes)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "definition-file",
+        "required": false,
+        "type": "string",
+        "usage": "The source definition (JSON or YAML)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "dry-run",
+        "required": false,
+        "type": "bool",
+        "usage": "Print the plan and its confirm token on stdout, change nothing"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "file",
+        "required": false,
+        "shorthand": "f",
+        "type": "string",
+        "usage": "CatalogSourceRequest document (JSON or YAML; - for stdin)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "kind",
+        "required": false,
+        "type": "string",
+        "usage": "Source kind (sourceKind), e.g. mcp.server or llm.provider.custom"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "yes",
+        "required": false,
+        "type": "bool",
+        "usage": "Confirm interactively; accepted only when stdin is a terminal (agents and CI use --confirm)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": true,
+    "maxTier": "write",
+    "path": "ai catalog source create",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Create a catalog source",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "write",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "\u003cid\u003e",
+    "availableInReadOnly": false,
+    "dryRun": "client",
+    "examples": [
+      "gctl ai catalog source delete \u003cid\u003e --dry-run -o json",
+      "gctl ai catalog source delete \u003cid\u003e --confirm \u003ctoken\u003e -o json"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "confirm",
+        "required": false,
+        "type": "string",
+        "usage": "Run the plan confirmed by this token (from --dry-run or the exit-2 error envelope; valid 10 minutes)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "dry-run",
+        "required": false,
+        "type": "bool",
+        "usage": "Print the plan and its confirm token on stdout, change nothing"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "yes",
+        "required": false,
+        "type": "bool",
+        "usage": "Confirm interactively; accepted only when stdin is a terminal (agents and CI use --confirm)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": false,
+    "maxTier": "dangerous",
+    "path": "ai catalog source delete",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Delete a catalog source",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "dangerous",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "",
+    "availableInReadOnly": false,
+    "dryRun": "client",
+    "examples": [
+      "gctl ai catalog source discover -f discover.yaml --dry-run -o json",
+      "gctl ai catalog source discover -f discover.yaml --confirm \u003ctoken\u003e -o json"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "confirm",
+        "required": false,
+        "type": "string",
+        "usage": "Run the plan confirmed by this token (from --dry-run or the exit-2 error envelope; valid 10 minutes)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "dry-run",
+        "required": false,
+        "type": "bool",
+        "usage": "Print the plan and its confirm token on stdout, change nothing"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "file",
+        "required": false,
+        "shorthand": "f",
+        "type": "string",
+        "usage": "McpDiscoverRequest document (JSON or YAML)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "yes",
+        "required": false,
+        "type": "bool",
+        "usage": "Confirm interactively; accepted only when stdin is a terminal (agents and CI use --confirm)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": false,
+    "maxTier": "write",
+    "path": "ai catalog source discover",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Discover what an MCP server offers, without saving it",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "write",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "\u003cid\u003e",
+    "availableInReadOnly": false,
+    "dryRun": "client",
+    "examples": [
+      "gctl ai catalog source discover-agents \u003cid\u003e --dry-run -o json",
+      "gctl ai catalog source discover-agents \u003cid\u003e --confirm \u003ctoken\u003e -o json"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "confirm",
+        "required": false,
+        "type": "string",
+        "usage": "Run the plan confirmed by this token (from --dry-run or the exit-2 error envelope; valid 10 minutes)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "dry-run",
+        "required": false,
+        "type": "bool",
+        "usage": "Print the plan and its confirm token on stdout, change nothing"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "yes",
+        "required": false,
+        "type": "bool",
+        "usage": "Confirm interactively; accepted only when stdin is a terminal (agents and CI use --confirm)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": false,
+    "maxTier": "write",
+    "path": "ai catalog source discover-agents",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Start a discovery of the agents an agent-provider source hosts",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "write",
+    "untrustedOutputFields": []
+  },
+  {
+    "annotated": true,
+    "args": "\u003cid\u003e",
+    "availableInReadOnly": true,
+    "dryRun": "none",
+    "examples": [
+      "gctl ai catalog source discovered-agents \u003cid\u003e --all -o json",
+      "gctl ai catalog source discovered-agents \u003cid\u003e --job \u003cjobId\u003e --q sales -o json"
+    ],
+    "flags": [
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "all",
+        "required": false,
+        "type": "bool",
+        "usage": "Fetch every page (same JSON envelope as a single page)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "job",
+        "required": false,
+        "type": "string",
+        "usage": "Keep the agents this discovery job last saw (jobId)"
+      },
+      {
+        "default": "1",
+        "enum": [],
+        "inherited": false,
+        "name": "page",
+        "required": false,
+        "type": "int",
+        "usage": "Page number (1-based)"
+      },
+      {
+        "default": "10",
+        "enum": [],
+        "inherited": false,
+        "name": "per-page",
+        "required": false,
+        "type": "int",
+        "usage": "Items per page"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "q",
+        "required": false,
+        "type": "string",
+        "usage": "Keep agents whose name contains this text (any case)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": true,
+    "maxTier": "read",
+    "path": "ai catalog source discovered-agents",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "List the agents a discovery found on a source",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "read",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "\u003cid\u003e",
+    "availableInReadOnly": true,
+    "dryRun": "none",
+    "examples": [
+      "gctl ai catalog source get \u003cid\u003e -o json"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": true,
+    "maxTier": "read",
+    "path": "ai catalog source get",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Show a catalog source (secrets redacted)",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "read",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "\u003cid\u003e",
+    "availableInReadOnly": false,
+    "dryRun": "client",
+    "examples": [
+      "gctl ai catalog source import-agents \u003cid\u003e --agent \u003cagentId\u003e --dry-run -o json",
+      "gctl ai catalog source import-agents \u003cid\u003e --agent \u003cagentId\u003e --confirm \u003ctoken\u003e -o json"
+    ],
+    "flags": [
+      {
+        "default": "[]",
+        "enum": [],
+        "inherited": false,
+        "name": "agent",
+        "required": false,
+        "type": "stringSlice",
+        "usage": "Provider agent id to import (repeatable)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "confirm",
+        "required": false,
+        "type": "string",
+        "usage": "Run the plan confirmed by this token (from --dry-run or the exit-2 error envelope; valid 10 minutes)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "dry-run",
+        "required": false,
+        "type": "bool",
+        "usage": "Print the plan and its confirm token on stdout, change nothing"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "yes",
+        "required": false,
+        "type": "bool",
+        "usage": "Confirm interactively; accepted only when stdin is a terminal (agents and CI use --confirm)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": false,
+    "maxTier": "write",
+    "path": "ai catalog source import-agents",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Import discovered agents into the catalog",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "write",
+    "untrustedOutputFields": []
+  },
+  {
+    "annotated": true,
+    "args": "\u003cid\u003e",
+    "availableInReadOnly": false,
+    "dryRun": "client",
+    "examples": [
+      "gctl ai catalog source import-candidates \u003cid\u003e --dry-run -o json",
+      "gctl ai catalog source import-candidates \u003cid\u003e --confirm \u003ctoken\u003e -o json"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "confirm",
+        "required": false,
+        "type": "string",
+        "usage": "Run the plan confirmed by this token (from --dry-run or the exit-2 error envelope; valid 10 minutes)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "dry-run",
+        "required": false,
+        "type": "bool",
+        "usage": "Print the plan and its confirm token on stdout, change nothing"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "file",
+        "required": false,
+        "shorthand": "f",
+        "type": "string",
+        "usage": "Optional ImportCandidatesRequest document (JSON or YAML)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "yes",
+        "required": false,
+        "type": "bool",
+        "usage": "Confirm interactively; accepted only when stdin is a terminal (agents and CI use --confirm)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": false,
+    "maxTier": "write",
+    "path": "ai catalog source import-candidates",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "List the models a provider source can import",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "write",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "\u003cid\u003e",
+    "availableInReadOnly": false,
+    "dryRun": "client",
+    "examples": [
+      "gctl ai catalog source import-models \u003cid\u003e --candidate \u003ccandidateId\u003e --dry-run -o json",
+      "gctl ai catalog source import-models \u003cid\u003e --candidate \u003ccandidateId\u003e --confirm \u003ctoken\u003e -o json"
+    ],
+    "flags": [
+      {
+        "default": "[]",
+        "enum": [],
+        "inherited": false,
+        "name": "candidate",
+        "required": false,
+        "type": "stringSlice",
+        "usage": "Candidate id from import-candidates (repeatable)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "confirm",
+        "required": false,
+        "type": "string",
+        "usage": "Run the plan confirmed by this token (from --dry-run or the exit-2 error envelope; valid 10 minutes)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "dry-run",
+        "required": false,
+        "type": "bool",
+        "usage": "Print the plan and its confirm token on stdout, change nothing"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "yes",
+        "required": false,
+        "type": "bool",
+        "usage": "Confirm interactively; accepted only when stdin is a terminal (agents and CI use --confirm)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": false,
+    "maxTier": "write",
+    "path": "ai catalog source import-models",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Import models from a provider source",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "write",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "",
+    "availableInReadOnly": true,
+    "dryRun": "none",
+    "examples": [
+      "gctl ai catalog source list --all -o json",
+      "gctl ai catalog source list --kind agent.provider. --q foundry -o json"
+    ],
+    "flags": [
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "all",
+        "required": false,
+        "type": "bool",
+        "usage": "Fetch every page (same JSON envelope as a single page)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "kind",
+        "required": false,
+        "type": "string",
+        "usage": "Source kind, exact or prefix (e.g. llm.provider.)"
+      },
+      {
+        "default": "1",
+        "enum": [],
+        "inherited": false,
+        "name": "page",
+        "required": false,
+        "type": "int",
+        "usage": "Page number (1-based)"
+      },
+      {
+        "default": "10",
+        "enum": [],
+        "inherited": false,
+        "name": "per-page",
+        "required": false,
+        "type": "int",
+        "usage": "Items per page"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "q",
+        "required": false,
+        "type": "string",
+        "usage": "Keep sources whose name contains this text"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": true,
+    "maxTier": "read",
+    "outputShape": "envelope",
+    "path": "ai catalog source list",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "List catalog sources",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "read",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "",
+    "availableInReadOnly": false,
+    "dryRun": "client",
+    "examples": [
+      "gctl ai catalog source resync-models --dry-run -o json",
+      "gctl ai catalog source resync-models --confirm \u003ctoken\u003e -o json"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "confirm",
+        "required": false,
+        "type": "string",
+        "usage": "Run the plan confirmed by this token (from --dry-run or the exit-2 error envelope; valid 10 minutes)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "dry-run",
+        "required": false,
+        "type": "bool",
+        "usage": "Print the plan and its confirm token on stdout, change nothing"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "yes",
+        "required": false,
+        "type": "bool",
+        "usage": "Confirm interactively; accepted only when stdin is a terminal (agents and CI use --confirm)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": false,
+    "maxTier": "dangerous",
+    "path": "ai catalog source resync-models",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Re-synchronise the imported models of every provider source",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "dangerous",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3 (scratch)"
+  },
+  {
+    "annotated": true,
+    "args": "",
+    "availableInReadOnly": true,
+    "dryRun": "none",
+    "examples": [
+      "gctl ai catalog source settings -o json"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": true,
+    "maxTier": "read",
+    "path": "ai catalog source settings",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Show the catalog source settings",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "read",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "\u003cid\u003e",
+    "availableInReadOnly": false,
+    "dryRun": "client",
+    "examples": [
+      "gctl ai catalog source sync \u003cid\u003e --dry-run -o json",
+      "gctl ai catalog source sync \u003cid\u003e --wait --timeout 2m -o json"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "confirm",
+        "required": false,
+        "type": "string",
+        "usage": "Run the plan confirmed by this token (from --dry-run or the exit-2 error envelope; valid 10 minutes)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "dry-run",
+        "required": false,
+        "type": "bool",
+        "usage": "Print the plan and its confirm token on stdout, change nothing"
+      },
+      {
+        "default": "5m0s",
+        "enum": [],
+        "inherited": false,
+        "name": "timeout",
+        "required": false,
+        "type": "duration",
+        "usage": "How long --wait polls"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "wait",
+        "required": false,
+        "type": "bool",
+        "usage": "Poll the run until it ends"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "yes",
+        "required": false,
+        "type": "bool",
+        "usage": "Confirm interactively; accepted only when stdin is a terminal (agents and CI use --confirm)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": false,
+    "maxTier": "write",
+    "path": "ai catalog source sync",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Start a sync run of an agent-provider source",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "write",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "",
+    "availableInReadOnly": true,
+    "dryRun": "none",
+    "examples": [
+      "gctl ai catalog source templates",
+      "gctl ai catalog source templates -o json"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": true,
+    "maxTier": "read",
+    "path": "ai catalog source templates",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "List the catalog source integration templates",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "read",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "",
+    "availableInReadOnly": false,
+    "dryRun": "client",
+    "examples": [
+      "gctl ai catalog source test -f provider-test.yaml --dry-run -o json",
+      "gctl ai catalog source test -f provider-test.yaml --confirm \u003ctoken\u003e -o json"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "confirm",
+        "required": false,
+        "type": "string",
+        "usage": "Run the plan confirmed by this token (from --dry-run or the exit-2 error envelope; valid 10 minutes)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "dry-run",
+        "required": false,
+        "type": "bool",
+        "usage": "Print the plan and its confirm token on stdout, change nothing"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "file",
+        "required": false,
+        "shorthand": "f",
+        "type": "string",
+        "usage": "TestAgentProviderSourceRequest document (JSON or YAML)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "yes",
+        "required": false,
+        "type": "bool",
+        "usage": "Confirm interactively; accepted only when stdin is a terminal (agents and CI use --confirm)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": false,
+    "maxTier": "write",
+    "path": "ai catalog source test",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Test an agent-provider configuration without saving it",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "write",
+    "untrustedOutputFields": []
+  },
+  {
+    "annotated": true,
+    "args": "\u003cid\u003e",
+    "availableInReadOnly": false,
+    "dryRun": "client",
+    "examples": [
+      "gctl ai catalog source update \u003cid\u003e -f patch.yaml --dry-run -o json"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "confirm",
+        "required": false,
+        "type": "string",
+        "usage": "Run the plan confirmed by this token (from --dry-run or the exit-2 error envelope; valid 10 minutes)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "dry-run",
+        "required": false,
+        "type": "bool",
+        "usage": "Print the plan and its confirm token on stdout, change nothing"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "file",
+        "required": false,
+        "shorthand": "f",
+        "type": "string",
+        "usage": "Merge-patch document (JSON or YAML; - for stdin)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "yes",
+        "required": false,
+        "type": "bool",
+        "usage": "Confirm interactively; accepted only when stdin is a terminal (agents and CI use --confirm)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": true,
+    "maxTier": "dangerous",
+    "path": "ai catalog source update",
+    "requires": [],
+    "securityRelevant": true,
+    "short": "Update a catalog source from a merge-patch document",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "write",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "\u003csourceId\u003e \u003crunId\u003e",
+    "availableInReadOnly": true,
+    "dryRun": "none",
+    "examples": [
+      "gctl ai catalog sync-run get \u003csourceId\u003e \u003crunId\u003e -o json",
+      "gctl ai catalog sync-run get \u003csourceId\u003e \u003crunId\u003e --status failed --per-page 50 -o json"
+    ],
+    "flags": [
+      {
+        "default": "1",
+        "enum": [],
+        "inherited": false,
+        "name": "page",
+        "required": false,
+        "type": "int",
+        "usage": "Page of the agent records (1-based)"
+      },
+      {
+        "default": "20",
+        "enum": [],
+        "inherited": false,
+        "name": "per-page",
+        "required": false,
+        "type": "int",
+        "usage": "Agent records per page (1-200)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "q",
+        "required": false,
+        "type": "string",
+        "usage": "Keep records whose agent name, provider agent id or reason contains this text (any case)"
+      },
+      {
+        "default": "",
+        "enum": [
+          "CREATED",
+          "UPDATED",
+          "UNCHANGED",
+          "SKIPPED",
+          "FAILED"
+        ],
+        "inherited": false,
+        "name": "status",
+        "required": false,
+        "type": "string",
+        "usage": "Keep records with this result: CREATED, UPDATED, UNCHANGED, SKIPPED, FAILED"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": true,
+    "maxTier": "read",
+    "path": "ai catalog sync-run get",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Show a sync run with its agent records",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "read",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "",
+    "availableInReadOnly": true,
+    "dryRun": "none",
+    "examples": [
+      "gctl ai catalog sync-run list --status failed --all -o json",
+      "gctl ai catalog sync-run list --source \u003csourceId\u003e --trigger manual -o json"
+    ],
+    "flags": [
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "all",
+        "required": false,
+        "type": "bool",
+        "usage": "Fetch every page (same JSON envelope as a single page)"
+      },
+      {
+        "default": "1",
+        "enum": [],
+        "inherited": false,
+        "name": "page",
+        "required": false,
+        "type": "int",
+        "usage": "Page number (1-based)"
+      },
+      {
+        "default": "10",
+        "enum": [],
+        "inherited": false,
+        "name": "per-page",
+        "required": false,
+        "type": "int",
+        "usage": "Items per page"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "q",
+        "required": false,
+        "type": "string",
+        "usage": "Keep runs whose outcome, trigger or source name contains this text (any case)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "source",
+        "required": false,
+        "type": "string",
+        "usage": "Only the runs of this source id"
+      },
+      {
+        "default": "",
+        "enum": [
+          "RUNNING",
+          "SUCCESS",
+          "PARTIAL",
+          "FAILED",
+          "CANCELED"
+        ],
+        "inherited": false,
+        "name": "status",
+        "required": false,
+        "type": "string",
+        "usage": "Keep runs with this outcome: RUNNING, SUCCESS, PARTIAL, FAILED, CANCELED"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "trigger",
+        "required": false,
+        "type": "string",
+        "usage": "Keep runs with this trigger (Manual, Scheduled; any case); needs --source"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": true,
+    "maxTier": "read",
+    "outputShape": "envelope",
+    "path": "ai catalog sync-run list",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "List agent-provider sync runs",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "read",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  }
+]

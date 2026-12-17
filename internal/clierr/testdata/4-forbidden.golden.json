@@ -1,0 +1,13 @@
+{
+  "error": {
+    "code": "FORBIDDEN",
+    "exitCode": 4,
+    "httpStatus": 403,
+    "technicalCode": null,
+    "message": "access denied",
+    "hint": "check the token's permissions for this operation",
+    "serverMessage": "Permission denied",
+    "retryable": false,
+    "details": null
+  }
+}

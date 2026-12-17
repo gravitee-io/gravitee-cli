@@ -1,0 +1,14 @@
+{
+  "data": [
+    {
+      "id": "a"
+    }
+  ],
+  "pagination": {
+    "page": 1,
+    "perPage": 1,
+    "totalCount": 20000,
+    "pageCount": 20000
+  },
+  "truncated": true
+}

@@ -1,0 +1,12 @@
+ID:             gw-1
+Event:          ev-1
+Hostname:       gw-a
+Address:        10.0.0.1:8082
+State:          STARTED
+Version:        4.14.3
+Tags:           internal
+Environments:   DEFAULT
+Cluster:        standalone
+Started:        <TS>
+Last Heartbeat: <TS>
+Plugins:        2 (use -o json to list them)

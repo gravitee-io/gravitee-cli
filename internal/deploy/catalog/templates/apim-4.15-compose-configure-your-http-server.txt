@@ -1,0 +1,5 @@
+services:
+  gateway:
+    image: graviteeio/apim-gateway:4.13
+    volumes:
+      - ./gravitee.yml:/opt/graviteeio-gateway/config/gravitee.yml

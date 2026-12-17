@@ -16,6 +16,7 @@ package plugin
 
 import (
 	"github.com/spf13/cobra"
+	"gravitee.io/gctl/internal/cmdutil"
 	"gravitee.io/gctl/internal/factory"
 )
 
@@ -36,6 +37,7 @@ func NewPluginCmdRO(f *factory.Factory) *cobra.Command {
 		Short: "Explore and create resources from plugin schemas",
 		Args:  cobra.NoArgs,
 	}
+	cmdutil.AddOutputFlags(cmd, f)
 	cmd.AddCommand(newListCmd(f))
 	cmd.AddCommand(newSchemaCmd(f))
 	return cmd
@@ -48,6 +50,7 @@ func NewPluginCmd(f *factory.Factory) *cobra.Command {
 		Short: "Explore and create resources from plugin schemas",
 		Args:  cobra.NoArgs,
 	}
+	cmdutil.AddOutputFlags(cmd, f)
 	cmd.AddCommand(newListCmd(f))
 	cmd.AddCommand(newSchemaCmd(f))
 	cmd.AddCommand(newCreateCmd(f))

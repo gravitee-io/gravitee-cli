@@ -20,12 +20,16 @@ import (
 	"gravitee.io/gctl/internal/cmdutil"
 	"gravitee.io/gctl/internal/factory"
 	"gravitee.io/gctl/internal/printer"
+	"gravitee.io/gctl/internal/secretout"
 )
 
 func newGetCmd(f *factory.Factory) *cobra.Command {
+	var secretFile string
+
 	cmd := &cobra.Command{
 		Use:     "get <appId>",
 		Short:   "Get application details",
+		Long:    `Get an application by id.` + mtlsHelp + clientSecretHelp,
 		Example: `  gctl apim app get aaaa1111-2222-3333-4444-555566667777`,
 		Args:    cobra.ExactArgs(1),
 		RunE: func(_ *cobra.Command, args []string) error {
@@ -37,18 +41,31 @@ func newGetCmd(f *factory.Factory) *cobra.Command {
 				return err
 			}
 
-			return runGet(f, args[0])
+			if err := secretout.CheckPath(secretFile); err != nil {
+				return err
+			}
+
+			return runGet(f, args[0], secretFile)
 		},
 	}
+
+	addSecretFileFlag(f, cmd, &secretFile)
 
 	return cmd
 }
 
-func runGet(f *factory.Factory, appID string) error {
-	data, err := f.APIM().GetApplication(appID)
+func runGet(f *factory.Factory, appID, secretFile string) error {
+	raw, err := f.APIM().GetApplication(appID)
 	if err != nil {
 		return err
 	}
+
+	data, err := maskClientSecret(f, raw, secretFile, appID)
+	if err != nil {
+		return err
+	}
+
+	warnCertValidity(f, data)
 
 	p, err := cmdutil.NewPrinter(f)
 	if err != nil {

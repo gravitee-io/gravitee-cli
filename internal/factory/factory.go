@@ -20,8 +20,10 @@ import (
 
 	"gravitee.io/gctl/internal/am"
 	"gravitee.io/gctl/internal/apim"
+	"gravitee.io/gctl/internal/automation"
 	"gravitee.io/gctl/internal/client"
 	"gravitee.io/gctl/internal/config"
+	"gravitee.io/gctl/internal/gamma"
 )
 
 // IOStreams abstracts standard I/O for testability.
@@ -48,14 +50,30 @@ type Factory struct {
 	Client            client.GraviteeClient
 	apimService       apim.Service
 	amService         am.Service
+	aiService         gamma.Service
+	automation        automation.Client
 	IOStreams         IOStreams
 	ContextResolveErr error
 	ConfigPath        string
 	Product           string
 	OutputFormat      string
-	NoHeaders         bool
-	Quiet             bool
-	Debug             bool
+	// Version is the CLI version, used for the User-Agent and confirm tokens.
+	Version   string
+	NoHeaders bool
+	Quiet     bool
+	Debug     bool
+	// ReadOnly is set by gctl-ro; the ai subtree then wraps the client in
+	// client.ReadOnlyGuard.
+	ReadOnly bool
+	// InjectedClient is set only by tests that supply Client and Resolved
+	// themselves. The ai hook then skips context resolution and hardened
+	// client construction; it still scrubs, registers the token and installs
+	// the read-only guard. Production code never sets it.
+	InjectedClient bool
+	// LeafTier is the base tier (gctl.io/tier) of the ai leaf being run,
+	// set by the ai hook. aicmd.Confirm never lets a plan's tier fall
+	// below it (SEC-05, review SR2-09).
+	LeafTier string
 }
 
 // APIM returns the APIM service, creating it lazily from Client + Resolved if needed.
@@ -92,4 +110,41 @@ func (f *Factory) AM() am.Service {
 // SetAMService sets the AM service (used in tests).
 func (f *Factory) SetAMService(s am.Service) {
 	f.amService = s
+}
+
+// AI returns the Gamma service used by gctl ai, creating it lazily from
+// Client + Resolved. Its methods return redacted JSON.
+func (f *Factory) AI() gamma.Service {
+	if f.aiService != nil {
+		return f.aiService
+	}
+
+	if f.Client != nil && f.Resolved != nil {
+		f.aiService = gamma.NewService(f.Client, f.Resolved)
+	}
+
+	return f.aiService
+}
+
+// SetAIService sets the Gamma service (used in tests).
+func (f *Factory) SetAIService(s gamma.Service) {
+	f.aiService = s
+}
+
+// Automation returns the Automation API client, creating it lazily.
+func (f *Factory) Automation() automation.Client {
+	if f.automation != nil {
+		return f.automation
+	}
+
+	if f.Client != nil && f.Resolved != nil {
+		f.automation = automation.NewClient(f.Client, f.Resolved)
+	}
+
+	return f.automation
+}
+
+// SetAutomation sets the Automation client (used in tests).
+func (f *Factory) SetAutomation(c automation.Client) {
+	f.automation = c
 }

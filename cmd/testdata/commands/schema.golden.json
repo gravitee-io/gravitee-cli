@@ -1,0 +1,98 @@
+[
+  {
+    "annotated": true,
+    "args": "[Kind]",
+    "availableInReadOnly": true,
+    "dryRun": "none",
+    "examples": [
+      "gctl ai schema",
+      "gctl ai schema ApiV4Definition -o json"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": true,
+    "maxTier": "read",
+    "path": "ai schema",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "List the declarative kinds, or describe one",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "read",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  }
+]

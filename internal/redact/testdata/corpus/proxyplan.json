@@ -1,0 +1,57 @@
+{
+  "area": "proxyplan",
+  "owner": "wp11-platform",
+  "description": "Secret-bearing shapes of this area. The owning work package adds a case for every secret-bearing field it finds (values are placeholders expanded at test time).",
+  "cases": [
+    {
+      "name": "plan security configuration (JWT, OAuth2) keeps the public settings",
+      "input": {
+        "id": "p1",
+        "name": "gold",
+        "status": "PUBLISHED",
+        "security": {
+          "type": "JWT",
+          "configuration": {
+            "signature": "RSA_RS256",
+            "publicKeyResolver": "JWKS_URL",
+            "resolverParameter": "https://idp.example.com/.well-known/jwks.json",
+            "clientSecret": "{{secret}}",
+            "jwksUrl": "{{userinfo-url}}"
+          }
+        }
+      },
+      "keep": [
+        "/name",
+        "/status",
+        "/security/type",
+        "/security/configuration/signature",
+        "/security/configuration/publicKeyResolver",
+        "/security/configuration/resolverParameter"
+      ]
+    },
+    {
+      "name": "OAuth2 plan resource reference and scopes stay; a credential under it is masked",
+      "input": {
+        "security": {
+          "type": "OAUTH2",
+          "requireSubscription": true,
+          "configuration": {
+            "oauthResource": "am-resource",
+            "requiredScopes": [
+              "read"
+            ],
+            "credentials": {
+              "clientSecret": "{{secret}}",
+              "apiKey": "{{secret}}"
+            }
+          }
+        }
+      },
+      "keep": [
+        "/security/configuration/oauthResource",
+        "/security/configuration/requiredScopes/0",
+        "/security/requireSubscription"
+      ]
+    }
+  ]
+}

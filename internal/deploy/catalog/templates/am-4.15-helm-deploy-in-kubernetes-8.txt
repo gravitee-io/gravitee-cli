@@ -1,0 +1,28 @@
+jdbc:
+  driver: mysql
+  host: <host>
+  port: <port>
+  database: <dbname>
+  username: <username>
+  password: <password>
+  # URLs to download the drivers
+  drivers:
+    - https://repo1.maven.org/maven2/mysql/mysql-connector-java/8.0.21/mysql-connector-java-8.0.21.jar
+    - https://repo1.maven.org/maven2/io/asyncer/r2dbc-mysql/1.0.2/r2dbc-mysql-1.0.2.jar
+  pool:
+    acquireRetry:  1
+    initialSize: 0
+    maxSize: 10
+    maxIdleTime: 30000
+    maxLifeTime: 30000
+    maxAcquireTime: 0
+    maxCreateConnectionTime: 0
+
+management:
+  type: jdbc
+
+oauth2:
+  type: jdbc
+  
+gateway:
+  type: jdbc

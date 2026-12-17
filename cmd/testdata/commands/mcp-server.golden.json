@@ -1,0 +1,3398 @@
+[
+  {
+    "annotated": true,
+    "args": "",
+    "availableInReadOnly": false,
+    "dryRun": "client",
+    "examples": [
+      "gctl ai mcp-server create --name weather --source 7b2f…-source-id --url https://mcp.example.com/mcp --transport http",
+      "gctl ai mcp-server create -f server.json --dry-run -o json"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "confirm",
+        "required": false,
+        "type": "string",
+        "usage": "Run the plan confirmed by this token (from --dry-run or the exit-2 error envelope; valid 10 minutes)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "description",
+        "required": false,
+        "type": "string",
+        "usage": "Server description"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "dry-run",
+        "required": false,
+        "type": "bool",
+        "usage": "Print the plan and its confirm token on stdout, change nothing"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "file",
+        "required": false,
+        "shorthand": "f",
+        "type": "string",
+        "usage": "Create from this JSON or YAML request body (AIM McpServerRequest)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "name",
+        "required": false,
+        "type": "string",
+        "usage": "Server name (serverInfo.name)"
+      },
+      {
+        "default": "2025-11-25",
+        "enum": [],
+        "inherited": false,
+        "name": "protocol-version",
+        "required": false,
+        "type": "string",
+        "usage": "MCP protocol version"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "source",
+        "required": false,
+        "type": "string",
+        "usage": "Id of a manual catalog source"
+      },
+      {
+        "default": "http",
+        "enum": [
+          "http",
+          "sse"
+        ],
+        "inherited": false,
+        "name": "transport",
+        "required": false,
+        "type": "string",
+        "usage": "Transport: http (Streamable HTTP) or sse"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "url",
+        "required": false,
+        "type": "string",
+        "usage": "MCP server endpoint URL"
+      },
+      {
+        "default": "1.0.0",
+        "enum": [],
+        "inherited": false,
+        "name": "version",
+        "required": false,
+        "type": "string",
+        "usage": "Server version (serverInfo.version)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "yes",
+        "required": false,
+        "type": "bool",
+        "usage": "Confirm interactively; accepted only when stdin is a terminal (agents and CI use --confirm)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": false,
+    "maxTier": "write",
+    "path": "ai mcp-server create",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Create a catalog MCP server",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "write",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "\u003cid\u003e",
+    "availableInReadOnly": false,
+    "dryRun": "client",
+    "examples": [
+      "gctl ai mcp-server delete 7b2f467a-0000-4000-8000-000000000001 --dry-run -o json"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "confirm",
+        "required": false,
+        "type": "string",
+        "usage": "Run the plan confirmed by this token (from --dry-run or the exit-2 error envelope; valid 10 minutes)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "dry-run",
+        "required": false,
+        "type": "bool",
+        "usage": "Print the plan and its confirm token on stdout, change nothing"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "yes",
+        "required": false,
+        "type": "bool",
+        "usage": "Confirm interactively; accepted only when stdin is a terminal (agents and CI use --confirm)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": false,
+    "maxTier": "dangerous",
+    "path": "ai mcp-server delete",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Delete a catalog MCP server",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "dangerous",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "\u003cid\u003e",
+    "availableInReadOnly": false,
+    "dryRun": "none",
+    "examples": [
+      "gctl ai mcp-server export 7b2f467a-0000-4000-8000-000000000001 --out server.json"
+    ],
+    "flags": [
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "force",
+        "required": false,
+        "type": "bool",
+        "usage": "Overwrite --out when it exists"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "out",
+        "required": false,
+        "type": "string",
+        "usage": "Write the export to this file (mode 0600) instead of stdout"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": true,
+    "maxTier": "read",
+    "path": "ai mcp-server export",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Export a catalog MCP server (secrets redacted)",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "read",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "\u003cid\u003e",
+    "availableInReadOnly": true,
+    "dryRun": "none",
+    "examples": [
+      "gctl ai mcp-server get 7b2f467a-0000-4000-8000-000000000001 -o json"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": true,
+    "maxTier": "read",
+    "path": "ai mcp-server get",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Show a catalog MCP server (secrets redacted)",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "read",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "",
+    "availableInReadOnly": false,
+    "dryRun": "client",
+    "examples": [
+      "gctl ai mcp-server import --url https://mcp.example.com/mcp --name weather",
+      "echo \"$UPSTREAM_TOKEN\" | gctl ai mcp-server import --url http://localhost:9000/mcp --discover-locally --auth-header-name Authorization --auth-header-stdin --dry-run -o json",
+      "gctl ai mcp-server import --url http://localhost:9000/mcp --discover-locally --endpoint http://host.docker.internal:9000/mcp --name tools --dry-run",
+      "echo \"$CLIENT_SECRET\" | gctl ai mcp-server import --url https://mcp.example.com/mcp --oauth-client-id gctl-discovery --oauth-token-url https://auth.example.com/oauth/token --oauth-scope mcp.read --oauth-client-secret-stdin --dry-run -o json"
+    ],
+    "flags": [
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "allow-link-local",
+        "required": false,
+        "type": "bool",
+        "usage": "With --discover-locally, allow a link-local or cloud-metadata address (refused by default)"
+      },
+      {
+        "default": "Authorization",
+        "enum": [],
+        "inherited": false,
+        "name": "auth-header-name",
+        "required": false,
+        "type": "string",
+        "usage": "Header that carries the upstream credential"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "auth-header-stdin",
+        "required": false,
+        "type": "bool",
+        "usage": "Read the upstream header value from stdin"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "confirm",
+        "required": false,
+        "type": "string",
+        "usage": "Run the plan confirmed by this token (from --dry-run or the exit-2 error envelope; valid 10 minutes)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "discover-locally",
+        "required": false,
+        "type": "bool",
+        "usage": "Discover from this machine with a credential-free client"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "dry-run",
+        "required": false,
+        "type": "bool",
+        "usage": "Print the plan and its confirm token on stdout, change nothing"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "endpoint",
+        "required": false,
+        "type": "string",
+        "usage": "Endpoint URL to store with the server (default: --url)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "name",
+        "required": false,
+        "type": "string",
+        "usage": "Catalog name (default: the name the server reports)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "oauth-client-id",
+        "required": false,
+        "type": "string",
+        "usage": "OAuth client id for discovery (client credentials; stored)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "oauth-client-secret-stdin",
+        "required": false,
+        "type": "bool",
+        "usage": "Read the OAuth client secret from stdin (stored, never printed)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "oauth-scope",
+        "required": false,
+        "type": "string",
+        "usage": "OAuth scope to request (optional; stored)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "oauth-token-url",
+        "required": false,
+        "type": "string",
+        "usage": "OAuth token URL of the client (stored)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "source",
+        "required": false,
+        "type": "string",
+        "usage": "Import into this existing catalog source instead of a new one"
+      },
+      {
+        "default": "http",
+        "enum": [
+          "http",
+          "sse"
+        ],
+        "inherited": false,
+        "name": "transport",
+        "required": false,
+        "type": "string",
+        "usage": "Transport: http (Streamable HTTP) or sse"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "url",
+        "required": false,
+        "type": "string",
+        "usage": "MCP server endpoint URL"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "yes",
+        "required": false,
+        "type": "bool",
+        "usage": "Confirm interactively; accepted only when stdin is a terminal (agents and CI use --confirm)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": false,
+    "maxTier": "dangerous",
+    "path": "ai mcp-server import",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Import an MCP server into the catalog from its URL",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "write",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "",
+    "availableInReadOnly": false,
+    "dryRun": "server",
+    "examples": [
+      "gctl ai mcp-server import-entry -f server.json --dry-run -o json"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "confirm",
+        "required": false,
+        "type": "string",
+        "usage": "Run the plan confirmed by this token (from --dry-run or the exit-2 error envelope; valid 10 minutes)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "dry-run",
+        "required": false,
+        "type": "bool",
+        "usage": "Print the plan and its confirm token on stdout, change nothing"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "file",
+        "required": false,
+        "shorthand": "f",
+        "type": "string",
+        "usage": "Entry file (JSON or YAML)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "yes",
+        "required": false,
+        "type": "bool",
+        "usage": "Confirm interactively; accepted only when stdin is a terminal (agents and CI use --confirm)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": true,
+    "maxTier": "dangerous",
+    "path": "ai mcp-server import-entry",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Import a catalog MCP server entry from a file",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "write",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "",
+    "availableInReadOnly": true,
+    "dryRun": "none",
+    "examples": [
+      "gctl ai mcp-server list",
+      "gctl ai mcp-server list --all -o json"
+    ],
+    "flags": [
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "all",
+        "required": false,
+        "type": "bool",
+        "usage": "Fetch every page (same JSON envelope as a single page)"
+      },
+      {
+        "default": "1",
+        "enum": [],
+        "inherited": false,
+        "name": "page",
+        "required": false,
+        "type": "int",
+        "usage": "Page number (1-based)"
+      },
+      {
+        "default": "10",
+        "enum": [],
+        "inherited": false,
+        "name": "per-page",
+        "required": false,
+        "type": "int",
+        "usage": "Items per page"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": true,
+    "maxTier": "read",
+    "outputShape": "envelope",
+    "path": "ai mcp-server list",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "List catalog MCP servers",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "read",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "\u003cid\u003e",
+    "availableInReadOnly": false,
+    "dryRun": "client",
+    "examples": [
+      "gctl ai mcp-server prompt add 7b2f467a-0000-4000-8000-000000000001 -f prompt.json --dry-run -o json"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "confirm",
+        "required": false,
+        "type": "string",
+        "usage": "Run the plan confirmed by this token (from --dry-run or the exit-2 error envelope; valid 10 minutes)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "dry-run",
+        "required": false,
+        "type": "bool",
+        "usage": "Print the plan and its confirm token on stdout, change nothing"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "file",
+        "required": false,
+        "shorthand": "f",
+        "type": "string",
+        "usage": "prompt definition (JSON or YAML)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "yes",
+        "required": false,
+        "type": "bool",
+        "usage": "Confirm interactively; accepted only when stdin is a terminal (agents and CI use --confirm)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": false,
+    "maxTier": "write",
+    "path": "ai mcp-server prompt add",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Add an MCP server prompt",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "write",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "\u003cid\u003e \u003cpromptId\u003e",
+    "availableInReadOnly": false,
+    "dryRun": "client",
+    "examples": [
+      "gctl ai mcp-server prompt delete 7b2f467a-0000-4000-8000-000000000001 0f4f2520-0000-4000-8000-000000000002 --dry-run -o json"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "confirm",
+        "required": false,
+        "type": "string",
+        "usage": "Run the plan confirmed by this token (from --dry-run or the exit-2 error envelope; valid 10 minutes)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "dry-run",
+        "required": false,
+        "type": "bool",
+        "usage": "Print the plan and its confirm token on stdout, change nothing"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "yes",
+        "required": false,
+        "type": "bool",
+        "usage": "Confirm interactively; accepted only when stdin is a terminal (agents and CI use --confirm)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": false,
+    "maxTier": "dangerous",
+    "path": "ai mcp-server prompt delete",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Delete an MCP server prompt",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "dangerous",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "\u003cid\u003e \u003cpromptId\u003e",
+    "availableInReadOnly": true,
+    "dryRun": "none",
+    "examples": [
+      "gctl ai mcp-server prompt get 7b2f467a-0000-4000-8000-000000000001 0f4f2520-0000-4000-8000-000000000002 -o json"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": true,
+    "maxTier": "read",
+    "path": "ai mcp-server prompt get",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Show an MCP server prompt",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "read",
+    "untrustedOutputFields": [
+      "description"
+    ],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "\u003cid\u003e \u003cpromptId\u003e",
+    "availableInReadOnly": false,
+    "dryRun": "client",
+    "examples": [
+      "gctl ai mcp-server prompt update 7b2f467a-0000-4000-8000-000000000001 0f4f2520-0000-4000-8000-000000000002 -f patch.json"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "confirm",
+        "required": false,
+        "type": "string",
+        "usage": "Run the plan confirmed by this token (from --dry-run or the exit-2 error envelope; valid 10 minutes)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "dry-run",
+        "required": false,
+        "type": "bool",
+        "usage": "Print the plan and its confirm token on stdout, change nothing"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "file",
+        "required": false,
+        "shorthand": "f",
+        "type": "string",
+        "usage": "Patch: definition keys (JSON or YAML)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "yes",
+        "required": false,
+        "type": "bool",
+        "usage": "Confirm interactively; accepted only when stdin is a terminal (agents and CI use --confirm)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": true,
+    "maxTier": "write",
+    "path": "ai mcp-server prompt update",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Update an MCP server prompt",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "write",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "\u003cid\u003e",
+    "availableInReadOnly": true,
+    "dryRun": "none",
+    "examples": [
+      "gctl ai mcp-server prompts 7b2f467a-0000-4000-8000-000000000001 --all -o json"
+    ],
+    "flags": [
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "all",
+        "required": false,
+        "type": "bool",
+        "usage": "Fetch every page (same JSON envelope as a single page)"
+      },
+      {
+        "default": "1",
+        "enum": [],
+        "inherited": false,
+        "name": "page",
+        "required": false,
+        "type": "int",
+        "usage": "Page number (1-based)"
+      },
+      {
+        "default": "10",
+        "enum": [],
+        "inherited": false,
+        "name": "per-page",
+        "required": false,
+        "type": "int",
+        "usage": "Items per page"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": true,
+    "maxTier": "read",
+    "path": "ai mcp-server prompts",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "List the prompts of a catalog MCP server",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "read",
+    "untrustedOutputFields": [
+      "description"
+    ],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "\u003cid\u003e",
+    "availableInReadOnly": false,
+    "dryRun": "client",
+    "examples": [
+      "gctl ai mcp-server resource add 7b2f467a-0000-4000-8000-000000000001 -f resource.json --dry-run -o json"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "confirm",
+        "required": false,
+        "type": "string",
+        "usage": "Run the plan confirmed by this token (from --dry-run or the exit-2 error envelope; valid 10 minutes)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "dry-run",
+        "required": false,
+        "type": "bool",
+        "usage": "Print the plan and its confirm token on stdout, change nothing"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "file",
+        "required": false,
+        "shorthand": "f",
+        "type": "string",
+        "usage": "resource definition (JSON or YAML)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "yes",
+        "required": false,
+        "type": "bool",
+        "usage": "Confirm interactively; accepted only when stdin is a terminal (agents and CI use --confirm)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": false,
+    "maxTier": "write",
+    "path": "ai mcp-server resource add",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Add an MCP server resource",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "write",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "\u003cid\u003e \u003cresourceId\u003e",
+    "availableInReadOnly": false,
+    "dryRun": "client",
+    "examples": [
+      "gctl ai mcp-server resource delete 7b2f467a-0000-4000-8000-000000000001 0f4f2520-0000-4000-8000-000000000002 --dry-run -o json"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "confirm",
+        "required": false,
+        "type": "string",
+        "usage": "Run the plan confirmed by this token (from --dry-run or the exit-2 error envelope; valid 10 minutes)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "dry-run",
+        "required": false,
+        "type": "bool",
+        "usage": "Print the plan and its confirm token on stdout, change nothing"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "yes",
+        "required": false,
+        "type": "bool",
+        "usage": "Confirm interactively; accepted only when stdin is a terminal (agents and CI use --confirm)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": false,
+    "maxTier": "dangerous",
+    "path": "ai mcp-server resource delete",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Delete an MCP server resource",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "dangerous",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "\u003cid\u003e \u003cresourceId\u003e",
+    "availableInReadOnly": true,
+    "dryRun": "none",
+    "examples": [
+      "gctl ai mcp-server resource get 7b2f467a-0000-4000-8000-000000000001 0f4f2520-0000-4000-8000-000000000002 -o json"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": true,
+    "maxTier": "read",
+    "path": "ai mcp-server resource get",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Show an MCP server resource",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "read",
+    "untrustedOutputFields": [
+      "description"
+    ],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "\u003cid\u003e \u003cresourceId\u003e",
+    "availableInReadOnly": false,
+    "dryRun": "client",
+    "examples": [
+      "gctl ai mcp-server resource update 7b2f467a-0000-4000-8000-000000000001 0f4f2520-0000-4000-8000-000000000002 -f patch.json"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "confirm",
+        "required": false,
+        "type": "string",
+        "usage": "Run the plan confirmed by this token (from --dry-run or the exit-2 error envelope; valid 10 minutes)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "dry-run",
+        "required": false,
+        "type": "bool",
+        "usage": "Print the plan and its confirm token on stdout, change nothing"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "file",
+        "required": false,
+        "shorthand": "f",
+        "type": "string",
+        "usage": "Patch: definition keys (JSON or YAML)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "yes",
+        "required": false,
+        "type": "bool",
+        "usage": "Confirm interactively; accepted only when stdin is a terminal (agents and CI use --confirm)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": true,
+    "maxTier": "write",
+    "path": "ai mcp-server resource update",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Update an MCP server resource",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "write",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "\u003cid\u003e",
+    "availableInReadOnly": true,
+    "dryRun": "none",
+    "examples": [
+      "gctl ai mcp-server resources 7b2f467a-0000-4000-8000-000000000001 --all -o json"
+    ],
+    "flags": [
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "all",
+        "required": false,
+        "type": "bool",
+        "usage": "Fetch every page (same JSON envelope as a single page)"
+      },
+      {
+        "default": "1",
+        "enum": [],
+        "inherited": false,
+        "name": "page",
+        "required": false,
+        "type": "int",
+        "usage": "Page number (1-based)"
+      },
+      {
+        "default": "10",
+        "enum": [],
+        "inherited": false,
+        "name": "per-page",
+        "required": false,
+        "type": "int",
+        "usage": "Items per page"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": true,
+    "maxTier": "read",
+    "path": "ai mcp-server resources",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "List the resources of a catalog MCP server",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "read",
+    "untrustedOutputFields": [
+      "description"
+    ],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "\u003cid\u003e",
+    "availableInReadOnly": false,
+    "dryRun": "client",
+    "examples": [
+      "gctl ai mcp-server resync 7b2f467a-0000-4000-8000-000000000001 --dry-run -o json"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "confirm",
+        "required": false,
+        "type": "string",
+        "usage": "Run the plan confirmed by this token (from --dry-run or the exit-2 error envelope; valid 10 minutes)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "dry-run",
+        "required": false,
+        "type": "bool",
+        "usage": "Print the plan and its confirm token on stdout, change nothing"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "yes",
+        "required": false,
+        "type": "bool",
+        "usage": "Confirm interactively; accepted only when stdin is a terminal (agents and CI use --confirm)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": false,
+    "maxTier": "dangerous",
+    "path": "ai mcp-server resync",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Re-synchronise a catalog MCP server from its upstream",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "dangerous",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "",
+    "availableInReadOnly": false,
+    "dryRun": "client",
+    "examples": [
+      "gctl ai mcp-server test-connection --server 7b2f467a-0000-4000-8000-000000000001 -o json",
+      "echo \"$NEW_TOKEN\" | gctl ai mcp-server test-connection --source 7b2f…-source-id --auth-header-stdin --dry-run"
+    ],
+    "flags": [
+      {
+        "default": "Authorization",
+        "enum": [],
+        "inherited": false,
+        "name": "auth-header-name",
+        "required": false,
+        "type": "string",
+        "usage": "Header of the new credential (default: the stored header, else Authorization)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "auth-header-stdin",
+        "required": false,
+        "type": "bool",
+        "usage": "Read a new header credential from stdin"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "confirm",
+        "required": false,
+        "type": "string",
+        "usage": "Run the plan confirmed by this token (from --dry-run or the exit-2 error envelope; valid 10 minutes)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "dry-run",
+        "required": false,
+        "type": "bool",
+        "usage": "Print the plan and its confirm token on stdout, change nothing"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "server",
+        "required": false,
+        "type": "string",
+        "usage": "Catalog MCP server id (its source is tested)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "source",
+        "required": false,
+        "type": "string",
+        "usage": "Catalog source id of the imported server"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "yes",
+        "required": false,
+        "type": "bool",
+        "usage": "Confirm interactively; accepted only when stdin is a terminal (agents and CI use --confirm)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": false,
+    "maxTier": "write",
+    "path": "ai mcp-server test-connection",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Test the connection to an MCP server",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "write",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "\u003cid\u003e",
+    "availableInReadOnly": false,
+    "dryRun": "client",
+    "examples": [
+      "gctl ai mcp-server tool add 7b2f467a-0000-4000-8000-000000000001 -f tool.json --dry-run -o json"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "confirm",
+        "required": false,
+        "type": "string",
+        "usage": "Run the plan confirmed by this token (from --dry-run or the exit-2 error envelope; valid 10 minutes)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "dry-run",
+        "required": false,
+        "type": "bool",
+        "usage": "Print the plan and its confirm token on stdout, change nothing"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "file",
+        "required": false,
+        "shorthand": "f",
+        "type": "string",
+        "usage": "tool definition (JSON or YAML)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "yes",
+        "required": false,
+        "type": "bool",
+        "usage": "Confirm interactively; accepted only when stdin is a terminal (agents and CI use --confirm)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": false,
+    "maxTier": "write",
+    "path": "ai mcp-server tool add",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Add an MCP server tool",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "write",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "\u003cid\u003e \u003ctoolId\u003e",
+    "availableInReadOnly": false,
+    "dryRun": "client",
+    "examples": [
+      "gctl ai mcp-server tool delete 7b2f467a-0000-4000-8000-000000000001 0f4f2520-0000-4000-8000-000000000002 --dry-run -o json"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "confirm",
+        "required": false,
+        "type": "string",
+        "usage": "Run the plan confirmed by this token (from --dry-run or the exit-2 error envelope; valid 10 minutes)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "dry-run",
+        "required": false,
+        "type": "bool",
+        "usage": "Print the plan and its confirm token on stdout, change nothing"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "yes",
+        "required": false,
+        "type": "bool",
+        "usage": "Confirm interactively; accepted only when stdin is a terminal (agents and CI use --confirm)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": false,
+    "maxTier": "dangerous",
+    "path": "ai mcp-server tool delete",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Delete an MCP server tool",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "dangerous",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "\u003cid\u003e \u003ctoolId\u003e",
+    "availableInReadOnly": true,
+    "dryRun": "none",
+    "examples": [
+      "gctl ai mcp-server tool get 7b2f467a-0000-4000-8000-000000000001 0f4f2520-0000-4000-8000-000000000002 -o json"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": true,
+    "maxTier": "read",
+    "path": "ai mcp-server tool get",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Show an MCP server tool",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "read",
+    "untrustedOutputFields": [
+      "description"
+    ],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "\u003cid\u003e",
+    "availableInReadOnly": false,
+    "dryRun": "client",
+    "examples": [
+      "gctl ai mcp-server tool import-from-apis 7b2f467a-0000-4000-8000-000000000001 -f tools.json --dry-run -o json"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "confirm",
+        "required": false,
+        "type": "string",
+        "usage": "Run the plan confirmed by this token (from --dry-run or the exit-2 error envelope; valid 10 minutes)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "dry-run",
+        "required": false,
+        "type": "bool",
+        "usage": "Print the plan and its confirm token on stdout, change nothing"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "file",
+        "required": false,
+        "shorthand": "f",
+        "type": "string",
+        "usage": "Import request (JSON or YAML)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "yes",
+        "required": false,
+        "type": "bool",
+        "usage": "Confirm interactively; accepted only when stdin is a terminal (agents and CI use --confirm)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": false,
+    "maxTier": "write",
+    "path": "ai mcp-server tool import-from-apis",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Generate catalog MCP tools from API proxies",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "write",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "\u003cid\u003e \u003ctoolId\u003e",
+    "availableInReadOnly": false,
+    "dryRun": "client",
+    "examples": [
+      "gctl ai mcp-server tool update 7b2f467a-0000-4000-8000-000000000001 0f4f2520-0000-4000-8000-000000000002 -f patch.json"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "confirm",
+        "required": false,
+        "type": "string",
+        "usage": "Run the plan confirmed by this token (from --dry-run or the exit-2 error envelope; valid 10 minutes)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "dry-run",
+        "required": false,
+        "type": "bool",
+        "usage": "Print the plan and its confirm token on stdout, change nothing"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "file",
+        "required": false,
+        "shorthand": "f",
+        "type": "string",
+        "usage": "Patch: definition keys (JSON or YAML)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "yes",
+        "required": false,
+        "type": "bool",
+        "usage": "Confirm interactively; accepted only when stdin is a terminal (agents and CI use --confirm)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": true,
+    "maxTier": "write",
+    "path": "ai mcp-server tool update",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Update an MCP server tool",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "write",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "\u003cid\u003e",
+    "availableInReadOnly": true,
+    "dryRun": "none",
+    "examples": [
+      "gctl ai mcp-server tools 7b2f467a-0000-4000-8000-000000000001 --all -o json"
+    ],
+    "flags": [
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "all",
+        "required": false,
+        "type": "bool",
+        "usage": "Fetch every page (same JSON envelope as a single page)"
+      },
+      {
+        "default": "1",
+        "enum": [],
+        "inherited": false,
+        "name": "page",
+        "required": false,
+        "type": "int",
+        "usage": "Page number (1-based)"
+      },
+      {
+        "default": "10",
+        "enum": [],
+        "inherited": false,
+        "name": "per-page",
+        "required": false,
+        "type": "int",
+        "usage": "Items per page"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": true,
+    "maxTier": "read",
+    "path": "ai mcp-server tools",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "List the tools of a catalog MCP server",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "read",
+    "untrustedOutputFields": [
+      "description"
+    ],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "\u003cid\u003e",
+    "availableInReadOnly": false,
+    "dryRun": "client",
+    "examples": [
+      "gctl ai mcp-server update 7b2f467a-0000-4000-8000-000000000001 -f patch.json --dry-run -o json"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "confirm",
+        "required": false,
+        "type": "string",
+        "usage": "Run the plan confirmed by this token (from --dry-run or the exit-2 error envelope; valid 10 minutes)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "dry-run",
+        "required": false,
+        "type": "bool",
+        "usage": "Print the plan and its confirm token on stdout, change nothing"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "file",
+        "required": false,
+        "shorthand": "f",
+        "type": "string",
+        "usage": "Patch document {definition?, extensions?, metadata?} (JSON or YAML)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "yes",
+        "required": false,
+        "type": "bool",
+        "usage": "Confirm interactively; accepted only when stdin is a terminal (agents and CI use --confirm)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": true,
+    "maxTier": "dangerous",
+    "path": "ai mcp-server update",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Update a catalog MCP server",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "write",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  }
+]

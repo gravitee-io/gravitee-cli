@@ -1,0 +1,131 @@
+{
+  "body": {
+    "apiVersion": "1.0.0",
+    "contextPath": "str-9f9584",
+    "createdAt": "2026-01-01T00:00:00Z",
+    "endpointGroups": [
+      {
+        "endpoints": [
+          {
+            "configuration": {
+              "groupName": "str-51a461",
+              "protocolVersion": "2025-11-25",
+              "specification": {
+                "prompts": [],
+                "resources": [],
+                "tools": [
+                  {
+                    "description": "str-c9046f",
+                    "entityId": "str-556eb4",
+                    "id": "629d7d81-59ca-54dc-ad46-30af797ceb91",
+                    "inputSchema": {
+                      "k1": "str-6ab9f1",
+                      "k2": {
+                        "cloudId": {
+                          "description": "str-c9046f",
+                          "type": "string"
+                        },
+                        "objectIdentifier": {
+                          "description": "str-c9046f",
+                          "maxLength": 500,
+                          "type": "string"
+                        },
+                        "relationshipType": {
+                          "description": "str-c9046f",
+                          "enum": [
+                            "str-f3ebea",
+                            "str-f3ebea",
+                            "str-f3ebea"
+                          ],
+                          "type": "string"
+                        },
+                        "targetObjectIdentifier": {
+                          "description": "str-c9046f",
+                          "maxLength": 500,
+                          "type": "string"
+                        },
+                        "title": {
+                          "description": "str-c9046f",
+                          "maxLength": 500,
+                          "type": "string"
+                        }
+                      },
+                      "k3": [
+                        "str-2f5052",
+                        "str-2f5052",
+                        "str-2f5052"
+                      ],
+                      "k4": false
+                    },
+                    "name": "str-82a353"
+                  },
+                  {
+                    "description": "str-c9046f",
+                    "entityId": "str-556eb4",
+                    "id": "0f4f2520-ef33-56c4-b6ec-c501342ad2b0",
+                    "inputSchema": {
+                      "k1": "str-6ab9f1",
+                      "k2": {}
+                    },
+                    "name": "str-82a353"
+                  },
+                  {
+                    "description": "str-c9046f",
+                    "entityId": "str-556eb4",
+                    "id": "d16f6533-f272-5c58-af23-efac58a22b29",
+                    "inputSchema": {
+                      "k1": "str-6ab9f1",
+                      "k2": {}
+                    },
+                    "name": "str-82a353"
+                  }
+                ]
+              },
+              "target": "str-34a040",
+              "upstreamAuth": {
+                "apiKeyHeader": "str-121a96",
+                "authorizeUrl": "str-12f6a4",
+                "clientId": "str-918933",
+                "clientSecret": "str-9a5f75",
+                "scopes": [],
+                "tokenUrl": "str-097aa9",
+                "type": "elicitation-oauth"
+              }
+            },
+            "name": "str-82a353",
+            "secondary": false,
+            "type": "tools-mcp",
+            "weight": 1
+          }
+        ],
+        "loadBalancer": {
+          "type": "ROUND_ROBIN"
+        },
+        "name": "str-82a353",
+        "type": "tools-mcp"
+      }
+    ],
+    "entityId": "str-556eb4",
+    "fgaEnabled": true,
+    "filterToolsList": true,
+    "id": "189177bd-018d-5e43-9b71-cf25e35af662",
+    "mcpUrl": "str-0c9fac",
+    "mode": "STUDIO",
+    "name": "str-82a353",
+    "primaryOwner": {
+      "displayName": "str-e10039",
+      "id": "06eda839-e274-5ff5-a84a-50b810207585",
+      "type": "USER"
+    },
+    "protocolVersion": "2026-07-28",
+    "status": "RUNNING",
+    "supportedProtocolVersions": [
+      "str-3e172c",
+      "str-3e172c",
+      "str-3e172c"
+    ],
+    "updatedAt": "2026-01-01T00:00:00Z",
+    "visibility": "PUBLIC"
+  },
+  "status": 200
+}

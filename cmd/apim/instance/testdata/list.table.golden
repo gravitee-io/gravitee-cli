@@ -1,0 +1,2 @@
+ID    EVENT  HOSTNAME  STATE    VERSION  TAGS         STARTED               LAST HEARTBEAT        HEARTBEAT
+gw-1  ev-1   gw-a      STARTED  4.14.3   internal,eu  <TS>  <TS>  stale    

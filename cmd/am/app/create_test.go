@@ -242,11 +242,12 @@ func TestCreateApplication(t *testing.T) {
 		if second["identity"] != "idp-b" || second["priority"] != float64(1) {
 			t.Errorf("expected idp-b at priority 1, got %v", second)
 		}
-		testutil.AssertOutputContains(t, tc.Out, "initial-secret")
+		// FB-28: the initial secret goes to a 0600 file, never to stdout.
+		assertSecretSaved(t, tc, "initial-secret")
 		testutil.AssertOutputContains(t, tc.Out, "idp-b")
 	})
 
-	t.Run("prints the initial secret when binding fails", func(t *testing.T) {
+	t.Run("saves the initial secret to a file when binding fails", func(t *testing.T) {
 		tc := testutil.NewFactory(&testutil.NoOpClient)
 		tc.Factory.SetAMService(&am.MockService{
 			CreateApplicationFunc: func(_ string, _ json.RawMessage) (json.RawMessage, error) {
@@ -263,7 +264,7 @@ func TestCreateApplication(t *testing.T) {
 			"--redirect-uris", "https://x/cb", "--idp", "typo")
 
 		testutil.AssertErrorContains(t, err, "binding the identity providers failed")
-		testutil.AssertOutputContains(t, tc.Out, "initial-secret")
+		assertSecretSaved(t, tc, "initial-secret")
 	})
 
 	t.Run("warns when a web app has no identity provider", func(t *testing.T) {
@@ -375,7 +376,7 @@ func TestCreateApplication(t *testing.T) {
 		err := testutil.Execute(cmd, "--domain", "dom-1", "create", "--name", "Service", "--type", "service")
 
 		testutil.AssertNoError(t, err)
-		testutil.AssertOutputContains(t, tc.Out, "supersecret")
+		assertSecretSaved(t, tc, "supersecret")
 		testutil.AssertOutputContains(t, tc.Out, "svc-client")
 	})
 }

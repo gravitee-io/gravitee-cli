@@ -1,0 +1,64 @@
+{
+  "body": {
+    "content": [
+      {
+        "contextPath": "str-9f9584",
+        "cost": 0.0,
+        "id": "c34ac6b9-adb3-5d89-95b8-d7fc8786b0d4",
+        "modelCount": 1,
+        "name": "str-82a353",
+        "pictureUrl": "str-492c48",
+        "primaryOwner": {
+          "displayName": "str-e10039",
+          "id": "06eda839-e274-5ff5-a84a-50b810207585",
+          "type": "USER"
+        },
+        "providers": [],
+        "routing": "RANDOM",
+        "status": "running",
+        "tags": [],
+        "type": "universal"
+      },
+      {
+        "contextPath": "str-9f9584",
+        "cost": 0.0,
+        "id": "7ca334ac-7c4a-5044-9138-7d76bffa9c39",
+        "modelCount": 3,
+        "name": "str-82a353",
+        "pictureUrl": "str-492c48",
+        "primaryOwner": {
+          "displayName": "str-e10039",
+          "id": "06eda839-e274-5ff5-a84a-50b810207585",
+          "type": "USER"
+        },
+        "providers": [],
+        "routing": "RANDOM",
+        "status": "running",
+        "tags": [],
+        "type": "universal"
+      },
+      {
+        "contextPath": "str-9f9584",
+        "cost": 0.0,
+        "id": "f985f8d8-8736-599d-8065-d86b4aa4bc26",
+        "modelCount": 3,
+        "name": "str-82a353",
+        "pictureUrl": "str-492c48",
+        "primaryOwner": {
+          "displayName": "str-e10039",
+          "id": "06eda839-e274-5ff5-a84a-50b810207585",
+          "type": "USER"
+        },
+        "providers": [],
+        "routing": "RANDOM",
+        "status": "running",
+        "tags": [],
+        "type": "universal"
+      }
+    ],
+    "pageElements": 4,
+    "pageNumber": 2,
+    "totalElements": 9
+  },
+  "status": 200
+}

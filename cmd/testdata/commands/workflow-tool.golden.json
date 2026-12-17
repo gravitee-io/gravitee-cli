@@ -1,0 +1,880 @@
+[
+  {
+    "annotated": true,
+    "args": "",
+    "availableInReadOnly": false,
+    "dryRun": "client",
+    "examples": [
+      "gctl ai workflow-tool create --name onboard_engineer --arazzo-file onboard.arazzo.yaml",
+      "gctl ai workflow-tool create -f workflow-tool.json --dry-run -o json"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "arazzo-file",
+        "required": false,
+        "type": "string",
+        "usage": "Arazzo 1.1.0 document (YAML or JSON)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "confirm",
+        "required": false,
+        "type": "string",
+        "usage": "Run the plan confirmed by this token (from --dry-run or the exit-2 error envelope; valid 10 minutes)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "description",
+        "required": false,
+        "type": "string",
+        "usage": "Description"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "dry-run",
+        "required": false,
+        "type": "bool",
+        "usage": "Print the plan and its confirm token on stdout, change nothing"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "file",
+        "required": false,
+        "shorthand": "f",
+        "type": "string",
+        "usage": "Create from this JSON or YAML request body ({name, description?, entityId?, draftArazzo, sourceAuth?})"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "name",
+        "required": false,
+        "type": "string",
+        "usage": "Workflow tool name (the catalog tool becomes mcp-tool.\u003cname\u003e)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "source-auth-file",
+        "required": false,
+        "type": "string",
+        "usage": "Source auth list [{sourceRef, apiEntityId?, authProfileId}] (JSON or YAML)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "yes",
+        "required": false,
+        "type": "bool",
+        "usage": "Confirm interactively; accepted only when stdin is a terminal (agents and CI use --confirm)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": false,
+    "maxTier": "write",
+    "path": "ai workflow-tool create",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Create a workflow tool",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "write",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "\u003cid\u003e",
+    "availableInReadOnly": false,
+    "dryRun": "client",
+    "examples": [
+      "gctl ai workflow-tool delete 3c9e0d1a-0000-4000-8000-000000000001 --dry-run -o json"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "confirm",
+        "required": false,
+        "type": "string",
+        "usage": "Run the plan confirmed by this token (from --dry-run or the exit-2 error envelope; valid 10 minutes)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "dry-run",
+        "required": false,
+        "type": "bool",
+        "usage": "Print the plan and its confirm token on stdout, change nothing"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "yes",
+        "required": false,
+        "type": "bool",
+        "usage": "Confirm interactively; accepted only when stdin is a terminal (agents and CI use --confirm)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": false,
+    "maxTier": "dangerous",
+    "path": "ai workflow-tool delete",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Delete a workflow tool",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "dangerous",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "\u003cid\u003e",
+    "availableInReadOnly": true,
+    "dryRun": "none",
+    "examples": [
+      "gctl ai workflow-tool get 3c9e0d1a-0000-4000-8000-000000000001 -o json"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": true,
+    "maxTier": "read",
+    "path": "ai workflow-tool get",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Show a workflow tool",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "read",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "",
+    "availableInReadOnly": true,
+    "dryRun": "none",
+    "examples": [
+      "gctl ai workflow-tool list",
+      "gctl ai workflow-tool list --all -o json"
+    ],
+    "flags": [
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "all",
+        "required": false,
+        "type": "bool",
+        "usage": "Fetch every page (same JSON envelope as a single page)"
+      },
+      {
+        "default": "1",
+        "enum": [],
+        "inherited": false,
+        "name": "page",
+        "required": false,
+        "type": "int",
+        "usage": "Page number (1-based)"
+      },
+      {
+        "default": "10",
+        "enum": [],
+        "inherited": false,
+        "name": "per-page",
+        "required": false,
+        "type": "int",
+        "usage": "Items per page"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": true,
+    "maxTier": "read",
+    "outputShape": "envelope",
+    "path": "ai workflow-tool list",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "List workflow tools",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "read",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "\u003cid\u003e",
+    "availableInReadOnly": false,
+    "dryRun": "client",
+    "examples": [
+      "gctl ai workflow-tool publish 3c9e0d1a-0000-4000-8000-000000000001 --dry-run -o json"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "confirm",
+        "required": false,
+        "type": "string",
+        "usage": "Run the plan confirmed by this token (from --dry-run or the exit-2 error envelope; valid 10 minutes)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "dry-run",
+        "required": false,
+        "type": "bool",
+        "usage": "Print the plan and its confirm token on stdout, change nothing"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "yes",
+        "required": false,
+        "type": "bool",
+        "usage": "Confirm interactively; accepted only when stdin is a terminal (agents and CI use --confirm)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": false,
+    "maxTier": "write",
+    "path": "ai workflow-tool publish",
+    "requires": [],
+    "securityRelevant": true,
+    "short": "Publish a workflow tool",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "write",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "\u003cid\u003e",
+    "availableInReadOnly": false,
+    "dryRun": "client",
+    "examples": [
+      "gctl ai workflow-tool update 3c9e0d1a-0000-4000-8000-000000000001 --arazzo-file onboard.arazzo.yaml --dry-run -o json"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "arazzo-file",
+        "required": false,
+        "type": "string",
+        "usage": "Replace draftArazzo with this Arazzo document"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "confirm",
+        "required": false,
+        "type": "string",
+        "usage": "Run the plan confirmed by this token (from --dry-run or the exit-2 error envelope; valid 10 minutes)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "dry-run",
+        "required": false,
+        "type": "bool",
+        "usage": "Print the plan and its confirm token on stdout, change nothing"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "file",
+        "required": false,
+        "shorthand": "f",
+        "type": "string",
+        "usage": "Patch document (JSON or YAML)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "yes",
+        "required": false,
+        "type": "bool",
+        "usage": "Confirm interactively; accepted only when stdin is a terminal (agents and CI use --confirm)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": true,
+    "maxTier": "write",
+    "path": "ai workflow-tool update",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Update a workflow tool",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "write",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "",
+    "availableInReadOnly": false,
+    "dryRun": "none",
+    "examples": [
+      "gctl ai workflow-tool validate -f onboard.arazzo.yaml -o json"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "file",
+        "required": false,
+        "shorthand": "f",
+        "type": "string",
+        "usage": "Arazzo document (YAML or JSON)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": true,
+    "maxTier": "read",
+    "path": "ai workflow-tool validate",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Validate a workflow tool",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "read",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  }
+]

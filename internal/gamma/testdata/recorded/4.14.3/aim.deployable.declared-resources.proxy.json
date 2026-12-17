@@ -1,0 +1,11 @@
+{
+  "body": {
+    "resources": [
+      {
+        "name": "str-82a353",
+        "type": "oauth2-am-resource"
+      }
+    ]
+  },
+  "status": 200
+}

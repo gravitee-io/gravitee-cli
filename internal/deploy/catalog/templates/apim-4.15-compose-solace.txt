@@ -1,0 +1,16 @@
+services:
+  integration-agent:
+    image: graviteeio/federation-agent-solace:${AGENT_VERSION:-latest}
+    restart: always
+    environment:
+      # Classic or self-hosted APIM: Configure WS endpoints
+      - gravitee_integration_connector_ws_endpoints_0=${WS_ENDPOINTS}
+      - gravitee_integration_connector_ws_headers_0_name=Authorization
+      - gravitee_integration_connector_ws_headers_0_value=bearer ${WS_AUTH_TOKEN}
+      # NextGen Cloud APIM: Replace the three WS endpoint lines above with the following line
+      # - gravitee_cloud_token=${GRAVITEE_CLOUD_TOKEN}
+      - gravitee_integration_providers_0_integrationId=${INTEGRATION_ID}
+      - gravitee_integration_providers_0_type=solace
+      - gravitee_integration_providers_0_configuration_authToken=${SOLACE_AUTH_TOKEN}
+      - gravitee_integration_providers_0_configuration_url=${SOLACE_ENDPOINT:-https://apim-production-api.solace.cloud/api/v2/apim}
+      - gravitee_integration_providers_0_configuration_0_appDomains=${SOLACE_APPLICATION_0_DOMAIN:-}

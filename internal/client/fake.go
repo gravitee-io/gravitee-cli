@@ -23,6 +23,8 @@ type FakeClient struct {
 	PutFunc    func(path string, body any) ([]byte, error)
 	PatchFunc  func(path string, body any) ([]byte, error)
 	DeleteFunc func(path string) error
+	// GetWithETagFunc answers GetWithETag (etag.go); nil reads through Get.
+	GetWithETagFunc func(path string) ([]byte, string, error)
 }
 
 func (f *FakeClient) Get(path string) ([]byte, error) {

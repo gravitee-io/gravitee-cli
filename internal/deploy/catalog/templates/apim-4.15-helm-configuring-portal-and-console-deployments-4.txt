@@ -1,0 +1,17 @@
+installation:
+  api:
+    url: https://corp.example.com
+    proxyPath:
+      management: /apim/management
+      portal: /apim/portal
+
+api:
+  ingress:
+    management:
+      path: /apim/management
+      annotations:
+        nginx.ingress.kubernetes.io/rewrite-target: /management/$1
+    portal:
+      path: /apim/portal
+      annotations:
+        nginx.ingress.kubernetes.io/rewrite-target: /portal/$1

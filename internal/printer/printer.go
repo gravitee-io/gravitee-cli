@@ -69,6 +69,9 @@ func (p *Printer) PrintList(items any, columns []Column) error {
 		return nil
 	}
 
+	items, done := p.roRedact(items)
+	defer done()
+
 	switch p.Format {
 	case FormatJSON:
 		return p.printJSON(items)
@@ -86,6 +89,9 @@ func (p *Printer) PrintDetail(item any) error {
 	if p.Quiet {
 		return nil
 	}
+
+	item, done := p.roRedact(item)
+	defer done()
 
 	switch p.Format {
 	case FormatJSON:

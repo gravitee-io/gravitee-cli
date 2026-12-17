@@ -1,0 +1,16 @@
+/	object
+/canStop	bool
+/id	string
+/invocationId	string
+/status	string
+/switch	object
+/switch/levers	array
+/switch/levers/*	string
+/switch/state	string
+/target	object
+/target/basePath	string
+/target/context	string
+/target/env	string
+/target/host	string
+/target/org	string
+/target/protected	bool

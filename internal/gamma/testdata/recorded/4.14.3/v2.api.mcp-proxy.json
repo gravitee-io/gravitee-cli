@@ -1,0 +1,155 @@
+{
+  "body": {
+    "_links": {
+      "backgroundUrl": "str-2bf4a1",
+      "pictureUrl": "str-492c48"
+    },
+    "allowMultiJwtOauth2Subscriptions": false,
+    "analytics": {
+      "connectionEvents": [],
+      "enabled": true
+    },
+    "apiVersion": "1.0",
+    "categories": [],
+    "createdAt": "2026-01-01T00:00:00Z",
+    "definitionContext": {
+      "mode": "FULLY_MANAGED",
+      "origin": "MANAGEMENT",
+      "syncFrom": "str-1f029b"
+    },
+    "definitionVersion": "V4",
+    "deployedAt": "2026-01-01T00:00:00Z",
+    "deploymentState": "DEPLOYED",
+    "description": "str-c9046f",
+    "disableMembershipNotifications": false,
+    "endpointGroups": [
+      {
+        "endpoints": [
+          {
+            "configuration": {
+              "target": "str-34a040",
+              "upstreamAuth": {
+                "apiKeyHeader": "str-121a96",
+                "type": "passthrough"
+              }
+            },
+            "inheritConfiguration": false,
+            "name": "str-82a353",
+            "secondary": false,
+            "services": {},
+            "tenants": [],
+            "type": "mcp-proxy",
+            "weight": 1
+          }
+        ],
+        "loadBalancer": {
+          "type": "ROUND_ROBIN"
+        },
+        "name": "str-82a353",
+        "services": {},
+        "type": "mcp-proxy"
+      }
+    ],
+    "flowExecution": {
+      "matchRequired": false,
+      "mode": "DEFAULT"
+    },
+    "flows": [
+      {
+        "enabled": true,
+        "entrypointConnect": [],
+        "id": "89273c41-77c6-5e3d-af35-4ba15db9772b",
+        "interact": [],
+        "name": "str-82a353",
+        "publish": [],
+        "request": [
+          {
+            "configuration": {
+              "metrics": [
+                {
+                  "name": "str-82a353",
+                  "value": "str-cd4240"
+                }
+              ],
+              "scope": "REQUEST"
+            },
+            "enabled": true,
+            "name": "str-82a353",
+            "policy": "str-823412"
+          }
+        ],
+        "response": [],
+        "selectors": [
+          {
+            "methods": [
+              "str-3f3867"
+            ],
+            "type": "MCP"
+          }
+        ],
+        "subscribe": [],
+        "tags": []
+      }
+    ],
+    "groups": [],
+    "id": "91b4d8f1-2d72-59a9-8073-7ea05e0638d4",
+    "labels": [],
+    "lifecycleState": "CREATED",
+    "listeners": [
+      {
+        "entrypoints": [
+          {
+            "configuration": {},
+            "qos": "str-06d503",
+            "type": "mcp-proxy"
+          }
+        ],
+        "pathMappings": [],
+        "paths": [
+          {
+            "overrideAccess": false,
+            "path": "str-a0af9f"
+          }
+        ],
+        "requestValidation": {
+          "rejectNullByte": true
+        },
+        "servers": [],
+        "type": "HTTP"
+      }
+    ],
+    "name": "str-82a353",
+    "originContext": {
+      "origin": "MANAGEMENT"
+    },
+    "primaryOwner": {
+      "displayName": "str-e10039",
+      "id": "06eda839-e274-5ff5-a84a-50b810207585",
+      "type": "USER"
+    },
+    "properties": [],
+    "resources": [
+      {
+        "configuration": {
+          "clientId": "str-918933",
+          "clientSecret": "str-9a5f75",
+          "introspectionEndpointCheckTokenWithClientCredentials": true,
+          "securityDomain": "str-ebed3a",
+          "serverURL": "str-f1a7af",
+          "userClaim": "str-31e574",
+          "version": "V3_X"
+        },
+        "enabled": true,
+        "name": "str-82a353",
+        "type": "oauth2-am-resource"
+      }
+    ],
+    "responseTemplates": {},
+    "state": "STARTED",
+    "tags": [],
+    "type": "MCP_PROXY",
+    "updatedAt": "2026-01-01T00:00:00Z",
+    "visibility": "PRIVATE"
+  },
+  "status": 200
+}

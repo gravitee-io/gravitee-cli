@@ -1,0 +1,7 @@
+gateway:
+  # ... skipped for simplicity
+  ssl:
+    enabled: true
+    clientAuth: request # Supports none, request, required
+    keystore:
+      # ... skipped for simplicity

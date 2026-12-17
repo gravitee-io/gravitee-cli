@@ -1,0 +1,5 @@
+// expect: GAPL-002 2:37
+permit(principal, action == Action::"invoke", resource == MCPTool::"github.list_issues")
+when { principal.department == "eng" };
+// expect: GAPL-002 5:52
+forbid(principal == User::"u1", action in [Action::"tools/call"], resource);

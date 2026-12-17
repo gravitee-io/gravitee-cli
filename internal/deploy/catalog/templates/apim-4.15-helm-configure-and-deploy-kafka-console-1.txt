@@ -1,0 +1,17 @@
+api:
+  env:
+    - name: gravitee_kafka_console_server_security_secret
+      value: YOUR_32_CHARACTER_SECRET
+
+kafkaConsole:
+  name: kafka-console
+  image:
+    repository: <CONTACT_YOUR_CUSTOMER_TEAM_FOR_IMAGE_ACCESS>
+    # Contact your customer team for access to the container image
+    tag: <CONTACT_YOUR_CUSTOMER_TEAM_FOR_TAG>
+  enabled: true
+  jwt:
+    secret: YOUR_32_CHARACTER_SECRET
+  apim:
+    security:
+      token: xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx

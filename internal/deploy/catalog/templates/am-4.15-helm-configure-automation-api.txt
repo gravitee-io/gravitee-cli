@@ -1,0 +1,6 @@
+api:
+  http:
+    api:
+      automation:
+        enabled: true
+        entrypoint: /automation

@@ -1,0 +1,87 @@
+{
+  "body": {
+    "data": [
+      {
+        "creationDate": "2026-01-01T00:00:00Z",
+        "definition": {
+          "k1": "str-6ab9f1",
+          "k2": "str-015f7e",
+          "k3": {
+            "properties": {
+              "k1": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "entityId": "str-556eb4",
+        "environmentId": "str-278c2d",
+        "id": "eab93375-9216-58ff-a128-bf3cfad6418a",
+        "kind": "mcp-tool",
+        "organizationId": "str-9a8635",
+        "origin": "manual",
+        "parentId": "fba58f71-0c00-5bf2-b210-ae7a67b933e8",
+        "slug": "str-cd0386",
+        "sourceId": "b864f177-c062-59c2-8b0a-e6ccf1e9a6e4",
+        "sourceKind": "mcp.manual",
+        "updateDate": "2026-01-01T00:00:00Z"
+      },
+      {
+        "creationDate": "2026-01-01T00:00:00Z",
+        "definition": {
+          "k1": "str-6ab9f1",
+          "k2": "str-015f7e",
+          "k3": {
+            "properties": {
+              "k1": {
+                "properties": {
+                  "k1": {
+                    "type": "number"
+                  },
+                  "k2": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "str-d0a363"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [],
+            "type": "object"
+          }
+        },
+        "entityId": "str-556eb4",
+        "environmentId": "str-278c2d",
+        "extensions": {
+          "gatewayMapping": {
+            "http": {
+              "contentType": "str-72f3b7",
+              "headers": [],
+              "method": "str-5b7e6b",
+              "path": "str-a0af9f",
+              "pathParams": [],
+              "queryParams": []
+            }
+          }
+        },
+        "id": "056b7b93-edc9-5fac-9bc8-25a13ca52c87",
+        "kind": "mcp-tool",
+        "metadata": {},
+        "organizationId": "str-9a8635",
+        "slug": "str-cd0386",
+        "sourceId": "441e05bc-2463-505b-a351-eefb9b679d83",
+        "sourceKind": "apim.api",
+        "updateDate": "2026-01-01T00:00:00Z"
+      }
+    ],
+    "pagination": {
+      "page": 1,
+      "perPage": 2,
+      "totalCount": 93
+    }
+  },
+  "status": 200
+}

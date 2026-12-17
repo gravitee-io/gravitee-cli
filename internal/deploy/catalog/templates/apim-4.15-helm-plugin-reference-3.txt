@@ -1,0 +1,8 @@
+gateway:
+  env:
+    - name: GRAVITEE_GROOVY_WHITELIST_MODE
+      value: append
+    - name: GRAVITEE_GROOVY_WHITELIST_LIST_0
+      value: "method com.acme.common.Strings toTitleCase java.lang.String"
+    - name: GRAVITEE_GROOVY_WHITELIST_LIST_1
+      value: "class com.acme.common.Strings"

@@ -1,0 +1,6 @@
+{
+  "body": {
+    "allowMultiJwtOauth2Subscriptions": false
+  },
+  "status": 200
+}

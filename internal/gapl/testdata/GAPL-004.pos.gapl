@@ -1,0 +1,3 @@
+// expect: GAPL-004 3:1
+permit(principal == User::"u1", action, resource == MCPTool::"github.list_issues")
+unless { context.blocked == true };

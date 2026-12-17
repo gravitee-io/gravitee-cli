@@ -1,0 +1,16 @@
+{
+  "body": {
+    "data": [],
+    "links": {
+      "self": "str-06c604"
+    },
+    "pagination": {
+      "page": 2,
+      "pageCount": 1,
+      "pageItemsCount": 36,
+      "perPage": 100,
+      "totalCount": 36
+    }
+  },
+  "status": 200
+}

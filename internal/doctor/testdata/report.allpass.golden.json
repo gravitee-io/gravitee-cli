@@ -1,0 +1,138 @@
+{
+  "apiVersion": "gctl.gravitee.io/v1alpha1",
+  "kind": "DoctorReport",
+  "server": {
+    "modules": {
+      "aim": "6.0.0",
+      "apim": "4.14.3",
+      "authz": "3.25.3",
+      "edge": "3.0.1"
+    },
+    "apim": "4.14.3",
+    "verified": true
+  },
+  "checks": [
+    {
+      "id": "AI-AUTHZ-001",
+      "severity": "error",
+      "status": "pass",
+      "title": "A healthy PDP exists",
+      "message": "1 PDP is healthy"
+    },
+    {
+      "id": "AI-AUTHZ-002",
+      "severity": "warning",
+      "status": "pass",
+      "title": "Principal sync recent and successful",
+      "message": "the last principal sync succeeded and is recent"
+    },
+    {
+      "id": "AI-AUTHZ-003",
+      "severity": "error",
+      "status": "pass",
+      "title": "Deployed GAPL policies pass lint",
+      "message": "1 deployed GAPL policy passes lint"
+    },
+    {
+      "id": "AI-CONN-001",
+      "severity": "error",
+      "status": "pass",
+      "title": "Token valid and organization reachable",
+      "message": "the token is valid and the organization is reachable"
+    },
+    {
+      "id": "AI-DEPLOY-001",
+      "severity": "error",
+      "status": "pass",
+      "title": "AI APIs deployed",
+      "message": "every AI API is deployed (2 APIs checked)"
+    },
+    {
+      "id": "AI-DEPLOY-002",
+      "severity": "error",
+      "status": "pass",
+      "title": "FGA studios deployed",
+      "message": "no FGA-enabled MCP proxy is waiting for a deployment (0 undeployed MCP proxies checked)"
+    },
+    {
+      "id": "AI-DEPLOY-003",
+      "severity": "warning",
+      "status": "pass",
+      "title": "Gateways reported after the latest deployment",
+      "message": "1 running gateway reported after the latest deployment of every deployed AI API (2 APIs checked)"
+    },
+    {
+      "id": "AI-EDGE-001",
+      "severity": "error",
+      "status": "pass",
+      "title": "Edge routes pass validation",
+      "message": "no edge route check fails"
+    },
+    {
+      "id": "AI-EDGE-002",
+      "severity": "warning",
+      "status": "pass",
+      "title": "Daemon authentication is not keyless",
+      "message": "keyless daemon authentication is off"
+    },
+    {
+      "id": "AI-INV-001",
+      "severity": "info",
+      "status": "pass",
+      "title": "LLM proxies listed by AIM",
+      "message": "every LLM_PROXY API is listed by AIM"
+    },
+    {
+      "id": "AI-LOG-001",
+      "severity": "warning",
+      "status": "pass",
+      "title": "No payload logging on AI APIs",
+      "message": "no AI API logs payloads (2 APIs checked)"
+    },
+    {
+      "id": "AI-MOD-001",
+      "severity": "error",
+      "status": "pass",
+      "title": "Required modules present",
+      "message": "the aim and authz modules are present"
+    },
+    {
+      "id": "AI-PEP-001",
+      "severity": "error",
+      "status": "pass",
+      "title": "Authorization fails closed",
+      "message": "no authz-pep step fails open (2 steps checked)"
+    },
+    {
+      "id": "AI-PEP-002",
+      "severity": "error",
+      "status": "pass",
+      "title": "Agent identity resolution",
+      "message": "agent identity resolution matches the policies"
+    },
+    {
+      "id": "AI-PLAN-001",
+      "severity": "warning",
+      "status": "pass",
+      "title": "User-based authorization behind identifying plans",
+      "message": "every API with user-based authorization has an identifying plan (2 APIs checked)"
+    },
+    {
+      "id": "AI-VER-001",
+      "severity": "warning",
+      "status": "pass",
+      "title": "Module versions inside the verified matrix",
+      "message": "every module is at its verified version"
+    }
+  ],
+  "summary": {
+    "pass": 16,
+    "fail": 0,
+    "skip": 0,
+    "errors": 0,
+    "warnings": 0,
+    "infos": 0,
+    "strict": false,
+    "failed": false
+  }
+}

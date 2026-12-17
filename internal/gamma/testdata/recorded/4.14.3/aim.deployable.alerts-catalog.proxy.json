@@ -1,0 +1,180 @@
+{
+  "body": {
+    "aggregationFunctions": [
+      {
+        "label": "str-1aca80",
+        "value": "str-cd4240"
+      },
+      {
+        "label": "str-1aca80",
+        "value": "str-cd4240"
+      },
+      {
+        "label": "str-1aca80",
+        "value": "str-cd4240"
+      }
+    ],
+    "dampeningModes": [
+      {
+        "label": "str-1aca80",
+        "value": "str-cd4240"
+      },
+      {
+        "label": "str-1aca80",
+        "value": "str-cd4240"
+      },
+      {
+        "label": "str-1aca80",
+        "value": "str-cd4240"
+      }
+    ],
+    "errorKeys": [
+      "str-fbf35d",
+      "str-fbf35d",
+      "str-fbf35d"
+    ],
+    "healthStatuses": [
+      {
+        "label": "str-1aca80",
+        "value": "str-cd4240"
+      },
+      {
+        "label": "str-1aca80",
+        "value": "str-cd4240"
+      },
+      {
+        "label": "str-1aca80",
+        "value": "str-cd4240"
+      }
+    ],
+    "metrics": [
+      {
+        "conditionTypes": [
+          "str-33be71",
+          "str-33be71",
+          "str-33be71"
+        ],
+        "key": "str-2c70e1",
+        "label": "str-1aca80",
+        "projectable": false,
+        "source": "str-41cf67"
+      },
+      {
+        "conditionTypes": [
+          "str-33be71",
+          "str-33be71",
+          "str-33be71"
+        ],
+        "key": "str-2c70e1",
+        "label": "str-1aca80",
+        "projectable": false,
+        "source": "str-41cf67"
+      },
+      {
+        "conditionTypes": [
+          "str-33be71",
+          "str-33be71"
+        ],
+        "key": "str-2c70e1",
+        "label": "str-1aca80",
+        "projectable": true,
+        "source": "str-41cf67"
+      }
+    ],
+    "rules": [
+      {
+        "category": "str-edb2cd",
+        "description": "str-c9046f",
+        "metrics": [
+          "str-177a7e",
+          "str-177a7e",
+          "str-177a7e"
+        ],
+        "offeredForNewAlerts": true,
+        "source": "str-41cf67",
+        "type": "METRICS_SIMPLE_CONDITION"
+      },
+      {
+        "category": "str-edb2cd",
+        "description": "str-c9046f",
+        "metrics": [
+          "str-177a7e",
+          "str-177a7e",
+          "str-177a7e"
+        ],
+        "offeredForNewAlerts": true,
+        "source": "str-41cf67",
+        "type": "MISSING_DATA"
+      },
+      {
+        "category": "str-edb2cd",
+        "description": "str-c9046f",
+        "metrics": [
+          "str-177a7e",
+          "str-177a7e",
+          "str-177a7e"
+        ],
+        "offeredForNewAlerts": true,
+        "source": "str-41cf67",
+        "type": "METRICS_AGGREGATION"
+      }
+    ],
+    "severities": [
+      {
+        "label": "str-1aca80",
+        "value": "str-cd4240"
+      },
+      {
+        "label": "str-1aca80",
+        "value": "str-cd4240"
+      },
+      {
+        "label": "str-1aca80",
+        "value": "str-cd4240"
+      }
+    ],
+    "stringOperators": [
+      {
+        "label": "str-1aca80",
+        "value": "str-cd4240"
+      },
+      {
+        "label": "str-1aca80",
+        "value": "str-cd4240"
+      },
+      {
+        "label": "str-1aca80",
+        "value": "str-cd4240"
+      }
+    ],
+    "thresholdOperators": [
+      {
+        "label": "str-1aca80",
+        "value": "str-cd4240"
+      },
+      {
+        "label": "str-1aca80",
+        "value": "str-cd4240"
+      },
+      {
+        "label": "str-1aca80",
+        "value": "str-cd4240"
+      }
+    ],
+    "timeUnits": [
+      {
+        "label": "str-1aca80",
+        "value": "str-cd4240"
+      },
+      {
+        "label": "str-1aca80",
+        "value": "str-cd4240"
+      },
+      {
+        "label": "str-1aca80",
+        "value": "str-cd4240"
+      }
+    ]
+  },
+  "status": 200
+}

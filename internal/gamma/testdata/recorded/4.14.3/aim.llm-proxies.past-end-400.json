@@ -1,0 +1,8 @@
+{
+  "body": {
+    "http_status": 400,
+    "message": "str-ab530a",
+    "technicalCode": "pagination.invalid"
+  },
+  "status": 400
+}

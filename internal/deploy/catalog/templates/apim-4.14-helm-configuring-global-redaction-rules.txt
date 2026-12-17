@@ -1,0 +1,17 @@
+gateway:
+  services:
+    opentelemetry:
+      enabled: true
+      exporter:
+        endpoint: http://otel-collector:4317
+      redactionDefaultReplacement: "[REDACTED]"
+      redactionRules:
+        - attributeNamePattern: "http.request.header.authorization"
+          maskingStrategy:
+            type: FULL
+        - attributeNamePattern: "http.request.header.x-api-key"
+          maskingStrategy:
+            type: PARTIAL
+            prefixLength: 2
+            suffixLength: 2
+            replacement: "*"

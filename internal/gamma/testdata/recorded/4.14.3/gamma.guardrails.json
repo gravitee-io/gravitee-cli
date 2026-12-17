@@ -1,0 +1,53 @@
+{
+  "body": {
+    "data": [
+      {
+        "apiTypes": [
+          "str-ba4c8c"
+        ],
+        "createdAt": "2026-01-01T00:00:00Z",
+        "description": "",
+        "guardrailPolicyCount": 0,
+        "id": "fb6b5a61-283f-5467-9e54-2215275685c4",
+        "lifecycleState": "UNDEPLOYED",
+        "name": "str-82a353",
+        "phase": "str-02195b",
+        "updatedAt": "2026-01-01T00:00:00Z"
+      },
+      {
+        "apiTypes": [
+          "str-ba4c8c"
+        ],
+        "createdAt": "2026-01-01T00:00:00Z",
+        "description": "str-c9046f",
+        "guardrailPolicyCount": 2,
+        "id": "9c56c63c-5650-57ea-b2f4-ef7c21f455d3",
+        "lifecycleState": "DEPLOYED",
+        "name": "str-82a353",
+        "phase": "str-02195b",
+        "updatedAt": "2026-01-01T00:00:00Z"
+      },
+      {
+        "apiTypes": [
+          "str-ba4c8c"
+        ],
+        "createdAt": "2026-01-01T00:00:00Z",
+        "description": "str-c9046f",
+        "guardrailPolicyCount": 1,
+        "id": "46f71f40-acde-58f6-a2db-a3dd8aa55c92",
+        "lifecycleState": "DEPLOYED",
+        "name": "str-82a353",
+        "phase": "str-02195b",
+        "updatedAt": "2026-01-01T00:00:00Z"
+      }
+    ],
+    "pagination": {
+      "page": 1,
+      "pageCount": 1,
+      "pageItemsCount": 4,
+      "perPage": 10,
+      "totalCount": 4
+    }
+  },
+  "status": 200
+}

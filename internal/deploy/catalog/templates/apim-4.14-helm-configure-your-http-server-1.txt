@@ -1,0 +1,23 @@
+gateway:
+  service:
+    internalPort: 8082
+  http:
+    requestTimeout: 30000
+    requestTimeoutGraceDelay: 30
+    maxHeaderSize: 8192
+    maxChunkSize: 8192
+    maxInitialLineLength: 4096
+    maxFormAttributeSize: 2048
+    alpn: "true"
+  ssl:
+    enabled: false
+    clientAuth: none # Supports none, request, required
+    keystore:
+      type: jks
+      path: ${gravitee.home}/security/keystore.jks
+      password: secret
+    truststore:
+      type: jks
+      path: ${gravitee.home}/security/truststore.jks
+      password: secret
+  websocket: false

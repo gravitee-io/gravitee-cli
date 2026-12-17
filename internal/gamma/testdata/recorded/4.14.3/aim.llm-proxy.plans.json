@@ -1,0 +1,24 @@
+{
+  "body": [
+    {
+      "apiId": "b7639b7f-2ce1-5bed-a472-3d83ff59ccd6",
+      "characteristics": [],
+      "commentRequired": false,
+      "createdAt": "2026-01-01T00:00:00Z",
+      "definitionVersion": "V4",
+      "description": "str-c9046f",
+      "excludedGroups": [],
+      "id": "cbd21581-8fe2-54ed-845c-e9ce4a7515d8",
+      "name": "str-82a353",
+      "order": 0,
+      "security": {
+        "type": "KEY_LESS"
+      },
+      "status": "PUBLISHED",
+      "tags": [],
+      "updatedAt": "2026-01-01T00:00:00Z",
+      "validation": "str-98c41d"
+    }
+  ],
+  "status": 200
+}

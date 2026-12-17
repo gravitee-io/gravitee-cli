@@ -26,8 +26,10 @@ import (
 	"gopkg.in/yaml.v3"
 
 	"gravitee.io/gctl/internal/am"
+	"gravitee.io/gctl/internal/clierr"
 	"gravitee.io/gctl/internal/cmdutil"
 	"gravitee.io/gctl/internal/factory"
+	"gravitee.io/gctl/internal/secretout"
 )
 
 type applyOptions struct {
@@ -610,11 +612,31 @@ func (a *applier) applyApplications(items []map[string]any) error {
 			return a.svc.PatchApplication(a.domainID, id, body)
 		},
 		onCreate: func(name string, created map[string]any) {
-			if secret, _ := nestedMap(created, "settings", "oauth")["clientSecret"].(string); secret != "" {
-				a.notes = append(a.notes, fmt.Sprintf("Client secret of application %s (store it now, it will not be shown again): %s", name, secret))
-			}
+			a.saveClientSecret(name, created)
 		},
 	}, items)
+}
+
+// saveClientSecret writes the client secret AM returns once for a new
+// application to a new 0600 file under ~/.gctl/secrets and notes the path:
+// it is never printed (FB-28). A secret that cannot be saved is noted with
+// the way to rotate it.
+func (a *applier) saveClientSecret(name string, created map[string]any) {
+	_, found := secretout.MaskValue(created, "settings.oauth.clientSecret", "secrets[].secret")
+	if len(found) == 0 {
+		return
+	}
+
+	var note strings.Builder
+
+	if _, err := secretout.Deliver(&note, found, secretout.Delivery{What: "the client secret of application " + name, ID: name, Once: true}); err != nil {
+		a.notes = append(a.notes, fmt.Sprintf("Warning: the client secret of application %s was not saved (%s); rotate it with "+
+			"'gctl am app secret renew'.", name, clierr.Classify(err).Message))
+
+		return
+	}
+
+	a.notes = append(a.notes, strings.TrimSpace(note.String()))
 }
 
 func applicationCreateBody(item map[string]any) map[string]any {

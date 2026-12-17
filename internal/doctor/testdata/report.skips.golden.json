@@ -1,0 +1,59 @@
+{
+  "apiVersion": "gctl.gravitee.io/v1alpha1",
+  "kind": "DoctorReport",
+  "server": {
+    "modules": {
+      "aim": "6.0.0",
+      "apim": "4.14.3"
+    },
+    "apim": "",
+    "verified": false
+  },
+  "checks": [
+    {
+      "id": "AI-AUTHZ-001",
+      "severity": "error",
+      "status": "skip",
+      "title": "A healthy PDP exists",
+      "message": "the authz module is absent"
+    },
+    {
+      "id": "AI-AUTHZ-002",
+      "severity": "warning",
+      "status": "skip",
+      "title": "Principal sync recent and successful",
+      "message": "the authz module is absent"
+    },
+    {
+      "id": "AI-EDGE-001",
+      "severity": "error",
+      "status": "skip",
+      "title": "Edge routes pass validation",
+      "message": "the edge module is absent"
+    },
+    {
+      "id": "AI-EDGE-002",
+      "severity": "warning",
+      "status": "skip",
+      "title": "Daemon authentication is not keyless",
+      "message": "the edge module is absent"
+    },
+    {
+      "id": "AI-PEP-002",
+      "severity": "error",
+      "status": "skip",
+      "title": "Agent identity resolution",
+      "message": "the authz module is absent"
+    }
+  ],
+  "summary": {
+    "pass": 0,
+    "fail": 0,
+    "skip": 5,
+    "errors": 0,
+    "warnings": 0,
+    "infos": 0,
+    "strict": false,
+    "failed": false
+  }
+}

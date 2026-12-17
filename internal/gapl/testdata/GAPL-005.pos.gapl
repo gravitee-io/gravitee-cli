@@ -1,0 +1,4 @@
+// expect: GAPL-005 4:16
+// expect: GAPL-006 4:33 (the numeric comparison is reported too)
+forbid(principal, action == Action::"github.list_issues", resource)
+when { context has page_size && context.page_size > 25 };

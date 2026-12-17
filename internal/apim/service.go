@@ -25,6 +25,7 @@ import (
 // Service defines all APIM management operations.
 type Service interface {
 	APIService
+	APIConditionalService
 	PlanService
 	SubscriptionService
 	APIKeyService
@@ -35,6 +36,14 @@ type Service interface {
 	EnvironmentService
 	PluginService
 	UserService
+	EventService
+	InstanceService
+	TagService
+	SharedPolicyGroupService
+	PluginSchemaService
+	UserTokenService
+	AuditService
+	APIImportService
 }
 
 // service is the concrete implementation backed by an HTTP client.

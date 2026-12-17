@@ -1,0 +1,32 @@
+{
+  "area": "identity",
+  "owner": "wp1-discovery",
+  "description": "Secret-bearing shapes of agent identity. The AM agent create response carries a one-time clientSecret; the identity service takes it out before redaction and writes it only to --secret-file.",
+  "cases": [
+    {
+      "name": "am-agent create response: clientSecret is masked, clientId stays",
+      "input": {"id": "g1", "name": "agent", "clientId": "cid-1", "clientSecret": "{{secret}}", "settings": {"oauth": {"clientId": "cid-1", "tokenEndpointAuthMethod": "client_secret_basic"}}},
+      "keep": ["/clientId", "/settings/oauth/clientId", "/settings/oauth/tokenEndpointAuthMethod"]
+    },
+    {
+      "name": "agent identity provider: an issuer URL with userinfo is masked, a plain issuer stays",
+      "input": [{"id": "i1", "issuerUrl": "https://idp.example.com", "jwksUrl": "{{userinfo-url}}"}],
+      "keep": ["/0/issuerUrl"]
+    },
+    {
+      "name": "am-agent create response (4.14.3 keys, spike WP1-C7): the one-time clientSecret is masked at every depth; ids, type and auth method stay",
+      "input": {"id": "g1", "name": "agent", "clientId": "cid-1", "clientSecret": "{{secret}}", "type": "AGENT", "subType": "AUTONOMOUS", "enabled": true, "identityProviders": [], "settings": {"agent": {"agentType": "AUTONOMOUS"}, "oauth": {"clientId": "cid-1", "clientSecret": "{{secret}}", "jwksUri": "https://keys.example.com/jwks.json", "tokenEndpointAuthMethod": "private_key_jwt"}}, "createdAt": "2026-01-01T00:00:00Z", "updatedAt": "2026-01-01T00:00:00Z"},
+      "keep": ["/clientId", "/subType", "/settings/agent/agentType", "/settings/oauth/jwksUri", "/settings/oauth/tokenEndpointAuthMethod"]
+    },
+    {
+      "name": "cimd validate answer: raw is the fetched third-party document; secret-keyed values in it are masked, client metadata stays",
+      "input": {"clientName": "client", "redirectUris": ["https://client.example.com/cb"], "grantTypes": ["authorization_code"], "responseTypes": ["code"], "scopes": [], "tokenEndpointAuthMethod": "none", "raw": {"client_name": "client", "client_secret": "{{secret}}", "jwks_uri": "{{userinfo-url}}", "redirect_uris": ["https://client.example.com/cb"]}},
+      "keep": ["/clientName", "/redirectUris/0", "/tokenEndpointAuthMethod", "/raw/client_name", "/raw/redirect_uris/0"]
+    },
+    {
+      "name": "trust-domain list (4.14.3 keys [bundleSource,id,jwksUrl,name], bundleSource JWKS_URL): a JWKS URL with userinfo is masked, a plain one stays",
+      "input": [{"id": "t1", "name": "spire.example.com", "bundleSource": "JWKS_URL", "jwksUrl": "https://spire.example.com/keys"}, {"id": "t2", "name": "other.example.com", "bundleSource": "JWKS_URL", "jwksUrl": "{{userinfo-url}}"}],
+      "keep": ["/0/jwksUrl", "/0/name", "/1/bundleSource"]
+    }
+  ]
+}

@@ -15,7 +15,11 @@
 package cmdutil
 
 import (
+	"fmt"
+
 	"github.com/spf13/cobra"
+
+	"gravitee.io/gctl/internal/factory"
 )
 
 // AddAPIFlag registers the standard --api flag on cmd, bound to target,
@@ -40,4 +44,73 @@ func AddAPIFlag(cmd *cobra.Command, target *string) {
 
 		return RequireNonEmpty("--api", *target)
 	}
+
+	// A leaf that takes the API as --api rejects it as an argument with a
+	// hint instead of cobra's bare "unknown command" (R2-C15).
+	if prevArgs := cmd.Args; prevArgs != nil {
+		cmd.Args = func(c *cobra.Command, args []string) error {
+			if err := prevArgs(c, args); err != nil {
+				return fmt.Errorf("%w\nHint: pass the API with --api <apiId>, not as an argument", err)
+			}
+
+			return nil
+		}
+	}
+}
+
+// AddAPIFlagOrArg registers --api on a command that also accepts the API as
+// its only argument (an id or a context path), e.g. 'plan list <apiId>'.
+// Exactly one of the two is required; both must name the same API.
+func AddAPIFlagOrArg(f *factory.Factory, cmd *cobra.Command, target *string) {
+	cmd.Flags().StringVar(target, "api", "",
+		"API id or context path (e.g. /my/api); the API can also be given as the argument")
+	cmd.Args = cobra.MaximumNArgs(1)
+
+	prev := cmd.PreRunE
+	cmd.PreRunE = func(c *cobra.Command, args []string) error {
+		if prev != nil {
+			if err := prev(c, args); err != nil {
+				return err
+			}
+		}
+
+		if len(args) == 1 {
+			if err := apiFromArg(f, args[0], target); err != nil {
+				return err
+			}
+		}
+
+		if *target == "" {
+			return fmt.Errorf("an API is required\nHint: give it as the argument or with --api <apiId>")
+		}
+
+		return nil
+	}
+}
+
+// apiFromArg resolves the API argument into target; a different --api value
+// is refused.
+func apiFromArg(f *factory.Factory, arg string, target *string) error {
+	if err := RequireNonEmpty("apiId", arg); err != nil {
+		return err
+	}
+
+	id := arg
+
+	if svc := f.APIM(); svc != nil {
+		resolved, err := svc.ResolveAPI(id)
+		if err != nil {
+			return err
+		}
+
+		id = resolved
+	}
+
+	if *target != "" && *target != id {
+		return fmt.Errorf("the argument and --api name different APIs\nHint: give the API once, as the argument or with --api <apiId>")
+	}
+
+	*target = id
+
+	return nil
 }

@@ -19,7 +19,9 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"gravitee.io/gctl/internal/authstate"
 	"gravitee.io/gctl/internal/cmdutil"
+	"gravitee.io/gctl/internal/config"
 	"gravitee.io/gctl/internal/factory"
 	"gravitee.io/gctl/internal/printer"
 )
@@ -54,6 +56,8 @@ func runList(f *factory.Factory) error {
 		return nil
 	}
 
+	failed := authstate.Load(f.ConfigPath)
+
 	items := make([]map[string]any, 0, len(names))
 	for _, name := range names {
 		ctx := cfg.Contexts[name]
@@ -76,10 +80,13 @@ func runList(f *factory.Factory) error {
 		items = append(items, map[string]any{
 			"current": current,
 			"name":    name,
-			"org":     ctx.Org,
-			"env":     ctx.Env,
-			"apim":    hasAPIM,
-			"am":      hasAM,
+			// The values commands use (FB-08): an unset org/env is DEFAULT.
+			"org":  orDefault(ctx.Org, config.DefaultOrg),
+			"env":  orDefault(ctx.Env, config.DefaultEnv),
+			"apim": hasAPIM,
+			"am":   hasAM,
+			// "failed" when the last call of this context got HTTP 401 (F-C1).
+			"auth": authOf(failed, name),
 		})
 	}
 
@@ -99,5 +106,25 @@ func contextColumns() []printer.Column {
 		{Name: "Env", Value: func(i any) string { return cmdutil.StringField(i, "env") }},
 		{Name: "APIM", Value: func(i any) string { return cmdutil.StringField(i, "apim") }},
 		{Name: "AM", Value: func(i any) string { return cmdutil.StringField(i, "am") }},
+		{Name: "Auth", Value: func(i any) string { return cmdutil.StringField(i, "auth") }},
 	}
+}
+
+// authOf is "failed (<product>, <time>)" when the last call of the context
+// was refused with HTTP 401, else "".
+func authOf(failed map[string]authstate.Failure, name string) string {
+	fl, ok := failed[name]
+	if !ok {
+		return ""
+	}
+
+	return "failed (" + fl.Product + ", " + fl.At + ")"
+}
+
+func orDefault(v, def string) string {
+	if v == "" {
+		return def
+	}
+
+	return v
 }

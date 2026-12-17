@@ -1,0 +1,3 @@
+KEY       NAME      ID   DESCRIPTION      RESTRICTED GROUPS
+internal  Internal  t-1  private network  g-1              
+eu        EU        t-2                                    

@@ -1,0 +1,9 @@
+gateway:
+  extraVolumes: |
+    - name: gravitee-plugins
+      persistentVolumeClaim:
+        claimName: gravitee-plugins-pvc
+  extraVolumeMounts: |
+    - name: gravitee-plugins
+      mountPath: /opt/graviteeio-gateway/plugins-ext
+      readOnly: true

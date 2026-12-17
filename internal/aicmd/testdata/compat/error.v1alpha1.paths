@@ -1,0 +1,13 @@
+/	object
+/error	object
+/error/code	string
+/error/details	null|object
+/error/details/confirmToken	string
+/error/details/reason	string
+/error/exitCode	number
+/error/hint	null|string
+/error/httpStatus	null|number
+/error/message	string
+/error/retryable	bool
+/error/serverMessage	null|string
+/error/technicalCode	null|string

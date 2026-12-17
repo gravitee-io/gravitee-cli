@@ -1,0 +1,3 @@
+PROPERTY        TYPE    DEFAULT      REQUIRED  TITLE          
+requiredScopes  array                false     Required scopes
+signature       string  "RSA_RS256"  true      Signature      

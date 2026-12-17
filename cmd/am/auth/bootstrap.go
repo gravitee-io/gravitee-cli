@@ -33,6 +33,7 @@ import (
 	"gravitee.io/gctl/internal/cmdutil"
 	"gravitee.io/gctl/internal/config"
 	"gravitee.io/gctl/internal/factory"
+	"gravitee.io/gctl/internal/redact"
 )
 
 const sessionCookieName = "Auth-Graviteeio-AM"
@@ -66,10 +67,9 @@ PAT is available yet. Performs a form login at /management/auth/login, captures
 the session cookie, then POSTs to /organizations/{org}/users/{userId}/tokens to
 mint a PAT.
 
-Useful for local-stack first-time CLI setup (e.g. admin/adminadmin), avoiding
+Useful for local-stack first-time CLI setup (e.g. the default admin user), avoiding
 the UI click-through that's currently required before 'gctl login am'.`,
 		Example: `  gctl am auth bootstrap --url http://localhost:8093 --user admin --password-stdin --save
-  gctl am auth bootstrap --url http://localhost:8093 --user admin --password adminadmin
   gctl am auth bootstrap --user admin --password-stdin --token-name ci-token --save`,
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
@@ -155,20 +155,37 @@ func (o *bootstrapOptions) run(ctx context.Context, httpClient bootstrapClient) 
 	}
 
 	out := o.factory.IOStreams.Out
-	fmt.Fprintf(out, "Minted PAT %q (ID: %s).\n", o.tokenName, tokenID)
-	fmt.Fprintln(out)
-	fmt.Fprintln(out, "Token value (store it now — it will not be shown again):")
-	fmt.Fprintf(out, "  %s\n", tokenValue)
 
+	// With --save the token goes to the config file only: it is never
+	// printed, so it cannot land in a terminal log or an agent transcript
+	// (SEC-G4).
 	if o.save {
 		if err := o.saveTokenToConfig(tokenValue); err != nil {
-			return err
+			return fmt.Errorf("minted PAT %q (ID: %s) but could not save it, so revoke it and retry: %w", o.tokenName, tokenID, err)
 		}
-		fmt.Fprintln(out)
-		fmt.Fprintf(out, "Saved to context %q in %s.\n", o.effectiveContext(), o.factory.ConfigPath)
+		fmt.Fprintf(out, "Minted PAT %q (ID: %s) and saved it to context %q in %s. The token value is not printed.\n",
+			o.tokenName, tokenID, o.effectiveContext(), o.factory.ConfigPath)
+
+		return nil
 	}
 
+	fmt.Fprintf(out, "Minted PAT %q (ID: %s).\n", o.tokenName, tokenID)
+	fmt.Fprintln(out)
+	fmt.Fprintln(out, "Token value (store it now — it will not be shown again; use --save to keep it off the screen):")
+	fmt.Fprintf(out, "  %s\n", tokenValue)
+
 	return nil
+}
+
+// failureBody is a server error body made safe to show: secrets masked,
+// control characters escaped, and cut to 200 characters (SEC-G4).
+func failureBody(raw []byte) string {
+	red, err := redact.JSON(raw)
+	if err != nil {
+		red = []byte(redact.String(string(raw)))
+	}
+
+	return redact.Truncate(redact.Sanitize(strings.TrimSpace(string(red))), 200)
 }
 
 func (o *bootstrapOptions) resolveURL() error {
@@ -205,7 +222,7 @@ func loginAndGetCookie(ctx context.Context, httpClient bootstrapClient, amURL, u
 
 	if resp.StatusCode >= 400 {
 		body, _ := io.ReadAll(io.LimitReader(resp.Body, 1024))
-		return "", fmt.Errorf("login failed (status %d): %s", resp.StatusCode, strings.TrimSpace(string(body)))
+		return "", fmt.Errorf("login failed (status %d): %s", resp.StatusCode, failureBody(body))
 	}
 
 	for _, c := range resp.Cookies() {
@@ -279,7 +296,7 @@ func mintToken(ctx context.Context, httpClient bootstrapClient, amURL, org, user
 
 	if resp.StatusCode >= 400 {
 		raw, _ := io.ReadAll(io.LimitReader(resp.Body, 1024))
-		return "", "", fmt.Errorf("token mint failed (status %d): %s", resp.StatusCode, strings.TrimSpace(string(raw)))
+		return "", "", fmt.Errorf("token mint failed (status %d): %s", resp.StatusCode, failureBody(raw))
 	}
 
 	var payload struct {

@@ -31,7 +31,10 @@ type GraviteeClient interface {
 // APIError represents an error returned by the Gravitee API.
 type APIError struct {
 	Message string
-	Status  int
+	// Body is the raw response body, capped at MaxResponseBytes. It is
+	// untrusted server text: render it only through clierr (serverMessage).
+	Body   []byte
+	Status int
 }
 
 func (e *APIError) Error() string {
@@ -73,7 +76,7 @@ func newAPIError(status int, label string, body []byte, hint string) *APIError {
 		msg += "\nHint: " + hint
 	}
 
-	return &APIError{Status: status, Message: msg}
+	return &APIError{Status: status, Message: msg, Body: body}
 }
 
 const maxBodyLen = 500

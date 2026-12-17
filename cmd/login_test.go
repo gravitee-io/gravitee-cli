@@ -290,7 +290,7 @@ func fakeAMLogin(t *testing.T) *httptest.Server {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/management/auth/login", func(w http.ResponseWriter, r *http.Request) {
 		_ = r.ParseForm()
-		if r.PostForm.Get("username") != "admin" || r.PostForm.Get("password") != "adminadmin" {
+		if r.PostForm.Get("username") != "admin" || r.PostForm.Get("password") != "synthetic-pw" {
 			http.Error(w, "bad creds", http.StatusUnauthorized)
 			return
 		}
@@ -311,7 +311,7 @@ func TestLoginAM_UserPassword_MintsAndSavesToken(t *testing.T) {
 	srv := fakeAMLogin(t)
 	defer srv.Close()
 
-	f, out := setupInteractiveTest(t, nil, "adminadmin")
+	f, out := setupInteractiveTest(t, nil, "synthetic-pw")
 
 	cmd := newLoginProductCmd(f, "am")
 	cmd.SetArgs([]string{"--url", srv.URL, "--user", "admin", "--password-stdin", "--context", "local"})

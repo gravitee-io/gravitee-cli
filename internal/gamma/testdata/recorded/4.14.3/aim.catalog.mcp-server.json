@@ -1,0 +1,33 @@
+{
+  "body": {
+    "creationDate": "2026-01-01T00:00:00Z",
+    "definition": {
+      "k1": {
+        "name": "str-82a353"
+      },
+      "k2": "str-015f7e",
+      "k3": {
+        "tools": {}
+      }
+    },
+    "entityId": "str-556eb4",
+    "environmentId": "str-278c2d",
+    "extensions": {
+      "authType": "str-69dfe8",
+      "endpoint": "str-b6bf7b",
+      "protocolVersions": [
+        "str-bd1baf"
+      ],
+      "transport": "str-6694ea"
+    },
+    "id": "fba58f71-0c00-5bf2-b210-ae7a67b933e8",
+    "kind": "mcp-server",
+    "organizationId": "str-9a8635",
+    "origin": "manual",
+    "slug": "str-cd0386",
+    "sourceId": "b864f177-c062-59c2-8b0a-e6ccf1e9a6e4",
+    "sourceKind": "mcp.manual",
+    "updateDate": "2026-01-01T00:00:00Z"
+  },
+  "status": 200
+}

@@ -1,0 +1,1280 @@
+[
+  {
+    "annotated": true,
+    "args": "\u003cid\u003e",
+    "availableInReadOnly": true,
+    "dryRun": "none",
+    "examples": [
+      "gctl ai guardrail apis 9c56c63c-5650-57ea-b2f4-ef7c21f455d3"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": true,
+    "maxTier": "read",
+    "path": "ai guardrail apis",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "List the APIs a guardrail reaches",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "read",
+    "untrustedOutputFields": [
+      "name",
+      "description"
+    ],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "",
+    "availableInReadOnly": false,
+    "dryRun": "client",
+    "examples": [
+      "gctl ai guardrail create --name prompt-guard --phase REQUEST --api-type llm-proxy --policy-file policies.json",
+      "gctl ai guardrail create -f guardrail.json --dry-run -o json"
+    ],
+    "flags": [
+      {
+        "default": "[]",
+        "enum": [],
+        "inherited": false,
+        "name": "api-type",
+        "required": false,
+        "type": "stringSlice",
+        "usage": "API type the guardrail applies to, repeatable: llm-proxy, mcp-proxy, a2a-proxy (APIM 4.14 accepts only llm-proxy)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "confirm",
+        "required": false,
+        "type": "string",
+        "usage": "Run the plan confirmed by this token (from --dry-run or the exit-2 error envelope; valid 10 minutes)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "description",
+        "required": false,
+        "type": "string",
+        "usage": "Description (without -f)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "dry-run",
+        "required": false,
+        "type": "bool",
+        "usage": "Print the plan and its confirm token on stdout, change nothing"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "file",
+        "required": false,
+        "shorthand": "f",
+        "type": "string",
+        "usage": "JSON body of the guardrail; - reads stdin"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "name",
+        "required": false,
+        "type": "string",
+        "usage": "Name (without -f)"
+      },
+      {
+        "default": "",
+        "enum": [
+          "REQUEST",
+          "RESPONSE"
+        ],
+        "inherited": false,
+        "name": "phase",
+        "required": false,
+        "type": "string",
+        "usage": "REQUEST or RESPONSE (without -f)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "policy-file",
+        "required": false,
+        "type": "string",
+        "usage": "JSON array of policy steps (without -f)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "resource-file",
+        "required": false,
+        "type": "string",
+        "usage": "JSON array of resources (without -f)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "yes",
+        "required": false,
+        "type": "bool",
+        "usage": "Confirm interactively; accepted only when stdin is a terminal (agents and CI use --confirm)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": true,
+    "maxTier": "write",
+    "path": "ai guardrail create",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Create a guardrail",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "write",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "\u003cid\u003e",
+    "availableInReadOnly": false,
+    "dryRun": "client",
+    "examples": [
+      "gctl ai guardrail delete 9c56c63c-5650-57ea-b2f4-ef7c21f455d3 --dry-run -o json"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "confirm",
+        "required": false,
+        "type": "string",
+        "usage": "Run the plan confirmed by this token (from --dry-run or the exit-2 error envelope; valid 10 minutes)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "dry-run",
+        "required": false,
+        "type": "bool",
+        "usage": "Print the plan and its confirm token on stdout, change nothing"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "yes",
+        "required": false,
+        "type": "bool",
+        "usage": "Confirm interactively; accepted only when stdin is a terminal (agents and CI use --confirm)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": false,
+    "maxTier": "dangerous",
+    "path": "ai guardrail delete",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Delete a guardrail",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "dangerous",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "\u003cid\u003e",
+    "availableInReadOnly": false,
+    "dryRun": "client",
+    "examples": [
+      "gctl ai guardrail deploy 9c56c63c-5650-57ea-b2f4-ef7c21f455d3 --dry-run -o json",
+      "gctl ai guardrail deploy 9c56c63c-5650-57ea-b2f4-ef7c21f455d3"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "confirm",
+        "required": false,
+        "type": "string",
+        "usage": "Run the plan confirmed by this token (from --dry-run or the exit-2 error envelope; valid 10 minutes)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "dry-run",
+        "required": false,
+        "type": "bool",
+        "usage": "Print the plan and its confirm token on stdout, change nothing"
+      },
+      {
+        "default": "gctl ai guardrail deploy",
+        "enum": [],
+        "inherited": false,
+        "name": "label",
+        "required": false,
+        "type": "string",
+        "usage": "Deployment label (at most 256 characters)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "yes",
+        "required": false,
+        "type": "bool",
+        "usage": "Confirm interactively; accepted only when stdin is a terminal (agents and CI use --confirm)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": true,
+    "maxTier": "dangerous",
+    "path": "ai guardrail deploy",
+    "requires": [],
+    "securityRelevant": true,
+    "short": "Deploy a guardrail to the APIs that reference it",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "write",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "\u003cid\u003e",
+    "availableInReadOnly": true,
+    "dryRun": "none",
+    "examples": [
+      "gctl ai guardrail deployments 9c56c63c-5650-57ea-b2f4-ef7c21f455d3",
+      "gctl ai guardrail deployments 9c56c63c-5650-57ea-b2f4-ef7c21f455d3 --deployment 18bbff39-22a3-548f-898f-aca05cdac80b -o json"
+    ],
+    "flags": [
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "all",
+        "required": false,
+        "type": "bool",
+        "usage": "Fetch every page (same JSON envelope as a single page)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "deployment",
+        "required": false,
+        "type": "string",
+        "usage": "Show this deployment"
+      },
+      {
+        "default": "1",
+        "enum": [],
+        "inherited": false,
+        "name": "page",
+        "required": false,
+        "type": "int",
+        "usage": "Page number (1-based)"
+      },
+      {
+        "default": "10",
+        "enum": [],
+        "inherited": false,
+        "name": "per-page",
+        "required": false,
+        "type": "int",
+        "usage": "Items per page"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": true,
+    "maxTier": "read",
+    "path": "ai guardrail deployments",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "List the deployments of a guardrail",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "read",
+    "untrustedOutputFields": [
+      "name",
+      "description"
+    ],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "\u003cid\u003e",
+    "availableInReadOnly": true,
+    "dryRun": "none",
+    "examples": [
+      "gctl ai guardrail get 9c56c63c-5650-57ea-b2f4-ef7c21f455d3 -o json"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": true,
+    "maxTier": "read",
+    "path": "ai guardrail get",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Show a guardrail",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "read",
+    "untrustedOutputFields": [
+      "name",
+      "description"
+    ],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "",
+    "availableInReadOnly": true,
+    "dryRun": "none",
+    "examples": [
+      "gctl ai guardrail list",
+      "gctl ai guardrail list --all -o json"
+    ],
+    "flags": [
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "all",
+        "required": false,
+        "type": "bool",
+        "usage": "Fetch every page (same JSON envelope as a single page)"
+      },
+      {
+        "default": "1",
+        "enum": [],
+        "inherited": false,
+        "name": "page",
+        "required": false,
+        "type": "int",
+        "usage": "Page number (1-based)"
+      },
+      {
+        "default": "10",
+        "enum": [],
+        "inherited": false,
+        "name": "per-page",
+        "required": false,
+        "type": "int",
+        "usage": "Items per page"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": true,
+    "maxTier": "read",
+    "outputShape": "envelope",
+    "path": "ai guardrail list",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "List guardrails",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "read",
+    "untrustedOutputFields": [
+      "name",
+      "description"
+    ],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "\u003cid\u003e \u003cdeploymentId\u003e",
+    "availableInReadOnly": false,
+    "dryRun": "client",
+    "examples": [
+      "gctl ai guardrail rollback 9c56c63c-5650-57ea-b2f4-ef7c21f455d3 18bbff39-22a3-548f-898f-aca05cdac80b --dry-run -o json"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "confirm",
+        "required": false,
+        "type": "string",
+        "usage": "Run the plan confirmed by this token (from --dry-run or the exit-2 error envelope; valid 10 minutes)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "dry-run",
+        "required": false,
+        "type": "bool",
+        "usage": "Print the plan and its confirm token on stdout, change nothing"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "yes",
+        "required": false,
+        "type": "bool",
+        "usage": "Confirm interactively; accepted only when stdin is a terminal (agents and CI use --confirm)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": true,
+    "maxTier": "dangerous",
+    "path": "ai guardrail rollback",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Roll a guardrail back to a previous deployment",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "dangerous",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "\u003cid\u003e",
+    "availableInReadOnly": false,
+    "dryRun": "client",
+    "examples": [
+      "gctl ai guardrail undeploy 9c56c63c-5650-57ea-b2f4-ef7c21f455d3 --dry-run -o json"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "confirm",
+        "required": false,
+        "type": "string",
+        "usage": "Run the plan confirmed by this token (from --dry-run or the exit-2 error envelope; valid 10 minutes)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "dry-run",
+        "required": false,
+        "type": "bool",
+        "usage": "Print the plan and its confirm token on stdout, change nothing"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "yes",
+        "required": false,
+        "type": "bool",
+        "usage": "Confirm interactively; accepted only when stdin is a terminal (agents and CI use --confirm)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": true,
+    "maxTier": "dangerous",
+    "path": "ai guardrail undeploy",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Undeploy a guardrail",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "dangerous",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "\u003cid\u003e",
+    "availableInReadOnly": false,
+    "dryRun": "client",
+    "examples": [
+      "gctl ai guardrail update 9c56c63c-5650-57ea-b2f4-ef7c21f455d3 -f changes.json"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "confirm",
+        "required": false,
+        "type": "string",
+        "usage": "Run the plan confirmed by this token (from --dry-run or the exit-2 error envelope; valid 10 minutes)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "dry-run",
+        "required": false,
+        "type": "bool",
+        "usage": "Print the plan and its confirm token on stdout, change nothing"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "file",
+        "required": false,
+        "shorthand": "f",
+        "type": "string",
+        "usage": "JSON document with the fields to change (required); - reads stdin"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "yes",
+        "required": false,
+        "type": "bool",
+        "usage": "Confirm interactively; accepted only when stdin is a terminal (agents and CI use --confirm)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": true,
+    "maxTier": "dangerous",
+    "path": "ai guardrail update",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Update a guardrail",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "write",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  }
+]

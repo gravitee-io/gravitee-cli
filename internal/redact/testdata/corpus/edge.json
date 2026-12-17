@@ -1,0 +1,27 @@
+{
+  "area": "edge",
+  "owner": "wp1-discovery",
+  "description": "Secret-bearing shapes of the edge module (WP1 spikes, 4.14.3). Values are placeholders expanded at test time.",
+  "cases": [
+    {
+      "name": "daemon-authentication: a PEM in a certificate entry is masked, the methods booleans stay",
+      "input": {"configured": true, "certificates": [{"id": "c1", "pem": "{{pem}}", "privateKey": "{{secret}}"}], "methods": {"mtls": true, "keyless": false}},
+      "keep": ["/methods/keyless", "/methods/mtls", "/certificates/0/id", "/configured"]
+    },
+    {
+      "name": "edge api subscriptions: a key is masked, ids and plan names stay",
+      "input": [{"id": "s1", "apiKey": "{{secret}}", "plan": {"id": "p1", "name": "keyless"}, "application": {"name": "{{bearer}}"}}],
+      "keep": ["/0/id", "/0/plan/name"]
+    },
+    {
+      "name": "edge api subscriptions, live 4.14.3 item {subscriptionId, applicationId, applicationName}: ids and the application name stay, a bearer value in the name is masked",
+      "input": [{"subscriptionId": "s1", "applicationId": "app1", "applicationName": "Invoicing Agent"}, {"subscriptionId": "s2", "applicationId": "app2", "applicationName": "{{bearer}}"}],
+      "keep": ["/0/subscriptionId", "/0/applicationId", "/0/applicationName", "/1/subscriptionId"]
+    },
+    {
+      "name": "configuration: URLs with userinfo are masked, plain URLs and route paths stay",
+      "input": {"gatewayUrl": "{{userinfo-url}}", "reactorUrl": "https://reactor.example.com", "proxy": {"apps": [{"name": "a", "routes": [{"path": "/v1/messages", "apiId": "x"}]}]}},
+      "keep": ["/reactorUrl", "/proxy/apps/0/routes/0/path"]
+    }
+  ]
+}

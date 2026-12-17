@@ -1,0 +1,15 @@
+services:
+  integration-agent:
+    image: graviteeio/federation-agent-aws-api-gateway:${AGENT_VERSION:-latest}
+    restart: always
+    environment:
+      - gravitee_integration_connector_ws_endpoints_0=${WS_ENDPOINTS}
+      - gravitee_integration_connector_ws_headers_0_name=Authorization
+      - gravitee_integration_connector_ws_headers_0_value=bearer ${WS_AUTH_TOKEN}
+      - gravitee_integration_providers_0_type=aws-api-gateway
+      - gravitee_integration_providers_0_integrationId=${INTEGRATION_ID}
+      - gravitee_integration_providers_0_configuration_region=${AWS_REGION}
+      # IAM role-based authentication
+      - gravitee_integration_providers_0_configuration_roleArn=${AWS_ROLE_ARN}
+      # Optional: Only if using Gravitee NextGen Cloud
+      # - gravitee_cloud_token=${GRAVITEE_CLOUD_TOKEN}

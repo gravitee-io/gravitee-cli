@@ -1,0 +1,3 @@
+// S9 harmless policy: it forbids one principal that does not exist, on one
+// tool that does not exist. {{PREFIX}} becomes dr-e2e-<runid8>-.
+forbid(principal == User::"{{PREFIX}}nobody", action, resource == MCPTool::"{{PREFIX}}none.tool");

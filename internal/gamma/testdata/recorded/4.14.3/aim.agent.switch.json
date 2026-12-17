@@ -1,0 +1,29 @@
+{
+  "body": {
+    "levers": [
+      {
+        "lever": "str-21f2dc",
+        "notReached": [],
+        "pulled": false,
+        "reason": "str-8fcfcc",
+        "stopApplies": false,
+        "subscriptions": []
+      },
+      {
+        "lever": "str-21f2dc",
+        "pulled": false,
+        "reason": "str-8fcfcc",
+        "stopApplies": false
+      },
+      {
+        "lever": "str-21f2dc",
+        "pulled": false,
+        "reason": "str-8fcfcc",
+        "stopApplies": false
+      }
+    ],
+    "state": "NO_LEVER",
+    "stored": "str-87b04e"
+  },
+  "status": 200
+}

@@ -1,0 +1,47 @@
+{
+  "body": {
+    "apps": [
+      {
+        "name": "str-82a353",
+        "routes": [
+          {
+            "apiId": "b7639b7f-2ce1-5bed-a472-3d83ff59ccd6",
+            "apiPath": "str-3767fc",
+            "hasWarnings": true,
+            "outcomes": [
+              {
+                "id": "str-a56145",
+                "label": "str-1aca80",
+                "severity": "FAIL",
+                "status": "MET"
+              },
+              {
+                "id": "str-a56145",
+                "label": "str-1aca80",
+                "severity": "FAIL",
+                "status": "MET"
+              },
+              {
+                "id": "str-a56145",
+                "label": "str-1aca80",
+                "severity": "FAIL",
+                "status": "MET"
+              }
+            ],
+            "path": "str-a0af9f",
+            "status": "MET"
+          },
+          {
+            "apiId": "136b15a5-871f-595d-89e0-c8a110c8b229",
+            "apiPath": "str-3767fc",
+            "hasWarnings": false,
+            "outcomes": [],
+            "path": "str-a0af9f",
+            "status": "NOT_APPLICABLE"
+          }
+        ]
+      }
+    ]
+  },
+  "status": 200
+}

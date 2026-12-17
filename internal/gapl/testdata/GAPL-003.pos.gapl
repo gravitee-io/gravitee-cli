@@ -1,0 +1,3 @@
+// expect: GAPL-003 2:50
+permit(principal == User::"u1", action, resource in MCPServer::"github")
+when { context.verified == true };

@@ -1,0 +1,5 @@
+security:
+  providers:
+    - type: google
+      activations:
+        - "ORGANIZATION_ID:ENVIRONMENT_ID"

@@ -1,0 +1,78 @@
+{
+  "body": {
+    "data": [
+      {
+        "counters": {
+          "created": 0,
+          "failed": 0,
+          "skipped": 0,
+          "unchanged": 2,
+          "updated": 0
+        },
+        "durationMillis": 255558,
+        "finishedAt": "2026-01-01T00:00:00Z",
+        "id": "6ff5d707-8022-5ebd-ad37-b5945b30d9a7",
+        "outcome": "str-25a63e",
+        "progress": {
+          "agentsRead": 2,
+          "total": 2
+        },
+        "sourceId": "5c31ce64-63a3-5726-b593-d5b0f1e85fe0",
+        "sourceName": "str-b2ee01",
+        "sourceProvider": "str-fd9d8e",
+        "startedAt": "2026-01-01T00:00:00Z",
+        "trigger": "str-683259"
+      },
+      {
+        "counters": {
+          "created": 0,
+          "failed": 0,
+          "skipped": 0,
+          "unchanged": 2,
+          "updated": 0
+        },
+        "durationMillis": 2931,
+        "finishedAt": "2026-01-01T00:00:00Z",
+        "id": "a12d94bc-37d0-5d1c-ba88-35516c3e31ec",
+        "outcome": "str-25a63e",
+        "progress": {
+          "agentsRead": 2,
+          "total": 2
+        },
+        "sourceId": "5c31ce64-63a3-5726-b593-d5b0f1e85fe0",
+        "sourceName": "str-b2ee01",
+        "sourceProvider": "str-fd9d8e",
+        "startedAt": "2026-01-01T00:00:00Z",
+        "trigger": "str-683259"
+      },
+      {
+        "counters": {
+          "created": 0,
+          "failed": 0,
+          "skipped": 0,
+          "unchanged": 2,
+          "updated": 0
+        },
+        "durationMillis": 3107,
+        "finishedAt": "2026-01-01T00:00:00Z",
+        "id": "8d5d59a5-973f-5f81-9a95-2c36ab2b62c9",
+        "outcome": "str-25a63e",
+        "progress": {
+          "agentsRead": 2,
+          "total": 2
+        },
+        "sourceId": "5c31ce64-63a3-5726-b593-d5b0f1e85fe0",
+        "sourceName": "str-b2ee01",
+        "sourceProvider": "str-fd9d8e",
+        "startedAt": "2026-01-01T00:00:00Z",
+        "trigger": "str-683259"
+      }
+    ],
+    "pagination": {
+      "page": 1,
+      "perPage": 20,
+      "totalCount": 9
+    }
+  },
+  "status": 200
+}

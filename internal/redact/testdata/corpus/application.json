@@ -1,0 +1,31 @@
+{
+  "area": "application",
+  "owner": "wp11-platform",
+  "description": "Secret-bearing shapes of this area. The owning work package adds a case for every secret-bearing field it finds (values are placeholders expanded at test time).",
+  "cases": [
+    {
+      "name": "application settings carry OAuth client secrets",
+      "input": {
+        "id": "app1",
+        "name": "one",
+        "ownerName": "owner",
+        "settings": {
+          "oauth": {
+            "client_id": "public-id",
+            "client_secret": "{{secret}}"
+          },
+          "app": {
+            "type": "web",
+            "client_id": "cid"
+          }
+        }
+      },
+      "keep": [
+        "/name",
+        "/ownerName",
+        "/settings/oauth/client_id",
+        "/settings/app/type"
+      ]
+    }
+  ]
+}

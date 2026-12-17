@@ -17,51 +17,120 @@ package api
 import (
 	"encoding/json"
 	"fmt"
+	"strings"
 
 	"github.com/spf13/cobra"
 
+	"gravitee.io/gctl/internal/aicmd"
+	"gravitee.io/gctl/internal/apim"
+	"gravitee.io/gctl/internal/cmdmeta"
 	"gravitee.io/gctl/internal/cmdutil"
 	"gravitee.io/gctl/internal/factory"
 	"gravitee.io/gctl/internal/printer"
 )
 
+const updateLong = `Update an API from a JSON document read from a file or stdin. It is a full
+replace, not a patch. Two input shapes are accepted:
+
+  - the API object: the output of 'gctl apim api get <apiId> -o json', edited
+    (the management v2 UpdateApi body, sent with PUT {V2}/apis/{apiId});
+  - the export envelope of 'gctl apim api export <apiId>' ({"api": {...},
+    "plans": [...], ...}), sent with PUT {V2}/apis/{apiId}/_import/definition,
+    which also replaces the plans, pages and metadata it carries.
+
+The API object form runs at once. --dry-run reads the API, lists the top-level
+fields that would change, asks the server whether the context paths are free
+for this API (nothing is stored) and sends no write.
+
+The export envelope form is dangerous (it can remove plans or change their
+security): gctl reads the API's export, prints a plan that lists the
+changed API fields and the plans removed, added, changed or with another
+security type, and the pages and metadata that change, then refuses (exit 2,
+nothing sent) until confirmed with --confirm <token> from --dry-run, or --yes
+on a terminal. 'gctl apim api promote' sends the same call to another
+environment.
+
+An unknown plugin in the document is exit 7 (invalid).
+
+`
+
 func newUpdateCmd(f *factory.Factory) *cobra.Command {
-	var file string
+	var (
+		file string
+		opts aicmd.ConfirmOpts
+	)
 
 	cmd := &cobra.Command{
 		Use:   "update <apiId> [-f <file>]",
 		Short: "Update an API from a JSON file or stdin",
-		Example: `  gctl apim api update /my/api -f api-updated.json
+		Long:  updateLong + declarativeHelp + flowConditionHelp,
+		Example: `  gctl apim api get /my/api -o json > api.json   # edit api.json
+  gctl apim api update /my/api -f api.json --dry-run -o json
+  gctl apim api update /my/api -f api.json
+  gctl apim api export /my/api -f export.json && gctl apim api update /my/api -f export.json --dry-run -o json
+  gctl apim api update /my/api -f export.json --confirm <token>
   envsubst < api-updated.json | gctl apim api update /my/api`,
 		Args: cobra.ExactArgs(1),
-		RunE: func(_ *cobra.Command, args []string) error {
+		RunE: func(c *cobra.Command, args []string) error {
 			if err := cmdutil.RequireContext(f); err != nil {
 				return err
 			}
 
-			apiID, err := f.APIM().ResolveAPI(args[0])
+			apiID, err := resolveValidID(f, args[0])
 			if err != nil {
 				return err
 			}
 
-			return runUpdate(f, apiID, file)
+			body, doc, envelope, err := readUpdateDoc(f, file)
+			if err != nil {
+				return err
+			}
+
+			if err := apim.CheckSharedPolicyGroupRefs(f.APIM(), doc); err != nil {
+				return err
+			}
+
+			if envelope {
+				return runEnvelopeUpdate(f, c, apiID, body, doc, opts)
+			}
+
+			if opts.DryRun {
+				return runUpdateDryRun(f, apiID, doc)
+			}
+
+			return runUpdate(f, apiID, body)
 		},
 	}
 
 	cmd.Flags().StringVarP(&file, "file", "f", "", "Path to a JSON file (optional - reads from stdin if omitted)")
+	aicmd.AddConfirmFlags(cmd, &opts)
+	cmdmeta.MarkWrite(cmd, cmdmeta.DryRunClient)
+	cmdmeta.MaxTier(cmd, cmdmeta.TierDangerous)
+	cmdmeta.Surfaces(cmd, cmdmeta.SurfaceManagement)
 
 	return cmd
 }
 
-func runUpdate(f *factory.Factory, apiID, file string) error {
-	body, err := cmdutil.ReadJSONInput(file, f.IOStreams.In)
+// readUpdateDoc reads the input and tells an export envelope from an API
+// object.
+func readUpdateDoc(f *factory.Factory, file string) (json.RawMessage, map[string]any, bool, error) {
+	body, err := readJSONInput(f, file)
 	if err != nil {
-		return err
+		return nil, nil, false, err
 	}
 
+	var doc map[string]any
+	if err := json.Unmarshal(body, &doc); err != nil {
+		return nil, nil, false, usageErr("the input is not a JSON object")
+	}
+
+	return body, doc, isExportEnvelope(doc), nil
+}
+
+func runUpdate(f *factory.Factory, apiID string, body json.RawMessage) error {
 	data, err := f.APIM().UpdateAPI(apiID, body)
 	if err != nil {
-		return err
+		return definitionError(err)
 	}
 
 	p, err := cmdutil.NewPrinter(f)
@@ -92,4 +161,61 @@ func runUpdate(f *factory.Factory, apiID, file string) error {
 	}
 
 	return nil
+}
+
+func runUpdateDryRun(f *factory.Factory, apiID string, doc map[string]any) error {
+	next, method, path := doc, "PUT", apiCollectionPath(f)+"/"+apiID
+
+	curRaw, err := f.APIM().GetAPI(apiID)
+	if err != nil {
+		return err
+	}
+
+	var current map[string]any
+	if jerr := json.Unmarshal(curRaw, &current); jerr != nil {
+		return fmt.Errorf("failed to parse the API: %w", jerr)
+	}
+
+	paths := listenerPaths(next)
+
+	free, reason := true, ""
+	if len(paths) > 0 {
+		if free, reason, err = f.APIM().VerifyAPIPaths(apiID, paths); err != nil {
+			return err
+		}
+	}
+
+	if !free {
+		return pathTakenErr(strings.Join(paths, ", "), reason)
+	}
+
+	changed := changedFields(current, next)
+
+	p, err := cmdutil.NewPrinter(f)
+	if err != nil {
+		return err
+	}
+
+	shape := "api"
+
+	if f.OutputFormat == printer.FormatTable {
+		p.PrintMessage("Would %s %s (input: %s).", method, path, shape)
+		p.PrintMessage("Changed fields: %s", orNone(changed))
+		p.PrintMessage("Context paths free: %v", free)
+
+		return nil
+	}
+
+	return p.PrintDetail(map[string]any{
+		"dryRun": true, "action": "update", "method": method, "path": path, "input": shape,
+		"changedFields": changed, "contextPaths": paths, "contextPathsFree": free,
+	})
+}
+
+func orNone(items []string) string {
+	if len(items) == 0 {
+		return "none"
+	}
+
+	return strings.Join(items, ", ")
 }

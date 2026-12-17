@@ -22,6 +22,26 @@ import (
 	"gravitee.io/gctl/internal/factory"
 )
 
+// analyticsLong points at the gateway latency split of the ai analytics.
+const analyticsLong = "Get the analytics of one API (management API v2, GET apis/{apiId}/analytics).\n\n" +
+	"To split the time the gateway adds from the time the backend takes, query the gateway metrics with " +
+	"'gctl ai observe analytics query' (second example): HTTP_GATEWAY_LATENCY is the gateway's own time, " +
+	"HTTP_ENDPOINT_RESPONSE_TIME the backend's as the gateway sees it, HTTP_GATEWAY_RESPONSE_TIME their " +
+	"total. They are whole milliseconds (1 ms resolution) and offer AVG, MIN, MAX, P90, P95 and P99, but no P50.\n\n" +
+	"Gateway overhead of a load test: query HTTP_GATEWAY_LATENCY over the test window (third example) rather than " +
+	"subtracting a direct-call baseline from the client's timings, which mixes in network and client noise. Per " +
+	"request, 'gctl apim log get' shows gatewayLatency and endpointResponseTime."
+
+const analyticsExample = `  gctl apim analytics --api /my/api --type COUNT --from 1711497600000 --to 1711584000000
+
+  # Gateway latency vs backend response time (no P50; 1 ms resolution)
+  gctl ai observe analytics query --type measures --api <apiId> --since 1h \
+    --metric HTTP_GATEWAY_LATENCY:AVG,P90,P99,MAX --metric HTTP_ENDPOINT_RESPONSE_TIME:AVG,P90,P99,MAX
+
+  # Gateway overhead during a 15-minute load test: the gateway's own p95 and p99
+  gctl ai observe analytics query --type measures --api <apiId> --since 15m \
+    --metric HTTP_GATEWAY_LATENCY:P95,P99,MAX --metric HTTP_ENDPOINT_RESPONSE_TIME:P95,P99`
+
 // NewAnalyticsCmd creates the analytics command.
 func NewAnalyticsCmd(f *factory.Factory) *cobra.Command {
 	var (
@@ -42,7 +62,8 @@ func NewAnalyticsCmd(f *factory.Factory) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:     "analytics --api <apiId>",
 		Short:   "Get API analytics",
-		Example: `  gctl apim analytics --api /my/api --type COUNT --from 1711497600000 --to 1711584000000`,
+		Long:    analyticsLong,
+		Example: analyticsExample,
 		Args:    cobra.NoArgs,
 		RunE: func(_ *cobra.Command, _ []string) error {
 			if err := cmdutil.RequireContext(f); err != nil {

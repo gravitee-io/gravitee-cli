@@ -1,0 +1,174 @@
+{
+  "area": "authz",
+  "owner": "WP2",
+  "description": "Secret-bearing authz shapes (spikes SB-AZ-1 and SB-AZ-5 on 4.14.3 / authz 3.25.3). The server never returns a SCIM token; these cases cover a request echo and entity attributes that carry secrets. Values are {{placeholders}} expanded into generated canaries at test time.",
+  "cases": [
+    {
+      "name": "SCIM connection: token, a credential-bearing base URL and auth principal echo; tokenEndpoint stays",
+      "input": {
+        "id": "1129e3dd-8555-4fb9-a892-0944de21ac43",
+        "name": "corp-dir",
+        "slug": "corp-dir",
+        "source": "scim.corp-dir",
+        "baseUrl": "{{userinfo-url}}",
+        "authType": "BEARER",
+        "token": "{{secret}}",
+        "authValuePrefix": "Bearer",
+        "tokenEndpoint": "https://login.example.com/oauth2/token",
+        "tokenScope": "scim.read",
+        "identifierAttributePath": "externalId",
+        "enabled": false,
+        "discovery": {"outcome": "FAILED", "detail": "{{bearer}}"}
+      },
+      "keep": ["/name", "/slug", "/source", "/authType", "/tokenEndpoint", "/tokenScope", "/identifierAttributePath", "/enabled", "/authValuePrefix"]
+    },
+    {
+      "name": "SCIM test request echo: token and a basic-auth password",
+      "input": {
+        "baseUrl": "https://directory.example.com/scim/v2",
+        "authType": "BASIC",
+        "authPrincipal": "svc-user",
+        "token": "{{secret}}",
+        "connectionId": "1129e3dd-8555-4fb9-a892-0944de21ac43"
+      },
+      "keep": ["/baseUrl", "/authType", "/authPrincipal", "/connectionId"]
+    },
+    {
+      "name": "entity attributes: secret-keyed values masked, identity and plain attributes kept",
+      "input": {
+        "entityId": "github.list_issues",
+        "entityType": "MCPTool",
+        "kind": "RESOURCE",
+        "displayName": "list_issues",
+        "attributes": {
+          "team": "platform",
+          "apiKey": "{{secret}}",
+          "upstream": {"clientSecret": "{{secret}}", "region": "eu"},
+          "note": "{{jwt}}",
+          "header": "{{bearer}}"
+        },
+        "parents": [{"entityType": "MCPServer", "entityId": "mcp.github"}]
+      },
+      "keep": ["/entityId", "/entityType", "/kind", "/displayName", "/attributes/team", "/attributes/upstream/region", "/parents/0/entityId"]
+    },
+    {
+      "name": "policy and evaluate texts: value patterns in free text masked, GAPL kept",
+      "input": {
+        "policyText": "permit(principal == User::\"u1\", action, resource) when { context.key == \"{{sk}}\" };",
+        "results": [{"decision": "FORBID", "reasons": ["{{ghp}}"], "errors": ["{{aws}}"]}],
+        "policyType": "MCP",
+        "status": "DEPLOYED"
+      },
+      "keep": ["/results/0/decision", "/policyType", "/status"]
+    },
+    {
+      "name": "schema document and base schema: value patterns in the schema text and warnings masked, ids and targets kept",
+      "input": {
+        "id": "0f77eb64-f4af-4d40-8d7d-41224dcb2b07",
+        "name": "team-schema",
+        "schema": "entity DrThing; // owner key {{sk}}",
+        "targets": ["team-pdp"],
+        "parses": true,
+        "warnings": ["line 1:1 {{ghp}}"],
+        "apiKey": "{{secret}}"
+      },
+      "keep": ["/id", "/name", "/targets/0", "/parses"]
+    },
+    {
+      "name": "principal sync status: error text and skipped entries masked, job id and counts kept",
+      "input": {
+        "jobId": "a66122f7-c763-4361-b6d4-31304a893d61",
+        "status": "FAILED",
+        "entitiesUpserted": 9,
+        "completedAt": "2026-12-15T10:00:00Z",
+        "error": "AM answered 401 for {{bearer}}",
+        "skipped": [{"entityId": "user-1", "message": "rejected {{jwt}}"}],
+        "clientSecret": "{{secret}}"
+      },
+      "keep": ["/jobId", "/status", "/entitiesUpserted", "/completedAt", "/skipped/0/entityId"]
+    },
+    {
+      "name": "policy validate violations: free-text messages masked, validity and ids kept",
+      "input": {
+        "valid": false,
+        "violations": [{"id": "11111111-1111-4111-8111-111111111111", "name": "team-deny", "target": "team-pdp", "message": "strict PDP refuses {{aws}}"}],
+        "token": "{{secret}}"
+      },
+      "keep": ["/valid", "/violations/0/id", "/violations/0/name", "/violations/0/target"]
+    },
+    {
+      "name": "SCIM capabilities and discover refresh: directory detail text masked, outcome and flags kept",
+      "input": {
+        "failure": "the directory answered 401 for {{bearer}}",
+        "read": {"outcome": "FAILED", "discovered": false, "fallback": false, "detail": "GET /ServiceProviderConfig rejected {{jwt}}"},
+        "outcome": "FAILED",
+        "discovered": false,
+        "fallback": false,
+        "detail": "the directory refused {{aws}}"
+      },
+      "keep": ["/read/outcome", "/read/discovered", "/read/fallback", "/outcome", "/discovered", "/fallback"]
+    },
+    {
+      "name": "SCIM probe of a stored connection with its read-back (test --connection-id): probe and stored detail texts masked, flags and limits kept",
+      "input": {
+        "reachable": false,
+        "authorized": false,
+        "overLimit": false,
+        "appliedLimit": 1000,
+        "detail": "the directory answered 401 for {{bearer}}",
+        "storedCapabilities": {"outcome": "FAILED", "discovered": false, "fallback": false, "detail": "GET /ServiceProviderConfig rejected {{jwt}}"}
+      },
+      "keep": ["/reachable", "/authorized", "/overLimit", "/appliedLimit", "/storedCapabilities/outcome", "/storedCapabilities/discovered", "/storedCapabilities/fallback"]
+    },
+    {
+      "name": "schema impact and delete-impact: free-text reasons masked, counts and object ids kept",
+      "input": {
+        "brokenTotal": 1,
+        "fixedTotal": 0,
+        "broken": [{"id": "11111111-1111-4111-8111-111111111111", "kind": "POLICY", "reason": "attribute default {{bearer}} no longer declared"}],
+        "fixed": [],
+        "conflicts": [{"target": "team-pdp", "message": "held by a document carrying {{jwt}}"}]
+      },
+      "keep": ["/brokenTotal", "/fixedTotal", "/broken/0/id", "/broken/0/kind", "/conflicts/0/target"]
+    },
+    {
+      "name": "SCIM sync run (sync status, run get, run list item, cancel and purge read-backs): error, warning and entry texts masked, ids, kind, status and counts kept",
+      "input": {
+        "id": "1e12a601-b8ec-4362-bcf0-deaf3d87bd90",
+        "connectionId": "6b05fdc0-e79a-4a68-8a6a-5857d0ef11d1",
+        "kind": "SYNC",
+        "mode": "FULL",
+        "status": "FAILED",
+        "scope": "BOTH",
+        "source": "scim.corp-dir",
+        "processed": 2,
+        "changedTotal": 1,
+        "skippedTotal": 1,
+        "deleted": 0,
+        "cancelRequested": false,
+        "startedAt": "2026-12-15T10:00:00Z",
+        "finishedAt": "2026-12-15T10:00:02Z",
+        "error": "GET /Users?startIndex=1 rejected {{bearer}}",
+        "warnings": ["the directory echoed {{jwt}}"],
+        "changedEntries": [{"entityId": "user-1", "detail": "attribute set from {{aws}}"}],
+        "skippedEntries": [{"entityId": "user-2", "reason": "invalid value {{ghp}}"}],
+        "authorization": "{{secret}}"
+      },
+      "keep": ["/id", "/connectionId", "/kind", "/mode", "/status", "/scope", "/source", "/processed", "/changedTotal", "/skippedTotal", "/deleted",
+        "/cancelRequested", "/startedAt", "/finishedAt", "/changedEntries/0/entityId", "/skippedEntries/0/entityId"]
+    },
+    {
+      "name": "entity import preview (printed in the details of blocking findings) and bulk results: violation and error texts masked, entity ids, statuses and counts kept",
+      "input": {
+        "outcome": "PREVIEW",
+        "blockingErrors": ["entity 2: attribute value {{aws}} is not allowed"],
+        "rows": [{"index": 0, "entityId": "github.list_issues", "entityType": "MCPTool", "kind": "RESOURCE", "status": "NEW",
+          "violations": ["parent token {{jwt}} does not resolve"]}],
+        "result": {"created": 1, "replaced": 0, "failed": 1, "errors": [{"entityId": "github.create_issue", "message": "rejected {{bearer}}"}]},
+        "token": "{{secret}}"
+      },
+      "keep": ["/outcome", "/rows/0/index", "/rows/0/entityId", "/rows/0/entityType", "/rows/0/kind", "/rows/0/status",
+        "/result/created", "/result/replaced", "/result/failed", "/result/errors/0/entityId"]
+    }
+  ]
+}

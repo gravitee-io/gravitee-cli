@@ -1,0 +1,7 @@
+gateway:
+  logging:
+    debug: true
+    graviteeLevel: INFO
+    stdout:
+      json: false
+      ecs: true

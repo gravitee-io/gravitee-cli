@@ -1,0 +1,9 @@
+management_api:
+  image: graviteeio/apim-management-api:4.13
+  environment:
+    - gravitee_kafka_console_enabled=true
+    - gravitee_kafka_console_server_host=kafkaConsole
+    - gravitee_kafka_console_server_port=8080
+    - gravitee_kafka_console_server_security_secret=YOUR_32_CHARACTER_SECRET
+  networks:
+    - kafkaConsole

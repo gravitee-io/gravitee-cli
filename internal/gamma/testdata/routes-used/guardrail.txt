@@ -1,0 +1,13 @@
+# Routes used by the guardrail area (owner: wp11-platform), one "METHOD template"
+# per line. The route probe is in routes_guardrail_test.go (wp11-platform).
+DELETE /gamma/organizations/{org}/environments/{env}/guardrails/{id}
+GET /gamma/organizations/{org}/environments/{env}/guardrails/{id}
+GET /gamma/organizations/{org}/environments/{env}/guardrails/{id}/apis?page&perPage
+GET /gamma/organizations/{org}/environments/{env}/guardrails/{id}/deployments/{id}
+GET /gamma/organizations/{org}/environments/{env}/guardrails/{id}/deployments?page&perPage
+GET /gamma/organizations/{org}/environments/{env}/guardrails?page&perPage
+POST /gamma/organizations/{org}/environments/{env}/guardrails
+POST /gamma/organizations/{org}/environments/{env}/guardrails/{id}/_deploy
+POST /gamma/organizations/{org}/environments/{env}/guardrails/{id}/_undeploy
+POST /gamma/organizations/{org}/environments/{env}/guardrails/{id}/deployments/{id}/_rollback
+PUT /gamma/organizations/{org}/environments/{env}/guardrails/{id}

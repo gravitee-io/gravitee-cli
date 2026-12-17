@@ -1,0 +1,12 @@
+# Routes used by the provider area (owner: wp4-llm), one "METHOD template" per line.
+DELETE /gamma/organizations/{org}/environments/{env}/modules/aim/providers/{id}
+GET /gamma/organizations/{org}/environments/{env}/modules/aim/providers/_services
+GET /gamma/organizations/{org}/environments/{env}/modules/aim/providers/models?page&perPage
+GET /gamma/organizations/{org}/environments/{env}/modules/aim/providers/{id}
+GET /gamma/organizations/{org}/environments/{env}/modules/aim/providers/{id}/models/{id}
+GET /gamma/organizations/{org}/environments/{env}/modules/aim/providers?page&perPage
+POST /gamma/organizations/{org}/environments/{env}/modules/aim/providers
+POST /gamma/organizations/{org}/environments/{env}/modules/aim/providers/_test
+POST /gamma/organizations/{org}/environments/{env}/modules/aim/providers/_verify/slug
+PUT /gamma/organizations/{org}/environments/{env}/modules/aim/providers/{id}
+PUT /gamma/organizations/{org}/environments/{env}/modules/aim/providers/{id}/models/{id}

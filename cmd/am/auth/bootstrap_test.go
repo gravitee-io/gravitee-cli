@@ -52,7 +52,7 @@ func fakeAM(t *testing.T) *httptest.Server {
 			http.Error(w, "bad form", http.StatusBadRequest)
 			return
 		}
-		if r.PostForm.Get("username") != "admin" || r.PostForm.Get("password") != "adminadmin" {
+		if r.PostForm.Get("username") != "admin" || r.PostForm.Get("password") != "synthetic-pw" {
 			http.Error(w, "bad creds", http.StatusUnauthorized)
 			return
 		}
@@ -100,7 +100,7 @@ func TestBootstrapMintsToken(t *testing.T) {
 		factory:   f,
 		amURL:     srv.URL,
 		username:  "admin",
-		password:  "adminadmin",
+		password:  "synthetic-pw",
 		tokenName: "gctl",
 		org:       "DEFAULT",
 	}
@@ -123,7 +123,7 @@ func TestBootstrapSavesConfig(t *testing.T) {
 		factory:     f,
 		amURL:       srv.URL,
 		username:    "admin",
-		password:    "adminadmin",
+		password:    "synthetic-pw",
 		tokenName:   "gctl",
 		org:         "DEFAULT",
 		save:        true,
@@ -193,7 +193,7 @@ func TestBootstrapFallsBackToResolvedURL(t *testing.T) {
 	opts := &bootstrapOptions{
 		factory:   f,
 		username:  "admin",
-		password:  "adminadmin",
+		password:  "synthetic-pw",
 		tokenName: "gctl",
 		org:       "DEFAULT",
 	}

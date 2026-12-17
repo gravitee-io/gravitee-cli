@@ -1,0 +1,6 @@
+gateway:
+  mfa_rate:
+    enabled: true
+    limit: 5
+    timePeriod: 15
+    timeUnit: Minutes

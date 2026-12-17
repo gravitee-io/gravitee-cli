@@ -21,6 +21,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"gravitee.io/gctl/internal/cmdmeta"
 	"gravitee.io/gctl/internal/cmdutil"
 	"gravitee.io/gctl/internal/factory"
 	"gravitee.io/gctl/internal/printer"
@@ -51,10 +52,16 @@ func newChangeTypeCmd(f *factory.Factory, domainID *string) *cobra.Command {
 				"type": strings.ToUpper(appType),
 			})
 
-			data, err := f.AM().ChangeAppType(*domainID, appID, json.RawMessage(body))
+			raw, err := f.AM().ChangeAppType(*domainID, appID, json.RawMessage(body))
 			if err != nil {
 				return err
 			}
+
+			// The response is the whole application: its client
+			// secrets are masked like every am app command's
+			// (security review SEC-2).
+			data, found := maskApp(raw)
+			defer noteMaskedSecret(f.IOStreams.Err, found, appID)
 
 			p, err := cmdutil.NewPrinter(f)
 			if err != nil {
@@ -75,6 +82,7 @@ func newChangeTypeCmd(f *factory.Factory, domainID *string) *cobra.Command {
 	cmd.Flags().StringVar(&appType, "type", "", "New application type: web, native, browser, service, resource_server (required)")
 	_ = cmd.MarkFlagRequired("app-id")
 	_ = cmd.MarkFlagRequired("type")
+	cmdmeta.SecretOutputFields(cmd, "settings.oauth.clientSecret", "secrets[].secret")
 
 	return cmd
 }

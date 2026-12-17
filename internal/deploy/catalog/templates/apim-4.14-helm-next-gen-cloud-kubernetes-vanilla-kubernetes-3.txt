@@ -1,0 +1,101 @@
+# Hybrid Gateway values.yaml with Ingress and Optional TLS
+license:
+  key: "<license_key>"
+
+api:
+  enabled: false
+portal:
+  enabled: false
+ui:
+  enabled: false
+alerts:
+  enabled: false
+es:
+  enabled: false
+
+gateway:
+  replicaCount: 1
+  image:
+    repository: graviteeio/apim-gateway
+    tag: <add_the_gateway_tag>
+    pullPolicy: IfNotPresent
+  autoscaling:
+    enabled: false
+  podAnnotations:
+    prometheus.io/path: /_node/metrics/prometheus
+    prometheus.io/port: "18082"
+    prometheus.io/scrape: "true"
+  env:
+    - name: gravitee_cloud_token
+      value: "<cloud_token>"
+
+  services:
+    metrics:
+      enabled: true
+      prometheus:
+        enabled: true
+    core:
+      http:
+        enabled: true
+    sync:
+      kubernetes:
+        enabled: false
+    bridge:
+      enabled: false
+
+  # Service configured to expose the gateway inside the cluster for the Ingress controller.
+  service:
+    type: ClusterIP
+    externalPort: 80
+    internalPort: 8082
+    internalPortName: http
+
+  # --- Ingress Configuration ---
+  ingress:
+    enabled: true
+    pathType: Prefix
+    path: /
+    ingressClassName: "nginx"
+    hosts:
+      - gateway.customer.com
+    annotations:
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+
+      # ---- Optional: Uncomment to use cert-manager for automatic certificates ----
+      # cert-manager.io/cluster-issuer: "letsencrypt-prod"
+
+    # ---- Optional: Uncomment to enable TLS with a Kubernetes secret ----
+    # tls:
+    #   - hosts:
+    #       - gateway.customer.com
+    #     secretName: gravitee-gateway-tls
+
+  resources:
+    limits:
+      cpu: 500m
+      memory: 1024Mi
+    requests:
+      cpu: 200m
+      memory: 512Mi
+  deployment:
+    revisionHistoryLimit: 1
+    strategy:
+      type: RollingUpdate
+      rollingUpdate:
+        maxUnavailable: 0
+  reporters:
+    file:
+      enabled: false
+  terminationGracePeriod: 50
+  gracefulShutdown:
+    delay: 20
+    unit: SECONDS
+  ratelimit:
+    redis:
+      host: "<redis_hostname>"
+      port: 6379
+      password: "<redis_password>"
+      ssl: false
+
+ratelimit:
+  type: redis

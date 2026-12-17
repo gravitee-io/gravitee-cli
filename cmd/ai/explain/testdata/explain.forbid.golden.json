@@ -1,0 +1,74 @@
+{
+  "id": "tx-403",
+  "matchedBy": "TRANSACTION_ID",
+  "log": {
+    "plan": {
+      "id": "plan-1",
+      "name": "Default"
+    },
+    "application": {
+      "id": "app-1",
+      "name": "placeholder-app"
+    },
+    "timestamp": "<TS>",
+    "transactionId": "tx-403",
+    "requestId": "req-403",
+    "apiId": "api-fga",
+    "apiName": "placeholder-api-fga",
+    "apiType": "MCP_PROXY",
+    "method": "POST",
+    "gateway": "gw-1",
+    "errorKey": "GAPL_AUTHZ",
+    "errorComponentName": "gapl-authz",
+    "errorComponentType": "POLICY",
+    "mcpMethod": "tools/call",
+    "endpoint": "https://upstream.example.com/mcp",
+    "warnings": [],
+    "status": 403
+  },
+  "authz": {
+    "decisions": [
+      {
+        "eventId": "ev-403",
+        "decision": "FORBID",
+        "outcome": "DENY",
+        "enforced": "DENY",
+        "targetPdpId": "default",
+        "policyGeneration": "3",
+        "action": "tool.create_file",
+        "resourceType": "MCPTool",
+        "resourceId": "tool.create_file",
+        "matchedRules": [
+          {
+            "id": "rule-permit#0",
+            "name": "allow-all#0",
+            "effect": "PERMIT"
+          },
+          {
+            "id": "rule-forbid#0",
+            "name": "protect-branch#0",
+            "effect": "FORBID"
+          }
+        ],
+        "reasons": [
+          "Forbidden by policy 'protect-branch#0'"
+        ]
+      }
+    ],
+    "total": 1,
+    "found": true
+  },
+  "likelyCause": {
+    "code": "AUTHZ_FORBID",
+    "text": "An explicit GAPL forbid rule matched. Check the rules whose effect is FORBID in authz.decisions[].matchedRules.",
+    "evidence": [
+      "authz.decisions[].decision",
+      "authz.decisions[].matchedRules"
+    ]
+  },
+  "next": [
+    "gctl ai observe log get req-403 --api api-fga",
+    "gctl ai observe decision ev-403 --api api-fga",
+    "gctl ai doctor --api api-fga"
+  ]
+}

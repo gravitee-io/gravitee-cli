@@ -1,0 +1,7 @@
+jdbc:
+  driverSource: auto
+  url: jdbc:postgresql://postgres-apim-postgresql:5432/graviteeapim
+  username: postgres
+  password: P@ssw0rd
+management:
+  type: jdbc

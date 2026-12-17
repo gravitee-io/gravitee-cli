@@ -1,0 +1,14 @@
+portal:
+  defaultPortal: "next"
+  enabled: true
+  ingressClassName: nginx
+  scheme: http
+  pathType: Prefix
+  path: /portal
+  hosts:
+        - apim.localhost
+  annotations:
+    nginx.ingress.kubernetes.io/enable-cors: "true"
+    nginx.ingress.kubernetes.io/cors-allow-origin: "*"
+    nginx.ingress.kubernetes.io/cors-allow-methods: "GET, POST, PUT, DELETE, OPTIONS"
+    nginx.ingress.kubernetes.io/cors-allow-headers: "Authorization, Content-Type, X-Requested-With, Accept, Origin"

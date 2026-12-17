@@ -22,7 +22,11 @@ parameters:
   go-version:
     # Keep in sync with the go directive in go.mod.
     type: string
-    default: "1.26.4"
+    default: "1.26.12"
+  govulncheck-version:
+    # Pinned govulncheck release; bump deliberately (it must support go-version).
+    type: string
+    default: "v1.1.4"
 
 jobs:
   job-install-go-tools:
@@ -110,6 +114,41 @@ jobs:
           destination: coverage/cover.out
       - go/save-build-cache:
           checksum: '{{ checksum "/tmp/gomod_checksum.md5" }}'
+  job-test-agentux:
+    docker:
+      - image: cimg/go:<< pipeline.parameters.go-version >>-node
+    steps:
+      - checkout
+      - run:
+          name: Generate cache keys for Go tools
+          command: find . -name go.mod -exec md5sum {} \; | sort -k 2 > /tmp/gomod_checksum.md5
+      - go/load-mod-cache:
+          checksum: '{{ checksum "/tmp/gomod_checksum.md5" }}'
+      - go/load-build-cache:
+          checksum: '{{ checksum "/tmp/gomod_checksum.md5" }}'
+      - run:
+          name: Run agent-UX tests (gctl ai, replay fake server)
+          command: make test-agentux
+
+  job-govulncheck:
+    docker:
+      - image: cimg/go:<< pipeline.parameters.go-version >>-node
+    steps:
+      - checkout
+      - run:
+          name: Generate cache keys for Go tools
+          command: find . -name go.mod -exec md5sum {} \; | sort -k 2 > /tmp/gomod_checksum.md5
+      - go/load-mod-cache:
+          checksum: '{{ checksum "/tmp/gomod_checksum.md5" }}'
+      - run:
+          name: Install govulncheck << pipeline.parameters.govulncheck-version >>
+          command: GOBIN="$PWD/bin" go install golang.org/x/vuln/cmd/govulncheck@<< pipeline.parameters.govulncheck-version >>
+      - run:
+          # Fails (exit 3) when the code calls a known vulnerable symbol, in a
+          # module or in the standard library of go-version.
+          name: Scan for reachable vulnerabilities
+          command: bin/govulncheck ./...
+
   job-release-dry-run:
     docker:
       - image: cimg/go:<< pipeline.parameters.go-version >>-node
@@ -207,6 +246,10 @@ workflows:
           name: Run unit tests
           requires:
             - Install Go tools
+      - job-test-agentux:
+          name: Run agent-UX tests
+      - job-govulncheck:
+          name: Scan for vulnerabilities
       - job-e2e:
           name: Run E2E tests
       - job-release-dry-run:

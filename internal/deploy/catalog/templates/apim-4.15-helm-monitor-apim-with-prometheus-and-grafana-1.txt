@@ -1,0 +1,7 @@
+gateway:
+  services:
+    metrics:
+      enabled: true
+      prometheus:
+        enabled: true
+        concurrencyLimit: 3

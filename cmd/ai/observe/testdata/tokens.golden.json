@@ -1,0 +1,38 @@
+{
+  "apis": [
+    "a1"
+  ],
+  "timeRange": {
+    "from": "<TS>",
+    "to": "<TS>"
+  },
+  "totals": [
+    {
+      "measures": [
+        {
+          "name": "SUM",
+          "value": 42
+        }
+      ],
+      "name": "LLM_PROMPT_TOTAL_TOKEN",
+      "unit": "TOKENS"
+    }
+  ],
+  "by": "model",
+  "breakdown": [
+    {
+      "buckets": [
+        {
+          "key": "model-a",
+          "measures": [
+            {
+              "name": "SUM",
+              "value": 42
+            }
+          ]
+        }
+      ],
+      "name": "LLM_PROMPT_TOTAL_TOKEN"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+es:
+  bulk:
+    maxConcurrentSend: 100
+    maxMemorySize: 26214400
+    retry:
+      maxRetries: 6
+      initialDelay: 3000
+      maxDelay: 30000

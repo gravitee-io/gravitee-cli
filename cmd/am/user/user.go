@@ -39,6 +39,7 @@ func NewUserCmdRO(f *factory.Factory) *cobra.Command {
 	cmd.AddCommand(newListCmd(f, &domainID))
 	cmd.AddCommand(newGetCmd(f, &domainID))
 	cmd.AddCommand(newUserAuditCmd(f, &domainID))
+	cmd.AddCommand(newConsentCmdRO(f, &domainID))
 
 	return cmd
 }
@@ -65,6 +66,8 @@ func NewUserCmd(f *factory.Factory) *cobra.Command {
 	cmd.AddCommand(newDeleteCmd(f, &domainID))
 	cmd.AddCommand(newLockCmd(f, &domainID))
 	cmd.AddCommand(newUnlockCmd(f, &domainID))
+	cmd.AddCommand(newDisableCmd(f, &domainID))
+	cmd.AddCommand(newEnableCmd(f, &domainID))
 	cmd.AddCommand(newResetPasswordCmd(f, &domainID))
 	cmd.AddCommand(newConsentCmd(f, &domainID))
 	cmd.AddCommand(newUserRoleCmd(f, &domainID))

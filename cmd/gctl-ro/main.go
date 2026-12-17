@@ -23,6 +23,9 @@ import (
 // version is set at build time via -ldflags.
 var version = "dev"
 
+// exit is os.Exit; main_test.go swaps it to run main in-process.
+var exit = os.Exit
+
 func main() {
-	os.Exit(cmd.ExecuteRO(version))
+	exit(cmd.ExecuteRO(version))
 }

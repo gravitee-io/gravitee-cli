@@ -1,0 +1,15 @@
+cloud:
+  enabled: true
+  connector:
+    ws:
+      ssl:
+        keystore:
+          type: bcfks
+          path: /opt/graviteeio-management-api/cloud/keystore.p12
+          value: <base64-encoded BCFKS keystore>
+          password: <password>
+        truststore:
+          type: bcfks
+          path: /opt/graviteeio-management-api/cloud/truststore.p12
+          value: <base64-encoded BCFKS truststore>
+          password: <password>

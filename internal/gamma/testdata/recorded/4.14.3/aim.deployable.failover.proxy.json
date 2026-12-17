@@ -1,0 +1,12 @@
+{
+  "body": {
+    "enabled": false,
+    "forceNextEndpointOnFailure": false,
+    "maxFailures": 5,
+    "maxRetries": 2,
+    "openStateDuration": 10000,
+    "perSubscription": true,
+    "slowCallDuration": 2000
+  },
+  "status": 200
+}

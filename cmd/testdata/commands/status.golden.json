@@ -1,0 +1,133 @@
+[
+  {
+    "annotated": true,
+    "args": "",
+    "availableInReadOnly": true,
+    "dryRun": "none",
+    "examples": [
+      "gctl ai status",
+      "gctl ai status --type mcp --not-deployed -o json",
+      "gctl ai status --exit-code -q"
+    ],
+    "flags": [
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "exit-code",
+        "required": false,
+        "type": "bool",
+        "usage": "Exit 10 when any listed API is not DEPLOYED"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "not-deployed",
+        "required": false,
+        "type": "bool",
+        "usage": "Keep only APIs whose deploymentState is not DEPLOYED"
+      },
+      {
+        "default": "[]",
+        "enum": [
+          "llm",
+          "mcp",
+          "a2a"
+        ],
+        "inherited": false,
+        "name": "type",
+        "required": false,
+        "type": "stringSlice",
+        "usage": "Keep only these types: llm, mcp, a2a (repeatable)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": true,
+    "maxTier": "read",
+    "path": "ai status",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "List every AI API with its deployment state",
+    "stub": false,
+    "surfaces": [
+      "management",
+      "gamma"
+    ],
+    "tier": "read",
+    "untrustedOutputFields": [
+      "name"
+    ],
+    "verifiedOn": "4.14.3"
+  }
+]

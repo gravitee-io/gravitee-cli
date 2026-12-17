@@ -1,0 +1,25 @@
+# Routes used by the llm area (owner: wp4-llm), one "METHOD template" per line.
+DELETE /gamma/organizations/{org}/environments/{env}/modules/aim/deployable/{id}?kind
+GET /gamma/organizations/{org}/environments/{env}/modules/aim/llm-proxies/_schema
+GET /gamma/organizations/{org}/environments/{env}/modules/aim/llm-proxies/catalog-schema?sourceId
+GET /gamma/organizations/{org}/environments/{env}/modules/aim/llm-proxies/{id}
+GET /gamma/organizations/{org}/environments/{env}/modules/aim/llm-proxies/{id}/_export
+GET /gamma/organizations/{org}/environments/{env}/modules/aim/llm-proxies/{id}/endpoint-groups
+GET /gamma/organizations/{org}/environments/{env}/modules/aim/llm-proxies/{id}/entrypoints
+GET /gamma/organizations/{org}/environments/{env}/modules/aim/llm-proxies/{id}/flows
+GET /gamma/organizations/{org}/environments/{env}/modules/aim/llm-proxies/{id}/guardrails
+GET /gamma/organizations/{org}/environments/{env}/modules/aim/llm-proxies/{id}/plans
+GET /gamma/organizations/{org}/environments/{env}/modules/aim/llm-proxies?page&perPage
+GET /management/organizations/{org}/environments/{env}/settings
+PATCH /gamma/organizations/{org}/environments/{env}/modules/aim/deployable/{id}?kind
+POST /gamma/organizations/{org}/environments/{env}/modules/aim/llm-proxies
+POST /gamma/organizations/{org}/environments/{env}/modules/aim/llm-proxies/_import/definition
+POST /gamma/organizations/{org}/environments/{env}/modules/aim/llm-proxies/_verify/entity-id
+POST /gamma/organizations/{org}/environments/{env}/modules/aim/llm-proxies/_verify/paths
+POST /gamma/organizations/{org}/environments/{env}/modules/aim/llm-proxies/{id}/_duplicate
+PUT /gamma/organizations/{org}/environments/{env}/modules/aim/llm-proxies/{id}/_import/definition
+PUT /gamma/organizations/{org}/environments/{env}/modules/aim/llm-proxies/{id}/endpoint-groups/{id}
+PUT /gamma/organizations/{org}/environments/{env}/modules/aim/llm-proxies/{id}/entrypoints
+PUT /gamma/organizations/{org}/environments/{env}/modules/aim/llm-proxies/{id}/flows
+PUT /gamma/organizations/{org}/environments/{env}/modules/aim/llm-proxies/{id}/guardrails
+PUT /gamma/organizations/{org}/environments/{env}/modules/aim/llm-proxies/{id}/providers

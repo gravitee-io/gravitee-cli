@@ -19,14 +19,20 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"gravitee.io/gctl/internal/cmdmeta"
 	"gravitee.io/gctl/internal/cmdutil"
 	"gravitee.io/gctl/internal/factory"
 )
 
+// newLockCmd is tier dangerous like 'am user disable' (same status route:
+// disabling ends access); unlock, like enable, is guessed write.
 func newLockCmd(f *factory.Factory, domainID *string) *cobra.Command {
-	return &cobra.Command{
-		Use:     "lock <userID>",
-		Short:   "Lock a user account",
+	return cmdmeta.MarkDangerous(&cobra.Command{
+		Use:   "lock <userID>",
+		Short: "Lock a user account",
+		Long: `Lock a user account: it disables the user through the user status route, the
+same call as 'gctl am user disable'.
+` + accessHelp,
 		Example: `  gctl am user lock user-id --domain my-domain`,
 		Args:    cobra.ExactArgs(1),
 		RunE: func(_ *cobra.Command, args []string) error {
@@ -36,7 +42,7 @@ func newLockCmd(f *factory.Factory, domainID *string) *cobra.Command {
 
 			return runUpdateStatus(f, *domainID, args[0], false)
 		},
-	}
+	}, cmdmeta.DryRunNone)
 }
 
 func newUnlockCmd(f *factory.Factory, domainID *string) *cobra.Command {

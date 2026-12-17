@@ -1,0 +1,10 @@
+apim:
+     roleRules:
+       # Default chart rules — keep these.
+       - apiGroups: [""]
+         resources: [configmaps, secrets]
+         verbs: [get, list, watch]
+       # Required for Hazelcast Kubernetes auto-discovery.
+       - apiGroups: [""]
+         resources: [pods, endpoints, nodes, services]
+         verbs: [get, list]

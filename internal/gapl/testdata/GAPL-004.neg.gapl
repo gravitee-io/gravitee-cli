@@ -1,0 +1,3 @@
+// The word unless inside a string or a comment is not the keyword.
+permit(principal == User::"unless", action, resource == MCPTool::"github.list_issues")
+when { !(context.blocked == true) };

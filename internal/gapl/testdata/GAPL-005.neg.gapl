@@ -1,0 +1,8 @@
+// A has guard on a permit fails closed, which is safe.
+permit(principal, action == Action::"github.list_issues", resource)
+when { context has page_size && context.page_size <= 25 };
+// No GAPL-005 without the guard. It still fails open when the attribute is
+// omitted (the condition errors, so the forbid does not apply), which is why
+// the GAPL-005 fix is at the PEP and not in dropping the guard.
+forbid(principal, action == Action::"github.list_issues", resource)
+when { context.page_size > 25 };

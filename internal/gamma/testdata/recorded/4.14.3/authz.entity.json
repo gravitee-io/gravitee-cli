@@ -1,0 +1,28 @@
+{
+  "body": {
+    "active": true,
+    "attributes": {
+      "k1": "bd96c375-f82b-59fb-ad32-9d9f50311aad",
+      "k2": "str-015f7e",
+      "k3": "str-2f5052",
+      "k4": "str-94091d"
+    },
+    "createdAt": 1793901499246,
+    "displayName": "str-e10039",
+    "entityId": "str-556eb4",
+    "entityType": "MCPTool",
+    "environmentId": "str-278c2d",
+    "id": "f79d05b2-f223-52d5-848d-d137f52bf0ae",
+    "kind": "RESOURCE",
+    "parents": [
+      {
+        "entityId": "str-556eb4",
+        "entityType": "MCPServer"
+      }
+    ],
+    "source": "str-41cf67",
+    "targets": [],
+    "updatedAt": 1793901499246
+  },
+  "status": 200
+}

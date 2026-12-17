@@ -1,0 +1,8 @@
+permit(principal, action, resource) when { principal.department == "eng" };
+forbid(principal, action, resource);
+permit(principal == User::"u1", action, resource);
+permit(principal, action, resource) when { 1 == 2 };
+permit(principal, action, resource) when { principal.team == "eng" && true };
+permit(principal, action, resource) when { true || false } when { principal.team == "eng" };
+/* permit(principal, action, resource); */
+// permit(principal, action, resource);

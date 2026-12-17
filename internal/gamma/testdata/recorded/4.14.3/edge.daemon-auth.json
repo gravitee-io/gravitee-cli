@@ -1,0 +1,11 @@
+{
+  "body": {
+    "certificates": [],
+    "configured": true,
+    "methods": {
+      "keyless": true,
+      "mtls": false
+    }
+  },
+  "status": 200
+}

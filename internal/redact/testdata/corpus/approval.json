@@ -1,0 +1,26 @@
+{
+  "area": "approval",
+  "owner": "wp12-observe",
+  "description": "Secret-bearing shapes of human-in-the-loop approvals (07 §16.2). Values are placeholders expanded at test time.",
+  "cases": [
+    {
+      "name": "approval: caller token claims and tool-call arguments",
+      "input": {
+        "id": "ap-1", "status": "PENDING", "toolName": "refund_order",
+        "caller": {"applicationId": "app-1", "subject": "{{jwt}}", "claims": {"access_token": "{{secret}}", "id_token": "{{jwt}}"}},
+        "arguments": {"apiKey": "{{secret}}", "note": "use {{bearer}}", "password": "{{secret}}", "amount": 12}
+      },
+      "keep": ["/id", "/status", "/toolName", "/caller/applicationId", "/arguments/amount"]
+    },
+    {
+      "name": "notification: webhook URL with a credential",
+      "input": {"id": "n-1", "channel": "WEBHOOK", "target": "{{query-key-url}}", "events": ["HITL_APPROVED"]},
+      "keep": ["/id", "/channel", "/events/0"]
+    },
+    {
+      "name": "rule: own webhook destination headers",
+      "input": {"notifications": {"mode": "OVERRIDE", "destinations": [{"channel": "WEBHOOK", "target": "{{userinfo-url}}", "headers": [{"name": "Authorization", "value": "{{bearer}}"}]}]}},
+      "keep": ["/notifications/mode", "/notifications/destinations/0/channel"]
+    }
+  ]
+}

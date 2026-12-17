@@ -23,7 +23,7 @@ import (
 )
 
 func TestSecretRenew(t *testing.T) {
-	t.Run("renews a secret and prints the new value", func(t *testing.T) {
+	t.Run("renews a secret and writes the new value to a file", func(t *testing.T) {
 		tc := testutil.NewFactory(&testutil.NoOpClient)
 		mock := &am.MockService{
 			RenewAppSecretFunc: func(domainID, appID, secretID string) (json.RawMessage, error) {
@@ -38,8 +38,9 @@ func TestSecretRenew(t *testing.T) {
 		cmd := NewAppCmd(tc.Factory)
 		err := testutil.Execute(cmd, "--domain", "dom-1", "secret", "--app-id", "app-1", "renew", "sec-1")
 
+		// FB-28: the new value goes to a 0600 file, never to stdout.
 		testutil.AssertNoError(t, err)
-		testutil.AssertOutputContains(t, tc.Out, "rotatedvalue")
+		assertSecretSaved(t, tc, "rotatedvalue")
 		testutil.AssertOutputContains(t, tc.Out, "sec-1")
 	})
 
@@ -56,7 +57,7 @@ func TestSecretRenew(t *testing.T) {
 		err := testutil.Execute(cmd, "--domain", "dom-1", "secret", "--app-id", "app-1", "renew", "sec-1")
 
 		testutil.AssertNoError(t, err)
-		testutil.AssertOutputContains(t, tc.Out, "alt-value")
+		assertSecretSaved(t, tc, "alt-value")
 	})
 
 	t.Run("emits JSON with -o json", func(t *testing.T) {

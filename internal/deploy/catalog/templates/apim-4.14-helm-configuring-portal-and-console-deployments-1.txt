@@ -1,0 +1,12 @@
+installation:
+  type: standalone
+  api:
+    url: https://apim.example.com
+    proxyPath:
+      management: /management
+      portal: /portal
+  standalone:
+    console:
+      url: https://apim.example.com/console
+    portal:
+      url: https://apim.example.com/

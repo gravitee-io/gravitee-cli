@@ -1,0 +1,7 @@
+gateway:
+  services:
+    core:
+      http:
+        host: 0.0.0.0
+  readinessProbe:
+    domainSync: true

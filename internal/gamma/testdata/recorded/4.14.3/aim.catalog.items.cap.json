@@ -1,0 +1,100 @@
+{
+  "body": {
+    "data": [
+      {
+        "canStop": false,
+        "catalogState": "REGISTERED",
+        "creationDate": "2026-01-01T00:00:00Z",
+        "definition": {
+          "k1": "str-6ab9f1",
+          "k2": "str-015f7e",
+          "k3": [],
+          "k4": [],
+          "k5": [],
+          "k6": [],
+          "k7": {}
+        },
+        "entityId": "str-556eb4",
+        "environmentId": "str-278c2d",
+        "id": "852e71ec-0817-58ce-91c0-8e011b2e3b77",
+        "kind": "agent",
+        "organizationId": "str-9a8635",
+        "origin": "CUSTOM",
+        "ownerId": "06eda839-e274-5ff5-a84a-50b810207585",
+        "slug": "str-cd0386",
+        "sourceId": "c4de4e9d-8b36-5ece-b06d-6bb404fe1d4a",
+        "sourceKind": "manual",
+        "switchState": "RUNNING",
+        "updateDate": "2026-01-01T00:00:00Z"
+      },
+      {
+        "creationDate": "2026-01-01T00:00:00Z",
+        "definition": {
+          "k1": "str-6ab9f1",
+          "k2": "str-015f7e",
+          "k3": "str-2f5052",
+          "k4": "str-94091d",
+          "k5": 1000000,
+          "k6": [
+            "str-1d92ad",
+            "str-1d92ad",
+            "str-1d92ad"
+          ],
+          "k7": {
+            "asOf": "str-09d554",
+            "currency": "str-466e5b",
+            "inputPer1M": 5,
+            "outputPer1M": 25
+          },
+          "k8": "str-5a3df8"
+        },
+        "entityId": "str-556eb4",
+        "environmentId": "str-278c2d",
+        "id": "34fe489e-c8a8-57b4-b715-b0e79f538f92",
+        "kind": "model",
+        "organizationId": "str-9a8635",
+        "slug": "str-cd0386",
+        "sourceId": "9912d6dd-e445-5035-8fc6-ac1537797a74",
+        "sourceKind": "llm.provider.anthropic",
+        "updateDate": "2026-01-01T00:00:00Z"
+      },
+      {
+        "creationDate": "2026-01-01T00:00:00Z",
+        "definition": {
+          "k1": "str-6ab9f1",
+          "k2": "str-015f7e",
+          "k3": "str-2f5052",
+          "k4": "str-94091d",
+          "k5": 1000000,
+          "k6": [
+            "str-1d92ad",
+            "str-1d92ad",
+            "str-1d92ad"
+          ],
+          "k7": {
+            "asOf": "str-09d554",
+            "currency": "str-466e5b",
+            "inputPer1M": 10,
+            "outputPer1M": 50
+          },
+          "k8": "str-5a3df8"
+        },
+        "entityId": "str-556eb4",
+        "environmentId": "str-278c2d",
+        "id": "6bff138c-ed1c-5a07-ba83-85d56e04430f",
+        "kind": "model",
+        "organizationId": "str-9a8635",
+        "slug": "str-cd0386",
+        "sourceId": "9912d6dd-e445-5035-8fc6-ac1537797a74",
+        "sourceKind": "llm.provider.anthropic",
+        "updateDate": "2026-01-01T00:00:00Z"
+      }
+    ],
+    "pagination": {
+      "page": 1,
+      "perPage": 200,
+      "totalCount": 137
+    }
+  },
+  "status": 200
+}

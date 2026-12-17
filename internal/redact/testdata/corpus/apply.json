@@ -1,0 +1,55 @@
+{
+  "area": "apply",
+  "owner": "wp6-declarative",
+  "description": "Manifest and Automation state shapes: literal secrets are masked, secret:// references pass through.",
+  "cases": [
+    {
+      "name": "McpProxy manifest with a literal and a referenced upstream token",
+      "input": {
+        "kind": "McpProxy",
+        "spec": {"hrid": "dr-example", "proxy": {"serverUrl": "https://mcp.example.com/mcp/",
+          "upstreamAuth": {"type": "bearer", "bearer": {"token": "{{secret}}"}}},
+          "other": {"upstreamAuth": {"type": "bearer", "bearer": {"token": "secret://kubernetes/gh:token"}}}}
+      },
+      "keep": ["/kind", "/spec/hrid", "/spec/proxy/serverUrl", "/spec/other/upstreamAuth/bearer/token"]
+    },
+    {
+      "name": "McpProxy studio upstreamAuth list and OAuth2 identity provider secret",
+      "input": {
+        "hrid": "studio-1", "mode": "STUDIO",
+        "studio": {"tools": [{"server": "gh", "tool": "create_issue"}],
+          "upstreamAuth": [{"server": "gh", "auth": {"type": "BEARER", "token": "{{secret}}"}},
+                           {"server": "jira", "auth": {"type": "BEARER", "token": "secret://kubernetes/jira:token"}}],
+          "enableFGA": true},
+        "identityProviders": [{"name": "kc", "type": "OAUTH2_GENERIC", "clientId": "gateway", "clientSecret": "{{secret}}"}]
+      },
+      "keep": ["/hrid", "/studio/tools/0/tool", "/studio/upstreamAuth/1/auth/token", "/studio/enableFGA", "/identityProviders/0/clientId"]
+    },
+    {
+      "name": "Subscription with custom API keys (writeOnly)",
+      "input": {"hrid": "sub-1", "applicationHrid": "app-1", "planHrid": "plan-1",
+        "apiKeys": [{"key": "{{secret}}", "expireAt": "2040-12-25T09:12:28Z"}]},
+      "keep": ["/hrid", "/applicationHrid", "/planHrid"]
+    },
+    {
+      "name": "ApiV4Definition LLM_PROXY endpoint with an API key and a header",
+      "input": {"hrid": "llm-1", "type": "LLM_PROXY", "endpointGroups": [{"name": "default-group", "endpoints": [{"name": "default",
+        "configuration": {"provider": "OPEN_AI_COMPATIBLE", "target": "https://llm.example.com/v1",
+          "authentication": {"type": "API_KEY", "headerName": "Authorization", "apiKey": "{{secret}}"}}}]}],
+        "description": "{{bearer}}"},
+      "keep": ["/hrid", "/type", "/endpointGroups/0/endpoints/0/configuration/target", "/endpointGroups/0/endpoints/0/configuration/authentication/headerName"]
+    },
+    {
+      "name": "AuthProfile reconcile body after valueFrom resolution",
+      "input": {"apiVersion": "gctl.gravitee.io/v1alpha1", "kind": "AuthProfile",
+        "spec": {"name": "cred", "strategy": "BEARER", "credentials": {"type": "bearer", "token": "{{secret}}"}}},
+      "keep": ["/spec/name", "/spec/strategy"]
+    },
+    {
+      "name": "CatalogMcpServer OAuth2 auth",
+      "input": {"hrid": "gh", "entityId": "mcp-server.gh", "connection": {"endpoint": "https://mcp.example.com/mcp/", "transport": "HTTP",
+        "auth": {"type": "OAUTH2", "clientId": "cid", "clientSecret": "{{secret}}", "tokenUrl": "https://idp.example.com/token"}}},
+      "keep": ["/entityId", "/connection/endpoint", "/connection/auth/clientId", "/connection/auth/tokenUrl"]
+    }
+  ]
+}

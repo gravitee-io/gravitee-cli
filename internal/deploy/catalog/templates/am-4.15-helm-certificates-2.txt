@@ -1,0 +1,14 @@
+api:
+  domains:
+    certificates:
+      default:
+        keysize: 2048
+        alias: default
+        keypass: gravitee
+        storepass: gravitee
+        validity: 365             # Validity of the certificate
+        algorithm: SHA256withRSA  # Algorithm used to sign certificate
+        name: cn=Gravitee.io      # Certificate X.500 name
+        refresh:
+          delay: 10
+          timeUnit: MINUTES

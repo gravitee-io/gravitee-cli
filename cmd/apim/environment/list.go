@@ -20,13 +20,15 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"gravitee.io/gctl/internal/cmdmeta"
 	"gravitee.io/gctl/internal/cmdutil"
 	"gravitee.io/gctl/internal/factory"
 	"gravitee.io/gctl/internal/printer"
 )
 
 func newListCmd(f *factory.Factory) *cobra.Command {
-	return &cobra.Command{
+	// -o json prints the server's bare array (FB-16: stated in commands --json).
+	return cmdmeta.OutputShape(&cobra.Command{
 		Use:   "list",
 		Short: "List environments",
 		Example: `  gctl apim environment list
@@ -39,7 +41,7 @@ func newListCmd(f *factory.Factory) *cobra.Command {
 
 			return runList(f)
 		},
-	}
+	}, cmdmeta.ShapeArray)
 }
 
 func runList(f *factory.Factory) error {

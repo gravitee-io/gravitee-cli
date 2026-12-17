@@ -1,0 +1,78 @@
+version: "3.8"
+
+services:
+
+  mongodb:
+    image: mongo:6
+    container_name: gravitee-mongodb
+    restart: always
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.11.3
+    container_name: gravitee-elasticsearch
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - ES_JAVA_OPTS=-Xms1g -Xmx1g
+    ports:
+      - "9200:9200"
+    volumes:
+      - es_data:/usr/share/elasticsearch/data
+
+  prometheus:
+    image: prom/prometheus
+    container_name: prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+
+  grafana:
+    image: grafana/grafana
+    container_name: grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+
+  management-api:
+    image: graviteeio/apim-management-api:4.13
+    container_name: gravitee-management-api
+    depends_on:
+      - mongodb
+      - elasticsearch
+    environment:
+      - gravitee_management_mongodb_uri=mongodb://mongodb:27017/gravitee
+      - gravitee_analytics_elasticsearch_endpoints_0=http://elasticsearch:9200
+    ports:
+      - "8083:8083"
+
+  gravitee-gateway:
+    image: graviteeio/apim-gateway:4.13
+    container_name: gravitee-gateway
+    depends_on:
+      - mongodb
+      - elasticsearch
+    environment:
+      - gravitee_management_mongodb_uri=mongodb://mongodb:27017/gravitee
+      - gravitee_reporters_elasticsearch_endpoints_0=http://elasticsearch:9200
+      - gravitee_services_metrics_enabled=true
+      - gravitee_services_metrics_prometheus_enabled=true
+    ports:
+      - "8082:8082"
+
+  management-ui:
+    image: graviteeio/apim-management-ui:4.13
+    container_name: gravitee-management-ui
+    ports:
+      - "8084:8080"
+    depends_on:
+      - management-api
+
+volumes:
+  mongo_data:
+  es_data:

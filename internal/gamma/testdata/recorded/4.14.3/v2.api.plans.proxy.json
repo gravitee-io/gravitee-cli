@@ -1,0 +1,49 @@
+{
+  "body": {
+    "data": [
+      {
+        "apiId": "91b4d8f1-2d72-59a9-8073-7ea05e0638d4",
+        "characteristics": [],
+        "commentRequired": false,
+        "createdAt": "2026-01-01T00:00:00Z",
+        "definitionVersion": "V4",
+        "excludedGroups": [],
+        "flows": [],
+        "id": "2d07ee29-bb88-5b31-a90f-fd80fd5c2555",
+        "mode": "STANDARD",
+        "name": "str-82a353",
+        "order": 1,
+        "publishedAt": "2026-01-01T00:00:00Z",
+        "security": {
+          "configuration": {
+            "checkRequiredScopes": false,
+            "extractPayload": false,
+            "oauthResource": "str-f42f53",
+            "propagateAuthHeader": true,
+            "requireSubscription": true,
+            "requiredScopes": [
+              "str-0659b8"
+            ]
+          },
+          "type": "OAUTH2"
+        },
+        "status": "PUBLISHED",
+        "tags": [],
+        "type": "API",
+        "updatedAt": "2026-01-01T00:00:00Z",
+        "validation": "str-98c41d"
+      }
+    ],
+    "links": {
+      "self": "str-06c604"
+    },
+    "pagination": {
+      "page": 1,
+      "pageCount": 1,
+      "pageItemsCount": 1,
+      "perPage": 10,
+      "totalCount": 1
+    }
+  },
+  "status": 200
+}

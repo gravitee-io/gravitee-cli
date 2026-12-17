@@ -1,0 +1,15 @@
+es:
+  enabled: true
+  endpoints:
+    - http://elasticsearch-master:9200
+  index: gravitee
+  security:
+    enabled: false
+    # username:
+    # password:
+  ssl:
+    enabled: false
+    # keystore:
+    #   type: jks
+    #   path:
+    #   password:

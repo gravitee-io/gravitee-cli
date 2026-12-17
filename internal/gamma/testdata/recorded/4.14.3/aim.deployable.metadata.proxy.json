@@ -1,0 +1,18 @@
+{
+  "body": {
+    "data": [
+      {
+        "defaultValue": "str-b5bd86",
+        "format": "str-e904c9",
+        "key": "str-2c70e1",
+        "name": "str-82a353",
+        "value": "str-cd4240"
+      }
+    ],
+    "page": 1,
+    "pageCount": 1,
+    "perPage": 10,
+    "totalCount": 1
+  },
+  "status": 200
+}

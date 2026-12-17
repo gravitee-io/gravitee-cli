@@ -1,0 +1,5 @@
+gateway:
+  management:
+    http:
+      ssl:
+        trustAll: true

@@ -1,0 +1,14 @@
+api:
+  configuration:
+    logging:
+      probabilistic:
+        default: 0.01
+        limit: 0.5
+      count:
+        default: 100
+        limit: 10
+      temporal:
+        default: PT1S
+        limit: PT1S
+      windowed_count:
+        default: 1/PT10S

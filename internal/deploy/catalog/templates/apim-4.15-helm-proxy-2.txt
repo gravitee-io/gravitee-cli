@@ -1,0 +1,11 @@
+gateway:
+  reporters:
+    cloud:
+      client:
+        proxy:
+          enabled: true
+          type: HTTP 
+          host: proxy.example.com
+          port: 8080
+          # username: proxy
+          # password: secret

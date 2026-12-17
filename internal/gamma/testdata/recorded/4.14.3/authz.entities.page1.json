@@ -1,0 +1,85 @@
+{
+  "body": {
+    "data": [
+      {
+        "active": true,
+        "attributes": {
+          "k1": "bd96c375-f82b-59fb-ad32-9d9f50311aad",
+          "k2": "str-015f7e",
+          "k3": "str-2f5052",
+          "k4": "str-94091d"
+        },
+        "createdAt": 1793901499246,
+        "displayName": "str-e10039",
+        "entityId": "str-556eb4",
+        "entityType": "MCPTool",
+        "environmentId": "str-278c2d",
+        "id": "f79d05b2-f223-52d5-848d-d137f52bf0ae",
+        "kind": "RESOURCE",
+        "parents": [
+          {
+            "entityId": "str-556eb4",
+            "entityType": "MCPServer"
+          }
+        ],
+        "source": "str-41cf67",
+        "targets": [],
+        "updatedAt": 1793901499246
+      },
+      {
+        "active": true,
+        "attributes": {
+          "k1": "3e2c5059-7c0c-57d7-8dd6-3fa8879bb88b",
+          "k2": "str-015f7e",
+          "k3": "str-2f5052",
+          "k4": "str-94091d"
+        },
+        "createdAt": 1793901499235,
+        "displayName": "str-e10039",
+        "entityId": "str-556eb4",
+        "entityType": "MCPTool",
+        "environmentId": "str-278c2d",
+        "id": "6ff75f0c-aa40-5717-bf4f-33611c9c0358",
+        "kind": "RESOURCE",
+        "parents": [
+          {
+            "entityId": "str-556eb4",
+            "entityType": "MCPServer"
+          }
+        ],
+        "source": "str-41cf67",
+        "targets": [],
+        "updatedAt": 1793901499235
+      },
+      {
+        "active": true,
+        "attributes": {
+          "k1": "48a46d16-f0b8-51d9-8813-0c11e1896adf",
+          "k2": "str-015f7e",
+          "k3": "str-2f5052",
+          "k4": "str-94091d"
+        },
+        "createdAt": 1793901499235,
+        "displayName": "str-e10039",
+        "entityId": "str-556eb4",
+        "entityType": "MCPTool",
+        "environmentId": "str-278c2d",
+        "id": "d741d687-5b8e-53cd-9905-f688f9eb3f92",
+        "kind": "RESOURCE",
+        "parents": [
+          {
+            "entityId": "str-556eb4",
+            "entityType": "MCPServer"
+          }
+        ],
+        "source": "str-41cf67",
+        "targets": [],
+        "updatedAt": 1793901499235
+      }
+    ],
+    "page": 1,
+    "perPage": 10,
+    "total": 97
+  },
+  "status": 200
+}

@@ -85,13 +85,16 @@ func ResolveProductContext(f *factory.Factory, product string) error {
 	envToken := os.Getenv(productEnvToken(product))
 
 	if envURL != "" && envToken != "" {
+		envURL = normalizeEnvURL(f, productEnvURL(product), envURL)
+
 		f.Resolved = &config.ResolvedContext{
-			Name:  "env",
-			URL:   envURL,
-			Token: envToken,
-			Type:  product,
-			Org:   envOrDefault(EnvOrg, f.Overrides.Org, config.DefaultOrg),
-			Env:   envOrDefault(EnvEnv, f.Overrides.EnvID, config.DefaultEnv),
+			Name:   "env",
+			URL:    envURL,
+			Token:  envToken,
+			Type:   product,
+			Org:    envOrDefault(EnvOrg, f.Overrides.Org, config.DefaultOrg),
+			Env:    envOrDefault(EnvEnv, f.Overrides.EnvID, config.DefaultEnv),
+			Domain: f.Overrides.Domain,
 		}
 
 		f.Client = client.NewHTTPClient(client.HTTPClientConfig{
@@ -130,6 +133,24 @@ func ResolveProductContext(f *factory.Factory, product string) error {
 	})
 
 	return nil
+}
+
+// normalizeEnvURL keeps the path prefix of a GCTL_<PRODUCT>_URL (for example
+// https://host/am) and drops a /management... path, a console or UI path, a
+// query or a fragment pasted with it, with a warning on stderr that never
+// shows the query or fragment. A URL that does not parse is returned
+// unchanged, so the request reports the problem as before.
+func normalizeEnvURL(f *factory.Factory, name, raw string) string {
+	parsed, err := ParseLoginURLDetail(raw)
+	if err != nil || !parsed.HasDropped() {
+		return raw
+	}
+
+	if f.IOStreams.Err != nil {
+		fmt.Fprint(f.IOStreams.Err, DroppedURLWarning(name, parsed))
+	}
+
+	return parsed.Base
 }
 
 func envOrDefault(envKey, flagValue, defaultValue string) string {
@@ -399,31 +420,197 @@ func ValidateURL(rawURL string) error {
 	return nil
 }
 
-var loginURLPathRE = regexp.MustCompile(`/management/organizations/([^/]+)(?:/environments/([^/]+))?`)
+var loginURLPathRE = regexp.MustCompile(`^/management/organizations/([^/]+)(?:/environments/([^/]+))?`)
 
-// ParseLoginURL takes a raw management URL - either a bare base (https://host) or one
-// including a /management/organizations/<org>[/environments/<env>[/...]] path - and
-// returns the base URL plus the extracted org and env. When the path does not match
-// the management pattern, org and env are returned empty and the base is the full
-// scheme+host+port (path is discarded). Only the URL scheme prefix is validated.
-func ParseLoginURL(raw string) (baseURL, org, env string, err error) {
+// LoginURL is a control-plane URL split into what gctl stores and what it
+// drops. Base keeps any path prefix in front of /management (a reverse
+// proxy that serves AM under https://host/am, for example).
+type LoginURL struct {
+	// Base is scheme://host[:port][/prefix], without a trailing slash and
+	// without userinfo.
+	Base string
+	// Org and Env come from a /management/organizations/<org>[/environments/<env>] path.
+	Org string
+	Env string
+	// Prefix is the path kept in Base ("" when none).
+	Prefix string
+	// Management is true when the path had a /management segment, so the
+	// prefix is the part in front of it rather than the whole path.
+	Management bool
+	// Dropped is the path that is not kept in Base: the /management...
+	// path, or the whole path of a console or UI URL. Empty when no path
+	// was dropped. It never holds the query or the fragment, which can
+	// carry credentials: see DroppedQuery and DroppedFragment.
+	Dropped string
+	// UIPath is true when Dropped is a console or UI path (a /console or
+	// /ui segment) rather than a /management path.
+	UIPath bool
+	// DroppedQuery and DroppedFragment report a query string or fragment
+	// that was dropped. Their values are never kept or shown.
+	DroppedQuery    bool
+	DroppedFragment bool
+}
+
+// uiSegments are path segments of the APIM console and AM UI URLs
+// (https://host/console/, https://host/am/ui/). A URL with one of them and
+// no /management segment is a UI URL: its path is no API prefix.
+var uiSegments = []string{"console", "ui"}
+
+// ParseLoginURLDetail splits a control-plane URL. The path up to the first
+// /management segment is a prefix and is kept in Base; the /management path
+// itself (gctl adds API paths) is dropped and reported in Dropped, so
+// callers can say what they removed. A path without /management is kept
+// whole, unless it is a console or UI path (a /console or /ui segment):
+// that one is dropped like before the prefix was kept, and UIPath is set.
+// Any query or fragment is dropped and only reported as present.
+func ParseLoginURLDetail(raw string) (LoginURL, error) {
 	if err := ValidateURL(raw); err != nil {
-		return "", "", "", err
+		return LoginURL{}, err
 	}
 
 	u, perr := url.Parse(raw)
 	if perr != nil {
-		return "", "", "", fmt.Errorf("invalid URL %q: %w", raw, perr)
+		return LoginURL{}, fmt.Errorf("invalid URL %q: %w", raw, perr)
 	}
 
-	base := u.Scheme + "://" + u.Host
+	prefix, suffix := splitManagementPath(u.EscapedPath())
+	prefix = strings.TrimRight(prefix, "/")
 
-	if m := loginURLPathRE.FindStringSubmatch(u.Path); m != nil {
-		org = m[1]
-		env = m[2]
+	out := LoginURL{Management: suffix != "", Dropped: suffix}
+
+	if !out.Management && isUIPath(prefix) {
+		out.Dropped, out.UIPath, prefix = prefix, true, ""
 	}
 
-	return base, org, env, nil
+	out.Prefix = prefix
+	out.Base = u.Scheme + "://" + u.Host + prefix
+
+	if m := loginURLPathRE.FindStringSubmatch(suffix); m != nil {
+		out.Org = m[1]
+		out.Env = m[2]
+	}
+
+	out.DroppedQuery = u.RawQuery != "" || u.ForceQuery
+	out.DroppedFragment = u.Fragment != ""
+
+	return out, nil
+}
+
+// isUIPath reports whether an escaped path has a console or UI segment.
+func isUIPath(p string) bool {
+	for _, seg := range strings.Split(p, "/") {
+		for _, ui := range uiSegments {
+			if strings.EqualFold(seg, ui) {
+				return true
+			}
+		}
+	}
+
+	return false
+}
+
+// splitManagementPath cuts an escaped URL path before its first
+// "/management" segment: "/am/management/organizations/X" gives "/am" and
+// "/management/organizations/X". A path without that segment is all prefix.
+func splitManagementPath(p string) (prefix, suffix string) {
+	for i := 0; i+len("/management") <= len(p); i++ {
+		if !strings.HasPrefix(p[i:], "/management") {
+			continue
+		}
+
+		if end := i + len("/management"); end == len(p) || p[end] == '/' {
+			return p[:i], p[i:]
+		}
+	}
+
+	return p, ""
+}
+
+// ParseLoginURL takes a raw management URL - either a base (https://host, or
+// https://host/prefix behind a reverse proxy) or one including a
+// /management/organizations/<org>[/environments/<env>[/...]] path - and
+// returns the base URL plus the extracted org and env. The base keeps any
+// path prefix in front of /management; the /management path, a console or
+// UI path, the query and the fragment are dropped (see ParseLoginURLDetail).
+// Only the URL scheme prefix is validated.
+func ParseLoginURL(raw string) (baseURL, org, env string, err error) {
+	parsed, err := ParseLoginURLDetail(raw)
+	if err != nil {
+		return "", "", "", err
+	}
+
+	return parsed.Base, parsed.Org, parsed.Env, nil
+}
+
+// HasDropped reports whether any part of the URL is not kept in Base.
+func (l LoginURL) HasDropped() bool {
+	return l.Dropped != "" || l.DroppedQuery || l.DroppedFragment
+}
+
+// DroppedURLWarning is the stderr text printed when part of a URL is not
+// stored: it names what was dropped and the URL gctl keeps. It is empty
+// when nothing was dropped. The query and fragment are named, never shown:
+// they can carry tokens.
+func DroppedURLWarning(source string, parsed LoginURL) string {
+	if !parsed.HasDropped() {
+		return ""
+	}
+
+	var parts []string
+
+	if parsed.Dropped != "" {
+		parts = append(parts, fmt.Sprintf("%q", parsed.Dropped))
+	}
+
+	if parsed.DroppedQuery {
+		parts = append(parts, "the query string")
+	}
+
+	if parsed.DroppedFragment {
+		parts = append(parts, "the fragment")
+	}
+
+	if parsed.UIPath {
+		return fmt.Sprintf("Warning: %s: %q looks like a console or UI path; dropped %s; using %s\n"+
+			"         If the management API is served under a path prefix, use that URL: %s/<prefix>\n",
+			source, parsed.Dropped, strings.Join(parts, ", "), parsed.Base, parsed.Base)
+	}
+
+	return fmt.Sprintf("Warning: %s: dropped %s (gctl adds API paths itself); using %s\n",
+		source, strings.Join(parts, ", "), parsed.Base)
+}
+
+// PrefixNotice is the stderr text printed when a login URL without a
+// /management segment keeps a path prefix: gctl cannot tell an API prefix
+// from a page path, so it names the prefix and where requests go. Empty
+// when no prefix is kept or the prefix came from a /management URL.
+func PrefixNotice(source string, parsed LoginURL) string {
+	if parsed.Prefix == "" || parsed.Management {
+		return ""
+	}
+
+	return fmt.Sprintf("Note: %s: keeping the path prefix %q; requests go to %s/management/...\n"+
+		"      If this is a console or portal URL, use the management API URL instead.\n",
+		source, parsed.Prefix, parsed.Base)
+}
+
+// DisplayURL is a URL as gctl shows it in human output: without userinfo,
+// query or fragment, which can carry credentials. Input that does not parse
+// is shown only when it has no "@" and no "?".
+func DisplayURL(raw string) string {
+	u, err := url.Parse(raw)
+	if err != nil || u.Scheme == "" || u.Host == "" {
+		if strings.ContainsAny(raw, "@?#") {
+			return "<unparseable URL>"
+		}
+
+		return raw
+	}
+
+	u.User = nil
+	u.RawQuery, u.ForceQuery, u.Fragment, u.RawFragment = "", false, "", ""
+
+	return u.String()
 }
 
 // ParseCurl extracts the URL and bearer token from a curl command string.

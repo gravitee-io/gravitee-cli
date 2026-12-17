@@ -1,0 +1,487 @@
+{
+  "area": "mcp",
+  "owner": "wp3-mcp",
+  "description": "MCP proxy shapes seen on 4.14.3 (04 \u00a72.1, paths only; values synthetic).",
+  "cases": [
+    {
+      "name": "AIM mcp-proxies/{id}: upstream bearer and client secret",
+      "input": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "name": "proxy",
+        "mode": "PROXY",
+        "fgaEnabled": false,
+        "endpointGroups": [
+          {
+            "name": "default",
+            "endpoints": [
+              {
+                "name": "e1",
+                "configuration": {
+                  "mcpServerUrl": "https://mcp.example.com/mcp",
+                  "upstreamAuth": {
+                    "type": "bearer",
+                    "token": "{{secret}}"
+                  }
+                }
+              },
+              {
+                "name": "e2",
+                "configuration": {
+                  "upstreamAuth": {
+                    "type": "oauth2",
+                    "clientId": "client-1",
+                    "clientSecret": "{{secret}}",
+                    "tokenUrl": "https://idp.example.com/token"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "keep": [
+        "/id",
+        "/name",
+        "/mode",
+        "/fgaEnabled",
+        "/endpointGroups/0/endpoints/0/configuration/mcpServerUrl",
+        "/endpointGroups/0/endpoints/1/configuration/upstreamAuth/clientId",
+        "/endpointGroups/0/endpoints/1/configuration/upstreamAuth/tokenUrl"
+      ]
+    },
+    {
+      "name": "v2 PROXY API with a transform-headers step carrying a literal bearer",
+      "input": {
+        "flows": [
+          {
+            "request": [
+              {
+                "policy": "transform-headers",
+                "configuration": {
+                  "addHeaders": [
+                    {
+                      "name": "Authorization",
+                      "value": "{{bearer}}"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "analytics": {
+          "enabled": true
+        }
+      },
+      "keep": [
+        "/analytics/enabled",
+        "/flows/0/request/0/policy"
+      ]
+    },
+    {
+      "name": "AIM mcp-proxies/{id}/_export: gamma.upstreamAuth and endpoint upstreamAuth in clear (spike SB-MCP set-connection)",
+      "input": {
+        "export": {
+          "source": "gamma"
+        },
+        "gamma": {
+          "entityId": "mcp-proxy.p",
+          "mode": "PROXY",
+          "serverUrl": "https://mcp.example.com/mcp",
+          "upstreamAuth": {
+            "type": "bearer",
+            "token": "{{secret}}"
+          }
+        },
+        "api": {
+          "name": "p",
+          "endpointGroups": [
+            {
+              "name": "default-group",
+              "endpoints": [
+                {
+                  "name": "default",
+                  "configuration": {
+                    "target": "https://mcp.example.com/mcp",
+                    "upstreamAuth": {
+                      "type": "basic",
+                      "username": "svc",
+                      "password": "{{secret}}"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "plans": [
+          {
+            "name": "Default",
+            "security": {
+              "type": "API_KEY",
+              "configuration": {
+                "apiKeyHeader": "X-Gravitee-Api-Key"
+              }
+            }
+          }
+        ]
+      },
+      "keep": [
+        "/gamma/entityId",
+        "/gamma/mode",
+        "/gamma/serverUrl",
+        "/gamma/upstreamAuth/type",
+        "/api/endpointGroups/0/endpoints/0/configuration/target",
+        "/api/endpointGroups/0/endpoints/0/configuration/upstreamAuth/username",
+        "/plans/0/security/configuration/apiKeyHeader"
+      ]
+    },
+    {
+      "name": "AIM mcp-proxies/{id}: api-key and elicitation-oauth upstream auth",
+      "input": {
+        "endpointGroups": [
+          {
+            "endpoints": [
+              {
+                "configuration": {
+                  "upstreamAuth": {
+                    "type": "api-key",
+                    "apiKeyHeader": "X-Api-Key",
+                    "apiKey": "{{secret}}"
+                  }
+                }
+              },
+              {
+                "configuration": {
+                  "upstreamAuth": {
+                    "type": "elicitation-oauth",
+                    "authorizeUrl": "https://idp.example.com/authorize",
+                    "tokenUrl": "https://idp.example.com/token",
+                    "clientId": "c1",
+                    "clientSecret": "{{secret}}",
+                    "scopes": [
+                      "read"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "keep": [
+        "/endpointGroups/0/endpoints/0/configuration/upstreamAuth/apiKeyHeader",
+        "/endpointGroups/0/endpoints/1/configuration/upstreamAuth/clientId",
+        "/endpointGroups/0/endpoints/1/configuration/upstreamAuth/tokenUrl",
+        "/endpointGroups/0/endpoints/1/configuration/upstreamAuth/scopes/0"
+      ]
+    },
+    {
+      "name": "AIM catalog/mcp-servers/{id}: stored discovery header and OAuth client secret in extensions",
+      "input": {
+        "id": "s1",
+        "extensions": {
+          "endpoint": "https://mcp.example.com/mcp",
+          "transport": "http",
+          "authType": "header",
+          "authHeaderName": "Authorization",
+          "authHeaderValue": "{{secret}}",
+          "oauthClientId": "c1",
+          "oauthTokenUrl": "https://idp.example.com/token",
+          "oauthClientSecret": "{{secret}}",
+          "discoverySecretStored": true
+        }
+      },
+      "keep": [
+        "/extensions/endpoint",
+        "/extensions/authHeaderName",
+        "/extensions/oauthClientId",
+        "/extensions/oauthTokenUrl",
+        "/extensions/discoverySecretStored"
+      ]
+    },
+    {
+      "name": "POST catalog/sources/{id}/imports/mcp-server request echo (auth header value)",
+      "input": {
+        "endpoint": "https://mcp.example.com/mcp",
+        "transport": "http",
+        "authHeaderName": "X-Api-Key",
+        "authHeaderValue": "{{sk}}",
+        "name": "weather"
+      },
+      "keep": [
+        "/endpoint",
+        "/authHeaderName",
+        "/name"
+      ]
+    },
+    {
+      "name": "AIM catalog/mcp-servers/{id}/tools/{toolId}: a credential-named schema property with a default, and a metadata token (completion r1s3)",
+      "input": {
+        "id": "c1",
+        "parentId": "s1",
+        "sourceId": "src1",
+        "entityId": "mcp-tool.w.call",
+        "definition": {
+          "name": "call",
+          "description": "Call the API",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "api_key": {
+                "type": "string",
+                "default": "{{secret}}"
+              },
+              "city": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "metadata": {
+          "token": "{{secret}}"
+        }
+      },
+      "keep": [
+        "/id",
+        "/parentId",
+        "/sourceId",
+        "/entityId",
+        "/definition/name",
+        "/definition/inputSchema/properties/city/type"
+      ]
+    },
+    {
+      "name": "AIM catalog/mcp-servers/{id}/_export: a header credential and a tool's schema default (completion r1s3)",
+      "input": {
+        "kind": "mcp-server",
+        "version": 1,
+        "entityId": "mcp-server.w",
+        "definition": {
+          "serverInfo": {
+            "name": "w",
+            "version": "1"
+          }
+        },
+        "extensions": {
+          "endpoint": "https://mcp.example.com/mcp",
+          "transport": "http",
+          "authHeaderName": "X-Api-Key",
+          "authHeaderValue": "{{secret}}"
+        },
+        "tools": [
+          {
+            "name": "call",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "password": {
+                  "type": "string",
+                  "default": "{{secret}}"
+                }
+              }
+            }
+          }
+        ],
+        "prompts": [],
+        "resources": []
+      },
+      "keep": [
+        "/kind",
+        "/version",
+        "/entityId",
+        "/extensions/endpoint",
+        "/extensions/authHeaderName",
+        "/tools/0/name"
+      ]
+    },
+    {
+      "name": "POST catalog/mcp-servers/{id}/tools/_importFromApis response: an API tool with a bearer in its metadata (completion r1s3)",
+      "input": {
+        "data": [
+          {
+            "id": "t1",
+            "kind": "mcp-tool",
+            "sourceId": "as1",
+            "sourceKind": "apim.api",
+            "entityId": "mcp-tool.a-getthing",
+            "definition": {
+              "name": "getThing",
+              "inputSchema": {
+                "type": "object"
+              }
+            },
+            "extensions": {
+              "gatewayMapping": {
+                "http": {
+                  "method": "GET",
+                  "path": "/things/:id",
+                  "headers": [
+                    "Authorization"
+                  ]
+                }
+              }
+            },
+            "metadata": {
+              "authorization": "{{bearer}}"
+            }
+          }
+        ]
+      },
+      "keep": [
+        "/data/0/id",
+        "/data/0/sourceId",
+        "/data/0/entityId",
+        "/data/0/definition/name",
+        "/data/0/extensions/gatewayMapping/http/path",
+        "/data/0/extensions/gatewayMapping/http/headers/0"
+      ]
+    },
+    {
+      "name": "AIM catalog/mcp-servers/{id}/prompts/{promptId}: a prompt with a metadata API key (completion r1s4)",
+      "input": {
+        "id": "p1",
+        "parentId": "s1",
+        "sourceId": "src1",
+        "entityId": "mcp-prompt.w.summarise",
+        "definition": {
+          "name": "summarise",
+          "description": "Summarise a page",
+          "arguments": [
+            {
+              "name": "page",
+              "required": true
+            },
+            {
+              "name": "token",
+              "description": "an argument named like a credential, no value"
+            }
+          ]
+        },
+        "metadata": {
+          "apiKey": "{{secret}}"
+        }
+      },
+      "keep": [
+        "/id",
+        "/parentId",
+        "/entityId",
+        "/definition/name",
+        "/definition/arguments/0/name",
+        "/definition/arguments/1/name"
+      ]
+    },
+    {
+      "name": "AIM catalog/mcp-servers/{id}/resources/{resourceId}: a resource with a metadata access token (completion r1s4)",
+      "input": {
+        "id": "r1",
+        "parentId": "s1",
+        "sourceId": "src1",
+        "entityId": "mcp-resource.w.doc",
+        "definition": {
+          "uri": "https://docs.example.com/guide",
+          "name": "guide",
+          "mimeType": "text/html"
+        },
+        "metadata": {
+          "accessToken": "{{secret}}"
+        }
+      },
+      "keep": [
+        "/id",
+        "/parentId",
+        "/definition/uri",
+        "/definition/name",
+        "/definition/mimeType"
+      ]
+    },
+    {
+      "name": "POST catalog/mcp-servers/_import response: the stored server echoes the entry's header credential (completion r1s4)",
+      "input": {
+        "created": true,
+        "toolCount": 1,
+        "promptCount": 0,
+        "resourceCount": 0,
+        "warnings": [],
+        "server": {
+          "id": "s7",
+          "entityId": "mcp-server.w",
+          "sourceKind": "mcp.manual",
+          "extensions": {
+            "endpoint": "https://mcp.example.com/mcp",
+            "transport": "http",
+            "authHeaderName": "Authorization",
+            "authHeaderValue": "Bearer {{secret}}"
+          }
+        }
+      },
+      "keep": [
+        "/created",
+        "/toolCount",
+        "/server/id",
+        "/server/entityId",
+        "/server/extensions/endpoint",
+        "/server/extensions/authHeaderName"
+      ]
+    },
+    {
+      "name": "POST catalog/sources/{id}/imports/mcp-server/_test-connection request echo: a new header credential and an OAuth client secret (completion r1s4)",
+      "input": {
+        "authHeaderName": "X-Api-Key",
+        "authHeaderValue": "{{secret}}",
+        "oauthClientId": "c1",
+        "oauthClientSecret": "{{secret}}",
+        "oauthTokenUrl": "https://idp.example.com/token",
+        "oauthScope": "read"
+      },
+      "keep": [
+        "/authHeaderName",
+        "/oauthClientId",
+        "/oauthTokenUrl",
+        "/oauthScope"
+      ]
+    },
+    {
+      "name": "POST catalog/sources/_discover request echo: an OAuth client with its secret (completion r2s1)",
+      "input": {
+        "endpoint": "https://mcp.example.com/mcp",
+        "transport": "http",
+        "oauth": {
+          "clientId": "gctl-client",
+          "clientSecret": "{{secret}}",
+          "tokenUrl": "https://auth.example.com/token",
+          "scope": "mcp.read"
+        }
+      },
+      "keep": [
+        "/endpoint",
+        "/transport",
+        "/oauth/clientId",
+        "/oauth/tokenUrl",
+        "/oauth/scope"
+      ]
+    },
+    {
+      "name": "POST catalog/sources/{id}/imports/mcp-server request echo: authType oauth2 with the client secret (completion r2s1)",
+      "input": {
+        "endpoint": "http://host.docker.internal:9000/mcp",
+        "transport": "http",
+        "authType": "oauth2",
+        "oauthClientId": "gctl-client",
+        "oauthTokenUrl": "https://auth.example.com/token",
+        "oauthScope": "mcp.read",
+        "oauthClientSecret": "{{secret}}",
+        "name": "weather"
+      },
+      "keep": [
+        "/endpoint",
+        "/transport",
+        "/authType",
+        "/oauthClientId",
+        "/oauthTokenUrl",
+        "/oauthScope",
+        "/name"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+api:
+  authentication:
+    console:
+      exposeAccessToken: true
+      exposeIdToken: true
+    portal:
+      exposeAccessToken: true
+      exposeIdToken: true

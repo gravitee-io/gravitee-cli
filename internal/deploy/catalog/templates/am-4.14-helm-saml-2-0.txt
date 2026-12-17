@@ -1,0 +1,23 @@
+gateway:
+  additionalPlugins:
+  - https://download.gravitee.io/graviteeio-ee/am/plugins/gateway/handlers/gravitee-am-gateway-handler-saml2-idp/gravitee-am-gateway-handler-saml2-idp-<version>.zip
+  extraVolumeMounts: |
+    - name: graviteeio-license
+      mountPath: /opt/graviteeio-am-gateway/license
+      readOnly: true
+  extraVolumes: |
+    - name: graviteeio-license
+      secret:
+        secretName: graviteeio-license
+
+api:
+  additionalPlugins:
+  - https://download.gravitee.io/graviteeio-ee/am/plugins/gateway/handlers/gravitee-am-gateway-handler-saml2-idp/gravitee-am-gateway-handler-saml2-idp-<version>.zip
+  extraVolumeMounts: |
+    - name: graviteeio-license
+      mountPath: /opt/graviteeio-am-management-api/license
+      readOnly: true
+  extraVolumes: |
+    - name: graviteeio-license
+      secret:
+        secretName: graviteeio-license

@@ -1,0 +1,44 @@
+{
+  "body": {
+    "agentId": "ae76363c-8c15-5ba9-9ad7-6038effdc1d4",
+    "apiVersion": "1.0.0",
+    "connectionUrl": "str-def52f",
+    "contextPath": "str-9f9584",
+    "createdAt": "2026-01-01T00:00:00Z",
+    "entityId": "str-556eb4",
+    "id": "7e51325e-934b-53f9-82de-b2f6f9e5812c",
+    "name": "str-82a353",
+    "plans": [
+      {
+        "a2aProxyId": "7e51325e-934b-53f9-82de-b2f6f9e5812c",
+        "apimPlanId": "29279a13-3f7b-544f-a19b-001096d46b6f",
+        "characteristics": [],
+        "commentRequired": false,
+        "createdAt": "2026-01-01T00:00:00Z",
+        "excludedGroups": [],
+        "id": "29279a13-3f7b-544f-a19b-001096d46b6f",
+        "name": "str-82a353",
+        "order": 1,
+        "security": {
+          "type": "KEY_LESS"
+        },
+        "status": "PUBLISHED",
+        "tags": [],
+        "validation": "str-98c41d"
+      }
+    ],
+    "primaryOwner": {
+      "displayName": "str-e10039",
+      "id": "06eda839-e274-5ff5-a84a-50b810207585",
+      "type": "USER"
+    },
+    "status": "RUNNING",
+    "targetUrl": "str-d019c7",
+    "updatedAt": "2026-01-01T00:00:00Z",
+    "upstreamAuth": {
+      "type": "passthrough"
+    },
+    "visibility": "PUBLIC"
+  },
+  "status": 200
+}

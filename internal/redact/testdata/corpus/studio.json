@@ -1,0 +1,409 @@
+{
+  "area": "studio",
+  "owner": "wp3-mcp",
+  "description": "Secret-bearing shapes of this area. The owning work package adds a case for every secret-bearing field it finds (values are placeholders expanded at test time).",
+  "cases": [
+    {
+      "name": "POST mcp-studios / PUT specification: upstreamAuth per catalog server",
+      "input": {
+        "name": "toolbelt",
+        "specification": {
+          "tools": [
+            {
+              "id": "t1",
+              "alias": "lookup"
+            }
+          ]
+        },
+        "upstreamAuth": [
+          {
+            "catalogSourceId": "s1",
+            "upstreamAuth": {
+              "type": "bearer",
+              "token": "{{secret}}"
+            }
+          },
+          {
+            "catalogSourceId": "s2",
+            "upstreamAuth": {
+              "type": "elicitation-oauth",
+              "clientId": "c1",
+              "clientSecret": "{{secret}}",
+              "tokenUrl": "https://idp.example.com/token"
+            }
+          }
+        ]
+      },
+      "keep": [
+        "/name",
+        "/specification/tools/0/id",
+        "/specification/tools/0/alias",
+        "/upstreamAuth/0/catalogSourceId",
+        "/upstreamAuth/0/upstreamAuth/type",
+        "/upstreamAuth/1/upstreamAuth/clientId"
+      ]
+    },
+    {
+      "name": "studio read-back: tools-mcp endpoint with upstream auth",
+      "input": {
+        "mode": "STUDIO",
+        "fgaEnabled": true,
+        "endpointGroups": [
+          {
+            "type": "tools-mcp",
+            "endpoints": [
+              {
+                "configuration": {
+                  "groupName": "g",
+                  "protocolVersion": "2025-11-25",
+                  "specification": {
+                    "tools": [
+                      {
+                        "id": "t1",
+                        "name": "lookup",
+                        "inputSchema": {
+                          "type": "object"
+                        }
+                      }
+                    ]
+                  },
+                  "upstreamAuth": {
+                    "type": "basic",
+                    "username": "svc",
+                    "password": "{{secret}}"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "keep": [
+        "/mode",
+        "/fgaEnabled",
+        "/endpointGroups/0/endpoints/0/configuration/specification/tools/0/name",
+        "/endpointGroups/0/endpoints/0/configuration/upstreamAuth/username"
+      ]
+    },
+    {
+      "name": "mcp-studio create read-back: tools-mcp endpoints with api-key and basic upstream auth (completion r1s4)",
+      "input": {
+        "id": "st1",
+        "name": "toolbelt",
+        "mode": "STUDIO",
+        "contextPath": "/toolbelt",
+        "fgaEnabled": false,
+        "endpointGroups": [
+          {
+            "name": "default",
+            "type": "tools-mcp",
+            "endpoints": [
+              {
+                "name": "e1",
+                "configuration": {
+                  "target": "https://mcp.example.com/mcp",
+                  "upstreamAuth": {
+                    "type": "api-key",
+                    "apiKeyHeader": "X-API-Key",
+                    "apiKey": "{{secret}}"
+                  },
+                  "specification": {
+                    "tools": [
+                      {
+                        "id": "t1",
+                        "name": "lookup"
+                      }
+                    ],
+                    "prompts": [],
+                    "resources": []
+                  }
+                }
+              },
+              {
+                "name": "e2",
+                "configuration": {
+                  "target": "https://mcp2.example.com/mcp",
+                  "upstreamAuth": {
+                    "type": "basic",
+                    "username": "svc",
+                    "password": "{{secret}}"
+                  },
+                  "specification": {
+                    "tools": [
+                      {
+                        "id": "t2",
+                        "name": "search"
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "keep": [
+        "/id",
+        "/mode",
+        "/contextPath",
+        "/endpointGroups/0/endpoints/0/configuration/upstreamAuth/type",
+        "/endpointGroups/0/endpoints/0/configuration/upstreamAuth/apiKeyHeader",
+        "/endpointGroups/0/endpoints/1/configuration/upstreamAuth/username",
+        "/endpointGroups/0/endpoints/0/configuration/specification/tools/0/name"
+      ]
+    },
+    {
+      "name": "PUT mcp-studios/{id}/specification (set-upstream-auth): one server entry per type (completion r1s5)",
+      "input": {
+        "specification": {
+          "tools": [
+            {
+              "id": "t1"
+            },
+            {
+              "id": "t9"
+            }
+          ]
+        },
+        "upstreamAuth": [
+          {
+            "catalogSourceId": "7b2f0c1d-0000-4000-8000-000000000013",
+            "upstreamAuth": {
+              "type": "basic",
+              "username": "svc-reader",
+              "password": "{{secret}}"
+            }
+          },
+          {
+            "catalogSourceId": "7b2f0c1d-0000-4000-8000-000000000014",
+            "upstreamAuth": {
+              "type": "api-key",
+              "apiKeyHeader": "X-Up-Key",
+              "apiKey": "{{secret}}"
+            }
+          },
+          {
+            "catalogSourceId": "7b2f0c1d-0000-4000-8000-000000000015",
+            "upstreamAuth": {
+              "type": "bearer",
+              "token": "{{secret}}"
+            }
+          },
+          {
+            "catalogSourceId": "7b2f0c1d-0000-4000-8000-000000000016",
+            "upstreamAuth": {
+              "type": "elicitation-oauth",
+              "authorizeUrl": "https://idp.example.com/authorize",
+              "tokenUrl": "https://idp.example.com/token",
+              "clientId": "c1",
+              "clientSecret": "{{secret}}",
+              "scopes": [
+                "read"
+              ]
+            }
+          }
+        ]
+      },
+      "keep": [
+        "/upstreamAuth/0/catalogSourceId",
+        "/upstreamAuth/0/upstreamAuth/type",
+        "/upstreamAuth/0/upstreamAuth/username",
+        "/upstreamAuth/1/upstreamAuth/apiKeyHeader",
+        "/upstreamAuth/2/upstreamAuth/type",
+        "/upstreamAuth/3/upstreamAuth/authorizeUrl",
+        "/upstreamAuth/3/upstreamAuth/tokenUrl",
+        "/upstreamAuth/3/upstreamAuth/clientId",
+        "/upstreamAuth/3/upstreamAuth/scopes/0"
+      ]
+    },
+    {
+      "name": "PUT {V2}/apis/{id} answer after a --gateway-url rewrite: API tool target and a server upstream bearer (completion r2s1)",
+      "input": {
+        "id": "00000000-0000-4000-8000-000000000021",
+        "name": "orders",
+        "endpointGroups": [
+          {
+            "type": "tools-http",
+            "endpoints": [
+              {
+                "type": "tools-http",
+                "configuration": {
+                  "target": "http://localhost:8082/orders",
+                  "specification": {
+                    "tools": [
+                      {
+                        "id": "t1"
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "tools-mcp",
+            "endpoints": [
+              {
+                "type": "tools-mcp",
+                "configuration": {
+                  "target": "https://mcp.example.com/mcp",
+                  "upstreamAuth": {
+                    "type": "bearer",
+                    "token": "{{secret}}"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "keep": [
+        "/id",
+        "/name",
+        "/endpointGroups/0/endpoints/0/configuration/target",
+        "/endpointGroups/1/endpoints/0/configuration/target",
+        "/endpointGroups/1/endpoints/0/configuration/upstreamAuth/type"
+      ]
+    },
+    {
+      "name": "mcp-studio create read-back with prompts, resources, the tools/list filter and an elicitation-oauth upstream auth (completion r2s4)",
+      "input": {
+        "id": "st1",
+        "name": "toolbelt",
+        "mode": "STUDIO",
+        "contextPath": "/toolbelt",
+        "fgaEnabled": true,
+        "filterToolsList": true,
+        "endpointGroups": [
+          {
+            "type": "tools-mcp",
+            "endpoints": [
+              {
+                "type": "tools-mcp",
+                "configuration": {
+                  "target": "https://mcp.example.com/mcp",
+                  "upstreamAuth": {
+                    "type": "elicitation-oauth",
+                    "apiKeyHeader": "X-API-Key",
+                    "authorizeUrl": "https://example.com/oauth/authorize",
+                    "tokenUrl": "https://example.com/oauth/token",
+                    "clientId": "gctl-client",
+                    "clientSecret": "{{secret}}",
+                    "scopes": [
+                      "read"
+                    ]
+                  },
+                  "specification": {
+                    "tools": [
+                      {
+                        "id": "t1",
+                        "name": "lookup"
+                      }
+                    ],
+                    "prompts": [
+                      {
+                        "id": "p1",
+                        "name": "summarise"
+                      }
+                    ],
+                    "resources": [
+                      {
+                        "id": "r1",
+                        "name": "readme"
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "keep": [
+        "/id",
+        "/name",
+        "/filterToolsList",
+        "/endpointGroups/0/endpoints/0/configuration/upstreamAuth/type",
+        "/endpointGroups/0/endpoints/0/configuration/upstreamAuth/clientId",
+        "/endpointGroups/0/endpoints/0/configuration/specification/prompts/0/id",
+        "/endpointGroups/0/endpoints/0/configuration/specification/resources/0/name"
+      ]
+    },
+    {
+      "name": "GET mcp-proxies/{id} of a studio that serves a workflow tool: the endpoint carries the sourceAuth credentials it copied, in clear, in stepAuth (completion r2s5, spike WP3-R2S5-1)",
+      "input": {
+        "id": "st1",
+        "name": "toolbelt",
+        "mode": "STUDIO",
+        "contextPath": "/toolbelt",
+        "endpointGroups": [
+          {
+            "type": "tools-mcp",
+            "endpoints": [
+              {
+                "type": "tools-mcp",
+                "configuration": {
+                  "arazzoDocument": "arazzo: 1.1.0",
+                  "groupName": "onboard",
+                  "includeStepDetails": false,
+                  "sources": [
+                    {
+                      "sourceRef": "src",
+                      "serverUrl": "https://api.example.com",
+                      "content": "openapi: 3.0.3"
+                    }
+                  ],
+                  "stepAuth": [
+                    {
+                      "type": "bearer",
+                      "apiKeyHeader": "X-Gravitee-Api-Key",
+                      "baseUrl": "https://api.example.com",
+                      "token": "{{secret}}"
+                    },
+                    {
+                      "type": "api-key",
+                      "apiKeyHeader": "X-Api-Key",
+                      "baseUrl": "https://two.example.com",
+                      "apiKey": "{{secret}}"
+                    },
+                    {
+                      "type": "basic",
+                      "apiKeyHeader": "X-Gravitee-Api-Key",
+                      "baseUrl": "https://three.example.com",
+                      "username": "svc",
+                      "password": "{{secret}}"
+                    },
+                    {
+                      "type": "none",
+                      "apiKeyHeader": "X-Gravitee-Api-Key",
+                      "baseUrl": "https://four.example.com"
+                    }
+                  ],
+                  "specification": {
+                    "tools": [
+                      {
+                        "id": "t1",
+                        "name": "onboard"
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "keep": [
+        "/id",
+        "/name",
+        "/endpointGroups/0/endpoints/0/configuration/stepAuth/0/type",
+        "/endpointGroups/0/endpoints/0/configuration/stepAuth/0/baseUrl",
+        "/endpointGroups/0/endpoints/0/configuration/stepAuth/1/apiKeyHeader",
+        "/endpointGroups/0/endpoints/0/configuration/stepAuth/2/username",
+        "/endpointGroups/0/endpoints/0/configuration/stepAuth/3/type",
+        "/endpointGroups/0/endpoints/0/configuration/sources/0/sourceRef",
+        "/endpointGroups/0/endpoints/0/configuration/specification/tools/0/id"
+      ]
+    }
+  ]
+}

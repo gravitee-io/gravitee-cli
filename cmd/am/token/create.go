@@ -19,31 +19,48 @@ import (
 	"fmt"
 
 	"github.com/spf13/cobra"
+	"gravitee.io/gctl/internal/cmdmeta"
 	"gravitee.io/gctl/internal/cmdutil"
 	"gravitee.io/gctl/internal/factory"
+	"gravitee.io/gctl/internal/printer"
+	"gravitee.io/gctl/internal/secretout"
 )
 
+// OneTimeTokenHelp says where a new token value goes (security review
+// SEC-1, the one rule for secrets in output).
+const OneTimeTokenHelp = `AM returns the token value once. gctl never prints it (-o json and -o yaml
+mask "token"): it is written to --secret-file (a new file, mode 0600), or
+without the flag to a new 0600 file under ~/.gctl/secrets whose path is printed
+on stderr.`
+
 func newCreateCmd(f *factory.Factory) *cobra.Command {
-	var userID, file string
+	var userID, file, secretFile string
 	cmd := &cobra.Command{
-		Use:     "create",
-		Short:   "Create a user token",
-		Example: `  gctl am token create --user user-uuid`,
-		Args:    cobra.NoArgs,
+		Use:   "create",
+		Short: "Create an access token for an organization user (the value goes to a file)",
+		Long:  "Create a management API access token for an organization user. " + OneTimeTokenHelp,
+		Example: `  gctl am token create --user user-uuid --secret-file ./ci.token
+  gctl am token create --user user-uuid -o json`,
+		Args: cobra.NoArgs,
 		RunE: func(_ *cobra.Command, _ []string) error {
-			if err := cmdutil.RequireAMDomain(f); err != nil {
+			if err := cmdutil.RequireContext(f); err != nil {
 				return err
 			}
-			return runCreate(f, userID, file)
+			if err := secretout.CheckPath(secretFile); err != nil {
+				return err
+			}
+			return runCreate(f, userID, file, secretFile)
 		},
 	}
-	cmd.Flags().StringVar(&userID, "user", "", "User ID (required)")
+	cmd.Flags().StringVar(&userID, "user", "", "Organization user ID (required)")
 	cmd.Flags().StringVarP(&file, "file", "f", "", "JSON file with token definition")
 	_ = cmd.MarkFlagRequired("user")
+	secretout.AddFileFlag(cmd, &secretFile, "the token value")
+	cmdmeta.SecretOutputFields(cmd, "token")
 	return cmd
 }
 
-func runCreate(f *factory.Factory, userID, file string) error {
+func runCreate(f *factory.Factory, userID, file, secretFile string) error {
 	var body json.RawMessage
 	if file != "" {
 		var err error
@@ -55,8 +72,12 @@ func runCreate(f *factory.Factory, userID, file string) error {
 		body = json.RawMessage(`{}`)
 	}
 
-	path := cmdutil.AMDomainPath(f, fmt.Sprintf("users/%s/tokens", userID))
-	data, err := f.Client.Post(path, body)
+	data, err := f.AM().CreateOrgUserToken(userID, body)
+	if err != nil {
+		return err
+	}
+
+	masked, err := DeliverToken(f, data, secretFile)
 	if err != nil {
 		return err
 	}
@@ -65,20 +86,31 @@ func runCreate(f *factory.Factory, userID, file string) error {
 	if err != nil {
 		return err
 	}
+	if f.OutputFormat != printer.FormatTable {
+		return p.PrintDetail(masked)
+	}
 	var m map[string]interface{}
-	if err := json.Unmarshal(data, &m); err != nil {
+	if err := json.Unmarshal(masked, &m); err != nil {
 		return fmt.Errorf("failed to parse response: %w", err)
 	}
-	id := cmdutil.StringField(m, "id")
-	tokenValue := cmdutil.StringField(m, "token")
-
-	if tokenValue != "" {
-		p.PrintMessage("Token created (ID: %s).", id)
-		p.PrintMessage("")
-		p.PrintMessage("Token value (store it now — it will not be shown again):")
-		p.PrintMessage("  %s", tokenValue)
-		return nil
-	}
-	p.PrintMessage("Token created (ID: %s).", id)
+	p.PrintMessage("Token created (ID: %s).", cmdutil.StringField(m, "id"))
 	return nil
+}
+
+// DeliverToken masks the token value of an AM token response and writes it
+// to secretFile, or to an automatic 0600 file: AM shows it only once. A
+// response without a value is returned as it is (masked).
+func DeliverToken(f *factory.Factory, data []byte, secretFile string) (json.RawMessage, error) {
+	masked, found := secretout.MaskPaths(data, "token")
+
+	var m map[string]any
+	_ = json.Unmarshal(masked, &m)
+
+	if _, err := secretout.Deliver(f.IOStreams.Err, found, secretout.Delivery{
+		Path: secretFile, What: "the token", ID: cmdutil.StringField(m, "id"), Once: true,
+	}); err != nil {
+		return nil, err
+	}
+
+	return masked, nil
 }

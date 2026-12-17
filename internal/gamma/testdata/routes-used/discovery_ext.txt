@@ -1,0 +1,11 @@
+# Routes used by the discovery_ext area (owner: wp1-discovery), one "METHOD template" per line.
+# Derived from the recorder (routes_discovery_ext_test.go); compared by TestRoutesUsedMatchTheService.
+GET /gamma/organizations/{org}/environments/{env}/modules/aim/llm-proxies?page&perPage
+GET /gamma/organizations/{org}/environments/{env}/modules/aim/mcp-proxies/{id}
+GET /gamma/organizations/{org}/environments/{env}/modules/authz/pdps
+GET /gamma/organizations/{org}/environments/{env}/modules/authz/policies?page&perPage
+GET /gamma/organizations/{org}/environments/{env}/modules/authz/users/sync
+GET /gamma/organizations/{org}/environments/{env}/observability/capabilities
+GET /management/organizations/{org}/environments/{env}/instances/{id}
+GET /management/organizations/{org}/environments/{env}/instances?includeStopped&page&size
+GET /management/organizations/{org}/environments/{env}/platform/events?from&page&size&to&type

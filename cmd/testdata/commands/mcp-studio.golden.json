@@ -1,0 +1,623 @@
+[
+  {
+    "annotated": true,
+    "args": "\u003capiId\u003e",
+    "availableInReadOnly": false,
+    "dryRun": "client",
+    "examples": [
+      "gctl ai mcp-studio compose 2f1c0e5a-0000-4000-8000-000000000001 --add 4c1d2e3f-0000-4000-8000-000000000011 --dry-run -o json",
+      "gctl ai mcp-studio compose 2f1c0e5a-0000-4000-8000-000000000001 --remove 9e2a5b6c-0000-4000-8000-000000000012",
+      "gctl ai mcp-studio compose 2f1c0e5a-0000-4000-8000-000000000001 --gateway-url http://localhost:8082 --dry-run -o json"
+    ],
+    "flags": [
+      {
+        "default": "[]",
+        "enum": [],
+        "inherited": false,
+        "name": "add",
+        "required": false,
+        "type": "stringSlice",
+        "usage": "Catalog tool id to add (repeatable)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "confirm",
+        "required": false,
+        "type": "string",
+        "usage": "Run the plan confirmed by this token (from --dry-run or the exit-2 error envelope; valid 10 minutes)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "dry-run",
+        "required": false,
+        "type": "bool",
+        "usage": "Print the plan and its confirm token on stdout, change nothing"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "gateway-url",
+        "required": false,
+        "type": "string",
+        "usage": "URL the studio calls the APIs of its API tools at (AIM resets it on every compose)"
+      },
+      {
+        "default": "gctl ai mcp-studio compose",
+        "enum": [],
+        "inherited": false,
+        "name": "label",
+        "required": false,
+        "type": "string",
+        "usage": "Deployment label (cut to 32 characters)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "no-deploy",
+        "required": false,
+        "type": "bool",
+        "usage": "Change the set without redeploying"
+      },
+      {
+        "default": "[]",
+        "enum": [],
+        "inherited": false,
+        "name": "remove",
+        "required": false,
+        "type": "stringSlice",
+        "usage": "Catalog tool id to remove (repeatable)"
+      },
+      {
+        "default": "[]",
+        "enum": [],
+        "inherited": false,
+        "name": "tool",
+        "required": false,
+        "type": "stringSlice",
+        "usage": "Replace the tool set with these catalog tool ids (repeatable)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "yes",
+        "required": false,
+        "type": "bool",
+        "usage": "Confirm interactively; accepted only when stdin is a terminal (agents and CI use --confirm)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": true,
+    "maxTier": "dangerous",
+    "path": "ai mcp-studio compose",
+    "requires": [],
+    "securityRelevant": true,
+    "short": "Change the curated tool set of an MCP studio",
+    "stub": false,
+    "surfaces": [
+      "management",
+      "gamma"
+    ],
+    "tier": "write",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "",
+    "availableInReadOnly": false,
+    "dryRun": "client",
+    "examples": [
+      "gctl ai mcp-studio create --name toolbelt --context-path /toolbelt --tool 4c1d2e3f-0000-4000-8000-000000000011 --tool 9e2a5b6c-0000-4000-8000-000000000012 --fga",
+      "gctl ai mcp-studio create -f studio.json --dry-run -o json",
+      "gctl ai mcp-studio create --name orders --context-path /orders-mcp --tool 5d2e6f7a-0000-4000-8000-000000000014 --gateway-url http://localhost:8082 --dry-run -o json",
+      "gctl ai mcp-studio create --name toolbelt --context-path /toolbelt --tool 4c1d2e3f-0000-4000-8000-000000000011 --tag internal"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "confirm",
+        "required": false,
+        "type": "string",
+        "usage": "Run the plan confirmed by this token (from --dry-run or the exit-2 error envelope; valid 10 minutes)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "context-path",
+        "required": false,
+        "type": "string",
+        "usage": "Gateway context path, e.g. /toolbelt"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "description",
+        "required": false,
+        "type": "string",
+        "usage": "Studio description"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "dry-run",
+        "required": false,
+        "type": "bool",
+        "usage": "Print the plan and its confirm token on stdout, change nothing"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "fga",
+        "required": false,
+        "type": "bool",
+        "usage": "Create with fine-grained authorization (authz PEP) on"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "file",
+        "required": false,
+        "shorthand": "f",
+        "type": "string",
+        "usage": "Create from this JSON or YAML request body (AIM mcp-studios shape)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "filter-tools-list",
+        "required": false,
+        "type": "bool",
+        "usage": "Filter tools/list by what the caller may call"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "gateway-url",
+        "required": false,
+        "type": "string",
+        "usage": "URL the studio calls the APIs of its API tools at (replaces the environment entrypoint)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "name",
+        "required": false,
+        "type": "string",
+        "usage": "Studio name"
+      },
+      {
+        "default": "Default",
+        "enum": [],
+        "inherited": false,
+        "name": "plan-name",
+        "required": false,
+        "type": "string",
+        "usage": "Name of the plan"
+      },
+      {
+        "default": "api-key",
+        "enum": [
+          "api-key",
+          "keyless"
+        ],
+        "inherited": false,
+        "name": "plan-security",
+        "required": false,
+        "type": "string",
+        "usage": "Security of the plan: api-key or keyless"
+      },
+      {
+        "default": "[]",
+        "enum": [],
+        "inherited": false,
+        "name": "prompt",
+        "required": false,
+        "type": "stringSlice",
+        "usage": "Catalog MCP prompt id to serve (repeatable)"
+      },
+      {
+        "default": "[]",
+        "enum": [],
+        "inherited": false,
+        "name": "protocol-version",
+        "required": false,
+        "type": "stringSlice",
+        "usage": "Supported MCP protocol version (repeatable; default 2025-11-25)"
+      },
+      {
+        "default": "[]",
+        "enum": [],
+        "inherited": false,
+        "name": "resource",
+        "required": false,
+        "type": "stringSlice",
+        "usage": "Catalog MCP resource id to serve (repeatable)"
+      },
+      {
+        "default": "[]",
+        "enum": [],
+        "inherited": false,
+        "name": "tag",
+        "required": false,
+        "type": "stringSlice",
+        "usage": "Sharding tag key or id of the new API (repeatable): only gateways with a matching tag, or without tags, deploy it"
+      },
+      {
+        "default": "[]",
+        "enum": [],
+        "inherited": false,
+        "name": "tool",
+        "required": false,
+        "type": "stringSlice",
+        "usage": "Catalog MCP tool id to serve (repeatable)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "upstream-auth-file",
+        "required": false,
+        "type": "string",
+        "usage": "JSON or YAML upstream auth object for --upstream-auth-server"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "upstream-auth-server",
+        "required": false,
+        "type": "string",
+        "usage": "Catalog MCP server id the upstream auth applies to"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "yes",
+        "required": false,
+        "type": "bool",
+        "usage": "Confirm interactively; accepted only when stdin is a terminal (agents and CI use --confirm)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": false,
+    "maxTier": "dangerous",
+    "path": "ai mcp-studio create",
+    "requires": [],
+    "securityRelevant": true,
+    "short": "Create an MCP studio",
+    "stub": false,
+    "surfaces": [
+      "gamma"
+    ],
+    "tier": "write",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "\u003capiId\u003e",
+    "availableInReadOnly": false,
+    "dryRun": "client",
+    "examples": [
+      "gctl ai mcp-studio set-upstream-auth 189177bd-018d-5e43-9b71-cf25e35af662 --server 7b2f0c1d-0000-4000-8000-000000000013 -f auth.json --dry-run -o json"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "confirm",
+        "required": false,
+        "type": "string",
+        "usage": "Run the plan confirmed by this token (from --dry-run or the exit-2 error envelope; valid 10 minutes)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "dry-run",
+        "required": false,
+        "type": "bool",
+        "usage": "Print the plan and its confirm token on stdout, change nothing"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "file",
+        "required": false,
+        "shorthand": "f",
+        "type": "string",
+        "usage": "Upstream auth object (JSON or YAML)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "gateway-url",
+        "required": false,
+        "type": "string",
+        "usage": "URL the studio calls the APIs of its API tools at after the change (default: the one they use now)"
+      },
+      {
+        "default": "gctl ai mcp-studio upstream-auth",
+        "enum": [],
+        "inherited": false,
+        "name": "label",
+        "required": false,
+        "type": "string",
+        "usage": "Deployment label (cut to 32 characters)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "no-deploy",
+        "required": false,
+        "type": "bool",
+        "usage": "Change the credential without redeploying"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "server",
+        "required": false,
+        "type": "string",
+        "usage": "Catalog MCP server id whose upstream credential is replaced"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "yes",
+        "required": false,
+        "type": "bool",
+        "usage": "Confirm interactively; accepted only when stdin is a terminal (agents and CI use --confirm)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": false,
+    "maxTier": "dangerous",
+    "path": "ai mcp-studio set-upstream-auth",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Replace the upstream authentication of a studio server",
+    "stub": false,
+    "surfaces": [
+      "management",
+      "gamma"
+    ],
+    "tier": "dangerous",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  }
+]

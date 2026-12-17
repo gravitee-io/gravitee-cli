@@ -1,0 +1,89 @@
+{
+  "body": {
+    "connectionTypes": [
+      {
+        "acceptedStrategies": [
+          "str-e20996"
+        ],
+        "type": "anthropic"
+      },
+      {
+        "acceptedStrategies": [
+          "str-e20996"
+        ],
+        "type": "azure-foundry"
+      },
+      {
+        "acceptedStrategies": [
+          "str-e20996"
+        ],
+        "type": "gemini"
+      }
+    ],
+    "services": [
+      {
+        "acceptedStrategies": [
+          "str-e20996",
+          "str-e20996",
+          "str-e20996"
+        ],
+        "combinations": [
+          {
+            "acceptedStrategies": [
+              "str-e20996",
+              "str-e20996"
+            ],
+            "connectionType": "str-1fe791"
+          },
+          {
+            "acceptedStrategies": [
+              "str-e20996"
+            ],
+            "connectionType": "str-1fe791"
+          },
+          {
+            "acceptedStrategies": [
+              "str-e20996"
+            ],
+            "connectionType": "str-1fe791"
+          }
+        ],
+        "connectionType": "str-1fe791",
+        "id": "str-a56145"
+      },
+      {
+        "acceptedStrategies": [
+          "str-e20996"
+        ],
+        "combinations": [
+          {
+            "acceptedStrategies": [
+              "str-e20996"
+            ],
+            "connectionType": "str-1fe791"
+          }
+        ],
+        "connectionType": "str-1fe791",
+        "id": "str-a56145"
+      },
+      {
+        "acceptedStrategies": [
+          "str-e20996",
+          "str-e20996"
+        ],
+        "combinations": [
+          {
+            "acceptedStrategies": [
+              "str-e20996",
+              "str-e20996"
+            ],
+            "connectionType": "str-1fe791"
+          }
+        ],
+        "connectionType": "str-1fe791",
+        "id": "str-a56145"
+      }
+    ]
+  },
+  "status": 200
+}

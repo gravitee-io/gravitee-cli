@@ -1,0 +1,131 @@
+{
+  "area": "common",
+  "owner": "WP0 (rules: WP9)",
+  "description": "Cross-cutting secret shapes. Values are {{placeholders}} expanded into generated canaries at test time; no secret value is committed.",
+  "cases": [
+    {
+      "name": "key rule: exact names and suffixes at any depth",
+      "input": {
+        "token": "{{secret}}",
+        "nested": {"accessToken": "{{secret}}", "refresh_token": "{{secret}}", "client-secret": "{{secret}}"},
+        "list": [{"password": "{{secret}}"}, {"x-api-key": "{{secret}}"}, {"privateKey": "{{secret}}"}],
+        "connectionString": "{{secret}}",
+        "sasToken": "{{secret}}",
+        "serviceAccountJson": "{{secret}}",
+        "secretAccessKey": "{{secret}}",
+        "passphrase": "{{secret}}",
+        "Authorization": "{{secret}}",
+        "bearer": "{{secret}}",
+        "cookie": "{{secret}}",
+        "clientAssertion": "{{secret}}"
+      },
+      "keep": []
+    },
+    {
+      "name": "every string under a secret key is masked, at any depth",
+      "input": {
+        "credentials": {"type": "api-key", "apiKey": "{{secret}}", "note": "{{secret}}"},
+        "secret": ["{{secret}}", "{{secret}}"]
+      },
+      "keep": []
+    },
+    {
+      "name": "JWK private members only inside an object with kty",
+      "input": {
+        "keys": [{"kty": "RSA", "kid": "k1", "n": "public-modulus", "e": "AQAB", "d": "{{secret}}", "p": "{{secret}}", "q": "{{secret}}", "dp": "{{secret}}", "dq": "{{secret}}", "qi": "{{secret}}"}],
+        "notJwk": {"d": "plain-d", "k": "plain-k"}
+      },
+      "keep": ["/keys/0/kid", "/keys/0/n", "/keys/0/e", "/notJwk/d", "/notJwk/k"]
+    },
+    {
+      "name": "name/value rule at any depth",
+      "input": {
+        "headers": [{"name": "Authorization", "value": "{{bearer}}"}, {"name": "Content-Type", "value": "application/json"}],
+        "flows": [{"request": [{"policy": "transform-headers", "configuration": {"addHeaders": [{"name": "X-Api-Key", "value": "{{secret}}"}, {"name": "X-Trace", "value": "on"}]}}]}],
+        "properties": [{"name": "db-session-key", "value": "{{secret}}"}, {"name": "upstream-token", "value": "{{secret}}"}],
+        "references": [{"name": "Authorization", "value": "{#context.attributes['upstream']}"}, {"name": "x-api-key", "value": "secret://kubernetes/upstream:key"}]
+      },
+      "keep": ["/headers/1/value", "/flows/0/request/0/configuration/addHeaders/1/value", "/references/0/value", "/references/1/value"]
+    },
+    {
+      "name": "value patterns inside free text are replaced in place",
+      "input": {
+        "resources": [{"configuration": {"content": "first line {{jwt}} then auth {{bearer}} and db {{userinfo-url}} plus {{query-key-url}} end"}}],
+        "description": "keys {{sk}} and {{ghp}} and {{aws}} were pasted here by mistake",
+        "pemNote": "{{pem}}"
+      },
+      "keep": []
+    },
+    {
+      "name": "non-secrets that a substring matcher would mask stay visible (05 F5)",
+      "input": {
+        "apiKeyHeader": "X-Api-Key",
+        "tokenUrl": "https://idp.example.com/oauth/token",
+        "authorizeUrl": "https://idp.example.com/oauth/authorize",
+        "headerName": "Authorization",
+        "headerNames": ["Authorization", "X-Api-Key"],
+        "discoverySecretStored": true,
+        "rate": {"key": "{#request.headers['x-user'][0]}"},
+        "onMatch": {"key": "{#context.attributes['app']}"},
+        "useKeyOnly": false,
+        "ssl": {"keyStore": {"type": "PKCS12"}},
+        "tokenEndpoint": "https://idp.example.com/token",
+        "publicKey": "public-material",
+        "keyId": "kid-1",
+        "accessTokenValiditySeconds": 3600,
+        "maxTokens": 4096,
+        "promptTokens": 12
+      },
+      "keep": ["/apiKeyHeader", "/tokenUrl", "/authorizeUrl", "/headerName", "/headerNames", "/discoverySecretStored", "/rate/key", "/onMatch/key", "/useKeyOnly", "/ssl/keyStore/type", "/tokenEndpoint", "/publicKey", "/keyId", "/accessTokenValiditySeconds", "/maxTokens", "/promptTokens"]
+    },
+    {
+      "name": "name/value rule: password-like names and keys (review F1)",
+      "input": {
+        "properties": [
+          {"key": "password", "value": "{{secret}}", "encrypted": false},
+          {"key": "db.password", "value": "{{secret}}"},
+          {"key": "credentials", "value": "{{secret}}"},
+          {"key": "pwd", "value": "{{secret}}"},
+          {"key": "timeout", "value": "30"}
+        ],
+        "headers": [{"name": "X-Password", "value": "{{secret}}"}, {"name": "X-Auth", "value": "{{secret}}"}, {"name": "Accept", "value": "application/json"}],
+        "env": [{"name": "DB_PASSWORD", "value": "{{secret}}"}, {"name": "LOG_LEVEL", "value": "debug"}]
+      },
+      "keep": ["/properties/4/value", "/headers/2/value", "/env/1/value", "/properties/0/key", "/env/0/name"]
+    },
+    {
+      "name": "free-text credentials: empty-user userinfo, secret query parameters, connection strings (review SEC3-R3-05, F7)",
+      "input": {
+        "redis": "redis://:{{secret}}@h.example.com:6379/0",
+        "slashPassword": "https://user:pa/{{secret}}@db.example.com/x",
+        "atPassword": "https://user:{{secret}}@{{secret}}@db.example.com/x",
+        "oauth": "https://idp.example.com/cb?client_secret={{secret}}&state=abc",
+        "refresh": "https://idp.example.com/cb?x=1&refresh_token={{secret}}",
+        "presigned": "https://bucket.example.com/o?X-Amz-Signature={{secret}}&X-Amz-Date=20260101",
+        "connection": "Server=db.example.com;Database=x;User Id=u;Password={{secret}};",
+        "note": "login failed with password: {{secret}} for user u",
+        "logline": "retrying with token={{secret}} after 401"
+      },
+      "keep": []
+    },
+    {
+      "name": "secret map keys under a secret key are masked; field-name keys stay (review F2)",
+      "input": {
+        "credentials": {"{{secret}}": "x", "enabled": true},
+        "apiKeys": {"{{secret}}": {"owner": "bob"}},
+        "secret": {"apiKey": "secret://kubernetes/llm:key", "OPENAI_API_KEY": "{#context.attributes['k']}"}
+      },
+      "keep": ["/credentials/enabled", "/secret/apiKey", "/secret/OPENAI_API_KEY"]
+    },
+    {
+      "name": "cookies, sessionId and basicAuth keys (review F7); a JWT policy signature algorithm stays",
+      "input": {
+        "cookies": "{{secret}}",
+        "sessionId": "{{secret}}",
+        "basicAuth": "{{secret}}",
+        "jwt": {"signature": "RSA_RS256", "useSystemProxy": false}
+      },
+      "keep": ["/jwt/signature", "/jwt/useSystemProxy"]
+    }
+  ]
+}

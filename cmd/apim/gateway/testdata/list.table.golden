@@ -1,0 +1,3 @@
+HOSTNAME  ID  VERSION  TAGS              LAST HEARTBEAT        DEPLOYS
+gw-a      g1  4.14.0   internal          <TS>  no     
+gw-b      g2  4.14.0   (none: all APIs)  <TS>  yes    

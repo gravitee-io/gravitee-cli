@@ -34,6 +34,9 @@ func NewAPICmdRO(f *factory.Factory) *cobra.Command {
 	cmd.AddCommand(newListCmd(f))
 	cmd.AddCommand(newGetCmd(f))
 	cmd.AddCommand(newExportCmd(f))
+	cmd.AddCommand(newEventsCmd(f))
+	cmd.AddCommand(newDeploymentsCmd(f))
+	cmd.AddCommand(newAuditCmd(f))
 
 	return cmd
 }
@@ -50,6 +53,8 @@ func NewAPICmd(f *factory.Factory) *cobra.Command {
 	cmd.AddCommand(newDeployCmd(f))
 	cmd.AddCommand(newImportCmd(f))
 	cmd.AddCommand(newRollbackCmd(f))
+	cmd.AddCommand(newSetTagsCmd(f))
+	cmd.AddCommand(newPromoteCmd(f))
 
 	return cmd
 }

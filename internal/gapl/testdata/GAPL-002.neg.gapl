@@ -1,0 +1,2 @@
+permit(principal, action == Action::"github.list_issues", resource == MCPTool::"github.list_issues")
+when { principal.department == "eng" };

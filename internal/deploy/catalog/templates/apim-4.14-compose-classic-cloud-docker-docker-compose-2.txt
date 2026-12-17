@@ -1,0 +1,12 @@
+version: '3'
+
+services:
+  fluentd:
+    image: fluentd:s3
+    container_name: gio_apim_fluentd
+    hostname: fluentd
+    restart: always
+    ports:
+      - "9000:9000"
+    volumes:
+      - ./fluentd_conf:/fluentd/etc

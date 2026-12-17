@@ -20,9 +20,12 @@ import (
 
 	"github.com/spf13/cobra"
 
+	tokencmd "gravitee.io/gctl/cmd/am/token"
+	"gravitee.io/gctl/internal/cmdmeta"
 	"gravitee.io/gctl/internal/cmdutil"
 	"gravitee.io/gctl/internal/factory"
 	"gravitee.io/gctl/internal/printer"
+	"gravitee.io/gctl/internal/secretout"
 )
 
 func newOrgUserTokenCmd(f *factory.Factory) *cobra.Command {
@@ -62,29 +65,41 @@ func newOrgUserTokenListCmd(f *factory.Factory) *cobra.Command {
 				return err
 			}
 
-			return p.PrintDetail(data)
+			// One rule for secrets in output (FB-E6): a token value is
+			// never printed.
+			masked, _ := secretout.MaskPaths(data, "[].token", "token", "data[].token")
+
+			return p.PrintDetail(masked)
 		},
 	}
 
 	cmd.Flags().StringVar(&userID, "user-id", "", "User ID (required)")
 	_ = cmd.MarkFlagRequired("user-id")
+	cmdmeta.SecretOutputFields(cmd, "[].token", "data[].token")
 
 	return cmd
 }
 
 func newOrgUserTokenCreateCmd(f *factory.Factory) *cobra.Command {
 	var (
-		userID string
-		name   string
+		userID     string
+		name       string
+		secretFile string
 	)
 
 	cmd := &cobra.Command{
-		Use:     "create --user-id <userID> --name <token-name>",
-		Short:   "Create an access token for an organization user",
-		Example: `  gctl am org user-token create --user-id my-user-id --name "my-token"`,
-		Args:    cobra.NoArgs,
+		Use:   "create --user-id <userID> --name <token-name>",
+		Short: "Create an access token for an organization user (the value goes to a file)",
+		Long:  "Create a management API access token for an organization user. " + tokencmd.OneTimeTokenHelp,
+		Example: `  gctl am org user-token create --user-id my-user-id --name "my-token" --secret-file ./my-token.secret
+  gctl am org user-token create --user-id my-user-id --name "my-token" -o json`,
+		Args: cobra.NoArgs,
 		RunE: func(_ *cobra.Command, _ []string) error {
 			if err := cmdutil.RequireContext(f); err != nil {
+				return err
+			}
+
+			if err := secretout.CheckPath(secretFile); err != nil {
 				return err
 			}
 
@@ -95,7 +110,12 @@ func newOrgUserTokenCreateCmd(f *factory.Factory) *cobra.Command {
 				return fmt.Errorf("failed to build request body: %w", err)
 			}
 
-			data, err := f.AM().CreateOrgUserToken(userID, json.RawMessage(body))
+			raw, err := f.AM().CreateOrgUserToken(userID, json.RawMessage(body))
+			if err != nil {
+				return err
+			}
+
+			data, err := tokencmd.DeliverToken(f, raw, secretFile)
 			if err != nil {
 				return err
 			}
@@ -117,6 +137,8 @@ func newOrgUserTokenCreateCmd(f *factory.Factory) *cobra.Command {
 	_ = cmd.MarkFlagRequired("user-id")
 	cmd.Flags().StringVar(&name, "name", "", "Token name (required)")
 	_ = cmd.MarkFlagRequired("name")
+	secretout.AddFileFlag(cmd, &secretFile, "the token value")
+	cmdmeta.SecretOutputFields(cmd, "token")
 
 	return cmd
 }
@@ -155,6 +177,8 @@ func newOrgUserTokenRevokeCmd(f *factory.Factory) *cobra.Command {
 	return cmd
 }
 
+// printOrgUserTokenDetail prints a token's name and id; the value is
+// masked (it went to a file, see DeliverToken).
 func printOrgUserTokenDetail(p *printer.Printer, data []byte) error {
 	var m map[string]any
 	if err := json.Unmarshal(data, &m); err != nil {

@@ -1,0 +1,26 @@
+{
+  "body": {
+    "degraded": false,
+    "enforceUsage": true,
+    "exposedUrls": [
+      "str-909c55"
+    ],
+    "injectTokenHeaders": false,
+    "options": {
+      "audioInputFilter": "str-57c4ed",
+      "enforceUsage": true,
+      "fileInputFilter": "str-5a4bf5",
+      "imageInputFilter": "str-120128",
+      "injectTokenHeaders": false,
+      "videoInputFilter": "str-23cfbb"
+    },
+    "paths": [
+      {
+        "overrideAccess": false,
+        "path": "str-a0af9f"
+      }
+    ],
+    "virtualHostMode": false
+  },
+  "status": 200
+}

@@ -1,0 +1,15 @@
+# Routes used by the a2a area (owner: wp5-agent), one "METHOD template"
+# per line, pinned by the probe in routes_a2a_test.go.
+DELETE /gamma/organizations/{org}/environments/{env}/modules/aim/a2a-proxies/{id}
+GET /gamma/organizations/{org}/environments/{env}/modules/aim/a2a-proxies/_agent-options
+GET /gamma/organizations/{org}/environments/{env}/modules/aim/a2a-proxies/{id}
+GET /gamma/organizations/{org}/environments/{env}/modules/aim/a2a-proxies/{id}/_export
+GET /gamma/organizations/{org}/environments/{env}/modules/aim/a2a-proxies?page&perPage
+POST /gamma/organizations/{org}/environments/{env}/modules/aim/a2a-proxies
+POST /gamma/organizations/{org}/environments/{env}/modules/aim/a2a-proxies/_import/definition
+POST /gamma/organizations/{org}/environments/{env}/modules/aim/a2a-proxies/_import/preview
+POST /gamma/organizations/{org}/environments/{env}/modules/aim/a2a-proxies/_verify/paths
+POST /gamma/organizations/{org}/environments/{env}/modules/aim/a2a-proxies/{id}/_duplicate
+POST /gamma/organizations/{org}/environments/{env}/modules/aim/a2a-proxies/{id}/_import/preview
+PUT /gamma/organizations/{org}/environments/{env}/modules/aim/a2a-proxies/{id}/_import/definition
+PUT /gamma/organizations/{org}/environments/{env}/modules/aim/a2a-proxies/{id}/connection

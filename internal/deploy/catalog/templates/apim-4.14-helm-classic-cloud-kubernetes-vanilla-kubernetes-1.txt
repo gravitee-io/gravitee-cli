@@ -1,0 +1,9 @@
+gateway:
+  reporters:
+    elasticsearch:
+      enabled: false
+    tcp:
+      enabled: true
+      host: logstash-logstash
+      port: 8379
+      output: elasticsearch

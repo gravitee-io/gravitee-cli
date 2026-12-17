@@ -1,0 +1,6 @@
+// expect: GAPL-001 3:23
+permit(
+  principal in Group::"engineering",
+  action,
+  resource == MCPTool::"github.list_issues"
+);

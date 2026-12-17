@@ -1,0 +1,100 @@
+#This is the license key provided in your Gravitee Cloud account
+license:
+    key: "LICENSE KEY"
+
+# The following components are disabled for a hybrid gateway installation
+api:
+    enabled: false
+portal:
+    enabled: false
+ui:
+    enabled: false
+alerts:
+    enabled: false
+es:
+    enabled: false
+
+gateway:
+    replicaCount: 1
+    image:
+        repository: graviteeio/apim-gateway
+        tag: <add_the_gateway_tag> #The gateway version to install. It has to align with the control plane of your Gravitee Cloud
+        pullPolicy: IfNotPresent
+    autoscaling:
+        enabled: false
+    podAnnotations:
+        prometheus.io/path: /_node/metrics/prometheus
+        prometheus.io/port: "18082"
+        prometheus.io/scrape: "true"
+
+    # Essential plugins
+    additionalPlugins:
+        - "https://internal-s3.company.com/gravitee-plugins/gravitee-policy-apikey-5.1.0.zip"
+        - "https://internal-s3.company.com/gravitee-plugins/gravitee-policy-jwt-6.2.0.zip"
+        - "https://internal-s3.company.com/gravitee-plugins/gravitee-policy-oauth2-4.0.1.zip"
+        - "https://internal-s3.company.com/gravitee-plugins/gravitee-policy-ratelimit-3.0.0.zip"
+        - "https://internal-s3.company.com/gravitee-plugins/gravitee-policy-transformheaders-4.1.2.zip"
+        - "https://internal-s3.company.com/gravitee-plugins/gravitee-connector-http-5.0.5.zip"
+        - "https://internal-s3.company.com/gravitee-plugins/gravitee-policy-aws-lambda-3.0.0.zip"  # If using AWS Lambda
+        - "https://internal-s3.company.com/gravitee-plugins/gravitee-resource-cache-redis-4.0.1.zip"  # If using Redis caching
+        - "https://internal-s3.company.com/gravitee-plugins/gravitee-policy-circuit-breaker-1.1.5.zip" 
+
+    env:
+        - name: gravitee_cloud_token
+          value: "CLOUD TOKEN"
+
+    services:
+        metrics:
+            enabled: true
+            prometheus:
+                enabled: true
+        core:
+            http:
+                enabled: true
+        sync:
+            kubernetes:
+                enabled: false
+        bridge:
+            enabled: false
+
+    service:
+        type: LoadBalancer
+        externalPort: 8082
+
+    ingress:
+        enabled: false
+
+    resources:
+        limits:
+            cpu: 500m
+            memory: 1024Mi
+        requests:
+            cpu: 200m
+            memory: 512Mi
+
+    deployment:
+        revisionHistoryLimit: 1
+        strategy:
+            type: RollingUpdate
+            rollingUpdate:
+                maxUnavailable: 0
+
+    reporters:
+        file:
+            enabled: false
+
+    terminationGracePeriod: 50
+    gracefulShutdown:
+        delay: 20
+        unit: SECONDS
+
+    # Rate limiting configuration using Redis with Sentinel
+    ratelimit:
+        type: redis
+        redis:
+            password: "myredispassword"
+            sentinel:
+                master: "mymaster"
+                nodes:
+                  - host: "gravitee-apim-redis-headless.gravitee-apim.svc.cluster.local"
+                    port: 26379

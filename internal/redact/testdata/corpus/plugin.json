@@ -1,0 +1,72 @@
+{
+  "area": "plugin",
+  "owner": "wp1-discovery",
+  "description": "Shapes of the plugin catalogue (4.14.3, spikes.md WP1-C9). No live plugin read carries a secret: list and get items, schemas and pages are plugin metadata. The cases pin that this metadata survives redaction and that a secret, if a plugin ever ships one as a schema default or in its page, is masked.",
+  "cases": [
+    {
+      "name": "policy, resource and agent-provider items (live keys): every field is kept, an icon data URI included",
+      "input": {
+        "policy": {
+          "id": "rate-limit",
+          "name": "Rate Limiting",
+          "description": "Limit the number of calls per time period",
+          "category": "security",
+          "version": "4.0.0",
+          "deployed": true,
+          "guardrailPolicy": false,
+          "flow": {"http-proxy": ["REQUEST"], "llm-proxy": ["REQUEST"]},
+          "feature": "apim-policy-rate-limit"
+        },
+        "resource": {
+          "id": "cache",
+          "name": "Cache",
+          "category": "cache",
+          "version": "2.0.0",
+          "deployed": true,
+          "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciLz4="
+        },
+        "agentProvider": {
+          "id": "azure-foundry",
+          "name": "Azure AI Foundry",
+          "description": "Discover AI agents hosted on Azure AI Foundry",
+          "version": "1.0.0",
+          "feature": "gamma-aim-discovery-foundry",
+          "deployed": true
+        }
+      },
+      "keep": [
+        "/policy/id", "/policy/name", "/policy/description", "/policy/category", "/policy/version",
+        "/policy/deployed", "/policy/guardrailPolicy", "/policy/flow", "/policy/feature",
+        "/resource/icon", "/resource/version",
+        "/agentProvider/id", "/agentProvider/feature", "/agentProvider/deployed"
+      ]
+    },
+    {
+      "name": "a configuration schema: types, titles and enum values stay; a secret shipped as a default is masked (the generic rules; gamma.RedactSchema, used by plugin schema, also keeps the vocabulary of the secret-named properties: internal/gamma/plugin_schema_test.go)",
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "required": ["key"],
+        "properties": {
+          "key": {"type": "string", "title": "Key", "description": "Key to identify a consumer"},
+          "limitMode": {"type": "string", "enum": ["STATIC", "DYNAMIC"], "default": "STATIC"},
+          "password": {"type": "string", "format": "password", "default": "{{secret}}"},
+          "apiKey": {"type": "string", "default": "{{sk}}"}
+        }
+      },
+      "keep": [
+        "/$schema", "/type", "/required", "/properties/key/title", "/properties/key/description",
+        "/properties/limitMode/enum", "/properties/limitMode/default"
+      ]
+    },
+    {
+      "name": "plugin docs -o json: kind and id stay; a token pasted in the page text is masked",
+      "input": {
+        "kind": "policy",
+        "id": "rate-limit",
+        "documentation": "## Overview\nCall it with Authorization: Bearer {{bearer}} and {{jwt}}.\n"
+      },
+      "keep": ["/kind", "/id"]
+    }
+  ]
+}

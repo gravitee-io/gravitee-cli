@@ -1,0 +1,51 @@
+{
+  "body": {
+    "connection": {
+      "headerNames": [],
+      "targetUri": "str-36bfc2",
+      "type": "openai-compatible"
+    },
+    "createdAt": "2026-01-01T00:00:00Z",
+    "entityId": "str-556eb4",
+    "id": "a0ab5bf4-3feb-5efb-a13e-3ff5933839c4",
+    "models": [
+      {
+        "entityId": "str-556eb4",
+        "id": "a786654c-245d-5088-9f14-0615c0585dd4",
+        "importedAt": "2026-01-01T00:00:00Z",
+        "name": "str-82a353",
+        "pricingOverride": {
+          "currency": "str-466e5b",
+          "inputPer1M": 20,
+          "outputPer1M": 40,
+          "updatedAt": "2026-01-01T00:00:00Z",
+          "updatedBy": "06eda839-e274-5ff5-a84a-50b810207585",
+          "updatedByName": "str-dced4a"
+        },
+        "taskType": "CHAT"
+      },
+      {
+        "entityId": "str-556eb4",
+        "id": "4069392d-95d3-54fa-ae9d-caa763903516",
+        "importedAt": "2026-01-01T00:00:00Z",
+        "name": "str-82a353",
+        "taskType": "CHAT"
+      },
+      {
+        "entityId": "str-556eb4",
+        "id": "dcbe709c-a407-5bc4-bd09-76035cebc29a",
+        "importedAt": "2026-01-01T00:00:00Z",
+        "name": "str-82a353",
+        "taskType": "CHAT"
+      }
+    ],
+    "name": "str-82a353",
+    "owner": {
+      "id": "06eda839-e274-5ff5-a84a-50b810207585"
+    },
+    "slug": "str-cd0386",
+    "updatedAt": "2026-01-01T00:00:00Z",
+    "visibility": "RESTRICTED"
+  },
+  "status": 200
+}

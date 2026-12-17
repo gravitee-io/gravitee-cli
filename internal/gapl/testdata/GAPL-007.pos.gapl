@@ -1,0 +1,2 @@
+// expect: GAPL-007 2:1
+permit(principal in Group::"e236ef3c-1111-4222-8333-444455556666", action, resource);

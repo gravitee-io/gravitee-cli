@@ -1,0 +1,12 @@
+smtp:
+  enabled: true
+  host: smtp.my.domain
+  port: 465
+  from: noreply@my.domain
+  subject: "[Gravitee.io] %s"
+  branded_senders:
+    - domains:
+        - example.com
+        - eu.example.com
+      from: noreply@example.com
+      subject: "[Example] %s"

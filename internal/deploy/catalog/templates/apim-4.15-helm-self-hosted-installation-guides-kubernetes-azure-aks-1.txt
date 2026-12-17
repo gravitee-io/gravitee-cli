@@ -1,0 +1,354 @@
+# MongoDB Configuration
+mongo:
+  uri: mongodb://gravitee-mongodb.gravitee-apim.svc.cluster.local:27017/gravitee?serverSelectionTimeoutMS=5000&connectTimeoutMS=5000&socketTimeoutMS=5000
+
+# PostgreSQL Configuration (uncomment if using)
+# jdbc:
+#   url: jdbc:postgresql://gravitee-postgresql.gravitee-apim.svc.cluster.local:5432/gravitee
+#   username: gravitee
+#   password: changeme
+#   driver: https://repo1.maven.org/maven2/org/postgresql/postgresql/42.7.2/postgresql-42.7.2.jar
+#   liquibase: true
+#   schema: public
+#   pool:
+#     autoCommit: true
+#     connectionTimeout: 10000
+#     idleTimeout: 600000
+#     maxLifetime: 1800000
+#     minIdle: 10
+#     maxPoolSize: 10
+#     registerMbeans: true
+
+# Elasticsearch Configuration
+es:
+  enabled: true
+  endpoints:
+    - https://elasticsearch-master:9200
+  security:
+    enabled: true
+    username: elastic
+    password: [ELASTIC PASSWORD FROM ES INSTALLATION]
+  ssl:
+    verifyHostname: false
+    trustAll: true
+
+# Redis Configuration (uncomment if using)
+# redis:
+#   download: false
+#   host: gravitee-redis.gravitee-apim.svc.cluster.local
+#   port: 6379
+#   password: redis-password
+#   ssl: false
+
+# Repository types
+management:
+  type: mongodb
+
+ratelimit:
+  type: mongodb
+
+# Analytics configuration
+analytics:
+  type: elasticsearch
+
+# Management API Configuration
+api:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: graviteeio/apim-management-api
+    tag: "4.13"
+    pullPolicy: Always
+
+  env:
+    # CORS Configuration
+    - name: gravitee_http_cors_enabled
+      value: "true"
+    - name: gravitee_http_cors_allow-origin
+      value: "*"
+    - name: gravitee_http_cors_allow-headers
+      value: "Authorization,Content-Type,X-Requested-With,Accept,Origin,Access-Control-Request-Method,Access-Control-Request-Headers,Cookie"
+    - name: gravitee_http_cors_allow-methods
+      value: "GET,POST,PUT,DELETE,OPTIONS,PATCH"
+    - name: gravitee_http_cors_exposed-headers
+      value: "X-Total-Count,Set-Cookie"
+    - name: gravitee_http_cors_allow-credentials
+      value: "true"
+
+    # Security exclusions for public endpoints and portal
+    - name: gravitee_management_security_providers_0_type
+      value: "memory"
+    - name: gravitee_management_security_exclude_0
+      value: "/auth/**"
+    - name: gravitee_management_security_exclude_1
+      value: "/organizations/*/environments/*/configuration"
+    - name: gravitee_management_security_exclude_2
+      value: "/_health"
+    - name: gravitee_management_security_exclude_3
+      value: "/info"
+    - name: gravitee_management_security_exclude_4
+      value: "/portal/**"
+
+    # Make portal public by default
+    - name: gravitee_portal_authentication_forceLogin_enabled
+      value: "false"
+
+  service:
+    type: ClusterIP
+    externalPort: 83
+    internalPort: 8083
+
+  # Ingress configuration for Management API
+  ingress:
+    management:
+      enabled: true
+      ingressClassName: nginx
+      scheme: http
+      pathType: Prefix
+      path: /management(/.*)?
+      hosts:
+        - api.yourdomain.com  # Replace with your domain
+      annotations:
+        nginx.ingress.kubernetes.io/enable-cors: "true"
+        nginx.ingress.kubernetes.io/cors-allow-origin: "*"
+        nginx.ingress.kubernetes.io/cors-allow-methods: "GET,POST,PUT,DELETE,OPTIONS,PATCH"
+        nginx.ingress.kubernetes.io/cors-allow-headers: "Authorization,Content-Type,X-Requested-With,Accept,Origin,Cookie"
+        nginx.ingress.kubernetes.io/cors-expose-headers: "X-Total-Count,Set-Cookie"
+        nginx.ingress.kubernetes.io/cors-allow-credentials: "true"
+        nginx.ingress.kubernetes.io/ssl-redirect: "false"  # Set to "true" for HTTPS
+        nginx.ingress.kubernetes.io/rewrite-target: /$1
+        nginx.ingress.kubernetes.io/use-regex: "true"
+        nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+        nginx.ingress.kubernetes.io/proxy-read-timeout: "600"
+        nginx.ingress.kubernetes.io/proxy-send-timeout: "600"
+      # Uncomment for HTTPS/Production:
+      # tls:
+      #   - secretName: api-tls-secret
+      #     hosts:
+      #       - api.yourdomain.com
+
+    portal:
+      enabled: true
+      ingressClassName: nginx
+      scheme: http
+      pathType: Prefix
+      path: /portal
+      hosts:
+        - api.yourdomain.com  # Same as management API
+      annotations:
+        nginx.ingress.kubernetes.io/enable-cors: "true"
+        nginx.ingress.kubernetes.io/cors-allow-origin: "http://portal.yourdomain.com"  # Change to your portal domain
+        nginx.ingress.kubernetes.io/cors-allow-methods: "GET,POST,PUT,DELETE,OPTIONS,PATCH"
+        nginx.ingress.kubernetes.io/cors-allow-headers: "DNT,Keep-Alive,User-Agent,X-Requested-With,If-Modified-Since,Cache-Control,Content-Type,Range,Authorization,Accept,Origin,Cookie"
+        nginx.ingress.kubernetes.io/cors-expose-headers: "Content-Length,Content-Range,Set-Cookie"
+        nginx.ingress.kubernetes.io/cors-allow-credentials: "true"
+        nginx.ingress.kubernetes.io/ssl-redirect: "false"
+        nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+      # tls:
+      #   - secretName: api-tls-secret
+      #     hosts:
+      #       - api.yourdomain.com
+
+  resources:
+    requests:
+      memory: "1Gi"
+      cpu: "500m"
+    limits:
+      memory: "2Gi"
+      cpu: "1"
+
+  # Autoscaling configuration
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 5
+    targetAverageUtilization: 70
+    targetMemoryAverageUtilization: 80
+
+  # License volume configuration for Management API (uncomment for enterprise edition)
+  # extraVolumes: |
+  #   - name: gravitee-license
+  #     secret:
+  #       secretName: gravitee-license
+  # extraVolumeMounts: |
+  #   - name: gravitee-license
+  #     mountPath: "/opt/graviteeio-management-api/license/license.key"
+  #     subPath: license.key
+  #     readOnly: true
+
+# Gateway Configuration
+gateway:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: graviteeio/apim-gateway
+    tag: "4.13"
+    pullPolicy: Always
+
+  service:
+    type: ClusterIP
+    externalPort: 82
+    internalPort: 8082
+
+  # Ingress configuration for Gateway
+  ingress:
+    enabled: true
+    ingressClassName: nginx
+    pathType: Prefix
+    path: /
+    hosts:
+      - gateway.yourdomain.com  # Replace with your gateway domain
+    annotations:
+      nginx.ingress.kubernetes.io/ssl-redirect: "false"
+      nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+      nginx.ingress.kubernetes.io/proxy-read-timeout: "600"
+      nginx.ingress.kubernetes.io/proxy-send-timeout: "600"
+      nginx.ingress.kubernetes.io/proxy-connect-timeout: "600"
+    # tls:
+    #   - secretName: gateway-tls-secret
+    #     hosts:
+    #       - gateway.yourdomain.com
+
+  resources:
+    requests:
+      memory: "1Gi"
+      cpu: "500m"
+    limits:
+      memory: "2Gi"
+      cpu: "1"
+
+  # Autoscaling configuration
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 10
+    targetAverageUtilization: 70
+    targetMemoryAverageUtilization: 80
+
+# Management Console UI
+ui:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: graviteeio/apim-management-ui
+    tag: "4.13"
+    pullPolicy: Always
+
+  service:
+    type: ClusterIP
+    externalPort: 8002
+    internalPort: 8080
+
+  # Ingress configuration for Management Console
+  ingress:
+    enabled: true
+    ingressClassName: nginx
+    pathType: ImplementationSpecific
+    path: /console(/.*)?
+    hosts:
+      - console.yourdomain.com  # Replace with your console domain
+    annotations:
+      nginx.ingress.kubernetes.io/ssl-redirect: "false"
+      nginx.ingress.kubernetes.io/rewrite-target: /$1
+      nginx.ingress.kubernetes.io/use-regex: "true"
+    # tls:
+    #   - secretName: console-tls-secret
+    #     hosts:
+    #       - console.yourdomain.com
+
+  resources:
+    requests:
+      memory: "256Mi"
+      cpu: "100m"
+    limits:
+      memory: "512Mi"
+      cpu: "250m"
+
+  # Autoscaling configuration
+  autoscaling:
+    enabled: true
+    minReplicas: 1
+    maxReplicas: 3
+    targetAverageUtilization: 70
+    targetMemoryAverageUtilization: 80
+
+# Developer Portal UI
+portal:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: graviteeio/apim-portal-ui
+    tag: "4.13"
+    pullPolicy: Always
+
+  service:
+    type: ClusterIP
+    externalPort: 8003
+    internalPort: 8080
+
+  # Ingress configuration for Developer Portal
+  ingress:
+    enabled: true
+    ingressClassName: nginx
+    pathType: Prefix
+    path: /
+    hosts:
+      - portal.yourdomain.com  # Replace with your portal domain
+    annotations:
+      nginx.ingress.kubernetes.io/ssl-redirect: "false"
+      nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+    # tls:
+    #   - secretName: portal-tls-secret
+    #     hosts:
+    #       - portal.yourdomain.com
+
+  resources:
+    requests:
+      memory: "256Mi"
+      cpu: "100m"
+    limits:
+      memory: "512Mi"
+      cpu: "250m"
+
+  # Autoscaling configuration
+  autoscaling:
+    enabled: true
+    minReplicas: 1
+    maxReplicas: 3
+    targetAverageUtilization: 70
+    targetMemoryAverageUtilization: 80
+
+# External dependencies (disabled - using external deployments)
+elasticsearch:
+  enabled: false
+
+mongodb:
+  enabled: false
+
+postgresql:
+  enabled: false
+
+redis:
+  enabled: false
+
+# Alert Engine
+alerts:
+  enabled: false
+
+# Global configuration
+apim:
+  name: apim
+
+# Main ingress disabled (using individual ingresses)
+ingress:
+  enabled: false
+
+# Ratelimit configuration (uncomment to use Redis)
+# ratelimit:
+#   type: redis
+#   redis:
+#     download: false
+#     host: gravitee-redis.gravitee-apim.svc.cluster.local
+#     port: 6379
+#     password: redis-password
+#     ssl: false

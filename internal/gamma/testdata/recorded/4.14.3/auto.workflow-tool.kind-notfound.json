@@ -1,0 +1,13 @@
+{
+  "body": {
+    "details": [],
+    "httpStatus": 404,
+    "message": "str-ab530a",
+    "parameters": {
+      "k1": "str-6ab9f1",
+      "k2": "str-015f7e"
+    },
+    "technicalCode": "gamma.resource.kind.notFound"
+  },
+  "status": 404
+}

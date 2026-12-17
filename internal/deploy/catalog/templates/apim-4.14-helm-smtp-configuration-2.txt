@@ -1,0 +1,12 @@
+smtp:
+  enabled: true
+  host: smtp.gmail.com
+  port: 587
+  from: user@gmail.com
+  subject: "[Gravitee.io] %s"
+  username: user@gmail.com
+  password: xxxxxxxx
+  properties:
+    auth: true
+    starttls.enable: true
+    ssl.trust: smtp.gmail.com

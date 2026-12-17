@@ -1,0 +1,17 @@
+// expect: GAPL-010 3:1
+@id("allow-everything")
+permit(principal, action, resource);
+// expect: GAPL-010 5:1
+permit(principal, action, resource) when { true };
+// expect: GAPL-010 7:1
+permit(principal, action, resource) when { 1 == 1 };
+// expect: GAPL-010 9:9
+/* c */ permit(principal, action, resource);
+// expect: GAPL-010 11:1
+permit(principal, action, resource) when {};
+// expect: GAPL-010 13:1
+permit(principal, action, resource) when { principal.team == "eng" || (true) };
+// expect: GAPL-010 15:1
+permit(principal, action, resource) when { !false && "a" == "a" } when { resource == resource };
+// expect: GAPL-010 17:1
+permit(principal, action, resource) when { 2 >= 1 && !(1 != 1) };

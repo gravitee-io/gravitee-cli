@@ -1,0 +1,32 @@
+{
+  "body": {
+    "consumersTruncated": false,
+    "edges": [],
+    "nodes": [
+      {
+        "id": "str-a56145",
+        "kind": "LLM_PROXY",
+        "label": "str-1aca80",
+        "measures": {
+          "cost": 0.0,
+          "errors": 0,
+          "requests": 0,
+          "tokens": 0
+        },
+        "proxyId": "b7639b7f-2ce1-5bed-a472-3d83ff59ccd6",
+        "referenceId": "b7639b7f-2ce1-5bed-a472-3d83ff59ccd6"
+      }
+    ],
+    "productSubscriptionsWithheld": false,
+    "subscriptionsWithheld": false,
+    "trafficKnown": true,
+    "trafficWithheld": false,
+    "truncated": false,
+    "unusedTruncated": false,
+    "window": {
+      "from": 1796702085839,
+      "to": 1797306885839
+    }
+  },
+  "status": 200
+}

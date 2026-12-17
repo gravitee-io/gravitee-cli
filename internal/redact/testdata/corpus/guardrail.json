@@ -1,0 +1,51 @@
+{
+  "area": "guardrail",
+  "owner": "wp11-platform",
+  "description": "Secret-bearing shapes of this area. The owning work package adds a case for every secret-bearing field it finds (values are placeholders expanded at test time).",
+  "cases": [
+    {
+      "name": "guardrail resources configuration keys",
+      "input": {
+        "id": "g1",
+        "name": "guard",
+        "phase": "REQUEST",
+        "policies": [
+          {
+            "name": "rule",
+            "policy": "guardrail-llm-rule",
+            "enabled": true,
+            "configuration": {
+              "action": "BLOCK",
+              "pattern": "x"
+            }
+          }
+        ],
+        "resources": [
+          {
+            "name": "model",
+            "type": "ai-model-decision-remote",
+            "configuration": {
+              "apiKey": "{{secret}}",
+              "endpoint": "https://model.example.com",
+              "headers": [
+                {
+                  "name": "Authorization",
+                  "value": "{{bearer}}"
+                }
+              ],
+              "credentials": {
+                "token": "{{secret}}"
+              }
+            }
+          }
+        ]
+      },
+      "keep": [
+        "/name",
+        "/phase",
+        "/policies/0/configuration/action",
+        "/resources/0/configuration/endpoint"
+      ]
+    }
+  ]
+}

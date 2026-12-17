@@ -1,0 +1,2 @@
+jwt:
+  cookie-domain: .example.com

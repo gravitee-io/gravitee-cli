@@ -18,6 +18,7 @@ import (
 	"github.com/spf13/cobra"
 
 	"gravitee.io/gctl/internal/apim"
+	"gravitee.io/gctl/internal/cmdmeta"
 	"gravitee.io/gctl/internal/cmdutil"
 	"gravitee.io/gctl/internal/factory"
 	"gravitee.io/gctl/internal/printer"
@@ -38,6 +39,10 @@ func newListCmd(f *factory.Factory) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "list --api <apiId> --subscription <subId>",
 		Short: "List API keys for a subscription",
+		Long: `List the API keys of a subscription. The key itself is masked in every output
+format (gctl and gctl-ro alike); write one to a new 0600 file with
+'gctl ai subscription key reveal --api <apiId> <subId> -f <file>' (any v4 API).
+The ID column is the key id that revoke and reactivate take.`,
 		Example: `  gctl apim api-key list --api 8a7b3c4d --subscription aaaa1111
   gctl apim api-key list --api 8a7b3c4d --subscription aaaa1111 --all`,
 		Args: cobra.NoArgs,
@@ -57,6 +62,7 @@ func newListCmd(f *factory.Factory) *cobra.Command {
 	cmd.Flags().BoolVar(&opts.all, "all", false, "Fetch all pages")
 
 	_ = cmd.MarkFlagRequired("subscription")
+	cmdmeta.SecretOutputFields(cmd, "data[].key")
 
 	return cmd
 }
@@ -81,11 +87,17 @@ func (o *listOptions) fetchPage(f *factory.Factory, p *printer.Printer, page int
 		return err
 	}
 
+	data, found := maskKeys(resp.Data)
+	masked := *resp
+	masked.Data = data
+
+	defer noteMasked(f.IOStreams.Err, found, o.apiID, o.subscription)
+
 	if f.OutputFormat != printer.FormatTable {
-		return p.PrintDetail(resp)
+		return p.PrintDetail(masked)
 	}
 
-	if err := p.PrintList(resp.Data, apiKeyColumns()); err != nil {
+	if err := p.PrintList(masked.Data, apiKeyColumns()); err != nil {
 		return err
 	}
 
@@ -102,6 +114,9 @@ func (o *listOptions) fetchAll(f *factory.Factory, p *printer.Printer) error {
 	if err != nil {
 		return err
 	}
+
+	allData, found := maskKeys(allData)
+	defer noteMasked(f.IOStreams.Err, found, o.apiID, o.subscription)
 
 	if f.OutputFormat != printer.FormatTable {
 		return p.PrintDetail(allData)
@@ -120,6 +135,7 @@ func (o *listOptions) fetchAll(f *factory.Factory, p *printer.Printer) error {
 
 func apiKeyColumns() []printer.Column {
 	return []printer.Column{
+		{Name: "ID", Value: func(i any) string { return cmdutil.StringField(i, "id") }},
 		{Name: "Key", Value: func(i any) string { return cmdutil.StringField(i, "key") }},
 		{Name: "Revoked", Value: func(i any) string { return boolField(i, "revoked") }},
 		{Name: "Expired", Value: func(i any) string { return boolField(i, "expired") }},

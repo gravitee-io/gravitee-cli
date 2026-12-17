@@ -1,0 +1,10 @@
+{
+  "body": {
+    "details": [],
+    "httpStatus": 404,
+    "message": "str-ab530a",
+    "parameters": {},
+    "technicalCode": "hrid.notFound"
+  },
+  "status": 404
+}

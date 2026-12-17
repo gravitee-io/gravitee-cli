@@ -1,0 +1,93 @@
+{
+  "source": "testdata/deploy/stack.yaml",
+  "kind": "compose",
+  "product": "apim",
+  "version": "4.14",
+  "fragment": false,
+  "findings": [
+    {
+      "rule": "DEP-P013",
+      "severity": "warning",
+      "path": "services.mongodb",
+      "line": 17,
+      "message": "mongodb (mongo) has no healthcheck",
+      "fix": "add a healthcheck and make the Gravitee services depend on it with condition: service_healthy",
+      "docs": "docs/ai/guides/deploy.md#dep-p013"
+    },
+    {
+      "rule": "DEP-V001",
+      "severity": "error",
+      "path": "services.gateway",
+      "line": 21,
+      "message": "gateway runs 4.14.3 while most components run 4.13",
+      "fix": "run every component of one product (gateway, management API, console, portal) on the same version",
+      "docs": "docs/ai/guides/deploy.md#dep-v001"
+    },
+    {
+      "rule": "DEP-P007",
+      "severity": "warning",
+      "path": "services.gateway",
+      "line": 23,
+      "message": "gateway: gravitee_management_mongodb_uri points at localhost, which is the gateway container itself",
+      "fix": "use the service name (mongodb, elasticsearch, gateway …): localhost inside a container is that container",
+      "docs": "docs/ai/guides/deploy.md#dep-p007"
+    },
+    {
+      "rule": "DEP-P008",
+      "severity": "warning",
+      "path": "services.gateway",
+      "line": 24,
+      "message": "gateway: gravitee_management_mongodb_password holds its value inline",
+      "fix": "reference it (${VAR} with an .env file, a Kubernetes Secret, or a secret:// reference) instead of the value",
+      "docs": "docs/ai/guides/deploy.md#dep-p008"
+    },
+    {
+      "rule": "DEP-P009",
+      "severity": "warning",
+      "path": "services.management_api",
+      "line": 26,
+      "message": "management_api: no admin password override, so the console admin keeps the documented default credentials",
+      "fix": "set your own admin password (bcrypt) or disable the in-memory admin account",
+      "docs": "docs/ai/guides/deploy.md#dep-p009"
+    },
+    {
+      "rule": "DEP-P010",
+      "severity": "warning",
+      "path": "services.management_api",
+      "line": 26,
+      "message": "management_api: gravitee_jwt_secret is not set, so console tokens are signed with the documented default secret",
+      "fix": "set jwtSecret (Helm) or gravitee_jwt_secret (Compose) to a random value of 32 characters or more",
+      "docs": "docs/ai/guides/deploy.md#dep-p010"
+    },
+    {
+      "rule": "DEP-P012",
+      "severity": "info",
+      "path": "services.management_api.image",
+      "line": 26,
+      "message": "management_api: tag 4.13 follows a release line",
+      "fix": "pin a patch release (4.14.3, not 4.14) so a redeploy cannot change versions",
+      "docs": "docs/ai/guides/deploy.md#dep-p012"
+    },
+    {
+      "rule": "DEP-V002",
+      "severity": "warning",
+      "path": "services.management_api",
+      "line": 26,
+      "message": "management_api runs 4.13, the target version is 4.14",
+      "fix": "pin the images or chart tags to the version you deploy",
+      "docs": "docs/ai/guides/deploy.md#dep-v002"
+    },
+    {
+      "rule": "DEP-C005",
+      "severity": "error",
+      "path": "services.management_api.depends_on",
+      "line": 28,
+      "message": "depends on \"redis\", which is not defined",
+      "fix": "depend only on services defined in the file",
+      "docs": "https://documentation.gravitee.io/apim/4.14/self-hosted-installation-guides/docker/docker-compose"
+    }
+  ],
+  "errors": 2,
+  "warnings": 6,
+  "infos": 1
+}

@@ -1,0 +1,8 @@
+gateway:
+  ssl:
+    enabled: true
+    clientAuth: none # Supports none, request, required
+    keystore:
+      type: pkcs12
+      kubernetes: /my-namespace/secrets/my-secret/keystore
+      password: <redacted-by-gctl-default-password>

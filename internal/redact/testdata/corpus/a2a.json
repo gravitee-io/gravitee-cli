@@ -1,0 +1,149 @@
+{
+  "area": "a2a",
+  "owner": "wp5-agent",
+  "description": "Secret-bearing shapes of the A2A proxy routes (spike SB-A2A-1: GET a2a-proxies/{id}, its _export and GET {V2}/apis/{id} return upstreamAuth in plaintext). Values are placeholders expanded at test time.",
+  "cases": [
+    {
+      "name": "AIM a2a-proxies/{id}: upstreamAuth shapes and a connection URL with userinfo",
+      "input": {
+        "id": "p1",
+        "name": "billing-a2a",
+        "contextPath": "/a2a/billing",
+        "targetUrl": "https://agents.example.com/billing",
+        "connectionUrl": "{{userinfo-url}}",
+        "upstreamAuth": {
+          "type": "bearer",
+          "bearer": {
+            "token": "{{secret}}"
+          }
+        },
+        "plans": [
+          {
+            "name": "Default Keyless Plan",
+            "security": {
+              "type": "KEY_LESS"
+            },
+            "validation": "MANUAL"
+          }
+        ]
+      },
+      "keep": [
+        "/id",
+        "/name",
+        "/contextPath",
+        "/targetUrl",
+        "/upstreamAuth/type",
+        "/plans/0/name",
+        "/plans/0/security/type",
+        "/plans/0/validation"
+      ]
+    },
+    {
+      "name": "upstreamAuth basic, api-key and oauth variants (every string under a secret key is masked, the header name included)",
+      "input": {
+        "basic": {
+          "upstreamAuth": {
+            "type": "basic",
+            "basic": {
+              "username": "svc",
+              "password": "{{secret}}"
+            }
+          }
+        },
+        "apiKey": {
+          "upstreamAuth": {
+            "type": "api-key",
+            "apiKey": {
+              "headerName": "X-Api-Key",
+              "value": "{{secret}}"
+            }
+          }
+        },
+        "oauth": {
+          "upstreamAuth": {
+            "type": "oauth2",
+            "oauth2": {
+              "clientId": "c1",
+              "clientSecret": "{{secret}}",
+              "tokenUrl": "https://idp.example.com/token"
+            }
+          }
+        }
+      },
+      "keep": [
+        "/basic/upstreamAuth/type",
+        "/basic/upstreamAuth/basic/username",
+        "/oauth/upstreamAuth/oauth2/clientId",
+        "/oauth/upstreamAuth/oauth2/tokenUrl"
+      ]
+    },
+    {
+      "name": "a2a-proxies/{id}/_export: endpoint target with userinfo, upstreamAuth, header policies and properties",
+      "input": {
+        "api": {
+          "name": "billing-a2a",
+          "type": "A2A_PROXY",
+          "endpointGroups": [
+            {
+              "name": "default-group",
+              "type": "a2a-proxy",
+              "endpoints": [
+                {
+                  "name": "default",
+                  "type": "a2a-proxy",
+                  "configuration": {
+                    "target": "{{userinfo-url}}",
+                    "upstreamAuth": {
+                      "type": "bearer",
+                      "bearer": {
+                        "token": "{{jwt}}"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "flows": [
+            {
+              "request": [
+                {
+                  "policy": "transform-headers",
+                  "configuration": {
+                    "addHeaders": [
+                      {
+                        "name": "Authorization",
+                        "value": "{{bearer}}"
+                      },
+                      {
+                        "name": "X-Trace",
+                        "value": "on"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ],
+          "properties": [
+            {
+              "key": "upstream-token",
+              "value": "{{secret}}",
+              "encrypted": false
+            }
+          ]
+        },
+        "gamma": {
+          "entityId": "a2a-proxy.billing-a2a"
+        }
+      },
+      "keep": [
+        "/api/name",
+        "/api/type",
+        "/api/endpointGroups/0/endpoints/0/configuration/upstreamAuth/type",
+        "/api/flows/0/request/0/configuration/addHeaders/1/value",
+        "/gamma/entityId"
+      ]
+    }
+  ]
+}

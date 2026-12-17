@@ -1,0 +1,5 @@
+security:
+  providers:
+    - type: github
+      clientId: xxxx-xxx-xxx-xxx
+      clientSecret: xxxx-xxx-xxx-xxx

@@ -1,0 +1,6 @@
+api:
+  jwt:
+    secret: super_secret_JWT_string
+    cookie:
+      domain: .yourdomain.com
+      secure: true

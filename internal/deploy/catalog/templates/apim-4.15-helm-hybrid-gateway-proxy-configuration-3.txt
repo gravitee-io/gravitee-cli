@@ -1,0 +1,12 @@
+gateway:
+  env:
+    - name: gravitee_cloud_client_proxy_username
+      valueFrom:
+        secretKeyRef:
+          name: proxy-credentials
+          key: username
+    - name: gravitee_cloud_client_proxy_password
+      valueFrom:
+        secretKeyRef:
+          name: proxy-credentials
+          key: password

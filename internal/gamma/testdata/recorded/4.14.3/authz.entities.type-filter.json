@@ -1,0 +1,54 @@
+{
+  "body": {
+    "data": [
+      {
+        "active": true,
+        "attributes": {
+          "k1": "str-6ab9f1",
+          "k2": "str-015f7e",
+          "k3": "dd9966e5-edb9-5cde-9670-3f4fa53d9464",
+          "k4": "str-94091d",
+          "k5": "str-88dbf6",
+          "k6": "f016e288-1bdb-5b11-82c9-49f0643d2236"
+        },
+        "createdAt": 1790820026908,
+        "displayName": "str-e10039",
+        "entityId": "10dd26d7-43d9-5ab9-9283-a93bd805e293",
+        "entityType": "AgentIdentity",
+        "environmentId": "str-278c2d",
+        "id": "1b94ff1b-64ff-52fd-b19c-531ec2eb1907",
+        "kind": "PRINCIPAL",
+        "parents": [],
+        "source": "str-41cf67",
+        "targets": [],
+        "updatedAt": 1790820026908
+      },
+      {
+        "active": true,
+        "attributes": {
+          "k1": "str-6ab9f1",
+          "k2": "str-015f7e",
+          "k3": "01dbe633-861d-517e-9402-95b395a09663",
+          "k4": "str-94091d",
+          "k5": "str-88dbf6",
+          "k6": "f016e288-1bdb-5b11-82c9-49f0643d2236"
+        },
+        "createdAt": 1790820026908,
+        "displayName": "str-e10039",
+        "entityId": "f1f89142-5623-56f8-b2d5-bc4de64c1827",
+        "entityType": "AgentIdentity",
+        "environmentId": "str-278c2d",
+        "id": "65721f19-8899-56e1-b76e-85ffe662cdef",
+        "kind": "PRINCIPAL",
+        "parents": [],
+        "source": "str-41cf67",
+        "targets": [],
+        "updatedAt": 1790820026908
+      }
+    ],
+    "page": 1,
+    "perPage": 10,
+    "total": 2
+  },
+  "status": 200
+}

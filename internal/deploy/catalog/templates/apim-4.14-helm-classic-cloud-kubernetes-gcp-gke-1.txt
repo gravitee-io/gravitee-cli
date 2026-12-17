@@ -1,0 +1,81 @@
+mongo:
+    uri: mongodb+srv://xxxxxx:xxxxx@demo.xxxxx.gcp.mongodb.net/gio-apim-hybrid?retryWrites=true&w=majority
+
+es:
+    endpoints:
+        - https://xxxxxxxxx-elasticsearch.services.elasticcloud.com/
+    index: demo_hybrid_apim
+    security:
+        enabled: true
+        username: xxxxxx
+        password: xxxxxx
+
+api:
+    ingress:
+        management:
+            path: /management
+            hosts:
+                - demo-hybrid-apim-api.cloud.gravitee.io
+            tls:
+            -   hosts:
+                    - demo-hybrid-apim-api.cloud.gravitee.io
+                secretName: cloud-gravitee-cert
+        portal:
+            path: /portal
+            hosts:
+                - demo-hybrid-apim-api.cloud.gravitee.io
+            tls:
+            -   hosts:
+                    - demo-hybrid-apim-api.cloud.gravitee.io
+                secretName: cloud-gravitee-cert
+
+gateway:
+    ingress:
+        enabled: false
+    services:
+        bridge:
+            enabled: true
+            authentication:
+                type: basic
+                basic:
+                    username: xxxxxxxxx
+                    password: xxxxxxxxx            
+            service:
+                externalPort: 92
+                internalPort: 18092
+            ingress:
+                enabled: true
+                path: /
+                hosts:
+                    - demo-hybrid-apim-bridge.cloud.gravitee.io
+                annotations:
+                    kubernetes.io/ingress.class: nginx
+                    nginx.ingress.kubernetes.io/ssl-redirect: "false"
+                    nginx.ingress.kubernetes.io/enable-rewrite-log: "true"
+                    nginx.ingress.kubernetes.io/configuration-snippet: "etag on;\nproxy_pass_header ETag;\nproxy_set_header if-match \"\";\n"
+                tls:
+                -   secretName: cloud-gravitee-cert
+                    hosts:
+                        - demo-hybrid-apim-bridge.cloud.gravitee.io
+
+ui:
+    ingress:
+        path: /
+        hosts:
+            - demo-hybrid-apim-console.cloud.gravitee.io
+        annotations:
+            nginx.ingress.kubernetes.io/rewrite-target: /
+        tls:
+        -   hosts:
+                - demo-hybrid-apim-console.cloud.gravitee.io
+            secretName: cloud-gravitee-cert
+
+portal:
+    ingress:
+        path: /
+        hosts:
+            - demo-hybrid-apim-portal.cloud.gravitee.io
+        tls:
+        -   hosts:
+                - demo-hybrid-apim-portal.cloud.gravitee.io
+            secretName: cloud-gravitee-cert

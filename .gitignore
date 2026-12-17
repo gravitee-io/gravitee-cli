@@ -18,3 +18,10 @@ CLAUDE.md
 .claude
 gctl
 /cover.html
+
+# Binaries built inside a hack/ tool directory (go build in hack/<tool>
+# writes hack/<tool>/<tool>): ignore extensionless files there, keep
+# sub-directories and every file with an extension.
+/hack/*/*
+!/hack/*/*.*
+!/hack/*/*/

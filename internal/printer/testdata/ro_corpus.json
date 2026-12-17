@@ -1,0 +1,447 @@
+{
+  "area": "ro",
+  "owner": "wp10-ro",
+  "description": "Secret-bearing response shapes of the apim and am read commands in gctl-ro (SEC-13 (a)). Each secret placeholder is expanded into a generated canary at test time; no secret value is committed. Shapes that need an RO shape rule (an API key's key, storepass and keypass, keystore file content) live here and not in internal/redact/testdata/corpus, because the generic key rule does not mask them.",
+  "cases": [
+    {
+      "name": "apim v2 LLM proxy detail (apim api get / export)",
+      "route": "GET /management/v2/environments/{env}/apis/{id}",
+      "input": {
+        "id": "api-1",
+        "name": "dr-llm",
+        "type": "LLM_PROXY",
+        "apiVersion": "1.0",
+        "definitionVersion": "V4",
+        "providers": [
+          {
+            "type": "openai",
+            "name": "primary",
+            "authentication": {
+              "type": "api-key",
+              "apiKey": "{{secret}}"
+            }
+          },
+          {
+            "type": "anthropic",
+            "credentials": {
+              "apiKey": "{{secret}}"
+            }
+          }
+        ],
+        "endpointGroups": [
+          {
+            "name": "default",
+            "endpoints": [
+              {
+                "name": "e1",
+                "configuration": {
+                  "target": "https://api.example.com/v1",
+                  "headers": [
+                    {
+                      "name": "Authorization",
+                      "value": "Bearer {{secret}}"
+                    },
+                    {
+                      "name": "Accept",
+                      "value": "application/json"
+                    }
+                  ],
+                  "upstreamAuth": {
+                    "type": "oauth2",
+                    "clientSecret": "{{secret}}",
+                    "tokenUrl": "https://auth.example.com/oauth/token",
+                    "token": "{{secret}}"
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "resources": [
+          {
+            "type": "oauth2-am-resource",
+            "configuration": {
+              "clientId": "res-client",
+              "clientSecret": "{{secret}}"
+            }
+          }
+        ],
+        "properties": [
+          {
+            "key": "db.password",
+            "value": "{{secret}}",
+            "encrypted": false
+          },
+          {
+            "key": "region",
+            "value": "eu-west-1",
+            "encrypted": false
+          }
+        ]
+      },
+      "keep": [
+        "/name",
+        "/type",
+        "/providers/0/authentication/type",
+        "/providers/0/name",
+        "/endpointGroups/0/endpoints/0/configuration/target",
+        "/endpointGroups/0/endpoints/0/configuration/upstreamAuth/tokenUrl",
+        "/endpointGroups/0/endpoints/0/configuration/headers/1/value",
+        "/resources/0/configuration/clientId",
+        "/properties/1/value"
+      ]
+    },
+    {
+      "name": "apim v2 api-key page (apim api-key list)",
+      "route": "GET /management/v2/environments/{env}/apis/{id}/subscriptions/{sid}/api-keys",
+      "input": {
+        "data": [
+          {
+            "id": "key-1",
+            "key": "{{secret}}",
+            "application": {
+              "id": "app-1",
+              "name": "Payments"
+            },
+            "revoked": false,
+            "paused": false,
+            "expired": false,
+            "createdAt": "2026-01-01T00:00:00Z",
+            "expireAt": null
+          },
+          {
+            "id": "key-2",
+            "key": "{{secret}}",
+            "revoked": true,
+            "expired": false,
+            "revokedAt": "2026-02-01T00:00:00Z"
+          }
+        ],
+        "pagination": {
+          "page": 1,
+          "perPage": 10,
+          "pageCount": 1,
+          "pageItemsCount": 2,
+          "totalCount": 2
+        }
+      },
+      "keep": [
+        "/data/0/id",
+        "/data/0/application/name",
+        "/data/0/revoked",
+        "/data/0/createdAt",
+        "/data/1/revokedAt",
+        "/pagination/totalCount"
+      ]
+    },
+    {
+      "name": "am user tokens (am token list)",
+      "route": "GET /management/organizations/{org}/environments/{env}/domains/{domain}/users/{user}/tokens",
+      "input": [
+        {
+          "id": "tok-1",
+          "name": "ci",
+          "token": "{{secret}}",
+          "createdAt": 1700000000000,
+          "expiresAt": 1800000000000
+        }
+      ],
+      "keep": [
+        "/0/id",
+        "/0/name",
+        "/0/createdAt",
+        "/0/expiresAt"
+      ]
+    },
+    {
+      "name": "apim subscription with api keys",
+      "route": "",
+      "input": {
+        "id": "sub-1",
+        "status": "ACCEPTED",
+        "apiKeys": [
+          {
+            "id": "k",
+            "key": "{{secret}}"
+          }
+        ],
+        "application": {
+          "id": "app-1",
+          "name": "Payments"
+        },
+        "plan": {
+          "id": "p",
+          "security": {
+            "type": "API_KEY"
+          }
+        }
+      },
+      "keep": [
+        "/id",
+        "/status",
+        "/application/name",
+        "/plan/security/type"
+      ]
+    },
+    {
+      "name": "non-secrets stay visible (metadata key, rate key, F5 fields, pages, certificates)",
+      "route": "",
+      "input": {
+        "metadata": [
+          {
+            "key": "team",
+            "name": "Team",
+            "format": "STRING",
+            "value": "payments",
+            "defaultValue": "none"
+          }
+        ],
+        "rate": {
+          "key": "{#request.headers['X-Client'][0]}",
+          "limit": 10,
+          "useKeyOnly": true
+        },
+        "apiKeyHeader": "X-Gravitee-Api-Key",
+        "tokenUrl": "https://auth.example.com/oauth/token",
+        "authorizeUrl": "https://auth.example.com/oauth/authorize",
+        "headerName": "X-Api-Key",
+        "discoverySecretStored": true,
+        "keyStore": {
+          "type": "PKCS12"
+        },
+        "publicKey": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8A",
+        "secret": "{{secret}}",
+        "page": {
+          "name": "README.md",
+          "content": "# Hello\nNo secrets here."
+        },
+        "certificate": {
+          "name": "server.crt",
+          "content": "-----BEGIN CERTIFICATE-----\nMIIB\n-----END CERTIFICATE-----"
+        }
+      },
+      "keep": [
+        "/metadata/0/key",
+        "/metadata/0/value",
+        "/rate/key",
+        "/rate/useKeyOnly",
+        "/apiKeyHeader",
+        "/tokenUrl",
+        "/authorizeUrl",
+        "/headerName",
+        "/discoverySecretStored",
+        "/keyStore/type",
+        "/publicKey",
+        "/page/content",
+        "/certificate/content"
+      ]
+    },
+    {
+      "name": "am pkcs12 certificate configuration string (am certificate get)",
+      "route": "",
+      "input": {
+        "id": "cert-1",
+        "name": "server",
+        "type": "pkcs12-am-certificate",
+        "configuration": "{\"content\": \"{\\\"name\\\": \\\"server.p12\\\", \\\"type\\\": \\\"application/x-pkcs12\\\", \\\"size\\\": 2048, \\\"content\\\": \\\"{{secret}}\\\"}\", \"alias\": \"am-server\", \"storepass\": \"{{secret}}\", \"keypass\": \"{{secret}}\"}"
+      },
+      "keep": [
+        "/id",
+        "/name",
+        "/type"
+      ]
+    },
+    {
+      "name": "am java keystore certificate configuration string",
+      "route": "",
+      "input": {
+        "id": "cert-2",
+        "name": "jks",
+        "type": "javakeystore-am-certificate",
+        "configuration": "{\"jks\": \"{\\\"name\\\": \\\"keys.jks\\\", \\\"type\\\": \\\"\\\", \\\"size\\\": 10, \\\"content\\\": \\\"{{secret}}\\\"}\", \"storepass\": \"{{secret}}\", \"alias\": \"a\", \"keypass\": \"{{secret}}\"}"
+      },
+      "keep": [
+        "/id",
+        "/type"
+      ]
+    },
+    {
+      "name": "am identity provider configuration string (am idp get)",
+      "route": "",
+      "input": {
+        "id": "idp-1",
+        "name": "corp",
+        "type": "oauth2-generic-am-idp",
+        "configuration": "{\"clientId\": \"idp-client\", \"clientSecret\": \"{{secret}}\", \"userAuthorizationUri\": \"https://idp.example.com/authorize\", \"scopes\": [\"openid\"]}"
+      },
+      "keep": [
+        "/id",
+        "/name",
+        "/type"
+      ]
+    },
+    {
+      "name": "am application oauth settings and secrets (am app get)",
+      "route": "",
+      "input": {
+        "id": "app-1",
+        "name": "web",
+        "settings": {
+          "oauth": {
+            "clientId": "web-client",
+            "clientSecret": "{{secret}}",
+            "grantTypes": [
+              "client_credentials"
+            ],
+            "tokenEndpointAuthMethod": "client_secret_basic"
+          }
+        },
+        "secrets": [
+          {
+            "id": "s1",
+            "name": "default",
+            "secret": "{{secret}}",
+            "expiresAt": null
+          }
+        ]
+      },
+      "keep": [
+        "/settings/oauth/clientId",
+        "/settings/oauth/grantTypes",
+        "/settings/oauth/tokenEndpointAuthMethod"
+      ]
+    },
+    {
+      "name": "apim jwt plan with an HMAC shared key (review V-03)",
+      "route": "GET /management/v2/environments/{env}/apis/{id}/plans",
+      "input": {
+        "data": [
+          {
+            "id": "plan-1",
+            "name": "jwt-object",
+            "security": {
+              "type": "JWT",
+              "configuration": {
+                "signature": "HMAC_HS256",
+                "publicKeyResolver": "GIVEN_KEY",
+                "resolverParameter": "{{secret}}",
+                "extractClaims": false
+              }
+            }
+          },
+          {
+            "id": "plan-2",
+            "name": "jwt-string",
+            "security": {
+              "type": "JWT",
+              "configuration": "{\"signature\":\"HMAC_HS256\",\"publicKeyResolver\":\"GIVEN_KEY\",\"resolverParameter\":\"{{secret}}\",\"extractClaims\":false}"
+            }
+          },
+          {
+            "id": "plan-3",
+            "name": "jwt-jwks",
+            "security": {
+              "type": "JWT",
+              "configuration": {
+                "signature": "RSA_RS256",
+                "publicKeyResolver": "JWKS_URL",
+                "resolverParameter": "https://auth.example.com/.well-known/jwks.json"
+              }
+            }
+          }
+        ]
+      },
+      "keep": [
+        "/data/0/security/configuration/signature",
+        "/data/0/security/configuration/publicKeyResolver",
+        "/data/2/security/configuration/resolverParameter"
+      ]
+    },
+    {
+      "name": "kafka sasl jaas config with a quoted password (review V-03)",
+      "route": "GET /management/v2/environments/{env}/apis/{id}",
+      "input": {
+        "endpointGroups": [
+          {
+            "name": "kafka",
+            "sharedConfiguration": {
+              "security": {
+                "protocol": "SASL_SSL",
+                "sasl": {
+                  "mechanism": "PLAIN",
+                  "saslJaasConfig": "org.apache.kafka.common.security.plain.PlainLoginModule required username=\"svc\" password=\"{{secret}}\";"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "keep": [
+        "/endpointGroups/0/sharedConfiguration/security/protocol",
+        "/endpointGroups/0/sharedConfiguration/security/sasl/mechanism"
+      ]
+    },
+    {
+      "name": "ssl keystore content without a file name (review V-03)",
+      "route": "GET /management/v2/environments/{env}/apis/{id}",
+      "input": {
+        "ssl": {
+          "keyStore": {
+            "type": "PKCS12",
+            "content": "{{secret}}",
+            "password": "{{secret}}"
+          },
+          "trustStore": {
+            "type": "PEM",
+            "content": "-----BEGIN CERTIFICATE-----\nMIIB\n-----END CERTIFICATE-----"
+          }
+        }
+      },
+      "keep": [
+        "/ssl/keyStore/type",
+        "/ssl/trustStore/type",
+        "/ssl/trustStore/content"
+      ]
+    },
+    {
+      "name": "apim encrypted property and custom auth header (review F5)",
+      "route": "GET /management/v2/environments/{env}/apis/{id}",
+      "input": {
+        "properties": [
+          {
+            "key": "upstream",
+            "value": "{{secret}}",
+            "encrypted": true
+          },
+          {
+            "key": "region",
+            "value": "eu-west-1",
+            "encrypted": false
+          }
+        ],
+        "headers": [
+          {
+            "name": "X-Custom-Auth",
+            "value": "{{secret}}"
+          },
+          {
+            "name": "Accept",
+            "value": "application/json"
+          },
+          {
+            "name": "X-Author",
+            "value": "docs-team"
+          }
+        ]
+      },
+      "keep": [
+        "/properties/0/key",
+        "/properties/0/encrypted",
+        "/properties/1/value",
+        "/headers/0/name",
+        "/headers/1/value",
+        "/headers/2/value"
+      ]
+    }
+  ]
+}

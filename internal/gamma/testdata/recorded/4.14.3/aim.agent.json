@@ -1,0 +1,32 @@
+{
+  "body": {
+    "canStop": false,
+    "catalogState": "REGISTERED",
+    "creationDate": "2026-01-01T00:00:00Z",
+    "definition": {
+      "k1": "str-6ab9f1",
+      "k2": "str-015f7e",
+      "k3": [],
+      "k4": [],
+      "k5": [],
+      "k6": [],
+      "k7": {}
+    },
+    "entityId": "str-556eb4",
+    "environmentId": "str-278c2d",
+    "governanceState": "DISCOVERED",
+    "id": "eaa84ccb-0d6d-5d3d-bb02-cc072a8cb094",
+    "kind": "agent",
+    "organizationId": "str-9a8635",
+    "origin": "CUSTOM",
+    "ownerId": "06eda839-e274-5ff5-a84a-50b810207585",
+    "ownerName": "str-f2a168",
+    "slug": "str-cd0386",
+    "sourceId": "c4de4e9d-8b36-5ece-b06d-6bb404fe1d4a",
+    "sourceKind": "manual",
+    "sourceName": "str-b2ee01",
+    "switchState": "RUNNING",
+    "updateDate": "2026-01-01T00:00:00Z"
+  },
+  "status": 200
+}

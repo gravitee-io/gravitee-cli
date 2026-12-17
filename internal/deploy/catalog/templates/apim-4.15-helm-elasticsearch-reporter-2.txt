@@ -1,0 +1,5 @@
+es:
+  lifecycle:
+    retention:
+      log: 7d
+      allowDecrease: true

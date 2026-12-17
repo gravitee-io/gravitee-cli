@@ -1,0 +1,1207 @@
+{
+  "fixtures": [
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "aim.a2a-proxies.page0",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/aim/a2a-proxies?page=0&perPage=10",
+      "status": 200,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "aim.a2a-proxy",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/aim/a2a-proxies/{id}",
+      "status": 200,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "aim.agent",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/aim/catalog/agents/{id}",
+      "status": 200,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "aim.agent.switch",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/aim/catalog/agents/{id}/switch",
+      "status": 200,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "aim.applications",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/aim/applications",
+      "status": 200,
+      "trimmed": [
+        {
+          "originalLength": 8,
+          "path": "/"
+        }
+      ]
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "aim.catalog.agents",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/aim/catalog/agents?page=1&perPage=50",
+      "status": 200,
+      "trimmed": [
+        {
+          "originalLength": 7,
+          "path": "/data"
+        }
+      ]
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "aim.catalog.items.cap",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/aim/catalog/items?page=1&perPage=1000",
+      "status": 200,
+      "trimmed": [
+        {
+          "originalLength": 137,
+          "path": "/data"
+        },
+        {
+          "originalLength": 5,
+          "path": "/data/1/definition/k6"
+        },
+        {
+          "originalLength": 5,
+          "path": "/data/2/definition/k6"
+        }
+      ]
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "aim.catalog.items.kind-invalid",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/aim/catalog/items?kind=RESOURCE&page=1&perPage=2",
+      "status": 200,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "aim.catalog.items.kind-mcp-tool",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/aim/catalog/items?kind=mcp-tool&page=1&perPage=2",
+      "status": 200,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "aim.catalog.items.malformed-id-400",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/aim/catalog/items/not-a-uuid",
+      "status": 400,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "aim.catalog.mcp-server",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/aim/catalog/mcp-servers/{id}",
+      "status": 200,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "aim.catalog.mcp-server.tools",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/aim/catalog/mcp-servers/{id}/tools",
+      "status": 200,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "aim.catalog.mcp-servers",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/aim/catalog/mcp-servers?page=1&perPage=10",
+      "status": 200,
+      "trimmed": [
+        {
+          "originalLength": 6,
+          "path": "/data"
+        }
+      ]
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "aim.catalog.source",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/aim/catalog/sources/{id}",
+      "status": 200,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "aim.catalog.sources",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/aim/catalog/sources?page=1&perPage=10",
+      "status": 200,
+      "trimmed": [
+        {
+          "originalLength": 10,
+          "path": "/data"
+        }
+      ]
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "aim.catalog.sync-runs",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/aim/catalog/sync-runs",
+      "status": 200,
+      "trimmed": [
+        {
+          "originalLength": 9,
+          "path": "/data"
+        }
+      ]
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "aim.deployable.alerts-catalog.proxy",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/aim/deployable/{id}/alerts/catalog",
+      "status": 200,
+      "trimmed": [
+        {
+          "originalLength": 5,
+          "path": "/rules"
+        },
+        {
+          "originalLength": 9,
+          "path": "/rules/0/metrics"
+        },
+        {
+          "originalLength": 9,
+          "path": "/rules/1/metrics"
+        },
+        {
+          "originalLength": 4,
+          "path": "/rules/2/metrics"
+        },
+        {
+          "originalLength": 14,
+          "path": "/metrics"
+        },
+        {
+          "originalLength": 4,
+          "path": "/thresholdOperators"
+        },
+        {
+          "originalLength": 6,
+          "path": "/stringOperators"
+        },
+        {
+          "originalLength": 8,
+          "path": "/aggregationFunctions"
+        },
+        {
+          "originalLength": 4,
+          "path": "/dampeningModes"
+        },
+        {
+          "originalLength": 70,
+          "path": "/errorKeys"
+        },
+        {
+          "originalLength": 4,
+          "path": "/healthStatuses"
+        }
+      ]
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "aim.deployable.alerts-notifiers.proxy",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/aim/deployable/{id}/alerts/notifiers",
+      "status": 200,
+      "trimmed": [
+        {
+          "originalLength": 4,
+          "path": "/"
+        }
+      ]
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "aim.deployable.alerts-status.proxy",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/aim/deployable/{id}/alerts/status",
+      "status": 200,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "aim.deployable.alerts-values-plans.proxy",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/aim/deployable/{id}/alerts/values/plans",
+      "status": 200,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "aim.deployable.alerts.proxy",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/aim/deployable/{id}/alerts",
+      "status": 200,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "aim.deployable.analytics.proxy",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/aim/deployable/{id}/analytics",
+      "status": 200,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "aim.deployable.api-roles",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/aim/deployable/api-roles",
+      "status": 200,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "aim.deployable.audit-events.proxy",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/aim/deployable/{id}/audit/events",
+      "status": 200,
+      "trimmed": [
+        {
+          "originalLength": 53,
+          "path": "/eventTypes"
+        }
+      ]
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "aim.deployable.audit.proxy",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/aim/deployable/{id}/audit?page=1&perPage=10",
+      "status": 200,
+      "trimmed": [
+        {
+          "originalLength": 10,
+          "path": "/data"
+        }
+      ]
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "aim.deployable.cors.proxy",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/aim/deployable/{id}/cors",
+      "status": 200,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "aim.deployable.declared-resources.proxy",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/aim/deployable/{id}/declared-resources",
+      "status": 200,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "aim.deployable.dynamic-properties.proxy",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/aim/deployable/{id}/properties/dynamic-provider",
+      "status": 200,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "aim.deployable.failover.proxy",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/aim/deployable/{id}/failover",
+      "status": 200,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "aim.deployable.general.proxy",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/aim/deployable/{id}/general",
+      "status": 200,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "aim.deployable.general.studio",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/aim/deployable/{id}/general",
+      "status": 200,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "aim.deployable.groups",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/aim/deployable/groups",
+      "status": 200,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "aim.deployable.groups-members.proxy",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/aim/deployable/{id}/groups/members",
+      "status": 200,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "aim.deployable.lineage.llm",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/aim/deployable/{id}/lineage?from={ms}&to={ms}",
+      "status": 200,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "aim.deployable.members.proxy",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/aim/deployable/{id}/members",
+      "status": 200,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "aim.deployable.metadata.proxy",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/aim/deployable/{id}/metadata?page=1&perPage=10",
+      "status": 200,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "aim.deployable.notifications.proxy",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/aim/deployable/{id}/notifications",
+      "status": 200,
+      "trimmed": [
+        {
+          "originalLength": 24,
+          "path": "/generic/0/hooks"
+        },
+        {
+          "originalLength": 22,
+          "path": "/hooks"
+        }
+      ]
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "aim.deployable.properties.proxy",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/aim/deployable/{id}/properties",
+      "status": 200,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "aim.deployable.resources.proxy",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/aim/deployable/{id}/resources",
+      "status": 200,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "aim.deployable.response-templates-400.proxy",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/aim/deployable/{id}/response-templates",
+      "status": 400,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "aim.deployable.response-templates.llm",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/aim/deployable/{id}/response-templates",
+      "status": 400,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "aim.deployable.scoring.proxy",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/aim/deployable/{id}/scoring",
+      "status": 200,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "aim.deployable.subscription-settings.proxy",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/aim/deployable/{id}/subscription-settings",
+      "status": 200,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "aim.llm-proxies.page0",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/aim/llm-proxies?page=0&perPage=4",
+      "status": 200,
+      "trimmed": [
+        {
+          "originalLength": 4,
+          "path": "/content"
+        }
+      ]
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "aim.llm-proxies.page1",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/aim/llm-proxies?page=1&perPage=4",
+      "status": 200,
+      "trimmed": [
+        {
+          "originalLength": 4,
+          "path": "/content"
+        }
+      ]
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "aim.llm-proxies.past-end-400",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/aim/llm-proxies?page=9&perPage=4",
+      "status": 400,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "aim.llm-proxy",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/aim/llm-proxies/{id}",
+      "status": 200,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "aim.llm-proxy.endpoint-groups",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/aim/llm-proxies/{id}/endpoint-groups",
+      "status": 200,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "aim.llm-proxy.entrypoints",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/aim/llm-proxies/{id}/entrypoints",
+      "status": 200,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "aim.llm-proxy.flows",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/aim/llm-proxies/{id}/flows",
+      "status": 200,
+      "trimmed": [
+        {
+          "originalLength": 4,
+          "path": "/flows/0/request/1/configuration/categories"
+        }
+      ]
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "aim.llm-proxy.guardrails",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/aim/llm-proxies/{id}/guardrails",
+      "status": 200,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "aim.llm-proxy.plans",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/aim/llm-proxies/{id}/plans",
+      "status": 200,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "aim.llm-proxy.subscriptions",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/aim/llm-proxies/{id}/subscriptions?page=0&perPage=10",
+      "status": 200,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "aim.mcp-proxies.page0",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/aim/mcp-proxies?page=0&perPage=10",
+      "status": 200,
+      "trimmed": [
+        {
+          "originalLength": 10,
+          "path": "/content"
+        }
+      ]
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "aim.mcp-proxies.page1",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/aim/mcp-proxies?page=1&perPage=10",
+      "status": 200,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "aim.mcp-proxies.past-end",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/aim/mcp-proxies?page=50&perPage=10",
+      "status": 200,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "aim.mcp-proxy.plans",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/aim/mcp-proxies/{id}/plans",
+      "status": 200,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "aim.mcp-proxy.proxy",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/aim/mcp-proxies/{id}",
+      "status": 200,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "aim.mcp-proxy.studio",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/aim/mcp-proxies/{id}",
+      "status": 200,
+      "trimmed": [
+        {
+          "originalLength": 6,
+          "path": "/endpointGroups/0/endpoints/0/configuration/specification/tools"
+        },
+        {
+          "originalLength": 5,
+          "path": "/endpointGroups/0/endpoints/0/configuration/specification/tools/0/inputSchema/k2/relationshipType/enum"
+        },
+        {
+          "originalLength": 4,
+          "path": "/endpointGroups/0/endpoints/0/configuration/specification/tools/0/inputSchema/k3"
+        },
+        {
+          "originalLength": 4,
+          "path": "/supportedProtocolVersions"
+        }
+      ]
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "aim.mcp-proxy.subscription",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/aim/mcp-proxies/{id}/subscriptions/{id}",
+      "status": 200,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "aim.mcp-proxy.subscriptions",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/aim/mcp-proxies/{id}/subscriptions?page=0&perPage=10",
+      "status": 200,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "aim.mcp-studio.unavailable-items",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/aim/mcp-studios/{id}/unavailable-items",
+      "status": 200,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "aim.provider",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/aim/providers/{id}",
+      "status": 200,
+      "trimmed": [
+        {
+          "originalLength": 4,
+          "path": "/models"
+        }
+      ]
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "aim.provider.model",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/aim/providers/{id}/models/{id}",
+      "status": 200,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "aim.providers",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/aim/providers",
+      "status": 200,
+      "trimmed": [
+        {
+          "originalLength": 4,
+          "path": "/data/0/models"
+        }
+      ]
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "aim.providers.models",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/aim/providers/models",
+      "status": 200,
+      "trimmed": [
+        {
+          "originalLength": 4,
+          "path": "/data"
+        }
+      ]
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "aim.providers.services",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/aim/providers/_services",
+      "status": 200,
+      "trimmed": [
+        {
+          "originalLength": 12,
+          "path": "/services"
+        },
+        {
+          "originalLength": 4,
+          "path": "/services/0/acceptedStrategies"
+        },
+        {
+          "originalLength": 5,
+          "path": "/connectionTypes"
+        }
+      ]
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "aim.settings",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/aim/_settings",
+      "status": 200,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "authz.entities.page1",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/authz/entities?page=1&perPage=10",
+      "status": 200,
+      "trimmed": [
+        {
+          "originalLength": 10,
+          "path": "/data"
+        }
+      ]
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "authz.entities.type-filter",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/authz/entities?page=1&perPage=10&entityType=AgentIdentity",
+      "status": 200,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "authz.entity",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/authz/entities/github-mcp-server.list_commits",
+      "status": 200,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "authz.pdp",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/authz/pdps/{id}",
+      "status": 200,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "authz.pdp.schema-problems",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/authz/pdps/{id}/schema-problems",
+      "status": 200,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "authz.pdps",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/authz/pdps",
+      "status": 200,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "authz.policies.page0-400",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/authz/policies?page=0&perPage=10",
+      "status": 400,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "authz.policies.page1",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/authz/policies?page=1&perPage=10",
+      "status": 200,
+      "trimmed": [
+        {
+          "originalLength": 10,
+          "path": "/data"
+        }
+      ]
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "authz.policies.past-end",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/authz/policies?page=99&perPage=10",
+      "status": 200,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "authz.policies.policyType-filter-ignored",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/authz/policies?page=1&perPage=100&policyType=MCP",
+      "status": 200,
+      "trimmed": [
+        {
+          "originalLength": 16,
+          "path": "/data"
+        }
+      ]
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "authz.policies.status-filter",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/authz/policies?page=1&perPage=100&status=DEPLOYED",
+      "status": 200,
+      "trimmed": [
+        {
+          "originalLength": 15,
+          "path": "/data"
+        }
+      ]
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "authz.policy",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/authz/policies/{id}",
+      "status": 200,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "authz.users-sync",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/authz/users/sync",
+      "status": 200,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "auto.apis.hrid-notfound",
+      "route": "/automation/organizations/{org}/environments/{env}/apis/dr-fixture-absent",
+      "status": 404,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "auto.authz-policy.hrid-notfound",
+      "route": "/automation/organizations/{org}/environments/{env}/authz/policies/dr-fixture-absent",
+      "status": 404,
+      "trimmed": []
+    },
+    {
+      "auth": "bogus-bearer",
+      "method": "GET",
+      "name": "auto.bogus-bearer-401",
+      "route": "/automation/organizations/{org}/environments/{env}/aim/mcp-proxies/dr-fixture-absent",
+      "status": 401,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "auto.collection-get-400",
+      "route": "/automation/organizations/{org}/environments/{env}/aim/mcp-proxies",
+      "status": 400,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "auto.llm-proxy.kind-notfound",
+      "route": "/automation/organizations/{org}/environments/{env}/aim/llm-proxies/dr-fixture-absent",
+      "status": 404,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "auto.mcp-proxy.hrid-notfound",
+      "route": "/automation/organizations/{org}/environments/{env}/aim/mcp-proxies/dr-fixture-absent",
+      "status": 404,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "auto.workflow-tool.kind-notfound",
+      "route": "/automation/organizations/{org}/environments/{env}/aim/workflow-tools/dr-fixture-absent",
+      "status": 404,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "edge.configuration",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/edge/configuration",
+      "status": 200,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "edge.daemon",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/edge/daemon",
+      "status": 200,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "edge.daemon-auth",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/edge/daemon-authentication",
+      "status": 200,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "edge.validation",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules/edge/configuration/validation",
+      "status": 200,
+      "trimmed": [
+        {
+          "originalLength": 14,
+          "path": "/apps/0/routes/0/outcomes"
+        }
+      ]
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "gamma.guardrail",
+      "route": "/gamma/organizations/{org}/environments/{env}/guardrails/{id}",
+      "status": 200,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "gamma.guardrail.apis",
+      "route": "/gamma/organizations/{org}/environments/{env}/guardrails/{id}/apis?page=1&perPage=100",
+      "status": 200,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "gamma.guardrail.deployment",
+      "route": "/gamma/organizations/{org}/environments/{env}/guardrails/{id}/deployments/{id}",
+      "status": 200,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "gamma.guardrail.deployments",
+      "route": "/gamma/organizations/{org}/environments/{env}/guardrails/{id}/deployments?page=1&perPage=10",
+      "status": 200,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "gamma.guardrails",
+      "route": "/gamma/organizations/{org}/environments/{env}/guardrails?page=1&perPage=10",
+      "status": 200,
+      "trimmed": [
+        {
+          "originalLength": 4,
+          "path": "/data"
+        }
+      ]
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "mgmt.user",
+      "route": "/management/organizations/DEFAULT/user",
+      "status": 200,
+      "trimmed": [
+        {
+          "originalLength": 4,
+          "path": "/roles"
+        },
+        {
+          "originalLength": 4,
+          "path": "/roles/1/permissions/APPLICATION"
+        },
+        {
+          "originalLength": 4,
+          "path": "/roles/2/permissions/AUDIT"
+        },
+        {
+          "originalLength": 4,
+          "path": "/roles/2/permissions/CUSTOM_USER_FIELDS"
+        },
+        {
+          "originalLength": 4,
+          "path": "/roles/2/permissions/USER_TOKEN"
+        },
+        {
+          "originalLength": 4,
+          "path": "/roles/2/permissions/ENVIRONMENT"
+        },
+        {
+          "originalLength": 4,
+          "path": "/roles/2/permissions/SETTINGS"
+        },
+        {
+          "originalLength": 4,
+          "path": "/roles/2/permissions/USER"
+        },
+        {
+          "originalLength": 4,
+          "path": "/roles/2/permissions/ENTRYPOINT"
+        },
+        {
+          "originalLength": 4,
+          "path": "/roles/2/permissions/TENANT"
+        },
+        {
+          "originalLength": 4,
+          "path": "/roles/2/permissions/POLICIES"
+        },
+        {
+          "originalLength": 4,
+          "path": "/roles/2/permissions/ROLE"
+        },
+        {
+          "originalLength": 4,
+          "path": "/roles/2/permissions/NOTIFICATION_TEMPLATES"
+        },
+        {
+          "originalLength": 4,
+          "path": "/roles/2/permissions/INSTALLATION"
+        },
+        {
+          "originalLength": 4,
+          "path": "/roles/2/permissions/TAG"
+        },
+        {
+          "originalLength": 4,
+          "path": "/roles/2/permissions/IDENTITY_PROVIDER"
+        },
+        {
+          "originalLength": 4,
+          "path": "/roles/2/permissions/IDENTITY_PROVIDER_ACTIVATION"
+        },
+        {
+          "originalLength": 4,
+          "path": "/roles/2/permissions/LICENSE_MANAGEMENT"
+        }
+      ]
+    },
+    {
+      "auth": "bogus-bearer",
+      "method": "GET",
+      "name": "mgmt.user.bogus-bearer",
+      "route": "/management/organizations/DEFAULT/user",
+      "status": 401,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "mgmt.wrong-base-404",
+      "route": "/management/organizations/{org}/environments/{env}/modules/aim/catalog/items",
+      "status": 404,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "modules",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules",
+      "status": 200,
+      "trimmed": []
+    },
+    {
+      "auth": "bogus-bearer",
+      "method": "GET",
+      "name": "modules.bogus-bearer",
+      "route": "/gamma/organizations/{org}/environments/{env}/modules",
+      "status": 401,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "v2.analytics.requests-count.proxy",
+      "route": "/management/v2/organizations/{org}/environments/{env}/apis/{id}/analytics/requests-count?from={ms}&to={ms}",
+      "status": 200,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "v2.analytics.requests-count.studio",
+      "route": "/management/v2/organizations/{org}/environments/{env}/apis/{id}/analytics/requests-count?from={ms}&to={ms}",
+      "status": 200,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "v2.analytics.status-ranges.proxy",
+      "route": "/management/v2/organizations/{org}/environments/{env}/apis/{id}/analytics/response-status-ranges?from={ms}&to={ms}",
+      "status": 200,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "v2.analytics.status-ranges.studio",
+      "route": "/management/v2/organizations/{org}/environments/{env}/apis/{id}/analytics/response-status-ranges?from={ms}&to={ms}",
+      "status": 200,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "v2.api.mcp-proxy",
+      "route": "/management/v2/organizations/{org}/environments/{env}/apis/{id}",
+      "status": 200,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "v2.api.plans.proxy",
+      "route": "/management/v2/organizations/{org}/environments/{env}/apis/{id}/plans",
+      "status": 200,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "v2.api.plans.studio",
+      "route": "/management/v2/organizations/{org}/environments/{env}/apis/{id}/plans",
+      "status": 200,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "v2.api.subscription.api-keys",
+      "route": "/management/v2/organizations/{org}/environments/{env}/apis/{id}/subscriptions/{id}/api-keys?perPage=100",
+      "status": 200,
+      "trimmed": []
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "v2.apis.page1",
+      "route": "/management/v2/organizations/{org}/environments/{env}/apis?page=1&perPage=100",
+      "status": 200,
+      "trimmed": [
+        {
+          "originalLength": 36,
+          "path": "/data"
+        },
+        {
+          "originalLength": 4,
+          "path": "/data/0/listeners/0/entrypoints/0/configuration/supportedProtocolVersions"
+        },
+        {
+          "originalLength": 6,
+          "path": "/data/0/endpointGroups/0/endpoints/0/configuration/specification/tools"
+        },
+        {
+          "originalLength": 5,
+          "path": "/data/0/endpointGroups/0/endpoints/0/configuration/specification/tools/0/inputSchema/k2/relationshipType/enum"
+        },
+        {
+          "originalLength": 4,
+          "path": "/data/0/endpointGroups/0/endpoints/0/configuration/specification/tools/0/inputSchema/k3"
+        }
+      ]
+    },
+    {
+      "auth": "valid",
+      "method": "GET",
+      "name": "v2.apis.past-end",
+      "route": "/management/v2/organizations/{org}/environments/{env}/apis?page=2&perPage=100",
+      "status": 200,
+      "trimmed": []
+    }
+  ],
+  "recordedOn": "2026-12-14",
+  "sanitizerVersion": "1",
+  "serverVersions": {
+    "aim": "6.0.0",
+    "apim": "4.14.3",
+    "authz": "3.25.3",
+    "edge": "3.0.1",
+    "esm": "2.0.2",
+    "platform": "4.14.3",
+    "portals": "4.14.3"
+  }
+}

@@ -1,0 +1,8 @@
+mongo:
+  uri: mongodb+srv://<username>:<password>@<instance>.mongodb.net/<dbname>?retryWrites=true&w=majority&connectTimeoutMS=10000&maxIdleTimeMS=30000
+
+management:
+  type: mongodb
+
+oauth2:
+  type: mongodb

@@ -1,0 +1,11 @@
+{
+  "body": {
+    "data": [],
+    "pagination": {
+      "page": 1,
+      "perPage": 2,
+      "totalCount": 0
+    }
+  },
+  "status": 200
+}

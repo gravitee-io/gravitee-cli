@@ -1,0 +1,78 @@
+{
+  "area": "agent",
+  "owner": "wp5-agent",
+  "description": "Secret-bearing shapes of the agent routes: the _fetchCard credential (request), a card or metadata that quotes one, and the one-time AM client secret of identity/access-management (07 \u00a79.2). Values are placeholders expanded at test time.",
+  "cases": [
+    {
+      "name": "POST agents/_fetchCard request: the transient auth header and OAuth client",
+      "input": {
+        "url": "https://agents.example.com/billing",
+        "authHeaderName": "Authorization",
+        "oauth": {
+          "clientId": "c1",
+          "clientSecret": "{{secret}}",
+          "tokenUrl": "https://idp.example.com/token",
+          "scope": "agents"
+        }
+      },
+      "keep": [
+        "/url",
+        "/authHeaderName",
+        "/oauth/clientId",
+        "/oauth/tokenUrl",
+        "/oauth/scope"
+      ]
+    },
+    {
+      "name": "agent identity/access-management answer: the client secret answered once",
+      "input": {
+        "identity": {
+          "source": "ACCESS_MANAGEMENT",
+          "accessManagementClient": "CREATED",
+          "clientId": "agent-client-1",
+          "application": {
+            "id": "app1",
+            "name": "billing"
+          }
+        },
+        "clientSecret": "{{secret}}"
+      },
+      "keep": [
+        "/identity/source",
+        "/identity/accessManagementClient",
+        "/identity/clientId",
+        "/identity/application/name"
+      ]
+    },
+    {
+      "name": "agent definition: metadata and card text that quote credentials",
+      "input": {
+        "id": "a1",
+        "catalogState": "REGISTERED",
+        "definition": {
+          "name": "billing",
+          "metadata": {
+            "apiKey": "{{secret}}",
+            "team": "finance"
+          },
+          "a2aCard": "{\"name\":\"billing\",\"url\":\"{{userinfo-url}}\"}",
+          "entrypoints": [
+            {
+              "protocol": "A2A",
+              "url": "{{query-key-url}}",
+              "transport": "JSONRPC"
+            }
+          ]
+        }
+      },
+      "keep": [
+        "/id",
+        "/catalogState",
+        "/definition/name",
+        "/definition/metadata/team",
+        "/definition/entrypoints/0/protocol",
+        "/definition/entrypoints/0/transport"
+      ]
+    }
+  ]
+}

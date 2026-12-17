@@ -1,0 +1,19 @@
+{
+  "data": [
+    {
+      "id": "a",
+      "name": "<one> & two"
+    },
+    {
+      "id": "b",
+      "name": "x"
+    }
+  ],
+  "pagination": {
+    "page": 1,
+    "perPage": 2,
+    "totalCount": 2,
+    "pageCount": 1
+  },
+  "truncated": false
+}

@@ -1,0 +1,42 @@
+management:
+  type: mongodb
+
+ratelimit:
+  type: mongodb
+
+gateway:
+  enabled: true
+
+  # System Proxy Configuration (via environment variables)
+  env:
+    # Enable System Proxy
+    - name: gravitee_system_proxy_enabled
+      value: "true"
+
+    # Proxy Type
+    - name: gravitee_system_proxy_type
+      value: "HTTP"                            # Options: HTTP, SOCKS4, SOCKS5
+
+    # HTTP Proxy Host and Port
+    - name: gravitee_system_proxy_host
+      value: "corporate-proxy.internal"        # REPLACE with your proxy hostname
+    - name: gravitee_system_proxy_port
+      value: "8080"                            # REPLACE with your proxy port
+
+    # HTTPS Proxy Host and Port
+    - name: gravitee_system_proxy_https_host
+      value: "corporate-proxy.internal"        # REPLACE with your HTTPS proxy hostname
+    - name: gravitee_system_proxy_https_port
+      value: "8080"                            # REPLACE with your HTTPS proxy port
+
+    # Proxy Authentication (using Kubernetes Secrets)
+    - name: gravitee_system_proxy_username
+      valueFrom:
+        secretKeyRef:
+          name: system-proxy-credentials
+          key: username
+    - name: gravitee_system_proxy_password
+      valueFrom:
+        secretKeyRef:
+          name: system-proxy-credentials
+          key: password

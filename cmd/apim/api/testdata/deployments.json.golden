@@ -1,0 +1,40 @@
+{
+  "data": [
+    {
+      "createdAt": "<TS>",
+      "id": "e-2",
+      "initiator": {
+        "id": "u-1",
+        "displayName": "admin"
+      },
+      "properties": {
+        "API_ID": "api-1",
+        "USER": "u-1",
+        "DEPLOYMENT_NUMBER": "2",
+        "DEPLOYMENT_LABEL": "release 2"
+      },
+      "type": "PUBLISH_API"
+    },
+    {
+      "createdAt": "<TS>",
+      "id": "e-1",
+      "initiator": {
+        "id": "u-1",
+        "displayName": "admin"
+      },
+      "properties": {
+        "API_ID": "api-1",
+        "USER": "u-1",
+        "DEPLOYMENT_NUMBER": "1"
+      },
+      "type": "PUBLISH_API"
+    }
+  ],
+  "pagination": {
+    "page": 1,
+    "perPage": 10,
+    "pageCount": 1,
+    "totalCount": 2,
+    "pageItemsCount": 2
+  }
+}

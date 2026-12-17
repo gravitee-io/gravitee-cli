@@ -1,0 +1,32 @@
+{
+  "body": {
+    "content": [
+      {
+        "contextPath": "str-9f9584",
+        "entityId": "str-556eb4",
+        "id": "7e51325e-934b-53f9-82de-b2f6f9e5812c",
+        "name": "str-82a353",
+        "status": "RUNNING",
+        "targetUrl": "str-d019c7"
+      },
+      {
+        "contextPath": "str-9f9584",
+        "id": "0ede4dd0-6155-5ad1-ae6f-b1bf957c6ef8",
+        "name": "str-82a353",
+        "status": "RUNNING",
+        "targetUrl": "str-d019c7"
+      },
+      {
+        "contextPath": "str-9f9584",
+        "id": "f44d55a6-d8e8-5ced-a748-dbdf7d697518",
+        "name": "str-82a353",
+        "status": "RUNNING",
+        "targetUrl": "str-d019c7"
+      }
+    ],
+    "pageElements": 3,
+    "pageNumber": 0,
+    "totalElements": 3
+  },
+  "status": 200
+}

@@ -1,0 +1,19 @@
+gateway:
+  reporters:
+    datadog:
+      enabled: true
+      site: "datadoghq.eu"
+      authentication:
+        apiKey: "YOUR_API_KEY"
+        # appKey: "YOUR_APP_KEY"
+        # token: "YOUR_TOKEN"
+      # bulk:
+      #   flush_interval: 5
+      #   log:
+      #     size: 5
+      #   metric:
+      #     size: 20
+      # customTags: >
+      #   gateway: s1.company.com:9092
+      # tags:
+      #   includeErrorMessage: false

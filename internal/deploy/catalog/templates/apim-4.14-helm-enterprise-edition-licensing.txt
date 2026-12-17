@@ -1,0 +1,36 @@
+api:
+
+# ...
+
+    env:
+    - name: gravitee_services_notifier_enabled
+      value: "true"
+# ...
+
+    extraVolumeMounts: |
+      - name: graviteeio-license
+        mountPath: /opt/graviteeio-management-api/license
+        readOnly: true
+    extraVolumes: |
+      - name: graviteeio-license
+        secret:
+          secretName: graviteeio-license
+
+gateway:
+
+# ...
+
+    env:
+    - name: GIO_MIN_MEM
+      value: 256m
+
+# ...
+
+    extraVolumeMounts: |
+      - name: graviteeio-license
+        mountPath: /opt/graviteeio-gateway/license
+        readOnly: true
+    extraVolumes: |
+      - name: graviteeio-license
+        secret:
+          secretName: graviteeio-license

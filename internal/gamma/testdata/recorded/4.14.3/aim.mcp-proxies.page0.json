@@ -1,0 +1,30 @@
+{
+  "body": {
+    "content": [
+      {
+        "contextPath": "str-9f9584",
+        "entityId": "str-556eb4",
+        "id": "189177bd-018d-5e43-9b71-cf25e35af662",
+        "mode": "STUDIO",
+        "name": "str-82a353",
+        "status": "RUNNING"
+      },
+      {
+        "id": "91b4d8f1-2d72-59a9-8073-7ea05e0638d4",
+        "mode": "PROXY",
+        "name": "str-82a353",
+        "status": "RUNNING"
+      },
+      {
+        "id": "f2a3158b-5ee5-5c5c-ba8b-48e888b4b65a",
+        "mode": "PROXY",
+        "name": "str-82a353",
+        "status": "RUNNING"
+      }
+    ],
+    "pageElements": 10,
+    "pageNumber": 0,
+    "totalElements": 11
+  },
+  "status": 200
+}

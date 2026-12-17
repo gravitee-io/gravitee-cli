@@ -1,0 +1,156 @@
+[
+  {
+    "annotated": true,
+    "args": "",
+    "availableInReadOnly": true,
+    "dryRun": "none",
+    "examples": [
+      "gctl ai doctor",
+      "gctl ai doctor -o json",
+      "gctl ai doctor --check AI-DEPLOY-001,AI-EDGE-001 --strict",
+      "gctl ai doctor --api \u003capiId\u003e",
+      "gctl ai doctor --list-checks"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "api",
+        "required": false,
+        "type": "string",
+        "usage": "Limit the API-scoped checks to this API id"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "check",
+        "required": false,
+        "type": "string",
+        "usage": "Run only these check ids (comma separated)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "list-checks",
+        "required": false,
+        "type": "bool",
+        "usage": "List the checks and exit, without any server call"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "skip",
+        "required": false,
+        "type": "string",
+        "usage": "Skip these check ids (comma separated)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "strict",
+        "required": false,
+        "type": "bool",
+        "usage": "Fail (exit 10) on warning-severity failures too"
+      },
+      {
+        "default": "168h0m0s",
+        "enum": [],
+        "inherited": false,
+        "name": "sync-max-age",
+        "required": false,
+        "type": "duration",
+        "usage": "AI-AUTHZ-002: the oldest acceptable principal sync"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": true,
+    "maxTier": "read",
+    "path": "ai doctor",
+    "requires": [],
+    "securityRelevant": false,
+    "short": "Run read-only health and governance checks",
+    "stub": false,
+    "surfaces": [
+      "management",
+      "gamma"
+    ],
+    "tier": "read",
+    "untrustedOutputFields": [],
+    "verifiedOn": "4.14.3"
+  }
+]

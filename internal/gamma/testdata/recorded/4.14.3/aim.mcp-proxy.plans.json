@@ -1,0 +1,34 @@
+{
+  "body": [
+    {
+      "apimPlanId": "2d07ee29-bb88-5b31-a90f-fd80fd5c2555",
+      "characteristics": [],
+      "commentRequired": false,
+      "createdAt": "2026-01-01T00:00:00Z",
+      "definitionVersion": "V4",
+      "excludedGroups": [],
+      "id": "2d07ee29-bb88-5b31-a90f-fd80fd5c2555",
+      "mcpProxyId": "91b4d8f1-2d72-59a9-8073-7ea05e0638d4",
+      "name": "str-82a353",
+      "order": 1,
+      "security": {
+        "configuration": {
+          "checkRequiredScopes": false,
+          "extractPayload": false,
+          "oauthResource": "str-f42f53",
+          "propagateAuthHeader": true,
+          "requiredScopes": [
+            "str-0659b8"
+          ]
+        },
+        "requireSubscription": true,
+        "type": "OAUTH2"
+      },
+      "status": "PUBLISHED",
+      "tags": [],
+      "updatedAt": "2026-01-01T00:00:00Z",
+      "validation": "str-98c41d"
+    }
+  ],
+  "status": 200
+}

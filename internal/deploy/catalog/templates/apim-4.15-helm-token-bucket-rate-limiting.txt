@@ -1,0 +1,5 @@
+gateway:
+  services:
+    ratelimit:
+      async:
+        flushInterval: 5000  # milliseconds

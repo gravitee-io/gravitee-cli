@@ -1,0 +1,1962 @@
+{
+  "body": [
+    {
+      "id": "edge",
+      "mfManifest": {
+        "exposes": [
+          {
+            "assets": {
+              "css": {
+                "async": [],
+                "sync": []
+              },
+              "js": {
+                "async": [
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63"
+                ],
+                "sync": [
+                  "str-75c75e",
+                  "str-75c75e"
+                ]
+              }
+            },
+            "id": "str-a56145",
+            "name": "str-82a353",
+            "path": "str-a0af9f"
+          }
+        ],
+        "id": "edge",
+        "metaData": {
+          "buildInfo": {
+            "buildName": "str-269ccb",
+            "buildVersion": "str-d132a1"
+          },
+          "globalName": "str-684b9a",
+          "name": "str-82a353",
+          "pluginVersion": "str-9c493e",
+          "publicPath": "str-8230d0",
+          "remoteEntry": {
+            "name": "str-82a353",
+            "path": "",
+            "type": "global"
+          },
+          "type": "app",
+          "types": {
+            "api": "str-14c252",
+            "name": "",
+            "path": "",
+            "zip": "str-4a70fe"
+          }
+        },
+        "name": "str-82a353",
+        "remotes": [],
+        "shared": [
+          {
+            "assets": {
+              "css": {
+                "async": [],
+                "sync": []
+              },
+              "js": {
+                "async": [],
+                "sync": [
+                  "str-75c75e"
+                ]
+              }
+            },
+            "fallback": "",
+            "id": "str-a56145",
+            "name": "str-82a353",
+            "requiredVersion": "str-8f1c10",
+            "singleton": true,
+            "version": "1.3.0"
+          },
+          {
+            "assets": {
+              "css": {
+                "async": [],
+                "sync": []
+              },
+              "js": {
+                "async": [],
+                "sync": [
+                  "str-75c75e"
+                ]
+              }
+            },
+            "fallback": "",
+            "id": "str-a56145",
+            "name": "str-82a353",
+            "requiredVersion": "str-8f1c10",
+            "singleton": true,
+            "version": "3.59.7"
+          },
+          {
+            "assets": {
+              "css": {
+                "async": [],
+                "sync": []
+              },
+              "js": {
+                "async": [],
+                "sync": [
+                  "str-75c75e",
+                  "str-75c75e"
+                ]
+              }
+            },
+            "fallback": "",
+            "id": "str-a56145",
+            "name": "str-82a353",
+            "requiredVersion": "str-8f1c10",
+            "singleton": true,
+            "version": "19.2.6"
+          },
+          {
+            "assets": {
+              "css": {
+                "async": [],
+                "sync": []
+              },
+              "js": {
+                "async": [],
+                "sync": [
+                  "str-75c75e"
+                ]
+              }
+            },
+            "fallback": "",
+            "id": "str-a56145",
+            "name": "str-82a353",
+            "requiredVersion": "str-8f1c10",
+            "singleton": true,
+            "version": "7.15.1"
+          },
+          {
+            "assets": {
+              "css": {
+                "async": [],
+                "sync": []
+              },
+              "js": {
+                "async": [],
+                "sync": [
+                  "str-75c75e"
+                ]
+              }
+            },
+            "fallback": "",
+            "id": "str-a56145",
+            "name": "str-82a353",
+            "requiredVersion": "str-8f1c10",
+            "singleton": true,
+            "version": "19.2.6"
+          }
+        ]
+      },
+      "name": "str-82a353",
+      "scope": "environment",
+      "version": "3.0.1"
+    },
+    {
+      "id": "aim",
+      "mfManifest": {
+        "exposes": [
+          {
+            "assets": {
+              "css": {
+                "async": [],
+                "sync": []
+              },
+              "js": {
+                "async": [
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63"
+                ],
+                "sync": [
+                  "str-75c75e",
+                  "str-75c75e",
+                  "str-75c75e",
+                  "str-75c75e",
+                  "str-75c75e",
+                  "str-75c75e",
+                  "str-75c75e"
+                ]
+              }
+            },
+            "id": "str-a56145",
+            "name": "str-82a353",
+            "path": "str-a0af9f"
+          }
+        ],
+        "id": "aim",
+        "metaData": {
+          "buildInfo": {
+            "buildName": "str-269ccb",
+            "buildVersion": "str-d132a1"
+          },
+          "globalName": "str-684b9a",
+          "name": "str-82a353",
+          "pluginVersion": "str-9c493e",
+          "publicPath": "str-8230d0",
+          "remoteEntry": {
+            "name": "str-82a353",
+            "path": "",
+            "type": "global"
+          },
+          "type": "app",
+          "types": {
+            "api": "str-14c252",
+            "name": "",
+            "path": "",
+            "zip": "str-4a70fe"
+          }
+        },
+        "name": "str-82a353",
+        "remotes": [],
+        "shared": [
+          {
+            "assets": {
+              "css": {
+                "async": [],
+                "sync": []
+              },
+              "js": {
+                "async": [],
+                "sync": [
+                  "str-75c75e"
+                ]
+              }
+            },
+            "fallback": "",
+            "id": "str-a56145",
+            "name": "str-82a353",
+            "requiredVersion": "str-8f1c10",
+            "singleton": true,
+            "version": "1.4.0"
+          },
+          {
+            "assets": {
+              "css": {
+                "async": [],
+                "sync": []
+              },
+              "js": {
+                "async": [],
+                "sync": [
+                  "str-75c75e"
+                ]
+              }
+            },
+            "fallback": "",
+            "id": "str-a56145",
+            "name": "str-82a353",
+            "requiredVersion": "str-8f1c10",
+            "singleton": true,
+            "version": "3.59.7"
+          },
+          {
+            "assets": {
+              "css": {
+                "async": [],
+                "sync": []
+              },
+              "js": {
+                "async": [],
+                "sync": [
+                  "str-75c75e"
+                ]
+              }
+            },
+            "fallback": "",
+            "id": "str-a56145",
+            "name": "str-82a353",
+            "requiredVersion": "str-8f1c10",
+            "singleton": true,
+            "version": "3.59.7"
+          },
+          {
+            "assets": {
+              "css": {
+                "async": [],
+                "sync": []
+              },
+              "js": {
+                "async": [],
+                "sync": [
+                  "str-75c75e"
+                ]
+              }
+            },
+            "fallback": "",
+            "id": "str-a56145",
+            "name": "str-82a353",
+            "requiredVersion": "str-8f1c10",
+            "singleton": true,
+            "version": "3.59.7"
+          },
+          {
+            "assets": {
+              "css": {
+                "async": [],
+                "sync": []
+              },
+              "js": {
+                "async": [],
+                "sync": [
+                  "str-75c75e"
+                ]
+              }
+            },
+            "fallback": "",
+            "id": "str-a56145",
+            "name": "str-82a353",
+            "requiredVersion": "str-8f1c10",
+            "singleton": true,
+            "version": "5.101.1"
+          },
+          {
+            "assets": {
+              "css": {
+                "async": [],
+                "sync": []
+              },
+              "js": {
+                "async": [],
+                "sync": [
+                  "str-75c75e",
+                  "str-75c75e"
+                ]
+              }
+            },
+            "fallback": "",
+            "id": "str-a56145",
+            "name": "str-82a353",
+            "requiredVersion": "str-8f1c10",
+            "singleton": true,
+            "version": "19.2.7"
+          },
+          {
+            "assets": {
+              "css": {
+                "async": [],
+                "sync": []
+              },
+              "js": {
+                "async": [],
+                "sync": [
+                  "str-75c75e"
+                ]
+              }
+            },
+            "fallback": "",
+            "id": "str-a56145",
+            "name": "str-82a353",
+            "requiredVersion": "str-8f1c10",
+            "singleton": true,
+            "version": "7.18.0"
+          },
+          {
+            "assets": {
+              "css": {
+                "async": [],
+                "sync": []
+              },
+              "js": {
+                "async": [],
+                "sync": [
+                  "str-75c75e"
+                ]
+              }
+            },
+            "fallback": "",
+            "id": "str-a56145",
+            "name": "str-82a353",
+            "requiredVersion": "str-8f1c10",
+            "singleton": true,
+            "version": "19.2.7"
+          }
+        ]
+      },
+      "name": "str-82a353",
+      "scope": "environment",
+      "version": "6.0.0"
+    },
+    {
+      "id": "portals",
+      "mfManifest": {
+        "exposes": [
+          {
+            "assets": {
+              "css": {
+                "async": [
+                  "str-2d4a63"
+                ],
+                "sync": []
+              },
+              "js": {
+                "async": [
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63"
+                ],
+                "sync": [
+                  "str-75c75e",
+                  "str-75c75e",
+                  "str-75c75e"
+                ]
+              }
+            },
+            "id": "str-a56145",
+            "name": "str-82a353",
+            "path": "str-a0af9f"
+          }
+        ],
+        "id": "gravitee_gamma_module_portals",
+        "metaData": {
+          "buildInfo": {
+            "buildName": "str-269ccb",
+            "buildVersion": "str-d132a1"
+          },
+          "globalName": "str-684b9a",
+          "name": "str-82a353",
+          "pluginVersion": "str-9c493e",
+          "publicPath": "str-8230d0",
+          "remoteEntry": {
+            "name": "str-82a353",
+            "path": "",
+            "type": "global"
+          },
+          "type": "app",
+          "types": {
+            "api": "",
+            "name": "",
+            "path": "",
+            "zip": ""
+          }
+        },
+        "name": "str-82a353",
+        "remotes": [],
+        "shared": [
+          {
+            "assets": {
+              "css": {
+                "async": [],
+                "sync": []
+              },
+              "js": {
+                "async": [],
+                "sync": [
+                  "str-75c75e"
+                ]
+              }
+            },
+            "fallback": "",
+            "id": "str-a56145",
+            "name": "str-82a353",
+            "requiredVersion": "str-8f1c10",
+            "singleton": true,
+            "version": "3.59.7"
+          },
+          {
+            "assets": {
+              "css": {
+                "async": [],
+                "sync": []
+              },
+              "js": {
+                "async": [],
+                "sync": [
+                  "str-75c75e",
+                  "str-75c75e"
+                ]
+              }
+            },
+            "fallback": "",
+            "id": "str-a56145",
+            "name": "str-82a353",
+            "requiredVersion": "str-8f1c10",
+            "singleton": true,
+            "version": "19.3.0"
+          },
+          {
+            "assets": {
+              "css": {
+                "async": [],
+                "sync": []
+              },
+              "js": {
+                "async": [],
+                "sync": [
+                  "str-75c75e"
+                ]
+              }
+            },
+            "fallback": "",
+            "id": "str-a56145",
+            "name": "str-82a353",
+            "requiredVersion": "str-8f1c10",
+            "singleton": true,
+            "version": "7.18.3"
+          },
+          {
+            "assets": {
+              "css": {
+                "async": [],
+                "sync": []
+              },
+              "js": {
+                "async": [],
+                "sync": [
+                  "str-75c75e"
+                ]
+              }
+            },
+            "fallback": "",
+            "id": "str-a56145",
+            "name": "str-82a353",
+            "requiredVersion": "str-8f1c10",
+            "singleton": true,
+            "version": "19.3.0"
+          },
+          {
+            "assets": {
+              "css": {
+                "async": [],
+                "sync": []
+              },
+              "js": {
+                "async": [],
+                "sync": [
+                  "str-75c75e"
+                ]
+              }
+            },
+            "fallback": "",
+            "id": "str-a56145",
+            "name": "str-82a353",
+            "requiredVersion": "str-8f1c10",
+            "singleton": true,
+            "version": "str-5ca4f3"
+          }
+        ]
+      },
+      "name": "str-82a353",
+      "scope": "environment",
+      "version": "4.14.3"
+    },
+    {
+      "id": "apim",
+      "mfManifest": {
+        "exposes": [
+          {
+            "assets": {
+              "css": {
+                "async": [
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63"
+                ],
+                "sync": [
+                  "str-75c75e"
+                ]
+              },
+              "js": {
+                "async": [
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63"
+                ],
+                "sync": [
+                  "str-75c75e",
+                  "str-75c75e",
+                  "str-75c75e",
+                  "str-75c75e",
+                  "str-75c75e",
+                  "str-75c75e"
+                ]
+              }
+            },
+            "id": "str-a56145",
+            "name": "str-82a353",
+            "path": "str-a0af9f"
+          }
+        ],
+        "id": "gravitee_gamma_module_apim",
+        "metaData": {
+          "buildInfo": {
+            "buildName": "str-269ccb",
+            "buildVersion": "str-d132a1"
+          },
+          "globalName": "str-684b9a",
+          "name": "str-82a353",
+          "pluginVersion": "str-9c493e",
+          "publicPath": "str-8230d0",
+          "remoteEntry": {
+            "name": "str-82a353",
+            "path": "",
+            "type": "global"
+          },
+          "type": "app",
+          "types": {
+            "api": "",
+            "name": "",
+            "path": "",
+            "zip": ""
+          }
+        },
+        "name": "str-82a353",
+        "remotes": [],
+        "shared": [
+          {
+            "assets": {
+              "css": {
+                "async": [],
+                "sync": []
+              },
+              "js": {
+                "async": [],
+                "sync": [
+                  "str-75c75e"
+                ]
+              }
+            },
+            "fallback": "",
+            "id": "str-a56145",
+            "name": "str-82a353",
+            "requiredVersion": "str-8f1c10",
+            "singleton": true,
+            "version": "6.22.0"
+          },
+          {
+            "assets": {
+              "css": {
+                "async": [],
+                "sync": []
+              },
+              "js": {
+                "async": [],
+                "sync": [
+                  "str-75c75e"
+                ]
+              }
+            },
+            "fallback": "",
+            "id": "str-a56145",
+            "name": "str-82a353",
+            "requiredVersion": "str-8f1c10",
+            "singleton": true,
+            "version": "1.3.0"
+          },
+          {
+            "assets": {
+              "css": {
+                "async": [],
+                "sync": []
+              },
+              "js": {
+                "async": [],
+                "sync": [
+                  "str-75c75e"
+                ]
+              }
+            },
+            "fallback": "",
+            "id": "str-a56145",
+            "name": "str-82a353",
+            "requiredVersion": "str-8f1c10",
+            "singleton": true,
+            "version": "3.59.7"
+          },
+          {
+            "assets": {
+              "css": {
+                "async": [],
+                "sync": []
+              },
+              "js": {
+                "async": [],
+                "sync": [
+                  "str-75c75e"
+                ]
+              }
+            },
+            "fallback": "",
+            "id": "str-a56145",
+            "name": "str-82a353",
+            "requiredVersion": "str-8f1c10",
+            "singleton": true,
+            "version": "3.59.7"
+          },
+          {
+            "assets": {
+              "css": {
+                "async": [],
+                "sync": []
+              },
+              "js": {
+                "async": [],
+                "sync": [
+                  "str-75c75e",
+                  "str-75c75e"
+                ]
+              }
+            },
+            "fallback": "",
+            "id": "str-a56145",
+            "name": "str-82a353",
+            "requiredVersion": "str-8f1c10",
+            "singleton": true,
+            "version": "19.3.0"
+          },
+          {
+            "assets": {
+              "css": {
+                "async": [],
+                "sync": []
+              },
+              "js": {
+                "async": [],
+                "sync": [
+                  "str-75c75e"
+                ]
+              }
+            },
+            "fallback": "",
+            "id": "str-a56145",
+            "name": "str-82a353",
+            "requiredVersion": "str-8f1c10",
+            "singleton": true,
+            "version": "7.18.3"
+          },
+          {
+            "assets": {
+              "css": {
+                "async": [],
+                "sync": []
+              },
+              "js": {
+                "async": [],
+                "sync": [
+                  "str-75c75e"
+                ]
+              }
+            },
+            "fallback": "",
+            "id": "str-a56145",
+            "name": "str-82a353",
+            "requiredVersion": "str-8f1c10",
+            "singleton": true,
+            "version": "19.3.0"
+          }
+        ]
+      },
+      "name": "str-82a353",
+      "scope": "environment",
+      "version": "4.14.3"
+    },
+    {
+      "id": "esm",
+      "mfManifest": {
+        "exposes": [
+          {
+            "assets": {
+              "css": {
+                "async": [],
+                "sync": []
+              },
+              "js": {
+                "async": [
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63"
+                ],
+                "sync": [
+                  "str-75c75e",
+                  "str-75c75e",
+                  "str-75c75e"
+                ]
+              }
+            },
+            "id": "str-a56145",
+            "name": "str-82a353",
+            "path": "str-a0af9f"
+          }
+        ],
+        "id": "esm",
+        "metaData": {
+          "buildInfo": {
+            "buildName": "str-269ccb",
+            "buildVersion": "str-d132a1"
+          },
+          "globalName": "str-684b9a",
+          "name": "str-82a353",
+          "pluginVersion": "str-9c493e",
+          "publicPath": "str-8230d0",
+          "remoteEntry": {
+            "name": "str-82a353",
+            "path": "",
+            "type": "global"
+          },
+          "type": "app",
+          "types": {
+            "api": "str-14c252",
+            "name": "",
+            "path": "",
+            "zip": "str-4a70fe"
+          }
+        },
+        "name": "str-82a353",
+        "remotes": [],
+        "shared": [
+          {
+            "assets": {
+              "css": {
+                "async": [],
+                "sync": []
+              },
+              "js": {
+                "async": [],
+                "sync": [
+                  "str-75c75e"
+                ]
+              }
+            },
+            "fallback": "",
+            "id": "str-a56145",
+            "name": "str-82a353",
+            "requiredVersion": "str-8f1c10",
+            "singleton": true,
+            "version": "1.3.0"
+          },
+          {
+            "assets": {
+              "css": {
+                "async": [],
+                "sync": []
+              },
+              "js": {
+                "async": [],
+                "sync": [
+                  "str-75c75e"
+                ]
+              }
+            },
+            "fallback": "",
+            "id": "str-a56145",
+            "name": "str-82a353",
+            "requiredVersion": "str-8f1c10",
+            "singleton": true,
+            "version": "3.59.7"
+          },
+          {
+            "assets": {
+              "css": {
+                "async": [],
+                "sync": []
+              },
+              "js": {
+                "async": [],
+                "sync": [
+                  "str-75c75e"
+                ]
+              }
+            },
+            "fallback": "",
+            "id": "str-a56145",
+            "name": "str-82a353",
+            "requiredVersion": "str-8f1c10",
+            "singleton": true,
+            "version": "3.59.7"
+          },
+          {
+            "assets": {
+              "css": {
+                "async": [],
+                "sync": []
+              },
+              "js": {
+                "async": [],
+                "sync": [
+                  "str-75c75e"
+                ]
+              }
+            },
+            "fallback": "",
+            "id": "str-a56145",
+            "name": "str-82a353",
+            "requiredVersion": "str-8f1c10",
+            "singleton": true,
+            "version": "3.59.7"
+          },
+          {
+            "assets": {
+              "css": {
+                "async": [],
+                "sync": []
+              },
+              "js": {
+                "async": [],
+                "sync": [
+                  "str-75c75e"
+                ]
+              }
+            },
+            "fallback": "",
+            "id": "str-a56145",
+            "name": "str-82a353",
+            "requiredVersion": "str-8f1c10",
+            "singleton": true,
+            "version": "5.100.14"
+          },
+          {
+            "assets": {
+              "css": {
+                "async": [],
+                "sync": []
+              },
+              "js": {
+                "async": [],
+                "sync": [
+                  "str-75c75e",
+                  "str-75c75e"
+                ]
+              }
+            },
+            "fallback": "",
+            "id": "str-a56145",
+            "name": "str-82a353",
+            "requiredVersion": "str-8f1c10",
+            "singleton": true,
+            "version": "19.2.6"
+          },
+          {
+            "assets": {
+              "css": {
+                "async": [],
+                "sync": []
+              },
+              "js": {
+                "async": [],
+                "sync": [
+                  "str-75c75e"
+                ]
+              }
+            },
+            "fallback": "",
+            "id": "str-a56145",
+            "name": "str-82a353",
+            "requiredVersion": "str-8f1c10",
+            "singleton": true,
+            "version": "7.15.1"
+          },
+          {
+            "assets": {
+              "css": {
+                "async": [],
+                "sync": []
+              },
+              "js": {
+                "async": [],
+                "sync": [
+                  "str-75c75e"
+                ]
+              }
+            },
+            "fallback": "",
+            "id": "str-a56145",
+            "name": "str-82a353",
+            "requiredVersion": "str-8f1c10",
+            "singleton": true,
+            "version": "19.2.6"
+          }
+        ]
+      },
+      "name": "str-82a353",
+      "scope": "environment",
+      "version": "2.0.2"
+    },
+    {
+      "id": "platform",
+      "mfManifest": {
+        "exposes": [
+          {
+            "assets": {
+              "css": {
+                "async": [
+                  "str-2d4a63",
+                  "str-2d4a63"
+                ],
+                "sync": []
+              },
+              "js": {
+                "async": [
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63"
+                ],
+                "sync": [
+                  "str-75c75e",
+                  "str-75c75e",
+                  "str-75c75e",
+                  "str-75c75e"
+                ]
+              }
+            },
+            "id": "str-a56145",
+            "name": "str-82a353",
+            "path": "str-a0af9f"
+          }
+        ],
+        "id": "gravitee_gamma_module_platform",
+        "metaData": {
+          "buildInfo": {
+            "buildName": "str-269ccb",
+            "buildVersion": "str-d132a1"
+          },
+          "globalName": "str-684b9a",
+          "name": "str-82a353",
+          "pluginVersion": "str-9c493e",
+          "publicPath": "str-8230d0",
+          "remoteEntry": {
+            "name": "str-82a353",
+            "path": "",
+            "type": "global"
+          },
+          "type": "app",
+          "types": {
+            "api": "",
+            "name": "",
+            "path": "",
+            "zip": ""
+          }
+        },
+        "name": "str-82a353",
+        "remotes": [],
+        "shared": [
+          {
+            "assets": {
+              "css": {
+                "async": [],
+                "sync": []
+              },
+              "js": {
+                "async": [],
+                "sync": [
+                  "str-75c75e"
+                ]
+              }
+            },
+            "fallback": "",
+            "id": "str-a56145",
+            "name": "str-82a353",
+            "requiredVersion": "str-8f1c10",
+            "singleton": true,
+            "version": "3.59.7"
+          },
+          {
+            "assets": {
+              "css": {
+                "async": [],
+                "sync": []
+              },
+              "js": {
+                "async": [],
+                "sync": [
+                  "str-75c75e",
+                  "str-75c75e"
+                ]
+              }
+            },
+            "fallback": "",
+            "id": "str-a56145",
+            "name": "str-82a353",
+            "requiredVersion": "str-8f1c10",
+            "singleton": true,
+            "version": "19.3.0"
+          },
+          {
+            "assets": {
+              "css": {
+                "async": [],
+                "sync": []
+              },
+              "js": {
+                "async": [],
+                "sync": [
+                  "str-75c75e"
+                ]
+              }
+            },
+            "fallback": "",
+            "id": "str-a56145",
+            "name": "str-82a353",
+            "requiredVersion": "str-8f1c10",
+            "singleton": true,
+            "version": "7.18.3"
+          },
+          {
+            "assets": {
+              "css": {
+                "async": [],
+                "sync": []
+              },
+              "js": {
+                "async": [],
+                "sync": [
+                  "str-75c75e"
+                ]
+              }
+            },
+            "fallback": "",
+            "id": "str-a56145",
+            "name": "str-82a353",
+            "requiredVersion": "str-8f1c10",
+            "singleton": true,
+            "version": "19.3.0"
+          },
+          {
+            "assets": {
+              "css": {
+                "async": [],
+                "sync": []
+              },
+              "js": {
+                "async": [],
+                "sync": [
+                  "str-75c75e"
+                ]
+              }
+            },
+            "fallback": "",
+            "id": "str-a56145",
+            "name": "str-82a353",
+            "requiredVersion": "str-8f1c10",
+            "singleton": true,
+            "version": "str-5ca4f3"
+          }
+        ]
+      },
+      "name": "str-82a353",
+      "scope": "environment",
+      "version": "4.14.3"
+    },
+    {
+      "id": "authz",
+      "mfManifest": {
+        "exposes": [
+          {
+            "assets": {
+              "css": {
+                "async": [],
+                "sync": []
+              },
+              "js": {
+                "async": [
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63",
+                  "str-2d4a63"
+                ],
+                "sync": [
+                  "str-75c75e",
+                  "str-75c75e",
+                  "str-75c75e",
+                  "str-75c75e"
+                ]
+              }
+            },
+            "id": "str-a56145",
+            "name": "str-82a353",
+            "path": "str-a0af9f"
+          }
+        ],
+        "id": "authz",
+        "metaData": {
+          "buildInfo": {
+            "buildName": "str-269ccb",
+            "buildVersion": "str-d132a1"
+          },
+          "globalName": "str-684b9a",
+          "name": "str-82a353",
+          "pluginVersion": "str-9c493e",
+          "publicPath": "str-8230d0",
+          "remoteEntry": {
+            "name": "str-82a353",
+            "path": "",
+            "type": "global"
+          },
+          "type": "app",
+          "types": {
+            "api": "",
+            "name": "",
+            "path": "",
+            "zip": ""
+          }
+        },
+        "name": "str-82a353",
+        "remotes": [],
+        "shared": [
+          {
+            "assets": {
+              "css": {
+                "async": [],
+                "sync": []
+              },
+              "js": {
+                "async": [],
+                "sync": [
+                  "str-75c75e"
+                ]
+              }
+            },
+            "fallback": "",
+            "id": "str-a56145",
+            "name": "str-82a353",
+            "requiredVersion": "str-8f1c10",
+            "singleton": true,
+            "version": "1.3.0"
+          },
+          {
+            "assets": {
+              "css": {
+                "async": [],
+                "sync": []
+              },
+              "js": {
+                "async": [],
+                "sync": [
+                  "str-75c75e"
+                ]
+              }
+            },
+            "fallback": "",
+            "id": "str-a56145",
+            "name": "str-82a353",
+            "requiredVersion": "str-8f1c10",
+            "singleton": true,
+            "version": "3.59.7"
+          },
+          {
+            "assets": {
+              "css": {
+                "async": [],
+                "sync": []
+              },
+              "js": {
+                "async": [],
+                "sync": [
+                  "str-75c75e"
+                ]
+              }
+            },
+            "fallback": "",
+            "id": "str-a56145",
+            "name": "str-82a353",
+            "requiredVersion": "str-8f1c10",
+            "singleton": true,
+            "version": "4.7.0"
+          },
+          {
+            "assets": {
+              "css": {
+                "async": [],
+                "sync": []
+              },
+              "js": {
+                "async": [],
+                "sync": [
+                  "str-75c75e",
+                  "str-75c75e"
+                ]
+              }
+            },
+            "fallback": "",
+            "id": "str-a56145",
+            "name": "str-82a353",
+            "requiredVersion": "str-8f1c10",
+            "singleton": true,
+            "version": "19.2.8"
+          },
+          {
+            "assets": {
+              "css": {
+                "async": [],
+                "sync": []
+              },
+              "js": {
+                "async": [],
+                "sync": [
+                  "str-75c75e"
+                ]
+              }
+            },
+            "fallback": "",
+            "id": "str-a56145",
+            "name": "str-82a353",
+            "requiredVersion": "str-8f1c10",
+            "singleton": true,
+            "version": "7.15.1"
+          },
+          {
+            "assets": {
+              "css": {
+                "async": [],
+                "sync": []
+              },
+              "js": {
+                "async": [],
+                "sync": [
+                  "str-75c75e"
+                ]
+              }
+            },
+            "fallback": "",
+            "id": "str-a56145",
+            "name": "str-82a353",
+            "requiredVersion": "str-8f1c10",
+            "singleton": true,
+            "version": "19.2.8"
+          }
+        ]
+      },
+      "name": "str-82a353",
+      "scope": "environment",
+      "version": "3.25.3"
+    }
+  ],
+  "status": 200
+}

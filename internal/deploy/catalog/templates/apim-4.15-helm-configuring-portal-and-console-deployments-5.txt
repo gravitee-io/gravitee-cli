@@ -1,0 +1,6 @@
+installation:
+  api:
+    url: https://corp.example.com
+    proxyPath:
+      management: /apim/management
+      portal: /apim/portal

@@ -1,0 +1,2 @@
+permit(principal == User::"u1", action == Action::"github.list_issues", resource)
+when { context.page_size == "25" && principal.level > 3 };

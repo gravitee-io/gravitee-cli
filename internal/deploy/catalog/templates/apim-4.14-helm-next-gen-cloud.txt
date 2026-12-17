@@ -1,0 +1,4 @@
+gateway:
+  env:
+    - name: gravitee_reporters_reportercloud_enabled
+      value: "false"

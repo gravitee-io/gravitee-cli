@@ -15,9 +15,8 @@
 package token
 
 import (
-	"fmt"
-
 	"github.com/spf13/cobra"
+	"gravitee.io/gctl/internal/clierr"
 	"gravitee.io/gctl/internal/cmdutil"
 	"gravitee.io/gctl/internal/factory"
 )
@@ -26,24 +25,27 @@ func newRevokeCmd(f *factory.Factory) *cobra.Command {
 	var userID string
 	cmd := &cobra.Command{
 		Use:     "revoke <tokenId>",
-		Short:   "Revoke a user token",
+		Short:   "Revoke an access token of an organization user",
 		Example: `  gctl am token revoke token-id --user user-uuid`,
 		Args:    cobra.ExactArgs(1),
 		RunE: func(_ *cobra.Command, args []string) error {
-			if err := cmdutil.RequireAMDomain(f); err != nil {
+			if err := cmdutil.RequireContext(f); err != nil {
 				return err
 			}
 			return runRevoke(f, userID, args[0])
 		},
 	}
-	cmd.Flags().StringVar(&userID, "user", "", "User ID (required)")
+	cmd.Flags().StringVar(&userID, "user", "", "Organization user ID (required)")
 	_ = cmd.MarkFlagRequired("user")
 	return cmd
 }
 
 func runRevoke(f *factory.Factory, userID, tokenID string) error {
-	path := cmdutil.AMDomainPath(f, fmt.Sprintf("users/%s/tokens/%s", userID, tokenID))
-	if err := f.Client.Delete(path); err != nil {
+	if err := f.AM().RevokeOrgUserToken(userID, tokenID); err != nil {
+		if clierr.Classify(err).Code == clierr.CodeNotFound {
+			return clierr.NotFound("no token %q for organization user %q", clierr.Sanitize(tokenID), clierr.Sanitize(userID)).
+				WithHint("list them with 'gctl am token list --user <id>'")
+		}
 		return err
 	}
 	p, err := cmdutil.NewPrinter(f)

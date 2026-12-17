@@ -46,6 +46,12 @@ type Context struct {
 	Domain string         `yaml:"domain,omitempty" json:"domain,omitempty"`
 	APIM   *ProductConfig `yaml:"apim,omitempty"   json:"apim,omitempty"`
 	AM     *ProductConfig `yaml:"am,omitempty"     json:"am,omitempty"`
+	// Protected makes gctl ai require a confirm token for write operations
+	// as well as dangerous ones (SEC-05). Additive; absent means false.
+	Protected bool `yaml:"protected,omitempty" json:"protected,omitempty"`
+	// AllowInsecureHTTP lets gctl ai send the token over plain http to a
+	// non-loopback host (SEC-08). Refused on protected contexts.
+	AllowInsecureHTTP bool `yaml:"allowInsecureHTTP,omitempty" json:"allowInsecureHTTP,omitempty"`
 }
 
 // Config holds the unified CLI configuration.
@@ -56,13 +62,15 @@ type Config struct {
 
 // ResolvedContext holds the fully resolved context after applying overrides.
 type ResolvedContext struct {
-	Name   string
-	URL    string
-	Token  string
-	Org    string
-	Env    string
-	Type   string
-	Domain string
+	Name              string
+	URL               string
+	Token             string
+	Org               string
+	Env               string
+	Type              string
+	Domain            string
+	Protected         bool
+	AllowInsecureHTTP bool
 }
 
 // Overrides holds flag-based overrides applied on top of the config context.
@@ -178,6 +186,9 @@ func (c *Config) Resolve(overrides Overrides, product string) (*ResolvedContext,
 		Env:    withDefault(ctx.Env, DefaultEnv),
 		Type:   ctxType,
 		Domain: ctx.Domain,
+
+		Protected:         ctx.Protected,
+		AllowInsecureHTTP: ctx.AllowInsecureHTTP,
 	}
 
 	if overrides.Org != "" {

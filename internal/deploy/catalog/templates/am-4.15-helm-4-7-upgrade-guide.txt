@@ -1,0 +1,55 @@
+repositories:
+  # specify which scope is used as reference
+  # to initialize the IdentityProviders with the "use system cluster"
+  # option enabled (only management and gateway scopes are allowed as value)
+  system-cluster: management
+  # Management repository is used to store global configuration such as domains, clients, ...
+  # This is the default configuration using MongoDB (single server)
+  # For more information about MongoDB configuration, please have a look to:
+  # - http://api.mongodb.org/java/current/com/mongodb/MongoClientOptions.html
+  management:
+    type: mongodb
+    mongodb:
+      dbname: gravitee-am-cp
+      host: mongohost-controlplane
+      port: 27017
+  #    username:
+  #    password:
+  #    ...
+  gateway:
+    type: mongodb
+    use-management-settings: false
+    mongodb:
+      dbname: gravitee-am-dp
+      host: mongohost-dataplane
+      port: 27017
+
+  oauth2:
+    type: mongodb
+    use-management-settings: false
+    use-gateway-settings: true
+    mongodb:
+      dbname: gravitee-am-dp
+      host: mongohost-dataplane
+      port: 27017
+
+# configure the DataPlane plugin
+# to be align with the gateway scope
+dataPlanes:
+  - id: default
+    name: Legacy domains
+    type: mongodb
+    mongodb:
+      dbname: gravitee-am-dp
+      host: mongohost-dataplane
+      port: 27017
+  #    uri:
+  #    username:
+  #    password:
+  #    ...
+
+# synchronize roles defined for each domain
+# to load them in the Gateway heap
+services:
+  sync:
+    permissions: true

@@ -1,0 +1,7 @@
+jdbc:
+  driverSource: preinstalled
+  url: jdbc:mysql://mysql-apim-mysql:3306/graviteeapim
+  username: gravitee
+  password: P@ssw0rd
+management:
+  type: jdbc

@@ -1,0 +1,16 @@
+{
+  "body": {
+    "allowCredentials": false,
+    "allowHeaders": [],
+    "allowMethods": [],
+    "allowOrigin": [],
+    "allowPrivateNetwork": false,
+    "enabled": false,
+    "exposeHeaders": [],
+    "maxAge": -1,
+    "rejectNullByte": true,
+    "runPolicies": false,
+    "supported": true
+  },
+  "status": 200
+}

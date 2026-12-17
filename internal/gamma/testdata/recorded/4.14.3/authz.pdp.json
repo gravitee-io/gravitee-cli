@@ -1,0 +1,13 @@
+{
+  "body": {
+    "createdAt": 1785042845560,
+    "environmentId": "str-278c2d",
+    "id": "870ceb01-a3be-5402-8a30-9f342083f6c1",
+    "name": "str-82a353",
+    "status": "PUBLISHED",
+    "strict": false,
+    "targetPdpId": "str-7d7e92",
+    "updatedAt": 1796075932931
+  },
+  "status": 200
+}

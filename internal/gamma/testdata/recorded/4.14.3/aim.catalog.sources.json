@@ -1,0 +1,76 @@
+{
+  "body": {
+    "data": [
+      {
+        "agentCount": 0,
+        "creationDate": "2026-01-01T00:00:00Z",
+        "definition": {
+          "k1": "str-6ab9f1",
+          "k2": "str-015f7e",
+          "k3": "str-2f5052",
+          "k4": "str-94091d",
+          "k5": {
+            "headerName": "str-18a610",
+            "type": "API_KEY"
+          },
+          "k6": "7013c1f7-ef7e-5881-812b-27f7fe24ebf4",
+          "k7": {},
+          "k8": "str-5a3df8"
+        },
+        "environmentId": "str-278c2d",
+        "id": "7b2f467a-05a6-5bda-8e6c-3f7ef7e45935",
+        "organizationId": "str-9a8635",
+        "sourceKind": "llm.provider.custom",
+        "updateDate": "2026-01-01T00:00:00Z"
+      },
+      {
+        "agentCount": 0,
+        "creationDate": "2026-01-01T00:00:00Z",
+        "definition": {
+          "k1": "str-6ab9f1",
+          "k2": "str-015f7e",
+          "k3": "str-2f5052",
+          "k4": "str-94091d",
+          "k5": {
+            "headerName": "str-18a610",
+            "type": "API_KEY"
+          },
+          "k6": "7013c1f7-ef7e-5881-812b-27f7fe24ebf4",
+          "k7": {},
+          "k8": "str-5a3df8"
+        },
+        "environmentId": "str-278c2d",
+        "id": "9912d6dd-e445-5035-8fc6-ac1537797a74",
+        "organizationId": "str-9a8635",
+        "sourceKind": "llm.provider.anthropic",
+        "updateDate": "2026-01-01T00:00:00Z"
+      },
+      {
+        "agentCount": 0,
+        "creationDate": "2026-01-01T00:00:00Z",
+        "definition": {
+          "k1": "str-6ab9f1",
+          "k2": "str-015f7e",
+          "k3": "str-2f5052",
+          "k4": "str-94091d",
+          "k5": {
+            "type": "NONE"
+          },
+          "k6": {},
+          "k7": "str-fb848c"
+        },
+        "environmentId": "str-278c2d",
+        "id": "164e2491-9e52-540b-9d5e-805957d69663",
+        "organizationId": "str-9a8635",
+        "sourceKind": "llm.provider.custom",
+        "updateDate": "2026-01-01T00:00:00Z"
+      }
+    ],
+    "pagination": {
+      "page": 1,
+      "perPage": 10,
+      "totalCount": 26
+    }
+  },
+  "status": 200
+}

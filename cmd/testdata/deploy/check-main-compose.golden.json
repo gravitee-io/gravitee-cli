@@ -1,0 +1,200 @@
+{
+  "source": "docs/apim/4.14/self-hosted-installation-guides/docker/docker-compose.md",
+  "kind": "compose",
+  "product": "apim",
+  "version": "4.14",
+  "fragment": false,
+  "findings": [
+    {
+      "rule": "DEP-C009",
+      "severity": "info",
+      "path": "version",
+      "line": 16,
+      "message": "version: \"3.5\" is ignored by Compose v2",
+      "fix": "remove version:; Compose v2 ignores it and warns",
+      "docs": "https://documentation.gravitee.io/apim/4.14/self-hosted-installation-guides/docker/docker-compose"
+    },
+    {
+      "rule": "DEP-P017",
+      "severity": "info",
+      "path": "networks.frontend",
+      "line": 20,
+      "message": "network \"frontend\" uses the global name \"frontend\"",
+      "fix": "drop container_name and networks.*.name, or make them unique, so two stacks can run on one host",
+      "docs": "docs/ai/guides/deploy.md#dep-p017"
+    },
+    {
+      "rule": "DEP-P017",
+      "severity": "info",
+      "path": "networks.storage",
+      "line": 22,
+      "message": "network \"storage\" uses the global name \"storage\"",
+      "fix": "drop container_name and networks.*.name, or make them unique, so two stacks can run on one host",
+      "docs": "docs/ai/guides/deploy.md#dep-p017"
+    },
+    {
+      "rule": "DEP-P012",
+      "severity": "info",
+      "path": "services.mongodb.image",
+      "line": 26,
+      "message": "mongodb: tag 7.0 follows a release line",
+      "fix": "pin a patch release (4.14.3, not 4.14) so a redeploy cannot change versions",
+      "docs": "docs/ai/guides/deploy.md#dep-p012"
+    },
+    {
+      "rule": "DEP-P013",
+      "severity": "warning",
+      "path": "services.mongodb",
+      "line": 26,
+      "message": "mongodb (mongo) has no healthcheck",
+      "fix": "add a healthcheck and make the Gravitee services depend on it with condition: service_healthy",
+      "docs": "docs/ai/guides/deploy.md#dep-p013"
+    },
+    {
+      "rule": "DEP-P017",
+      "severity": "info",
+      "path": "services",
+      "line": 27,
+      "message": "fixed container_name on 6 service(s): gio_apim_mongodb, gio_apim_elasticsearch, gio_apim_gateway, mgmtapi, gio_apim_management_ui, gio_apim_portal_ui",
+      "fix": "drop container_name and networks.*.name, or make them unique, so two stacks can run on one host",
+      "docs": "docs/ai/guides/deploy.md#dep-p017"
+    },
+    {
+      "rule": "DEP-P015",
+      "severity": "warning",
+      "path": "services.elasticsearch.volumes",
+      "line": 40,
+      "message": "elasticsearch: no volume is mounted on /usr/share/elasticsearch/data, so the index data is not persisted",
+      "fix": "mount the data volume on /usr/share/elasticsearch/data",
+      "docs": "docs/ai/guides/deploy.md#dep-p015"
+    },
+    {
+      "rule": "DEP-P016",
+      "severity": "error",
+      "path": "services.elasticsearch.healthcheck",
+      "line": 56,
+      "message": "elasticsearch: the healthcheck URL is wrapped in < >, so the probe never succeeds",
+      "fix": "remove the < > around the URL: the probe calls the literal text and always fails",
+      "docs": "docs/ai/guides/deploy.md#dep-p016"
+    },
+    {
+      "rule": "DEP-P012",
+      "severity": "info",
+      "path": "services.gateway.image",
+      "line": 64,
+      "message": "gateway: tag 4.13 follows a release line",
+      "fix": "pin a patch release (4.14.3, not 4.14) so a redeploy cannot change versions",
+      "docs": "docs/ai/guides/deploy.md#dep-p012"
+    },
+    {
+      "rule": "DEP-V002",
+      "severity": "warning",
+      "path": "services.gateway",
+      "line": 64,
+      "message": "gateway runs 4.13, the target version is 4.14",
+      "fix": "pin the images or chart tags to the version you deploy",
+      "docs": "docs/ai/guides/deploy.md#dep-v002"
+    },
+    {
+      "rule": "DEP-P002",
+      "severity": "warning",
+      "path": "services.gateway.volumes",
+      "line": 75,
+      "message": "gateway: the licence is mounted read-write",
+      "fix": "append :ro to the licence bind mount",
+      "docs": "https://documentation.gravitee.io/apim/4.14/introduction/enterprise-edition-installation"
+    },
+    {
+      "rule": "DEP-P009",
+      "severity": "warning",
+      "path": "services.management_api",
+      "line": 87,
+      "message": "management_api: no admin password override, so the console admin keeps the documented default credentials",
+      "fix": "set your own admin password (bcrypt) or disable the in-memory admin account",
+      "docs": "docs/ai/guides/deploy.md#dep-p009"
+    },
+    {
+      "rule": "DEP-P010",
+      "severity": "warning",
+      "path": "services.management_api",
+      "line": 87,
+      "message": "management_api: gravitee_jwt_secret is not set, so console tokens are signed with the documented default secret",
+      "fix": "set jwtSecret (Helm) or gravitee_jwt_secret (Compose) to a random value of 32 characters or more",
+      "docs": "docs/ai/guides/deploy.md#dep-p010"
+    },
+    {
+      "rule": "DEP-P012",
+      "severity": "info",
+      "path": "services.management_api.image",
+      "line": 87,
+      "message": "management_api: tag 4.13 follows a release line",
+      "fix": "pin a patch release (4.14.3, not 4.14) so a redeploy cannot change versions",
+      "docs": "docs/ai/guides/deploy.md#dep-p012"
+    },
+    {
+      "rule": "DEP-V002",
+      "severity": "warning",
+      "path": "services.management_api",
+      "line": 87,
+      "message": "management_api runs 4.13, the target version is 4.14",
+      "fix": "pin the images or chart tags to the version you deploy",
+      "docs": "docs/ai/guides/deploy.md#dep-v002"
+    },
+    {
+      "rule": "DEP-P002",
+      "severity": "warning",
+      "path": "services.management_api.volumes",
+      "line": 100,
+      "message": "management_api: the licence is mounted read-write",
+      "fix": "append :ro to the licence bind mount",
+      "docs": "https://documentation.gravitee.io/apim/4.14/introduction/enterprise-edition-installation"
+    },
+    {
+      "rule": "DEP-P012",
+      "severity": "info",
+      "path": "services.management_ui.image",
+      "line": 114,
+      "message": "management_ui: tag 4.13 follows a release line",
+      "fix": "pin a patch release (4.14.3, not 4.14) so a redeploy cannot change versions",
+      "docs": "docs/ai/guides/deploy.md#dep-p012"
+    },
+    {
+      "rule": "DEP-V002",
+      "severity": "warning",
+      "path": "services.management_ui",
+      "line": 114,
+      "message": "management_ui runs 4.13, the target version is 4.14",
+      "fix": "pin the images or chart tags to the version you deploy",
+      "docs": "docs/ai/guides/deploy.md#dep-v002"
+    },
+    {
+      "rule": "DEP-P012",
+      "severity": "info",
+      "path": "services.portal_ui.image",
+      "line": 129,
+      "message": "portal_ui: tag 4.13 follows a release line",
+      "fix": "pin a patch release (4.14.3, not 4.14) so a redeploy cannot change versions",
+      "docs": "docs/ai/guides/deploy.md#dep-p012"
+    },
+    {
+      "rule": "DEP-V002",
+      "severity": "warning",
+      "path": "services.portal_ui",
+      "line": 129,
+      "message": "portal_ui runs 4.13, the target version is 4.14",
+      "fix": "pin the images or chart tags to the version you deploy",
+      "docs": "docs/ai/guides/deploy.md#dep-v002"
+    }
+  ],
+  "errors": 1,
+  "warnings": 10,
+  "infos": 9,
+  "template": "apim-4.14-compose-self-hosted-installation-guides-docker-docker-compose-1",
+  "knownIssue": {
+    "id": "apim-4.14-compose-self-hosted-installation-guides-docker-docker-compose-1",
+    "rules": [
+      "DEP-P016"
+    ],
+    "note": "The Elasticsearch healthcheck URL is wrapped in < > (a Markdown autolink left in the YAML), so curl gets the literal text and the probe never passes. Fix: remove the angle brackets."
+  }
+}

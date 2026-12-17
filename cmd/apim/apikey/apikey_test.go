@@ -33,14 +33,17 @@ func TestListAPIKeys(t *testing.T) {
 
 		err := testutil.Execute(newListCmd(tc.Factory), "--api", "api-1", "--subscription", "sub-1")
 
+		// FB-13: the key itself is masked (it was printed before).
 		testutil.AssertNoError(t, err)
-		testutil.AssertOutputContains(t, tc.Out, "key-1")
-		testutil.AssertOutputContains(t, tc.Out, "key-2")
+		testutil.AssertOutputContains(t, tc.Out, "********")
+		assertOutputLacks(t, tc.Out.String(), "key-1", "key-2")
 	})
 }
 
 func TestRenewAPIKey(t *testing.T) {
 	t.Run("renews the API key", func(t *testing.T) {
+		t.Setenv("HOME", t.TempDir())
+
 		resp, _ := json.Marshal(map[string]any{
 			"key": "new-key-1", "subscription": "sub-1", "api": "api-1",
 			"revoked": false, "expired": false, "createdAt": "2026-03-27T10:00:00Z",
@@ -56,9 +59,10 @@ func TestRenewAPIKey(t *testing.T) {
 
 		err := testutil.Execute(newRenewCmd(tc.Factory), "--api", "api-1", "--subscription", "sub-1")
 
+		// FB-13: the new key goes to a 0600 file, never to the output.
 		testutil.AssertNoError(t, err)
-		testutil.AssertOutputContains(t, tc.Out, "new-key-1")
 		testutil.AssertOutputContains(t, tc.Out, "sub-1")
+		assertOutputLacks(t, tc.Out.String(), "new-key-1")
 	})
 }
 
@@ -97,9 +101,10 @@ func TestReactivateAPIKey(t *testing.T) {
 
 		err := testutil.Execute(newReactivateCmd(tc.Factory), "key-1", "--api", "api-1", "--subscription", "sub-1")
 
+		// FB-13: the key value ("key-1" in this fixture) is masked.
 		testutil.AssertNoError(t, err)
-		testutil.AssertOutputContains(t, tc.Out, "key-1")
 		testutil.AssertOutputContains(t, tc.Out, "sub-1")
+		assertOutputLacks(t, tc.Out.String(), "key-1")
 	})
 
 	t.Run("reports not found error", func(t *testing.T) {

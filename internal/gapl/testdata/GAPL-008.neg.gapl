@@ -1,0 +1,1 @@
+permit(principal == User::"u1", action, resource == MCPTool::"github.list_issues");

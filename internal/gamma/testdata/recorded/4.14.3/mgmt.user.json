@@ -1,0 +1,172 @@
+{
+  "body": {
+    "authorities": [
+      {
+        "authority": "str-8f76fd"
+      },
+      {
+        "authority": "str-8f76fd"
+      }
+    ],
+    "created_at": 1784946200892,
+    "displayName": "str-e10039",
+    "displayNewsletterSubscription": true,
+    "enabled": true,
+    "firstLogin": false,
+    "id": "06eda839-e274-5ff5-a84a-50b810207585",
+    "last_connection_at": 1797281871279,
+    "organizationId": "str-9a8635",
+    "primaryOwner": true,
+    "roles": [
+      {
+        "name": "str-82a353",
+        "permissions": {
+          "ENTRYPOINT": [
+            "str-f89aa5"
+          ],
+          "ENVIRONMENT": [
+            "str-c16a2b"
+          ],
+          "ROLE": [
+            "str-688783"
+          ],
+          "TAG": [
+            "str-158f5b"
+          ],
+          "TENANT": [
+            "str-813760"
+          ],
+          "USER_TOKEN": []
+        },
+        "scope": "ORGANIZATION"
+      },
+      {
+        "name": "str-82a353",
+        "permissions": {
+          "API": [
+            "str-c8e599"
+          ],
+          "API_PRODUCT": [
+            "str-938cd2"
+          ],
+          "APPLICATION": [
+            "str-9ce105",
+            "str-9ce105",
+            "str-9ce105"
+          ],
+          "DOCUMENTATION": [
+            "str-0d88d1"
+          ],
+          "GROUP": [
+            "str-19dcd0"
+          ],
+          "GUARDRAIL": [
+            "str-ab8b74"
+          ],
+          "HITL_DECISIONS": [
+            "str-2ce1d4",
+            "str-2ce1d4"
+          ],
+          "INTEGRATION": [
+            "str-e06bc8"
+          ],
+          "SHARED_POLICY_GROUP": [
+            "str-2bbb0a"
+          ]
+        },
+        "scope": "ENVIRONMENT"
+      },
+      {
+        "name": "str-82a353",
+        "permissions": {
+          "AUDIT": [
+            "str-7dd251",
+            "str-7dd251",
+            "str-7dd251"
+          ],
+          "CUSTOM_USER_FIELDS": [
+            "str-6b5b54",
+            "str-6b5b54",
+            "str-6b5b54"
+          ],
+          "ENTRYPOINT": [
+            "str-f89aa5",
+            "str-f89aa5",
+            "str-f89aa5"
+          ],
+          "ENVIRONMENT": [
+            "str-c16a2b",
+            "str-c16a2b",
+            "str-c16a2b"
+          ],
+          "IDENTITY_PROVIDER": [
+            "str-786017",
+            "str-786017",
+            "str-786017"
+          ],
+          "IDENTITY_PROVIDER_ACTIVATION": [
+            "str-1564fc",
+            "str-1564fc",
+            "str-1564fc"
+          ],
+          "INSTALLATION": [
+            "str-d3731e",
+            "str-d3731e",
+            "str-d3731e"
+          ],
+          "LICENSE_MANAGEMENT": [
+            "str-bdd70d",
+            "str-bdd70d",
+            "str-bdd70d"
+          ],
+          "NOTIFICATION_TEMPLATES": [
+            "str-ee1af0",
+            "str-ee1af0",
+            "str-ee1af0"
+          ],
+          "POLICIES": [
+            "str-0de0a8",
+            "str-0de0a8",
+            "str-0de0a8"
+          ],
+          "ROLE": [
+            "str-688783",
+            "str-688783",
+            "str-688783"
+          ],
+          "SETTINGS": [
+            "str-02f6ea",
+            "str-02f6ea",
+            "str-02f6ea"
+          ],
+          "TAG": [
+            "str-158f5b",
+            "str-158f5b",
+            "str-158f5b"
+          ],
+          "TENANT": [
+            "str-813760",
+            "str-813760",
+            "str-813760"
+          ],
+          "USER": [
+            "str-92b7b4",
+            "str-92b7b4",
+            "str-92b7b4"
+          ],
+          "USER_TOKEN": [
+            "str-6839c7",
+            "str-6839c7",
+            "str-6839c7"
+          ]
+        },
+        "scope": "ORGANIZATION"
+      }
+    ],
+    "source": "str-41cf67",
+    "sourceId": "str-92340c",
+    "system": false,
+    "updated_at": 1797281871279
+  },
+  "status": 200
+}

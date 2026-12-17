@@ -1,0 +1,15 @@
+# Routes used by the portal area (owner: wp6-declarative), one "METHOD template" per line.
+DELETE /management/v2/organizations/{org}/environments/{env}/portals/{id}/navigation-items/{id}
+DELETE /management/v2/organizations/{org}/environments/{env}/subscription-forms/{id}
+GET /management/v2/organizations/{org}/environments/{env}/portal-categories
+GET /management/v2/organizations/{org}/environments/{env}/portals/{id}
+GET /management/v2/organizations/{org}/environments/{env}/portals/{id}/navigation-items?area
+GET /management/v2/organizations/{org}/environments/{env}/portals?page&perPage
+GET /management/v2/organizations/{org}/environments/{env}/subscription-forms
+GET /management/v2/organizations/{org}/environments/{env}/subscription-forms/_template
+GET /management/v2/organizations/{org}/environments/{env}/subscription-forms/{id}
+POST /management/v2/organizations/{org}/environments/{env}/portals/{id}/navigation-items
+POST /management/v2/organizations/{org}/environments/{env}/subscription-forms
+POST /management/v2/organizations/{org}/environments/{env}/subscription-forms/{id}/_disable
+POST /management/v2/organizations/{org}/environments/{env}/subscription-forms/{id}/_enable
+PUT /management/v2/organizations/{org}/environments/{env}/subscription-forms/{id}

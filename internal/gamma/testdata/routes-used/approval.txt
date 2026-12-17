@@ -1,0 +1,20 @@
+# METHOD path-template used by the approval area (owner: wp12-observe). Probe: routes_wp12_test.go.
+DELETE /gamma/organizations/{org}/environments/{env}/modules/aim/approval-notifications/{id}
+DELETE /gamma/organizations/{org}/environments/{env}/modules/aim/approval-rules/{id}
+GET /gamma/organizations/{org}/environments/{env}/modules/aim/approval-notifications/_capabilities
+GET /gamma/organizations/{org}/environments/{env}/modules/aim/approval-notifications/{id}
+GET /gamma/organizations/{org}/environments/{env}/modules/aim/approval-notifications?page&perPage
+GET /gamma/organizations/{org}/environments/{env}/modules/aim/approval-rules/_capabilities
+GET /gamma/organizations/{org}/environments/{env}/modules/aim/approval-rules/_catalog-tools?page&perPage
+GET /gamma/organizations/{org}/environments/{env}/modules/aim/approval-rules/_saved-notifications?page&perPage
+GET /gamma/organizations/{org}/environments/{env}/modules/aim/approval-rules/{id}
+GET /gamma/organizations/{org}/environments/{env}/modules/aim/approval-rules?page&perPage&q
+GET /gamma/organizations/{org}/environments/{env}/modules/aim/approvals/_export?format&status
+GET /gamma/organizations/{org}/environments/{env}/modules/aim/approvals/{id}
+GET /gamma/organizations/{org}/environments/{env}/modules/aim/approvals?page&perPage&status
+POST /gamma/organizations/{org}/environments/{env}/modules/aim/approval-notifications
+POST /gamma/organizations/{org}/environments/{env}/modules/aim/approval-rules
+POST /gamma/organizations/{org}/environments/{env}/modules/aim/approvals/{id}/_decide
+POST /gamma/organizations/{org}/environments/{env}/modules/aim/approvals/{id}/_end
+PUT /gamma/organizations/{org}/environments/{env}/modules/aim/approval-notifications/{id}
+PUT /gamma/organizations/{org}/environments/{env}/modules/aim/approval-rules/{id}

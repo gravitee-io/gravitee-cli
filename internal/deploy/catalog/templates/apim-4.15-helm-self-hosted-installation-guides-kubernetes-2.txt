@@ -1,0 +1,4 @@
+gateway:
+  env:
+    - name: JAVA_OPTS
+      value: "-Djavax.net.ssl.trustStore=/opt/graviteeio-gateway/truststore/truststore.p12 -Djavax.net.ssl.trustStorePassword=<truststore-password>"

@@ -1,0 +1,13 @@
+{
+  "error": {
+    "code": "CONFLICT",
+    "exitCode": 6,
+    "httpStatus": null,
+    "technicalCode": null,
+    "message": "the confirm token does not match the current plan",
+    "hint": "run the command again without --confirm to get a fresh plan",
+    "serverMessage": null,
+    "retryable": false,
+    "details": null
+  }
+}

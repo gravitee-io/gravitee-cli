@@ -20,6 +20,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"gravitee.io/gctl/internal/cmdmeta"
 	"gravitee.io/gctl/internal/cmdutil"
 	"gravitee.io/gctl/internal/factory"
 	"gravitee.io/gctl/internal/printer"
@@ -37,6 +38,7 @@ func newGetCmd(f *factory.Factory, domainID *string) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "get <appID>",
 		Short: "Get application details",
+		Long:  "Get application details. A client secret in the answer is masked in every output format.",
 		Example: `  gctl am app get my-app-id --domain my-domain
   gctl am app get my-app-id --domain my-domain -o json`,
 		Args: cobra.ExactArgs(1),
@@ -51,16 +53,21 @@ func newGetCmd(f *factory.Factory, domainID *string) *cobra.Command {
 		},
 	}
 
+	cmdmeta.SecretOutputFields(cmd, "settings.oauth.clientSecret", "secrets[].secret")
+
 	return cmd
 }
 
 func (o *getOptions) run() error {
 	f := o.factory
 
-	data, err := f.AM().GetApplication(*o.domainID, o.appID)
+	raw, err := f.AM().GetApplication(*o.domainID, o.appID)
 	if err != nil {
 		return err
 	}
+
+	data, found := maskApp(raw)
+	defer noteMaskedSecret(f.IOStreams.Err, found, o.appID)
 
 	p, err := cmdutil.NewPrinter(f)
 	if err != nil {

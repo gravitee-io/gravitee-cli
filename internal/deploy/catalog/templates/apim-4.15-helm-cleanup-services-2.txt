@@ -1,0 +1,7 @@
+api:
+  services:
+    audit:
+      enabled: true
+      cron: "0 1 * * * *"
+      retention:
+        days: 365

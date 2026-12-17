@@ -1,0 +1,18 @@
+services:
+  integration-agent:
+    image: ${APIM_REGISTRY:-graviteeio}/federation-agent-edge-stack:${AGENT_VERSION:-latest}
+    restart: always
+    volumes:
+      - ${KUBECONFIG_PATH}:/opt/graviteeio-federation-agent/.kube/config
+    environment:
+      # Classic or self-hosted APIM: Configure WS endpoints
+      - gravitee_integration_connector_ws_endpoints_0=${WS_ENDPOINTS}
+      - gravitee_integration_connector_ws_headers_0_name=Authorization
+      - gravitee_integration_connector_ws_headers_0_value=bearer ${WS_AUTH_TOKEN}
+      # NextGen Cloud APIM: Replace the three WS endpoint lines above with the following line
+      # - gravitee_cloud_token=${GRAVITEE_CLOUD_TOKEN}
+      - gravitee_integration_providers_0_integrationId=${INTEGRATION_ID}
+      - gravitee_integration_providers_0_configuration_namespace=${NAMESPACE}
+      - gravitee_integration_providers_0_configuration_isEmissary=${IS_EMISSARY}
+      - gravitee_integration_providers_0_type=edge-stack
+      - KUBECONFIG=/opt/graviteeio-federation-agent/.kube/config

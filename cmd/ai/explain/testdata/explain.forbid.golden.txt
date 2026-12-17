@@ -1,0 +1,13 @@
+ID            tx-403 (matched by TRANSACTION_ID)
+API           placeholder-api-fga (api-fga) MCP_PROXY
+STATUS        403
+PLAN          Default (plan-1)
+APPLICATION   placeholder-app (app-1)
+ERROR         GAPL_AUTHZ (gapl-authz, POLICY)
+MCP METHOD    tools/call
+ENDPOINT      https://upstream.example.com/mcp
+AUTHZ         FORBID tool.create_file on tool.create_file (pdp default, generation 3) rules: allow-all#0 PERMIT, protect-branch#0 FORBID
+LIKELY CAUSE  An explicit GAPL forbid rule matched. Check the rules whose effect is FORBID in authz.decisions[].matchedRules.
+NEXT          gctl ai observe log get req-403 --api api-fga
+NEXT          gctl ai observe decision ev-403 --api api-fga
+NEXT          gctl ai doctor --api api-fga

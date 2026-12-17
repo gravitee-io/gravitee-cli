@@ -20,6 +20,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"gravitee.io/gctl/internal/cmdmeta"
 	"gravitee.io/gctl/internal/cmdutil"
 	"gravitee.io/gctl/internal/factory"
 	"gravitee.io/gctl/internal/printer"
@@ -41,6 +42,11 @@ func newUpdateCmd(f *factory.Factory, domainID *string) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "update <userID>",
 		Short: "Update a user",
+		Long: `Update a user's email, first name or last name (user PUT), or enable or
+disable the user with --enabled. --enabled goes through the user status route,
+the same call as 'gctl am user disable|enable', so disabling also deletes the
+tokens AM issued to the user.
+` + accessHelp,
 		Example: `  gctl am user update user-id --domain my-domain --email newemail@example.com
   gctl am user update user-id --domain my-domain --firstName John --lastName Doe
   gctl am user update user-id --domain my-domain --enabled false`,
@@ -61,7 +67,8 @@ func newUpdateCmd(f *factory.Factory, domainID *string) *cobra.Command {
 	cmd.Flags().StringVar(&opts.lastName, "lastName", "", "Last name")
 	cmd.Flags().StringVar(&opts.enabled, "enabled", "", "Enable or disable the user (true/false)")
 
-	return cmd
+	// --enabled false is 'am user disable' (dangerous: disabling ends access).
+	return cmdmeta.MaxTier(cmdmeta.MarkWrite(cmd, cmdmeta.DryRunNone), cmdmeta.TierDangerous)
 }
 
 func (o *updateOptions) run() error {
@@ -81,26 +88,44 @@ func (o *updateOptions) run() error {
 		body["lastName"] = o.lastName
 	}
 
+	var enabled *bool
+
 	if o.enabled != "" {
 		switch o.enabled {
-		case "true":
-			body["enabled"] = true
-		case "false":
-			body["enabled"] = false
+		case "true", "false":
+			v := o.enabled == "true"
+			enabled = &v
 		default:
 			return fmt.Errorf("invalid value '%s' for flag --enabled\nHint: allowed values are true, false", o.enabled)
 		}
 	}
 
-	if len(body) == 0 {
+	if len(body) == 0 && enabled == nil {
 		return fmt.Errorf("at least one flag (--email, --firstName, --lastName, --enabled) is required")
 	}
 
-	raw, _ := json.Marshal(body)
+	var data json.RawMessage
 
-	data, err := f.AM().UpdateUser(*o.domainID, o.userID, json.RawMessage(raw))
-	if err != nil {
-		return err
+	if len(body) > 0 {
+		raw, _ := json.Marshal(body)
+
+		var err error
+		if data, err = f.AM().UpdateUser(*o.domainID, o.userID, json.RawMessage(raw)); err != nil {
+			return err
+		}
+	}
+
+	// The status route, not the PUT: only it makes AM delete a disabled
+	// user's tokens.
+	if enabled != nil {
+		var err error
+		if data, err = setStatus(f, *o.domainID, o.userID, *enabled); err != nil {
+			return err
+		}
+
+		if !*enabled {
+			disabledNote(f)
+		}
 	}
 
 	p, err := cmdutil.NewPrinter(f)

@@ -1,0 +1,2 @@
+// A question mark inside a string is not a slot.
+permit(principal == User::"?principal", action, resource == MCPTool::"github.list_issues");

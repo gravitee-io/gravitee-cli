@@ -17,6 +17,7 @@ package page
 import (
 	"github.com/spf13/cobra"
 
+	"gravitee.io/gctl/internal/cmdmeta"
 	"gravitee.io/gctl/internal/cmdutil"
 	"gravitee.io/gctl/internal/factory"
 	"gravitee.io/gctl/internal/printer"
@@ -40,6 +41,10 @@ func newUnpublishCmd(f *factory.Factory) *cobra.Command {
 	}
 
 	cmdutil.AddAPIFlag(cmd, &apiID)
+
+	// Not a read: the verb is not in the tier table (R2-C21).
+	cmdmeta.MarkWrite(cmd, cmdmeta.DryRunNone)
+	cmdmeta.Surfaces(cmd, cmdmeta.SurfaceManagement)
 
 	return cmd
 }

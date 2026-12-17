@@ -1,0 +1,4 @@
+management:
+  http:
+    ssl:
+      trustAll: true

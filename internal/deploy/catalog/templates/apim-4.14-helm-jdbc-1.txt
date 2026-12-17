@@ -1,0 +1,7 @@
+management:
+  type: jdbc
+jdbc:
+  driverSource: auto
+  url:
+  username:
+  password:

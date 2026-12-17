@@ -1,0 +1,26 @@
+{
+  "body": {
+    "apiVersion": "1.0",
+    "categories": [],
+    "createdAt": 1793385687504,
+    "deploymentState": "DEPLOYED",
+    "description": "str-c9046f",
+    "disableMembershipNotifications": false,
+    "groups": [],
+    "hasBackground": false,
+    "hasPicture": false,
+    "id": "91b4d8f1-2d72-59a9-8073-7ea05e0638d4",
+    "labels": [],
+    "lifecycleState": "CREATED",
+    "name": "str-82a353",
+    "primaryOwner": {
+      "displayName": "str-e10039",
+      "id": "06eda839-e274-5ff5-a84a-50b810207585",
+      "type": "USER"
+    },
+    "started": true,
+    "updatedAt": 1796075450284,
+    "visibility": "PRIVATE"
+  },
+  "status": 200
+}

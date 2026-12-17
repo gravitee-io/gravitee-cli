@@ -1,0 +1,32 @@
+oidcAuth:
+  enabled: true
+  id: (enter in client information; defaults to the type when omitted)
+  clientId: (enter in client information)
+  clientSecret: (enter in client information)
+  tokenIntrospectionEndpoint: (enter in client information)
+  tokenEndpoint: (enter in client information)
+  authorizeEndpoint: (enter in client information)
+  userInfoEndpoint: (enter in client information)
+  userLogoutEndpoint: (enter in client information)
+  color: "(enter in client information)"
+  syncMappings: false
+  scopes:
+    - (enter in client information)
+  userMapping:
+    id: (enter in client information)
+    email: (enter in client information)
+    lastname: (enter in client information)
+    firstname: (enter in client information)
+    picture: (enter in client information)
+  groupMapping:
+    - condition: (enter in client information)
+      groups:
+        - (enter in client information) 1
+        - (enter in client information) 2
+  roleMapping:
+    - condition: (enter in client information)
+      roles:
+        - (enter in client information)
+        - (enter in client information)
+        - (enter in client information)
+        - (enter in client information)

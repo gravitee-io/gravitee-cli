@@ -39,9 +39,10 @@ func newListCmd(f *factory.Factory) *cobra.Command {
 	opts := &listOptions{factory: f}
 
 	cmd := &cobra.Command{
-		Use:   "list --api <apiId>",
+		Use:   "list (<apiId> | --api <apiId>)",
 		Short: "List plans for an API",
-		Example: `  gctl apim plan list --api /my/api
+		Example: `  gctl apim plan list /my/api
+  gctl apim plan list --api /my/api
   gctl apim plan list --api 8a7b3c4d-1234-5678-abcd-ef0123456789 --status STAGING`,
 		Args: cobra.NoArgs,
 		RunE: func(_ *cobra.Command, _ []string) error {
@@ -57,7 +58,7 @@ func newListCmd(f *factory.Factory) *cobra.Command {
 		},
 	}
 
-	cmdutil.AddAPIFlag(cmd, &opts.apiID)
+	cmdutil.AddAPIFlagOrArg(f, cmd, &opts.apiID)
 	cmd.Flags().StringVar(&opts.status, "status", "", "Filter by status: STAGING, PUBLISHED, DEPRECATED, CLOSED (default: all)")
 	cmd.Flags().StringVar(&opts.security, "security", "", "Filter by security type: KEY_LESS, API_KEY, OAUTH2, JWT, MTLS")
 	cmd.Flags().IntVar(&opts.page, "page", 1, "Page number")

@@ -1,0 +1,9 @@
+ api:
+  ingress:
+    management:
+      ingressClassName: none
+      path: /management
+      hosts:
+        - api-graviteeio.apps.openshift-test.xxxx.p1.openshiftapps.com
+      annotations:
+        route.openshift.io/termination: edge

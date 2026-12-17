@@ -1,0 +1,9 @@
+gateway:
+  extraVolumes: |
+    - name: truststore
+      secret:
+        secretName: gateway-truststore-secret
+  extraVolumeMounts: |
+    - name: truststore
+      mountPath: /opt/graviteeio-gateway/security
+      readOnly: true

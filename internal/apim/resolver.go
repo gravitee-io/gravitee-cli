@@ -18,6 +18,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"strings"
+
+	"gravitee.io/gctl/internal/clierr"
 )
 
 // ResolveAPI returns the API id for an id or a context path.
@@ -55,11 +57,11 @@ func (s *service) ResolveAPI(pathOrID string) (string, error) {
 
 	switch len(matches) {
 	case 0:
-		return "", fmt.Errorf("no API found with context path %q (tip: `gctl apim api list` to see available paths)", pathOrID)
+		return "", clierr.NotFound("no API found with context path %q (tip: `gctl apim api list` to see available paths)", pathOrID)
 	case 1:
 		return matches[0], nil
 	default:
-		return "", fmt.Errorf("multiple APIs (%d) share context path %q - use --api <uuid> to disambiguate", len(matches), pathOrID)
+		return "", clierr.Conflict("multiple APIs (%d) share context path %q - use --api <uuid> to disambiguate", len(matches), pathOrID)
 	}
 }
 

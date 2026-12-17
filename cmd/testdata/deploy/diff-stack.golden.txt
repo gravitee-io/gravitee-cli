@@ -1,0 +1,33 @@
+OP       PATH                                                                       TEMPLATE                                                                                                   FILE
+removed  networks                                                                   {…}                                                                                                        
+removed  services.elasticsearch                                                     {…}                                                                                                        
+removed  services.gateway.container_name                                            gio_apim_gateway                                                                                           
+removed  services.gateway.depends_on                                                {…}                                                                                                        
+added    services.gateway.environment.gravitee_management_mongodb_password                                                                                                                     [masked]
+changed  services.gateway.environment.gravitee_management_mongodb_uri               mongodb://mongodb:27017/gravitee?serverSelectionTimeoutMS=5000&connectTimeoutMS=5000&socketTimeoutMS=5000  mongodb://localhost:27017/gravitee
+removed  services.gateway.environment.gravitee_plugins_path_0                       /opt/graviteeio-gateway/plugins                                                                            
+removed  services.gateway.environment.gravitee_plugins_path_1                       /opt/graviteeio-gateway/plugins-ext                                                                        
+removed  services.gateway.environment.gravitee_ratelimit_mongodb_uri                mongodb://mongodb:27017/gravitee?serverSelectionTimeoutMS=5000&connectTimeoutMS=5000&socketTimeoutMS=5000  
+removed  services.gateway.environment.gravitee_reporters_elasticsearch_endpoints_0  http://elasticsearch:9200                                                                                  
+changed  services.gateway.image                                                     graviteeio/apim-gateway:4.13                                                                               graviteeio/apim-gateway:4.14.3
+removed  services.gateway.networks                                                  {…}                                                                                                        
+removed  services.gateway.ports                                                     {…}                                                                                                        
+removed  services.gateway.restart                                                   always                                                                                                     
+removed  services.gateway.volumes                                                   {…}                                                                                                        
+removed  services.management_api.container_name                                     mgmtapi                                                                                                    
+removed  services.management_api.depends_on[elasticsearch]                                                                                                                                     
+removed  services.management_api.depends_on[mongodb]                                                                                                                                           
+added    services.management_api.depends_on[redis]                                                                                                                                             
+removed  services.management_api.environment                                        {…}                                                                                                        
+removed  services.management_api.links                                              {…}                                                                                                        
+removed  services.management_api.networks                                           {…}                                                                                                        
+removed  services.management_api.ports                                              {…}                                                                                                        
+removed  services.management_api.restart                                            always                                                                                                     
+removed  services.management_api.volumes                                            {…}                                                                                                        
+removed  services.management_ui                                                     {…}                                                                                                        
+removed  services.mongodb.container_name                                            gio_apim_mongodb                                                                                           
+changed  services.mongodb.image                                                     mongo:7.0                                                                                                  mongo:8.0.4
+removed  services.mongodb.networks                                                  {…}                                                                                                        
+removed  services.mongodb.restart                                                   always                                                                                                     
+removed  services.portal_ui                                                         {…}                                                                                                        
+removed  version                                                                    3.5                                                                                                        

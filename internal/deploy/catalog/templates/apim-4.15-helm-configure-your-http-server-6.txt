@@ -1,0 +1,4 @@
+gateway:
+  ssl:
+    enabled: true
+    sni: true

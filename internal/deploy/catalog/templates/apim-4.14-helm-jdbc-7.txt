@@ -1,0 +1,11 @@
+jdbc:
+  driverSource: image
+  url: jdbc:mysql://mysql-apim-mysql:3306/graviteeapim
+  username: gravitee
+  password: P@ssw0rd
+  image:
+    repository: customer/mysql-jdbc
+    tag: 9.3.0
+    pullPolicy: IfNotPresent
+management:
+  type: jdbc

@@ -1,0 +1,21 @@
+{
+  "body": {
+    "resources": [
+      {
+        "configuration": {
+          "clientId": "str-918933",
+          "clientSecret": "str-9a5f75",
+          "introspectionEndpointCheckTokenWithClientCredentials": true,
+          "securityDomain": "str-ebed3a",
+          "serverURL": "str-f1a7af",
+          "userClaim": "str-31e574",
+          "version": "V3_X"
+        },
+        "enabled": true,
+        "name": "str-82a353",
+        "type": "oauth2-am-resource"
+      }
+    ]
+  },
+  "status": 200
+}

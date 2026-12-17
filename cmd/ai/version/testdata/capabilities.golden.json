@@ -1,0 +1,189 @@
+{
+  "cli": {
+    "version": "0.0.0-test"
+  },
+  "server": {
+    "apim": "4.14.3",
+    "modules": {
+      "aim": "6.0.0",
+      "apim": "4.14.3",
+      "authz": "3.25.3",
+      "edge": "3.0.1",
+      "esm": "2.0.2",
+      "platform": "4.14.3",
+      "portals": "4.14.3"
+    }
+  },
+  "verified": true,
+  "licensedFeatures": [
+    "gamma-aim",
+    "gamma-aim-hitl"
+  ],
+  "surfaces": {
+    "automation": "https://apim.example.com/automation/organizations/DEFAULT/environments/DEFAULT",
+    "gamma": "https://apim.example.com/gamma/organizations/DEFAULT/environments/DEFAULT",
+    "management": "https://apim.example.com/management/v2/organizations/DEFAULT/environments/DEFAULT"
+  },
+  "observability": {
+    "dashboards.write": false,
+    "logs.read": true
+  },
+  "groups": [
+    {
+      "group": "a2a-proxy",
+      "module": "aim",
+      "available": true
+    },
+    {
+      "group": "agent",
+      "module": "aim",
+      "available": true
+    },
+    {
+      "group": "api-tool",
+      "module": "aim",
+      "available": true
+    },
+    {
+      "group": "application",
+      "module": "aim",
+      "available": true
+    },
+    {
+      "group": "apply",
+      "available": true
+    },
+    {
+      "group": "approval",
+      "module": "aim",
+      "available": true
+    },
+    {
+      "group": "auth-profile",
+      "module": "aim",
+      "available": true
+    },
+    {
+      "group": "authz",
+      "module": "authz",
+      "available": true
+    },
+    {
+      "group": "bundle",
+      "available": true
+    },
+    {
+      "group": "catalog",
+      "module": "aim",
+      "available": true
+    },
+    {
+      "group": "credential",
+      "available": true
+    },
+    {
+      "group": "delete",
+      "available": true
+    },
+    {
+      "group": "deployable",
+      "module": "aim",
+      "available": true
+    },
+    {
+      "group": "diff",
+      "available": true
+    },
+    {
+      "group": "edge",
+      "module": "edge",
+      "available": true
+    },
+    {
+      "group": "esm",
+      "module": "esm",
+      "available": true
+    },
+    {
+      "group": "export",
+      "available": true
+    },
+    {
+      "group": "guardrail",
+      "available": true
+    },
+    {
+      "group": "identity",
+      "module": "aim",
+      "available": true
+    },
+    {
+      "group": "llm-proxy",
+      "module": "aim",
+      "available": true
+    },
+    {
+      "group": "mcp-proxy",
+      "module": "aim",
+      "available": true
+    },
+    {
+      "group": "mcp-server",
+      "module": "aim",
+      "available": true
+    },
+    {
+      "group": "mcp-studio",
+      "module": "aim",
+      "available": true
+    },
+    {
+      "group": "model",
+      "module": "aim",
+      "available": true
+    },
+    {
+      "group": "observe",
+      "available": true
+    },
+    {
+      "group": "plan",
+      "module": "aim",
+      "available": true
+    },
+    {
+      "group": "platform",
+      "module": "platform",
+      "available": true
+    },
+    {
+      "group": "plugin",
+      "available": true
+    },
+    {
+      "group": "portal",
+      "module": "portals",
+      "available": true
+    },
+    {
+      "group": "provider",
+      "module": "aim",
+      "available": true
+    },
+    {
+      "group": "schema",
+      "available": true
+    },
+    {
+      "group": "subscription",
+      "module": "aim",
+      "available": true
+    },
+    {
+      "group": "workflow-tool",
+      "module": "aim",
+      "available": true
+    }
+  ],
+  "notes": []
+}

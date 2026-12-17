@@ -1,0 +1,15 @@
+# Routes used by the plugin area (owner: wp1-discovery), one "METHOD template" per line.
+# Derived from the recorder (routes_plugin_test.go); compared by TestRoutesUsedMatchTheService.
+GET /gamma/organizations/{org}/environments/{env}/modules/aim/resources/plugins
+GET /gamma/organizations/{org}/environments/{env}/modules/aim/resources/plugins/{id}/schema
+GET /gamma/organizations/{org}/plugins/agent-providers
+GET /gamma/organizations/{org}/plugins/agent-providers/{id}
+GET /gamma/organizations/{org}/plugins/agent-providers/{id}/schema
+GET /gamma/organizations/{org}/plugins/policies
+GET /gamma/organizations/{org}/plugins/policies/{id}
+GET /gamma/organizations/{org}/plugins/policies/{id}/documentation
+GET /gamma/organizations/{org}/plugins/policies/{id}/schema
+GET /gamma/organizations/{org}/plugins/resources
+GET /gamma/organizations/{org}/plugins/resources/{id}
+GET /gamma/organizations/{org}/plugins/resources/{id}/documentation
+GET /gamma/organizations/{org}/plugins/resources/{id}/schema

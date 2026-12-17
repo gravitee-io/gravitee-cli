@@ -1,0 +1,27 @@
+# Routes used by the agent area (owner: wp5-agent), one "METHOD template"
+# per line, pinned by the probe in routes_agent_test.go.
+DELETE /gamma/organizations/{org}/environments/{env}/modules/aim/catalog/agents/{id}
+DELETE /gamma/organizations/{org}/environments/{env}/modules/aim/catalog/agents/{id}/a2aCard
+DELETE /gamma/organizations/{org}/environments/{env}/modules/aim/catalog/agents/{id}/identity
+GET /gamma/organizations/{org}/environments/{env}/modules/aim/catalog/agents/_filterValues
+GET /gamma/organizations/{org}/environments/{env}/modules/aim/catalog/agents/{id}
+GET /gamma/organizations/{org}/environments/{env}/modules/aim/catalog/agents/{id}/gateway-subscriptions?type
+GET /gamma/organizations/{org}/environments/{env}/modules/aim/catalog/agents/{id}/identity
+GET /gamma/organizations/{org}/environments/{env}/modules/aim/catalog/agents/{id}/identity/access-management/clients
+GET /gamma/organizations/{org}/environments/{env}/modules/aim/catalog/agents/{id}/identity/suggestion
+GET /gamma/organizations/{org}/environments/{env}/modules/aim/catalog/agents/{id}/lineage?from&to
+GET /gamma/organizations/{org}/environments/{env}/modules/aim/catalog/agents/{id}/switch
+GET /gamma/organizations/{org}/environments/{env}/modules/aim/catalog/agents?page&perPage
+POST /gamma/organizations/{org}/environments/{env}/modules/aim/catalog/agents
+POST /gamma/organizations/{org}/environments/{env}/modules/aim/catalog/agents/_fetchCard
+POST /gamma/organizations/{org}/environments/{env}/modules/aim/catalog/agents/_parseCard
+POST /gamma/organizations/{org}/environments/{env}/modules/aim/catalog/agents/{id}/_publish
+POST /gamma/organizations/{org}/environments/{env}/modules/aim/catalog/agents/{id}/_retire
+POST /gamma/organizations/{org}/environments/{env}/modules/aim/catalog/agents/{id}/_start
+POST /gamma/organizations/{org}/environments/{env}/modules/aim/catalog/agents/{id}/_stop
+POST /gamma/organizations/{org}/environments/{env}/modules/aim/catalog/agents/{id}/_unpublish
+POST /gamma/organizations/{org}/environments/{env}/modules/aim/catalog/agents/{id}/identity
+POST /gamma/organizations/{org}/environments/{env}/modules/aim/catalog/agents/{id}/identity/access-management
+POST /gamma/organizations/{org}/environments/{env}/modules/aim/catalog/agents/{id}/identity/access-management/_link
+PUT /gamma/organizations/{org}/environments/{env}/modules/aim/catalog/agents/{id}
+PUT /gamma/organizations/{org}/environments/{env}/modules/aim/catalog/agents/{id}/a2aCard

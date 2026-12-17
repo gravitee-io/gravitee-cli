@@ -1,0 +1,97 @@
+{
+  "area": "hardening",
+  "owner": "wp9-security",
+  "description": "Security review round 1 (WP9-R1-02, WP9-R1-06): key-store content, storage and licence keys, header pairs, free-text and query credentials, webhook URLs. Values are placeholders expanded at test time.",
+  "cases": [
+    {
+      "name": "endpoint SSL: a PKCS12 key store holds base64 content (not PEM) and its password",
+      "input": {
+        "sharedConfiguration": {
+          "ssl": {
+            "hostnameVerifier": true,
+            "trustAll": false,
+            "keyStore": {"type": "PKCS12", "content": "MIIKcAIBAzCCCi8GCSqGSIb3DQEHAa{{alnum}}", "password": "{{secret}}", "alias": "{{secret}}"},
+            "trustStore": {"type": "NONE"}
+          }
+        }
+      },
+      "keep": ["/sharedConfiguration/ssl/keyStore/type", "/sharedConfiguration/ssl/trustStore/type", "/sharedConfiguration/ssl/trustAll"]
+    },
+    {
+      "name": "a JKS client key store by path keeps the path",
+      "input": {"ssl": {"clientKeyStore": {"type": "JKS", "path": "/opt/keys/client.jks", "content": "{{alnum}}"}}},
+      "keep": ["/ssl/clientKeyStore/type", "/ssl/clientKeyStore/path"]
+    },
+    {
+      "name": "storage, cache and licence keys",
+      "input": {
+        "accountKey": "{{secret}}", "sharedKey": "{{secret}}", "masterKey": "{{secret}}",
+        "clientKey": "{{secret}}", "licenseKey": "{{secret}}", "license.key": "{{secret}}",
+        "accountName": "store1"
+      },
+      "keep": ["/accountName"]
+    },
+    {
+      "name": "a stored header credential as headerName/headerValue, and a custom auth header",
+      "input": {
+        "configuration": {"headerName": "X-Custom-Auth", "headerValue": "{{secret}}"},
+        "headers": [{"name": "X-Custom-Auth", "value": "{{secret}}"}, {"name": "Accept", "value": "application/json"}]
+      },
+      "keep": ["/configuration/headerName", "/headers/1/value"]
+    },
+    {
+      "name": "free text: Azure connection strings, Vault and live keys, header lines",
+      "input": {
+        "storage": "DefaultEndpointsProtocol=https;AccountName=store1;AccountKey={{secret}};EndpointSuffix=core.windows.net",
+        "bus": "Endpoint=sb://bus.example.com/;SharedAccessKeyName=root;SharedAccessKey={{secret}}",
+        "note": "use the vault token hvs.{{alnum}} for the bootstrap step",
+        "billing": "configured with the live key sk_live_{{alnum}} last week",
+        "curl": "curl -H 'Authorization: token {{secret}}' https://api.example.com",
+        "apikey": "call it with the header X-Api-Key: {{secret}} on every request"
+      },
+      "keep": []
+    },
+    {
+      "name": "query parameters: x-api-key, an OAuth code, a client assertion; a webhook path secret",
+      "input": {
+        "callback": "https://app.example.com/cb?code={{secret}}&state=s1",
+        "target": "https://api.example.com/v1?x-api-key={{secret}}&region=eu",
+        "token": "https://idp.example.com/token?client_assertion={{secret}}&grant_type=x",
+        "notify": {"url": "https://hooks.slack.com/services/T0000/B0000/{{alnum}}"}
+      },
+      "keep": []
+    },
+    {
+      "name": "WP9-R2-05: a quoted JAAS password in free text under a plain key",
+      "input": {
+        "config": "org.apache.kafka.common.security.plain.PlainLoginModule required username=\"u\" password=\"{{secret}}\";",
+        "dsn": "Server=db.example.com;Password='{{secret}}';Database=app",
+        "note": "token=\"{{secret}}\" and passphrase: '{{secret}}'",
+        "kind": "PLAIN"
+      },
+      "keep": ["/kind"]
+    },
+    {
+      "name": "WP9-R2-05: a secret written as an EL string literal is a value, an EL variable stays a reference",
+      "input": {
+        "apiKey": "{#'{{secret}}'}",
+        "clientSecret": "{# \"{{secret}}\".trim() }",
+        "token": "{#'{{secret}}' + ''}",
+        "password": "{#secrets.get('/vault/db', 'password')}",
+        "accessToken": "{#context.attributes['token']}"
+      },
+      "keep": ["/password", "/accessToken"]
+    },
+    {
+      "name": "WP9-R2-05: a secret noun with an encoding suffix, and a signature value",
+      "input": {
+        "hmacSecretBase64": "{{alnum}}",
+        "clientSecretB64": "{{alnum}}",
+        "signatureValue": "{{alnum}}",
+        "signature": "RSA_RS256",
+        "encodingBase64": true
+      },
+      "keep": ["/signature", "/encodingBase64"]
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "data": [],
+  "pagination": {
+    "page": 3,
+    "perPage": 10,
+    "totalCount": 4,
+    "pageCount": 1
+  },
+  "truncated": false
+}

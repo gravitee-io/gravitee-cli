@@ -1,0 +1,6 @@
+// expect: GAPL-006 3:8
+permit(principal == User::"u1", action == Action::"github.list_issues", resource)
+when { context.page_size <= 25 };
+// expect: GAPL-006 6:13
+permit(principal == User::"u2", action == Action::"github.list_issues", resource)
+when { 10 < context.limits.max };

@@ -40,6 +40,23 @@ func newConsentCmd(f *factory.Factory, domainID *string) *cobra.Command {
 	return cmd
 }
 
+// newConsentCmdRO is the read-only consent group of gctl-ro (FB-33).
+func newConsentCmdRO(f *factory.Factory, domainID *string) *cobra.Command {
+	var userID string
+
+	cmd := &cobra.Command{
+		Use:   "consent",
+		Short: "List user consents",
+	}
+
+	cmd.PersistentFlags().StringVar(&userID, "user-id", "", "User ID (required)")
+	_ = cmd.MarkPersistentFlagRequired("user-id")
+
+	cmd.AddCommand(newConsentListCmd(f, domainID, &userID))
+
+	return cmd
+}
+
 func newConsentListCmd(f *factory.Factory, domainID, userID *string) *cobra.Command {
 	return &cobra.Command{
 		Use:   "list",

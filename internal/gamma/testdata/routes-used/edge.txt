@@ -1,0 +1,21 @@
+# Routes used by the edge area (owner: wp1-discovery), one "METHOD template" per line.
+# Derived from the recorder (routes_edge_test.go); compared by TestRoutesUsedMatchTheService.
+DELETE /gamma/organizations/{org}/environments/{env}/modules/edge/daemon-authentication/certificate/{id}
+GET /gamma/organizations/{org}/environments/{env}/modules/edge/agents
+GET /gamma/organizations/{org}/environments/{env}/modules/edge/apis/{id}
+GET /gamma/organizations/{org}/environments/{env}/modules/edge/apis/{id}/plans/{id}/subscriptions
+GET /gamma/organizations/{org}/environments/{env}/modules/edge/apis?q
+GET /gamma/organizations/{org}/environments/{env}/modules/edge/configuration
+GET /gamma/organizations/{org}/environments/{env}/modules/edge/configuration/validation
+GET /gamma/organizations/{org}/environments/{env}/modules/edge/daemon
+GET /gamma/organizations/{org}/environments/{env}/modules/edge/daemon-authentication
+GET /gamma/organizations/{org}/environments/{env}/modules/edge/platform-urls
+POST /gamma/organizations/{org}/environments/{env}/modules/edge/apis
+POST /gamma/organizations/{org}/environments/{env}/modules/edge/configuration/_validate
+POST /gamma/organizations/{org}/environments/{env}/modules/edge/daemon-authentication/certificate/_validate
+PUT /gamma/organizations/{org}/environments/{env}/modules/edge/configuration
+PUT /gamma/organizations/{org}/environments/{env}/modules/edge/configuration/proxy
+PUT /gamma/organizations/{org}/environments/{env}/modules/edge/configuration/shadow-ai
+PUT /gamma/organizations/{org}/environments/{env}/modules/edge/configuration/urls
+PUT /gamma/organizations/{org}/environments/{env}/modules/edge/daemon-authentication/certificate
+PUT /gamma/organizations/{org}/environments/{env}/modules/edge/daemon-authentication/methods

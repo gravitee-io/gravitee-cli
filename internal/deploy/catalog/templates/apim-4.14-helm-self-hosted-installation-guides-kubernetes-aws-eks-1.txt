@@ -1,0 +1,318 @@
+# MongoDB Configuration
+mongo:
+  uri: mongodb://gravitee-mongodb.gravitee-apim.svc.cluster.local:27017/gravitee?serverSelectionTimeoutMS=5000&connectTimeoutMS=5000&socketTimeoutMS=5000
+
+# Elasticsearch Configuration
+es:
+  enabled: true
+  endpoints:
+    - https://elasticsearch-master:9200
+  security:
+    enabled: true
+    username: elastic
+    password: [ELASTIC PASSWORD FROM ES INSTALLATION]
+  ssl:
+    verifyHostname: false
+    trustAll: true
+
+# Repository types
+management:
+  type: mongodb
+
+ratelimit:
+  type: mongodb
+
+analytics:
+  type: elasticsearch
+
+# Management API Configuration
+api:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: graviteeio/apim-management-api
+    tag: "4.13"
+    pullPolicy: Always
+
+  env:
+    # CORS Configuration
+    - name: gravitee_http_cors_enabled
+      value: "true"
+    - name: gravitee_http_cors_allow-origin
+      value: "*"
+    - name: gravitee_http_cors_allow-headers
+      value: "Authorization,Content-Type,X-Requested-With,Accept,Origin,Access-Control-Request-Method,Access-Control-Request-Headers,Cookie"
+    - name: gravitee_http_cors_allow-methods
+      value: "GET,POST,PUT,DELETE,OPTIONS,PATCH"
+    - name: gravitee_http_cors_exposed-headers
+      value: "X-Total-Count,Set-Cookie"
+    - name: gravitee_http_cors_allow-credentials
+      value: "true"
+
+    # Cookie Configuration for HTTPS
+    - name: gravitee_http_cookie_sameSite
+      value: "None"
+    - name: gravitee_http_cookie_secure
+      value: "true"
+
+    # Security exclusions for public endpoints
+    - name: gravitee_management_security_providers_0_type
+      value: "memory"
+    - name: gravitee_management_security_exclude_0
+      value: "/auth/**"
+    - name: gravitee_management_security_exclude_1
+      value: "/organizations/*/environments/*/configuration"
+    - name: gravitee_management_security_exclude_2
+      value: "/_health"
+    - name: gravitee_management_security_exclude_3
+      value: "/info"
+    - name: gravitee_management_security_exclude_4
+      value: "/portal/**"
+
+    # Make portal public by default
+    - name: gravitee_portal_authentication_forceLogin_enabled
+      value: "false"
+
+  service:
+    type: ClusterIP
+    externalPort: 83
+    internalPort: 8083
+
+  ingress:
+    management:
+      enabled: true
+      ingressClassName: alb
+      scheme: https
+      pathType: Prefix
+      path: /management
+      hosts:
+        - api.yourdomain.com
+      annotations:
+        alb.ingress.kubernetes.io/scheme: internet-facing
+        alb.ingress.kubernetes.io/target-type: ip
+        alb.ingress.kubernetes.io/listen-ports: '[{"HTTPS": 443}, {"HTTP": 80}]'
+        alb.ingress.kubernetes.io/certificate-arn: arn:aws:acm:region:account:certificate/certificate-id
+        alb.ingress.kubernetes.io/ssl-redirect: '443'
+        alb.ingress.kubernetes.io/healthcheck-path: /management/_health
+        alb.ingress.kubernetes.io/healthcheck-interval-seconds: '30'
+        alb.ingress.kubernetes.io/healthcheck-timeout-seconds: '5'
+        alb.ingress.kubernetes.io/healthy-threshold-count: '2'
+        alb.ingress.kubernetes.io/unhealthy-threshold-count: '3'
+        alb.ingress.kubernetes.io/enable-cors: "true"
+        alb.ingress.kubernetes.io/cors-allow-origin: "*"
+        alb.ingress.kubernetes.io/cors-allow-methods: "GET,POST,PUT,DELETE,OPTIONS,PATCH"
+        alb.ingress.kubernetes.io/cors-allow-headers: "Authorization,Content-Type,X-Requested-With,Accept,Origin,Cookie"
+        alb.ingress.kubernetes.io/cors-expose-headers: "Content-Length,Content-Range,Set-Cookie"
+        alb.ingress.kubernetes.io/cors-allow-credentials: "true"
+
+    portal:
+      enabled: true
+      ingressClassName: alb
+      scheme: https
+      pathType: Prefix
+      path: /portal
+      hosts:
+        - api.yourdomain.com
+      annotations:
+        alb.ingress.kubernetes.io/scheme: internet-facing
+        alb.ingress.kubernetes.io/target-type: ip
+        alb.ingress.kubernetes.io/listen-ports: '[{"HTTPS": 443}, {"HTTP": 80}]'
+        alb.ingress.kubernetes.io/certificate-arn: arn:aws:acm:region:account:certificate/certificate-id
+        alb.ingress.kubernetes.io/ssl-redirect: '443'
+        alb.ingress.kubernetes.io/healthcheck-path: /portal/_health
+        alb.ingress.kubernetes.io/enable-cors: "true"
+        alb.ingress.kubernetes.io/cors-allow-origin: "https://portal.yourdomain.com"
+        alb.ingress.kubernetes.io/cors-allow-methods: "GET,POST,PUT,DELETE,OPTIONS,PATCH"
+        alb.ingress.kubernetes.io/cors-allow-headers: "DNT,Keep-Alive,User-Agent,X-Requested-With,If-Modified-Since,Cache-Control,Content-Type,Range,Authorization,Accept,Origin,Cookie"
+        alb.ingress.kubernetes.io/cors-expose-headers: "Content-Length,Content-Range,Set-Cookie"
+        alb.ingress.kubernetes.io/cors-allow-credentials: "true"
+
+  resources:
+    requests:
+      memory: "1Gi"
+      cpu: "500m"
+    limits:
+      memory: "2Gi"
+      cpu: "1"
+
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 5
+    targetAverageUtilization: 70
+    targetMemoryAverageUtilization: 80
+
+  # License volume configuration for Management API (uncomment for enterprise edition using license key)
+  # extraVolumes: |
+  #   - name: gravitee-license
+  #     secret:
+  #       secretName: gravitee-license
+  # extraVolumeMounts: |
+  #   - name: gravitee-license
+  #     mountPath: "/opt/graviteeio-management-api/license/license.key"
+  #     subPath: license.key
+  #     readOnly: true
+
+# Gateway Configuration
+gateway:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: graviteeio/apim-gateway
+    tag: "4.13"
+    pullPolicy: Always
+
+  service:
+    type: ClusterIP
+    externalPort: 82
+    internalPort: 8082
+
+  ingress:
+    enabled: true
+    ingressClassName: alb
+    pathType: Prefix
+    path: /
+    hosts:
+      - gateway.yourdomain.com
+    annotations:
+      alb.ingress.kubernetes.io/scheme: internet-facing
+      alb.ingress.kubernetes.io/target-type: ip
+      alb.ingress.kubernetes.io/listen-ports: '[{"HTTPS": 443}, {"HTTP": 80}]'
+      alb.ingress.kubernetes.io/certificate-arn: arn:aws:acm:region:account:certificate/certificate-id
+      alb.ingress.kubernetes.io/ssl-redirect: '443'
+      alb.ingress.kubernetes.io/healthcheck-path: /_health
+      alb.ingress.kubernetes.io/healthcheck-interval-seconds: '15'
+      alb.ingress.kubernetes.io/healthcheck-timeout-seconds: '5'
+      alb.ingress.kubernetes.io/healthy-threshold-count: '2'
+      alb.ingress.kubernetes.io/unhealthy-threshold-count: '3'
+
+  resources:
+    requests:
+      memory: "1Gi"
+      cpu: "500m"
+    limits:
+      memory: "2Gi"
+      cpu: "1"
+
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 10
+    targetAverageUtilization: 70
+    targetMemoryAverageUtilization: 80
+
+# Management Console UI
+ui:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: graviteeio/apim-management-ui
+    tag: "4.13"
+    pullPolicy: Always
+
+  service:
+    type: ClusterIP
+    externalPort: 8002
+    internalPort: 8080
+
+  ingress:
+    enabled: true
+    ingressClassName: alb
+    pathType: ImplementationSpecific
+    path: /console(/.*)?
+    hosts:
+      - console.yourdomain.com
+    annotations:
+      alb.ingress.kubernetes.io/scheme: internet-facing
+      alb.ingress.kubernetes.io/target-type: ip
+      alb.ingress.kubernetes.io/listen-ports: '[{"HTTPS": 443}, {"HTTP": 80}]'
+      alb.ingress.kubernetes.io/certificate-arn: arn:aws:acm:region:account:certificate/certificate-id
+      alb.ingress.kubernetes.io/ssl-redirect: '443'
+      alb.ingress.kubernetes.io/healthcheck-path: /
+      alb.ingress.kubernetes.io/healthcheck-interval-seconds: '30'
+
+  resources:
+    requests:
+      memory: "256Mi"
+      cpu: "100m"
+    limits:
+      memory: "512Mi"
+      cpu: "250m"
+
+  autoscaling:
+    enabled: true
+    minReplicas: 1
+    maxReplicas: 3
+    targetAverageUtilization: 70
+    targetMemoryAverageUtilization: 80
+
+# Developer Portal UI
+portal:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: graviteeio/apim-portal-ui
+    tag: "4.13"
+    pullPolicy: Always
+
+
+  service:
+    type: ClusterIP
+    externalPort: 8003
+    internalPort: 8080
+
+  ingress:
+    enabled: true
+    ingressClassName: alb
+    pathType: Prefix
+    path: /
+    hosts:
+      - portal.yourdomain.com
+    annotations:
+      alb.ingress.kubernetes.io/scheme: internet-facing
+      alb.ingress.kubernetes.io/target-type: ip
+      alb.ingress.kubernetes.io/listen-ports: '[{"HTTPS": 443}, {"HTTP": 80}]'
+      alb.ingress.kubernetes.io/certificate-arn: arn:aws:acm:region:account:certificate/certificate-id
+      alb.ingress.kubernetes.io/ssl-redirect: '443'
+      alb.ingress.kubernetes.io/healthcheck-path: /
+      alb.ingress.kubernetes.io/healthcheck-interval-seconds: '30'
+
+  resources:
+    requests:
+      memory: "256Mi"
+      cpu: "100m"
+    limits:
+      memory: "512Mi"
+      cpu: "250m"
+
+  autoscaling:
+    enabled: true
+    minReplicas: 1
+    maxReplicas: 3
+    targetAverageUtilization: 70
+    targetMemoryAverageUtilization: 80
+
+# External dependencies
+elasticsearch:
+  enabled: false
+
+mongodb:
+  enabled: false
+
+postgresql:
+  enabled: false
+
+redis:
+  enabled: false
+
+# Alert Engine
+alerts:
+  enabled: false
+
+# Global configuration
+apim:
+  name: apim
+
+# Main ingress disabled
+ingress:
+  enabled: false

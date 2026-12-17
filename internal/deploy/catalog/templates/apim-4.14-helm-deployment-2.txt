@@ -1,0 +1,19 @@
+gateway:
+  extraVolumes: |
+    - name: gravitee-plugins
+      configMap:
+        name: gravitee-plugins
+  extraVolumeMounts: |
+    - name: gravitee-plugins
+      mountPath: /opt/graviteeio-gateway/plugins-ext
+      readOnly: true
+
+api:
+  extraVolumes: |
+    - name: gravitee-plugins
+      configMap:
+        name: gravitee-plugins
+  extraVolumeMounts: |
+    - name: gravitee-plugins
+      mountPath: /opt/graviteeio-management-api/plugins-ext
+      readOnly: true

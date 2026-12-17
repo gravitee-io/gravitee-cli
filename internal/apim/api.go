@@ -37,6 +37,7 @@ type ListAPILogsParams struct {
 	ApplicationIDs []string
 	PlanIDs        []string
 	Methods        []string
+	Statuses       []int
 	From           int64
 	To             int64
 	Page           int
@@ -291,6 +292,10 @@ func (s *service) ListAPILogs(apiID string, p ListAPILogsParams) (*PaginatedResp
 
 	for _, m := range p.Methods {
 		q.Add("methods", m)
+	}
+
+	for _, st := range p.Statuses {
+		q.Add("statuses", client.Itoa(st))
 	}
 
 	data, err := s.client.Get(s.v2(fmt.Sprintf("apis/%s/logs?%s", apiID, q.Encode())))

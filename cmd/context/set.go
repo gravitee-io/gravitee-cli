@@ -16,6 +16,8 @@ package context
 
 import (
 	"fmt"
+	"net/url"
+	"strings"
 
 	"github.com/spf13/cobra"
 	"gravitee.io/gctl/internal/cmdutil"
@@ -27,6 +29,8 @@ type setOptions struct {
 	factory *factory.Factory
 	org     string
 	envID   string
+	apimURL string
+	amURL   string
 }
 
 func newSetCmd(f *factory.Factory) *cobra.Command {
@@ -35,9 +39,17 @@ func newSetCmd(f *factory.Factory) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "set <name>",
 		Short: "Create or update shared fields of a context",
-		Long:  "Create or update shared fields (org, env) of a context. Use 'gctl login' to set product URLs and tokens.",
+		Long: `Create or update shared fields (org, env) of a context, or the URL of one of its
+products (--apim-url, --am-url), for example to add the path prefix of a
+reverse-proxied control plane (https://gravitee.example.com/am). A URL is parsed like 'gctl
+login' does: a /management... path, a console or UI path, a query and a fragment
+are dropped with a warning. The stored token is kept only when the scheme, host
+and port stay the same (a token is never sent to a new host): otherwise it is
+removed and 'gctl login <product>' sets a new one. Use 'gctl login' to set
+tokens.`,
 		Example: `  gctl context set prod --org ACME --env production
-  gctl context set dev --org DEV --env development`,
+  gctl context set dev --org DEV --env development
+  gctl context set local --am-url http://localhost:8093/am`,
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			return opts.run(cmd, args[0])
@@ -46,6 +58,8 @@ func newSetCmd(f *factory.Factory) *cobra.Command {
 
 	cmd.Flags().StringVar(&opts.org, "org", "", "Organization ID")
 	cmd.Flags().StringVar(&opts.envID, "env", "", "Environment ID")
+	cmd.Flags().StringVar(&opts.apimURL, "apim-url", "", "APIM management URL of the context (keeps a path prefix)")
+	cmd.Flags().StringVar(&opts.amURL, "am-url", "", "AM management URL of the context (keeps a path prefix)")
 
 	return cmd
 }
@@ -68,6 +82,22 @@ func (o *setOptions) run(cmd *cobra.Command, name string) error {
 		ctx.Env = o.envID
 	}
 
+	for _, p := range []struct {
+		flag, product, value string
+		target               **config.ProductConfig
+	}{
+		{"apim-url", "apim", o.apimURL, &ctx.APIM},
+		{"am-url", "am", o.amURL, &ctx.AM},
+	} {
+		if !cmd.Flags().Changed(p.flag) {
+			continue
+		}
+
+		if err := o.setURL(p.flag, p.product, p.value, p.target); err != nil {
+			return err
+		}
+	}
+
 	if err := cfg.SaveTo(o.factory.ConfigPath); err != nil {
 		return fmt.Errorf("failed to save config: %w", err)
 	}
@@ -75,4 +105,42 @@ func (o *setOptions) run(cmd *cobra.Command, name string) error {
 	fmt.Fprintf(o.factory.IOStreams.Out, "Context '%s' updated.\n", name)
 
 	return nil
+}
+
+// setURL stores a product URL, parsed like login, and drops the stored
+// token when the origin (scheme, host, port) changes.
+func (o *setOptions) setURL(flag, product, raw string, target **config.ProductConfig) error {
+	parsed, err := cmdutil.ParseLoginURLDetail(raw)
+	if err != nil {
+		return fmt.Errorf("--%s: %w", flag, err)
+	}
+
+	errOut := o.factory.IOStreams.Err
+	fmt.Fprint(errOut, cmdutil.DroppedURLWarning("--"+flag, parsed)+cmdutil.PrefixNotice("--"+flag, parsed))
+
+	if *target == nil {
+		*target = &config.ProductConfig{}
+	}
+
+	pc := *target
+	if pc.Token != "" && !sameOrigin(pc.URL, parsed.Base) {
+		pc.Token = ""
+		fmt.Fprintf(errOut, "The %s token of this context was removed: the new URL is on another host. "+
+			"Run 'gctl login %s' to set a token for it.\n", strings.ToUpper(product), product)
+	}
+
+	pc.URL = parsed.Base
+
+	return nil
+}
+
+func sameOrigin(a, b string) bool {
+	ua, errA := url.Parse(a)
+	ub, errB := url.Parse(b)
+
+	if errA != nil || errB != nil {
+		return false
+	}
+
+	return strings.EqualFold(ua.Scheme, ub.Scheme) && strings.EqualFold(ua.Host, ub.Host)
 }

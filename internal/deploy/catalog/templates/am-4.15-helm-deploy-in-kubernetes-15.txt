@@ -1,0 +1,8 @@
+api:
+  env:
+    - name: GRAVITEE_HTTP_CORS_ALLOWORIGIN
+      value: https://am.console.yourdomain.com
+    - name: gravitee_http_login_allowredirecturls
+      value: https://am.console.yourdomain.com/login/callback
+    - name: gravitee_http_logout_allowredirecturls
+      value: https://am.console.yourdomain.com/logout/callback

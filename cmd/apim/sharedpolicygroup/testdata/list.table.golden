@@ -1,0 +1,3 @@
+ID                                    NAME            API TYPE  PHASE    STATE       VERSION
+11111111-2222-4333-8444-555555555555  common-headers  PROXY     REQUEST  UNDEPLOYED  0      
+11111111-2222-4333-8444-555555555555  common-headers  PROXY     REQUEST  DEPLOYED    1      

@@ -1,0 +1,2 @@
+graviteeRepoAuth:
+  enabled: true

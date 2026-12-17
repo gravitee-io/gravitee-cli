@@ -144,7 +144,7 @@ func pluginColumns() []printer.Column {
 		{Name: "Name", Value: func(i any) string { return cmdutil.StringField(i, "name") }},
 		{Name: "Version", Value: func(i any) string { return cmdutil.StringField(i, "version") }},
 		{Name: "ID", Value: func(i any) string { return cmdutil.StringField(i, "id") }},
-		{Name: "Description", Value: func(i any) string { return cmdutil.StringField(i, "description") }},
+		{Name: "Description", Value: func(i any) string { return capText(cmdutil.StringField(i, "description")) }},
 	}
 }
 
@@ -154,6 +154,6 @@ func pluginColumnsWithType() []printer.Column {
 		{Name: "Type", Value: func(i any) string { return cmdutil.StringField(i, "type") }},
 		{Name: "Version", Value: func(i any) string { return cmdutil.StringField(i, "version") }},
 		{Name: "ID", Value: func(i any) string { return cmdutil.StringField(i, "id") }},
-		{Name: "Description", Value: func(i any) string { return cmdutil.StringField(i, "description") }},
+		{Name: "Description", Value: func(i any) string { return capText(cmdutil.StringField(i, "description")) }},
 	}
 }

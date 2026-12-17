@@ -1,0 +1,4 @@
+gateway:
+  reporters:
+    logging:
+      max_size: 4MB

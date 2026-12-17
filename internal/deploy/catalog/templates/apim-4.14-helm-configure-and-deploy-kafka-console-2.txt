@@ -1,0 +1,2 @@
+kafkaConsole:
+  enabled: true
