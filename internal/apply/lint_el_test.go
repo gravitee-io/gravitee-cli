@@ -55,6 +55,23 @@ func TestELLintFlagsConditionsThatFailOpen(t *testing.T) {
 		"call":             {`{#request.headers['x'][0].startsWith('a')}`, ""},
 		"word operator":    {`{#request.headers['x'] != null and #request.path matches '/a'}`, ""},
 		"secrets root":     {`{#secrets.get('/vault/x') != null}`, ""},
+		// The gateway also starts a template at {( and {T( and allows spaces
+		// after the brace; these forms come from a real exported environment.
+		"paren start":          {`{(#request.pathInfo.startsWith('/orders/') && !#request.pathInfo.contains('/cancel'))}`, ""},
+		"double paren":         {`{((#request.pathInfo == '/stock' || #request.pathInfo.startsWith('/stock?')))}`, ""},
+		"negation in parens":   {`{(!(#context.attributes['jwt.claims']['roles'] != null && #context.attributes['jwt.claims']['roles'].contains('viewer')))}`, ""},
+		"double negation":      {`{(!((#request.pathInfo == '/a' || #request.pathInfo.startsWith('/a?'))))}`, ""},
+		"attribute in parens":  {`{(#context.attributes['gravitee.attribute.llm.kind'] == 'PROMPT')}`, ""},
+		"multi-line":           {"{(#request.pathInfo.startsWith('/a') &&\n  !#request.pathInfo.contains('/b'))}", ""},
+		"space after brace":    {`{ #request.method.toString() == 'GET'}`, ""},
+		"type reference":       {`{T(java.lang.Boolean).parseBoolean(#request.headers['x'][0])}`, ""},
+		"double-quoted string": {`{#request.path == "a'}b"}`, ""},
+		"escaped quote":        {`{#request.path == 'it''s'}`, ""},
+		"unbalanced paren":     {`{(#request.path == '/a'}`, "APPLY-010:error"},
+		"stray paren":          {`{#request.path == '/a')}`, "APPLY-010:error"},
+		"open bracket":         {`{#request.headers['a' != null}`, "APPLY-010:error"},
+		"bang start":           {`{!#request.headers['x'].isEmpty()}`, "APPLY-010:error"},
+		"no brace":             {`#request.headers['x'] != null`, "APPLY-010:error"},
 	}
 
 	for name, tc := range cases {

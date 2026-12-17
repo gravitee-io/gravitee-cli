@@ -6,7 +6,8 @@
     "dryRun": "none",
     "examples": [
       "gctl ai diff -f stack/ -o json",
-      "gctl ai diff -f stack/ --exit-code"
+      "gctl ai diff -f stack/ --exit-code",
+      "gctl ai diff -f exported/ --lint=warn -o json"
     ],
     "flags": [
       {
@@ -26,7 +27,25 @@
         "required": true,
         "shorthand": "f",
         "type": "stringArray",
-        "usage": "Manifest file, directory (non-recursive *.yaml|*.yml|*.json) or - for stdin; repeatable"
+        "usage": "Manifest file, directory (*.yaml|*.yml|*.json, sub-directories included, sorted by path) or - for stdin; repeatable"
+      },
+      {
+        "default": "error",
+        "enum": [],
+        "inherited": false,
+        "name": "lint",
+        "required": false,
+        "type": "string",
+        "usage": "How client lint errors count: error (stop before any request) or warn (report them as warnings; an item created or updated despite one is dangerous)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "no-recursive",
+        "required": false,
+        "type": "bool",
+        "usage": "Read only the files directly in each -f directory"
       },
       {
         "default": "false",

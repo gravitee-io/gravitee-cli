@@ -15,6 +15,8 @@
 package apply
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"regexp"
 	"strings"
 
@@ -74,9 +76,10 @@ func strip(m map[string]any, keys ...string) map[string]any {
 
 // maskedWarnings replaces every masked value of body (the mask, or a value
 // that contains it, or the bullets of an encrypted value) with a
-// valueFrom.env placeholder, so the export loads and applies once that
-// variable is set, and names each one in a warning.
-func maskedWarnings(body map[string]any) []string {
+// valueFrom.env placeholder named after the object (placeholderEnv), so the
+// export loads and applies once that variable is set, and names each one
+// in a warning.
+func maskedWarnings(kind, key string, body map[string]any) []string {
 	var out []string
 
 	replaceStrings(body, "", func(path, v string) any {
@@ -84,7 +87,7 @@ func maskedWarnings(body map[string]any) []string {
 			return nil
 		}
 
-		env := placeholderEnv(path)
+		env := placeholderEnv(kind, key, path)
 		out = append(out, path+" is masked: the export reads it from valueFrom.env "+env+
 			"; set that variable (or put a secret:// reference there) before applying")
 
@@ -94,21 +97,126 @@ func maskedWarnings(body map[string]any) []string {
 	return out
 }
 
-var envUnsafe = regexp.MustCompile(`[^A-Z0-9]+`)
+var (
+	envUnsafe = regexp.MustCompile(`[^A-Z0-9]+`)
+	camelCase = regexp.MustCompile(`([a-z0-9])([A-Z])`)
+)
 
-// maxEnvName caps a placeholder variable name.
-const maxEnvName = 120
+const (
+	// PlaceholderPrefix starts every export placeholder variable. A
+	// SECRET_ variable belongs to one object: apply refuses one that feeds
+	// two (checkPlaceholders).
+	PlaceholderPrefix = "SECRET_"
+	// maxEnvName caps a placeholder variable name.
+	maxEnvName = 120
+)
 
-// placeholderEnv names the variable a masked path is read from:
-// SECRET_<PATH>, e.g. SECRET_PROXY_UPSTREAMAUTH_TOKEN. It never starts with
+// placeholderEnv names the variable a masked path of one object is read
+// from: SECRET_<KIND>_<KEY>_<PATH>, e.g.
+// SECRET_MCP_PROXY_ORDERS_PROXY_UPSTREAMAUTH_TOKEN, so two exported objects
+// never share one. A name longer than maxEnvName is cut and ends with a
+// hash of the full name, which keeps it unique. It never starts with
 // GCTL_ (a manifest may not read gctl's own settings).
-func placeholderEnv(path string) string {
-	name := "SECRET_" + strings.Trim(envUnsafe.ReplaceAllString(strings.ToUpper(path), "_"), "_")
+func placeholderEnv(kind, key, path string) string {
+	name := PlaceholderPrefix + envPart(camelCase.ReplaceAllString(kind, "${1}_${2}"))
+
+	for _, part := range []string{key, path} {
+		if p := envPart(part); p != "" {
+			name += "_" + p
+		}
+	}
+
 	if len(name) > maxEnvName {
-		name = strings.TrimRight(name[:maxEnvName], "_")
+		sum := sha256.Sum256([]byte(name))
+		name = strings.TrimRight(name[:maxEnvName-9], "_") + "_" + strings.ToUpper(hex.EncodeToString(sum[:4]))
 	}
 
 	return name
+}
+
+func envPart(s string) string {
+	return strings.Trim(envUnsafe.ReplaceAllString(strings.ToUpper(s), "_"), "_")
+}
+
+// checkPlanRefs refuses a Subscription whose planHrid names no plan of
+// an API declared in the same set (the server would refuse it on apply,
+// after the earlier items were written).
+func checkPlanRefs(docs []*Doc) error {
+	apis := map[string]*Doc{}
+
+	for _, d := range docs {
+		if d.Kind == "ApiV4Definition" {
+			apis[d.Hrid] = d
+		}
+	}
+
+	for _, d := range docs {
+		plan, _ := d.Body["planHrid"].(string)
+		api := apis[d.Parent]
+
+		if d.Kind != "Subscription" || api == nil || plan == "" || strings.HasPrefix(plan, "${") || planByHrid(api.Body, plan) != nil {
+			continue
+		}
+
+		var have []string
+
+		plans, _ := api.Body["plans"].([]any)
+		for _, p := range plans {
+			if pm, _ := p.(map[string]any); pm != nil {
+				if h, _ := pm["hrid"].(string); h != "" {
+					have = append(have, redact.Sanitize(h))
+				}
+			}
+		}
+
+		known := "it declares no plan with an hrid"
+		if len(have) > 0 {
+			known = "its plans are " + strings.Join(have, ", ")
+		}
+
+		return clierr.Usage("%s (%s) references plan %q, which %s (%s) does not declare: %s",
+			d.ID(), d.Source, redact.Sanitize(plan), api.ID(), api.Source, known).
+			WithHint("set planHrid to the hrid of one of the API's plans; 'gctl ai export' gives each exported plan an hrid from its name")
+	}
+
+	return nil
+}
+
+// checkPlaceholders refuses a SECRET_ placeholder that feeds more than one
+// object: an export names each after its object, so a shared one comes from
+// a copied manifest or from two keys that read the same once sanitised, and
+// one value would reach every object that reads it.
+func checkPlaceholders(docs []*Doc) error {
+	seen := map[string]*Doc{}
+
+	for _, d := range docs {
+		var clash error
+
+		walkValueFrom(d.Body, "", func(_ string, vf map[string]any) {
+			env, _ := vf["env"].(string)
+			if clash != nil || !strings.HasPrefix(env, PlaceholderPrefix) {
+				return
+			}
+
+			if prev, ok := seen[env]; ok && prev != d {
+				clash = clierr.Usage("the placeholder %s feeds both %s (%s) and %s (%s)", env,
+					prev.ID(), prev.Source, d.ID(), d.Source).
+					WithHint("a " + PlaceholderPrefix + " variable belongs to one object: give each object its own variable " +
+						"(re-export, or rename one); to share one value on purpose, use a name that does not start with " +
+						PlaceholderPrefix)
+
+				return
+			}
+
+			seen[env] = d
+		})
+
+		if clash != nil {
+			return clash
+		}
+	}
+
+	return nil
 }
 
 // replaceStrings walks v and replaces each string for which fn returns a
@@ -187,7 +295,8 @@ func ExportObject(auto automation.Client, kind, parent, key string) (*Export, er
 		}
 
 		body := strip(decodeObject(raw), statusFields...)
-		warnings := append(maskedWarnings(body), stateWarning(body)...)
+		warnings := append(exportPlans(body), maskedWarnings(kind, key, body)...)
+		warnings = append(warnings, stateWarning(body)...)
 
 		return &Export{Kind: kind, APIVersion: "gravitee.io/v1alpha1", Key: key, Body: body, Warnings: warnings}, nil
 	}
@@ -253,7 +362,7 @@ func reconcileExport(rk *ReconcileKind, cur map[string]any) *Export {
 		x.Warnings = append(x.Warnings, "/credentials are never returned: add credentials with valueFrom {file|env} before applying")
 	}
 
-	x.Warnings = append(x.Warnings, maskedWarnings(body)...)
+	x.Warnings = append(x.Warnings, maskedWarnings(x.Kind, x.Key, body)...)
 
 	return x
 }
@@ -317,6 +426,64 @@ func hridFrom(name string) string {
 	}
 
 	return h
+}
+
+// minHrid is the shortest hrid the server accepts.
+const minHrid = 3
+
+// exportPlans gives each plan of an exported API that has no hrid one
+// derived from its name (unique within the API), so a Subscription can
+// reference it by planHrid, and drops the plans' source ids. It returns one
+// warning naming the derived hrids.
+func exportPlans(body map[string]any) []string {
+	plans, _ := body["plans"].([]any)
+	used := map[string]bool{}
+
+	for _, p := range plans {
+		if pm, _ := p.(map[string]any); pm != nil {
+			if h, _ := pm["hrid"].(string); h != "" {
+				used[h] = true
+			}
+		}
+	}
+
+	var derived []string
+
+	for i, p := range plans {
+		pm, _ := p.(map[string]any)
+		if pm == nil {
+			continue
+		}
+
+		delete(pm, "id")
+
+		if h, _ := pm["hrid"].(string); h != "" {
+			continue
+		}
+
+		name, _ := pm["name"].(string)
+
+		base := hridFrom(name)
+		if len(base) < minHrid {
+			base = strings.Trim("plan-"+base, "-")
+		}
+
+		h := base
+		for n := 2; used[h]; n++ {
+			h = base + "-" + itoa(n)
+		}
+
+		used[h] = true
+		pm["hrid"] = h
+		derived = append(derived, redact.Sanitize(h)+" (/plans/"+itoa(i)+")")
+	}
+
+	if len(derived) == 0 {
+		return nil
+	}
+
+	return []string{"plans without an hrid are exported with one from their name: " + strings.Join(derived, ", ") +
+		"; a Subscription references a plan with planHrid"}
 }
 
 const adoptWarning = "Automation never adopts a console-made object: applying this manifest creates a second, " +
@@ -397,7 +564,8 @@ func consoleAPI(auto automation.Client, typ, id, hrid string) (*Export, error) {
 	x.Key = exportHrid(body, hrid)
 	body["hrid"] = x.Key
 	x.Warnings = append(x.Warnings, adoptWarning)
-	x.Warnings = append(x.Warnings, maskedWarnings(body)...)
+	x.Warnings = append(x.Warnings, exportPlans(body)...)
+	x.Warnings = append(x.Warnings, maskedWarnings(x.Kind, x.Key, body)...)
 	x.Warnings = append(x.Warnings, stateWarning(body)...)
 
 	return x, nil
@@ -453,7 +621,8 @@ func consoleMcpProxy(auto automation.Client, id, hrid string) (*Export, error) {
 	}
 
 	x.Warnings = append(x.Warnings, "best effort: the module shape differs from the Automation spec; run gctl ai diff before applying")
-	x.Warnings = append(x.Warnings, maskedWarnings(body)...)
+	x.Warnings = append(x.Warnings, exportPlans(body)...)
+	x.Warnings = append(x.Warnings, maskedWarnings(x.Kind, x.Key, body)...)
 	x.Warnings = append(x.Warnings, stateWarning(body)...)
 
 	return x, nil

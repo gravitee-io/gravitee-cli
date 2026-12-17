@@ -53,8 +53,12 @@ the default) or a bare spec (--format spec), YAML unless -o json.
 workflow-tool, guardrail) through the module API and translates it, best effort.
 
 The export is always redacted: each masked secret is replaced with a valueFrom.env placeholder
-(SECRET_<PATH>) named in a warning; set those variables, or put secret:// references there, before
-applying. A lifecycle state is exported as is: applying the manifest later sets it again.
+named after the object and the field, SECRET_<KIND>_<HRID>_<PATH> (for example
+SECRET_MCP_PROXY_ORDERS_PROXY_UPSTREAMAUTH_TOKEN; a name over 120 characters is cut and ends with
+a hash), and named in a warning; set those variables, or put secret:// references there, before
+applying. apply refuses a SECRET_ variable that feeds two objects. A plan without an hrid gets
+one from its name (lower case, unique within the API) and loses its source id, so a Subscription
+can reference it with planHrid; a warning lists the derived hrids. A lifecycle state is exported as is: applying the manifest later sets it again.
 Automation never adopts a console object, so applying a --from-console export creates a second
 object. --hrid names an exported Automation object (llm-proxy, a2a-proxy, mcp-proxy); the
 reconcile kinds (provider, workflow-tool, guardrail) are keyed by their name or slug,

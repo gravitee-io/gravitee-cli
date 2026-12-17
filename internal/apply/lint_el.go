@@ -27,9 +27,11 @@ import (
 // gateway cannot evaluate to a boolean skips its flow or step, so a deny
 // rule fails open (live 4.14: "Invalid boolean value '{!(...'").
 //
-//   - APPLY-010: not one EL template ({#...} as the whole value). Error on
-//     a condition (fails open), warning on a selection rule (the plan is
-//     not selected).
+//   - APPLY-010: not one EL template the gateway evaluates: the whole value
+//     must be {#...}, {(...)} or {T(...)} (spaces after the brace allowed),
+//     with balanced quotes, braces, parentheses and brackets. {!(...)} is
+//     text to the gateway. Error on a condition (fails open), warning on a
+//     selection rule (the plan is not selected).
 //   - APPLY-011: an unknown root (#foo): the gateway has no such variable.
 //   - APPLY-012: #request.method.name() fails on 4.14 (use toString()).
 //     APPLY-011 and APPLY-012 make the evaluation fail: an error on a
@@ -135,14 +137,14 @@ func lintExpression(d *Doc, path, v string, failOpen bool) []Finding {
 
 	var out []Finding
 
-	if !oneTemplate(v) {
+	if why := templateProblem(v); why != "" {
 		sev, effect := SeverityWarning, "the plan is never selected"
 		if failOpen {
 			sev, effect = SeverityError, "the gateway cannot evaluate it, skips the flow or step and logs only an EL error, so a deny rule fails open"
 		}
 
 		out = append(out, Finding{Rule: "APPLY-010", Severity: sev, Source: d.Source,
-			Message: path + " is not one EL template (the whole value must be {#...}, no leading text or space, balanced braces): " +
+			Message: path + " is not one EL template (the whole value must be {#...}, {(...)} or {T(...)}): " + why + "; " +
 				effect + "; value starts " + quoteStart(v)})
 
 		return out
@@ -194,36 +196,57 @@ func looksBoolean(v string) bool {
 	return false
 }
 
-// oneTemplate holds when v is a single {#...} template: it starts with {#
-// and the brace that opens it closes at the last character (quotes in
-// single-quoted EL strings do not count).
-func oneTemplate(v string) bool {
-	if !strings.HasPrefix(v, "{#") || !strings.HasSuffix(v, "}") {
-		return false
+// templateStart is how the gateway's EL engine recognises a template: an
+// opening brace, optional spaces, then #, ( or T( (it rewrites that start
+// to its {# prefix). Anything else, {!(...)} included, stays literal text.
+var templateStart = regexp.MustCompile(`^\{ *(#|\(|T\()`)
+
+// templateProblem returns why v is not one EL template the gateway can
+// evaluate, or "" when it is: v must start as templateStart says, the
+// brace that opens it must close at the last character, and quotes,
+// parentheses and brackets must balance (quoted EL strings do not count).
+func templateProblem(v string) string {
+	if !templateStart.MatchString(v) {
+		return "it does not start with {#, {( or {T( (leading text or space, or {!...}), so the gateway reads it as text"
 	}
 
-	depth, quoted := 0, false
+	var (
+		stack []rune
+		quote rune
+	)
+
+	closing := map[rune]rune{'}': '{', ')': '(', ']': '['}
 
 	for i, r := range v {
 		switch {
-		case r == '\'':
-			quoted = !quoted
-		case quoted:
-		case r == '{':
-			depth++
-		case r == '}':
-			depth--
-			if depth == 0 && i != len(v)-1 {
-				return false
+		case quote != 0:
+			if r == quote {
+				quote = 0
+			}
+		case r == '\'' || r == '"':
+			quote = r
+		case r == '{' || r == '(' || r == '[':
+			stack = append(stack, r)
+		case closing[r] != 0:
+			if len(stack) == 0 || stack[len(stack)-1] != closing[r] {
+				return "unbalanced " + string(r)
 			}
 
-			if depth < 0 {
-				return false
+			stack = stack[:len(stack)-1]
+			if len(stack) == 0 && i != len(v)-1 {
+				return "text follows the closing brace"
 			}
 		}
 	}
 
-	return depth == 0 && !quoted
+	switch {
+	case quote != 0:
+		return "an unterminated quoted string"
+	case len(stack) > 0:
+		return "unbalanced " + string(stack[len(stack)-1])
+	}
+
+	return ""
 }
 
 // unknownRoots lists the #names outside quoted strings that the gateway's

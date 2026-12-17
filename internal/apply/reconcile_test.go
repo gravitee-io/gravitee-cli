@@ -373,7 +373,7 @@ func TestExportedMaskedSecretsBecomeEnvPlaceholders(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	const env = "SECRET_ENDPOINTGROUPS_0_ENDPOINTS_0_CONFIGURATION_AUTHENTICATION_APIKEY"
+	const env = "SECRET_API_V4_DEFINITION_SUPPORT_LLM_ENDPOINTGROUPS_0_ENDPOINTS_0_CONFIGURATION_AUTHENTICATION_APIKEY"
 
 	warn := strings.Join(x.Warnings, "\n")
 	if !strings.Contains(warn, "valueFrom.env "+env) || !strings.Contains(warn, "/state is exported as STOPPED") {
@@ -407,11 +407,11 @@ func TestExportedMaskedSecretsBecomeEnvPlaceholders(t *testing.T) {
 	}
 
 	pw := strings.Join(p.Warnings, "\n")
-	if !strings.Contains(pw, "--hrid does not apply to Provider") || !strings.Contains(pw, "SECRET_CONNECTION_TARGETURI") {
+	if !strings.Contains(pw, "--hrid does not apply to Provider") || !strings.Contains(pw, "SECRET_PROVIDER_PROV_CONNECTION_TARGETURI") {
 		t.Fatalf("provider warnings = %s", pw)
 	}
 
-	if strings.HasPrefix(placeholderEnv("/gctl/x"), "GCTL_") {
+	if strings.HasPrefix(placeholderEnv("", "", "/gctl/x"), "GCTL_") {
 		t.Fatal("a placeholder may start with GCTL_")
 	}
 }

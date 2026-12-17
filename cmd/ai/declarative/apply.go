@@ -35,6 +35,8 @@ type applyOpts struct {
 	allowBroadPermit bool
 	waitGateways     bool
 	pruneFields      bool
+	lintMode         string
+	noRecursive      bool
 	timeout, margin  time.Duration
 }
 
@@ -42,6 +44,11 @@ type applyOpts struct {
 var syncClock = apim.SyncWait{}
 
 const applyLong = `Create or update resources from manifests, in dependency and rank order.
+
+-f <dir> reads the directory's *.yaml, *.yml and *.json files and those of its sub-directories
+(sorted by path; directories starting with a dot and symlinked directories are skipped); each
+item's source is its path below <dir>. --no-recursive reads only the directory's own files. diff
+reads directories the same way; delete -f <dir> reads only the directory's own files.
 
 Automation kinds (ApiV4Definition incl. LLM_PROXY and A2A_PROXY, McpProxy, CatalogMcpServer,
 Authz*, Application, Subscription, Dictionary, SharedPolicyGroup, Portal*, ...) are upserted by
@@ -54,6 +61,9 @@ through the module APIs: not atomic, and without a server dry run (EdgeConfigura
 A Guardrail update is a conditional PUT: apply sends the version it has just read as If-Match
 (the server answers 428 without one), so a guardrail changed in between fails the item instead
 of being overwritten.
+
+A Subscription references its plan by planHrid; when its API is declared in the same set, a
+planHrid that names none of that API's plans is refused before any request (exit 2).
 
 Subscription has no server dry run: the server stores a subscription sent with dryRun=true, so
 --dry-run and diff --server never send one (it is compared client-side only). The same holds for
@@ -83,6 +93,9 @@ An unchanged document sends no write at all, so a second apply makes zero writes
 reference another document's object with valueFrom {ref: {kind, name, field}}; secrets come from
 valueFrom {file|env} or secret:// references, never inline. valueFrom.file is a path relative to
 the manifest that stays in its directory (no symlink); valueFrom.env never reads GCTL_* variables.
+A SECRET_* variable is an export placeholder (SECRET_<KIND>_<HRID>_<PATH>, see 'gctl ai export
+--help') and belongs to one object: apply and diff refuse one that two objects read (exit 2), so one
+value never reaches several upstreams by accident; to share a value on purpose, use another name.
 
 The plan tier is write, raised to dangerous by any security-reducing change, declared or caused by
 an omitted field: an update that changes an API's plans, flows, endpoints, resources, CORS
@@ -103,12 +116,19 @@ A dangerous plan needs --confirm <token> from --dry-run or the exit-2 envelope.
 A flow or step condition is an EL template ({#...}); one that does not evaluate to true, including
 one the gateway cannot parse, skips its step without an error, so test every deny rule. Worked
 examples: 'gctl apim api update --help'. apply and diff lint conditions and plan selection rules
-before any request (a light check, not an EL parser): APPLY-010 a value that is not one {#...}
-template (leading text or space, {!(...)}, unbalanced braces) is an error on a condition, because
-the gateway skips it and a deny rule fails open, and a warning on a selection rule (the plan is
-never selected); APPLY-011 an unknown #root; APPLY-012 #request.method.name() (use toString());
-APPLY-013 a JWT plan's selectionRule that reads JWT claims (they are extracted after plan
-selection, so every call gets 401: check iss/aud in a flow condition instead).
+before any request (a light check, not an EL parser): APPLY-010 a value that is not one EL
+template is an error on a condition, because the gateway skips it and a deny rule fails open, and
+a warning on a selection rule (the plan is never selected). The gateway starts a template at {#,
+{( or {T( (spaces after the brace allowed), so {(#a && !#b)} is one; {!(...)} is text to it, and
+so is a value with leading text or space, text after the closing brace, or unbalanced quotes,
+braces, parentheses or brackets. APPLY-011 an unknown #root; APPLY-012 #request.method.name()
+(use toString()); APPLY-013 a JWT plan's selectionRule that reads JWT claims (they are extracted
+after plan selection, so every call gets 401: check iss/aud in a flow condition instead).
+
+A lint error stops apply before any request. --lint=warn reports lint errors as warnings
+instead ("accepted": true on the finding), and an item created or updated despite one is
+dangerous (tierReasons names the rules), so it needs --confirm. A literal secret (APPLY-005) and
+an unconditional permit (GAPL-010, see --allow-broad-permit) stay errors.
 
 --dry-run (and diff --server) sends the resolved manifests, secrets included, to the server's dry
 run, which may contact the upstreams they name (a catalog MCP server's discovery).
@@ -145,7 +165,7 @@ gctl ai apply -f stack/ --wait-gateways -o json`,
 		},
 	}
 
-	addFileFlag(cmd, &opts.files)
+	addRecursiveFileFlags(cmd, &opts.files, &opts.noRecursive)
 	cmd.Flags().BoolVar(&opts.waitGateways, "wait-gateways", false,
 		"After the writes, wait until the running gateways that deploy each changed API have synced")
 	cmd.Flags().DurationVar(&opts.timeout, "timeout", time.Minute, "Maximum time --wait-gateways waits per API")
@@ -159,6 +179,7 @@ gctl ai apply -f stack/ --wait-gateways -o json`,
 	cmd.Flags().BoolVar(&opts.allowBroadPermit, "allow-broad-permit", false,
 		"Accept an unconditional GAPL permit (GAPL-010); makes the plan dangerous")
 	cmd.Flags().BoolVar(&opts.pruneFields, pruneFlag, false, pruneUsage)
+	addLintFlag(cmd, &opts.lintMode)
 	_ = cmd.MarkFlagRequired("filename")
 
 	cmdmeta.MarkWrite(cmd, cmdmeta.DryRunServer)
@@ -170,15 +191,24 @@ gctl ai apply -f stack/ --wait-gateways -o json`,
 	return cmd
 }
 
-func planSet(f *factory.Factory, cmd *cobra.Command, files []string, lint apply.LintOptions, pruneFields bool) (*apply.Engine, *apply.Result, error) {
-	set, err := apply.Load(files, f.IOStreams.In)
+// planOpts are the options of planSet.
+type planOpts struct {
+	lint        apply.LintOptions
+	pruneFields bool
+	keepGoing   bool
+	noRecursive bool
+}
+
+func planSet(f *factory.Factory, cmd *cobra.Command, files []string, po planOpts) (*apply.Engine, *apply.Result, error) {
+	set, err := apply.LoadWith(files, f.IOStreams.In, apply.LoadOptions{Recursive: !po.noRecursive})
 	if err != nil {
 		return nil, nil, err
 	}
 
 	eng := apply.NewEngine(f.Automation())
-	eng.Lint = lint
-	eng.PruneFields = pruneFields
+	eng.Lint = po.lint
+	eng.PruneFields = po.pruneFields
+	eng.KeepGoing = po.keepGoing
 
 	res := apply.NewResult(commandPath(cmd), aicmd.TargetOf(f))
 
@@ -196,8 +226,13 @@ func planSet(f *factory.Factory, cmd *cobra.Command, files []string, lint apply.
 func runApply(f *factory.Factory, cmd *cobra.Command, opts *applyOpts) error {
 	target := aicmd.TargetOf(f)
 
-	eng, res, err := planSet(f, cmd, opts.files,
-		apply.LintOptions{Protected: target.Protected, AllowBroadPermit: opts.allowBroadPermit}, opts.pruneFields)
+	warn, err := lintWarn(opts.lintMode)
+	if err != nil {
+		return err
+	}
+
+	eng, res, err := planSet(f, cmd, opts.files, planOpts{pruneFields: opts.pruneFields, noRecursive: opts.noRecursive,
+		lint: apply.LintOptions{Protected: target.Protected, AllowBroadPermit: opts.allowBroadPermit, Warn: warn}})
 	if err != nil {
 		return err
 	}
@@ -260,9 +295,11 @@ func runApply(f *factory.Factory, cmd *cobra.Command, opts *applyOpts) error {
 
 type diffOpts struct {
 	files       []string
+	lintMode    string
 	server      bool
 	exitCode    bool
 	pruneFields bool
+	noRecursive bool
 }
 
 const (
@@ -285,16 +322,22 @@ manifests omit (a plan's selectionRule or security, a flow, a condition, TLS, CO
 payload logging): the gateway still enforces it, so a CI drift gate fails on it.
 
 diff reads only: it never writes. With --server it also runs the server dry run (Automation
-PUT ?dryRun=true, edge _validate) to collect findings; gctl-ro refuses --server.`,
+PUT ?dryRun=true, edge _validate) to collect findings; gctl-ro refuses --server.
+
+diff plans every item even when some fail the client lint (see 'gctl ai apply --help') or cannot
+be planned: each item lists its own lint findings and error, summary.blocked counts the items
+with a lint error, and diff then exits 7 (lint) or with the first item's error. --lint=warn
+reports lint errors as warnings, so the exit code reflects the changes only.`,
 		Example: `gctl ai diff -f stack/ -o json
-gctl ai diff -f stack/ --exit-code`,
+gctl ai diff -f stack/ --exit-code
+gctl ai diff -f exported/ --lint=warn -o json`,
 		Args: aicmd.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			return runDiff(f, cmd, opts)
 		},
 	}
 
-	addFileFlag(cmd, &opts.files)
+	addRecursiveFileFlags(cmd, &opts.files, &opts.noRecursive)
 
 	// gctl-ro has no --server at all: it would send dry-run PUTs.
 	if !f.ReadOnly {
@@ -304,6 +347,7 @@ gctl ai diff -f stack/ --exit-code`,
 	cmd.Flags().BoolVar(&opts.exitCode, "exit-code", false,
 		"Exit 10 when changes exist or the server keeps security-relevant fields the manifests omit")
 	cmd.Flags().BoolVar(&opts.pruneFields, pruneFlag, false, "Show the diff of apply --prune-fields")
+	addLintFlag(cmd, &opts.lintMode)
 	_ = cmd.MarkFlagRequired("filename")
 
 	cmdmeta.MarkRead(cmd)
@@ -313,7 +357,13 @@ gctl ai diff -f stack/ --exit-code`,
 }
 
 func runDiff(f *factory.Factory, cmd *cobra.Command, opts *diffOpts) error {
-	eng, res, err := planSet(f, cmd, opts.files, apply.LintOptions{Protected: aicmd.TargetOf(f).Protected}, opts.pruneFields)
+	warn, err := lintWarn(opts.lintMode)
+	if err != nil {
+		return err
+	}
+
+	eng, res, err := planSet(f, cmd, opts.files, planOpts{pruneFields: opts.pruneFields, keepGoing: true, noRecursive: opts.noRecursive,
+		lint: apply.LintOptions{Protected: aicmd.TargetOf(f).Protected, Warn: warn}})
 	if err != nil {
 		return err
 	}
@@ -330,7 +380,7 @@ func runDiff(f *factory.Factory, cmd *cobra.Command, opts *diffOpts) error {
 		return err
 	}
 
-	return outcome(res, opts.exitCode, nil)
+	return outcome(res, opts.exitCode, res.FirstError())
 }
 
 // waitGateways adds a gateway sync report per changed API and prints a

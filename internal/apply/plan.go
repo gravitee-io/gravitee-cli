@@ -39,8 +39,12 @@ type Engine struct {
 	// PruneFields resets the fields the server holds and the manifests
 	// omit (--prune-fields).
 	PruneFields bool
-	docs        []*Doc
-	out         Outputs
+	// KeepGoing (diff) plans every item even when some fail the client
+	// lint or cannot be planned: each item carries its own lint and error,
+	// and Plan returns the lint error only after the whole set is planned.
+	KeepGoing bool
+	docs      []*Doc
+	out       Outputs
 	// planned marks the documents Plan has read; until then e.out has no
 	// entry for an existing object either.
 	planned map[*Doc]bool
@@ -64,17 +68,20 @@ func (e *Engine) Plan(set *Set, res *Result) error {
 	e.docs, e.out, e.planned = ordered, Outputs{}, map[*Doc]bool{}
 	res.Warnings = append(res.Warnings, set.Warnings...)
 
-	if lintFailed(ordered, e.Lint, res) {
-		return clierr.Invalid("the manifests fail the client lint").
-			WithHint("see the lint findings on each item (also in error.details.findings); nothing was sent to the server").
-			WithDetails(map[string]any{"findings": res.BlockingFindings()})
+	failed := lintFailed(ordered, e.Lint, res)
+	if failed && !e.KeepGoing {
+		return lintError(res, "nothing was sent to the server")
 	}
 
 	for _, d := range ordered {
 		it := res.item(d)
 
 		if err := e.planItem(it); err != nil {
-			return err
+			if !e.KeepGoing || !itemError(err) {
+				return err
+			}
+
+			it.Status, it.Error, it.err = StatusFailed, errorText(err), err
 		}
 
 		res.Notes = append(res.Notes, unmanagedNotes(it)...)
@@ -83,7 +90,31 @@ func (e *Engine) Plan(set *Set, res *Result) error {
 	e.warnDuplicates(res)
 	res.Finish()
 
+	if failed {
+		return lintError(res, "every item was planned; fix or accept (--lint=warn) the refused ones")
+	}
+
 	return nil
+}
+
+func lintError(res *Result, what string) error {
+	res.Finish()
+
+	return clierr.Invalid("the manifests fail the client lint").
+		WithHint("see the lint findings on each item (also in error.details.findings); " + what).
+		WithDetails(map[string]any{"findings": res.BlockingFindings()})
+}
+
+// itemError holds for an error about one item (its manifest, a reference,
+// its server object), not about the connection or the credentials, which
+// would fail every other item too.
+func itemError(err error) bool {
+	switch clierr.Classify(err).Code {
+	case clierr.CodeAuth, clierr.CodeForbidden, clierr.CodeTransient:
+		return false
+	default:
+		return true
+	}
 }
 
 func lintFailed(docs []*Doc, opts LintOptions, res *Result) bool {
@@ -185,6 +216,11 @@ func (e *Engine) planItem(it *Item) error {
 	if len(approval) > 0 {
 		it.Tier = cmdmeta.TierDangerous
 		it.TierReasons = append(it.TierReasons, approval...)
+	}
+
+	if rules := acceptedRules(it.Lint); len(rules) > 0 && (it.Action == ActionCreate || it.Action == ActionUpdate) {
+		it.Tier = cmdmeta.TierDangerous
+		it.TierReasons = append(it.TierReasons, "--lint=warn accepts "+strings.Join(rules, ", "))
 	}
 
 	if d.Kind == "AuthzPolicy" && e.Lint.AllowBroadPermit {

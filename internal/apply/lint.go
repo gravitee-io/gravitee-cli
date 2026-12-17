@@ -34,7 +34,21 @@ type LintOptions struct {
 	// AllowBroadPermit lets an unconditional GAPL permit through (GAPL-010),
 	// which makes the plan dangerous.
 	AllowBroadPermit bool
+	// Warn (--lint=warn) reports lint errors as warnings, so they no longer
+	// stop the plan; an item that relies on it is dangerous. A literal
+	// secret (APPLY-005) and an unconditional permit (GAPL-010, see
+	// AllowBroadPermit) stay errors.
+	Warn bool
 }
+
+// Lint modes of --lint.
+const (
+	LintModeError = "error"
+	LintModeWarn  = "warn"
+)
+
+// strictRules stay errors under --lint=warn.
+var strictRules = map[string]bool{"APPLY-005": true, "GAPL-010": true}
 
 // Lint runs the client rules on one document:
 //   - APPLY-001: an endpoint named like its endpoint group (the server dry
@@ -52,6 +66,32 @@ func Lint(d *Doc, opts LintOptions) []Finding {
 	out = append(out, lintLiteralSecrets(d, opts)...)
 	out = append(out, lintGAPL(d, opts)...)
 	out = append(out, lintEL(d)...)
+
+	if opts.Warn {
+		for i := range out {
+			if out[i].Severity == SeverityError && !strictRules[out[i].Rule] {
+				out[i].Severity, out[i].Accepted = SeverityWarning, true
+				out[i].Message += " (accepted by --lint=warn)"
+			}
+		}
+	}
+
+	return out
+}
+
+// acceptedRules lists, once each, the rules of the lint errors that
+// --lint=warn turned into warnings.
+func acceptedRules(fs []Finding) []string {
+	var out []string
+
+	seen := map[string]bool{}
+
+	for _, f := range fs {
+		if f.Accepted && !seen[f.Rule] {
+			seen[f.Rule] = true
+			out = append(out, f.Rule)
+		}
+	}
 
 	return out
 }

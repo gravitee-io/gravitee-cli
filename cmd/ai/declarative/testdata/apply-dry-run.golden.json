@@ -19,7 +19,8 @@
     "delete": 0,
     "absent": 0,
     "failed": 0,
-    "severe": 0
+    "severe": 0,
+    "blocked": 0
   },
   "items": [
     {

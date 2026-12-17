@@ -24,6 +24,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"sort"
@@ -90,6 +91,8 @@ type Finding struct {
 	Severity string `json:"severity"` // "error" or "warning"
 	Source   string `json:"source,omitempty"`
 	Message  string `json:"message"`
+	// Accepted marks a lint error that --lint=warn reports as a warning.
+	Accepted bool `json:"accepted,omitempty"`
 }
 
 // Set is a loaded manifest set.
@@ -98,16 +101,30 @@ type Set struct {
 	Warnings []Finding
 }
 
-// Load reads every -f value: a file, a directory (non-recursive,
-// *.yaml|*.yml|*.json, sorted) or "-" for stdin. Every refusal is a
+// LoadOptions change how Load reads a directory.
+type LoadOptions struct {
+	// Recursive reads the sub-directories of a directory too (files sorted
+	// by path; directories whose name starts with a dot and symlinked
+	// directories are skipped).
+	Recursive bool
+}
+
+// Load reads every -f value: a file, a directory (its own
+// *.yaml|*.yml|*.json files, sorted) or "-" for stdin. Every refusal is a
 // *clierr.Error raised before any HTTP call.
 func Load(paths []string, stdin io.Reader) (*Set, error) {
+	return LoadWith(paths, stdin, LoadOptions{})
+}
+
+// LoadWith is Load with options (apply and diff read directories
+// recursively).
+func LoadWith(paths []string, stdin io.Reader, opts LoadOptions) (*Set, error) {
 	if len(paths) == 0 {
 		return nil, clierr.Usage("no manifest given").WithHint("pass -f <file|dir|->")
 	}
 
 	set := &Set{}
-	l := &loader{set: set}
+	l := &loader{set: set, recursive: opts.Recursive}
 
 	for _, p := range paths {
 		if err := l.addPath(p, stdin); err != nil {
@@ -116,10 +133,23 @@ func Load(paths []string, stdin io.Reader) (*Set, error) {
 	}
 
 	if len(set.Docs) == 0 {
-		return nil, clierr.Usage("the manifests hold no document")
+		e := clierr.Usage("the manifests hold no document")
+		if l.skippedDirs {
+			e = e.WithHint("the directory holds sub-directories: read them too without --no-recursive")
+		}
+
+		return nil, e
 	}
 
 	if err := checkDuplicates(set.Docs); err != nil {
+		return nil, err
+	}
+
+	if err := checkPlaceholders(set.Docs); err != nil {
+		return nil, err
+	}
+
+	if err := checkPlanRefs(set.Docs); err != nil {
 		return nil, err
 	}
 
@@ -127,9 +157,11 @@ func Load(paths []string, stdin io.Reader) (*Set, error) {
 }
 
 type loader struct {
-	set       *Set
-	bytesRead int64
-	stdinUsed bool
+	set         *Set
+	bytesRead   int64
+	stdinUsed   bool
+	recursive   bool
+	skippedDirs bool
 }
 
 func (l *loader) addPath(p string, stdin io.Reader) error {
@@ -162,24 +194,18 @@ func (l *loader) addPath(p string, stdin io.Reader) error {
 		return l.addFile(p)
 	}
 
-	entries, err := os.ReadDir(p)
+	files, err := l.dirFiles(p)
 	if err != nil {
-		return clierr.Usage("cannot read directory %q", p)
+		return err
 	}
-
-	var files []string
-
-	for _, e := range entries {
-		ext := strings.ToLower(filepath.Ext(e.Name()))
-		if !e.IsDir() && (ext == ".yaml" || ext == ".yml" || ext == ".json") {
-			files = append(files, filepath.Join(p, e.Name()))
-		}
-	}
-
-	sort.Strings(files)
 
 	for _, f := range files {
-		if err := l.addFile(f); err != nil {
+		name, rerr := filepath.Rel(p, f)
+		if rerr != nil {
+			name = filepath.Base(f)
+		}
+
+		if err := l.addNamedFile(f, filepath.ToSlash(name)); err != nil {
 			return err
 		}
 	}
@@ -187,7 +213,55 @@ func (l *loader) addPath(p string, stdin io.Reader) error {
 	return nil
 }
 
+// dirFiles lists the manifest files of root, sorted by path: its own, or,
+// when recursive, those of its sub-directories too. A
+// directory whose name starts with a dot (.git) is skipped, and WalkDir
+// does not follow a symlinked directory.
+func (l *loader) dirFiles(root string) ([]string, error) {
+	var files []string
+
+	err := filepath.WalkDir(root, func(path string, e fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+
+		if e.IsDir() {
+			switch {
+			case path == root:
+				return nil
+			case !l.recursive:
+				l.skippedDirs = true
+
+				return filepath.SkipDir
+			case strings.HasPrefix(e.Name(), "."):
+				return filepath.SkipDir
+			}
+
+			return nil
+		}
+
+		if ext := strings.ToLower(filepath.Ext(e.Name())); ext == ".yaml" || ext == ".yml" || ext == ".json" {
+			files = append(files, path)
+		}
+
+		return nil
+	})
+	if err != nil {
+		return nil, clierr.Usage("cannot read directory %q", root)
+	}
+
+	sort.Strings(files)
+
+	return files, nil
+}
+
 func (l *loader) addFile(p string) error {
+	return l.addNamedFile(p, filepath.Base(p))
+}
+
+// addNamedFile reads p; name is how messages and items show the source
+// (the path below the -f directory).
+func (l *loader) addNamedFile(p, name string) error {
 	f, err := os.Open(p) //nolint:gosec // the user names the manifest file
 	if err != nil {
 		return clierr.Usage("cannot read %q", p)
@@ -199,7 +273,7 @@ func (l *loader) addFile(p string) error {
 		return err
 	}
 
-	return l.parse(data, filepath.Base(p), filepath.Dir(p))
+	return l.parse(data, name, filepath.Dir(p))
 }
 
 // read enforces the total size limit across every input.

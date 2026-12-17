@@ -91,6 +91,8 @@ type Summary struct {
 	Absent int `json:"absent"`
 	Failed int `json:"failed"`
 	Severe int `json:"severe"`
+	// Blocked counts the items with a client lint error.
+	Blocked int `json:"blocked"`
 }
 
 // Result is the ApplyResult envelope of apply, diff and delete.
@@ -264,6 +266,10 @@ func (r *Result) Finish() {
 			s.Severe++
 		}
 
+		if hasLintError(it.Lint) {
+			s.Blocked++
+		}
+
 		if it.Action != ActionNoop && it.Action != ActionAbsent && cmdmeta.TierRank(it.Tier) > cmdmeta.TierRank(tier) {
 			tier = it.Tier
 		}
@@ -285,4 +291,14 @@ func digestOf(v map[string]any) string {
 	}
 
 	return aicmd.BeforeDigest(b)
+}
+
+func hasLintError(fs []Finding) bool {
+	for _, f := range fs {
+		if f.Severity == SeverityError {
+			return true
+		}
+	}
+
+	return false
 }

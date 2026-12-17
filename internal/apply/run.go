@@ -56,7 +56,7 @@ func (e *Engine) ServerDryRun(res *Result) error {
 	res.ServerDryRun = true
 
 	for _, it := range res.Items {
-		if it.Action != ActionCreate && it.Action != ActionUpdate {
+		if (it.Action != ActionCreate && it.Action != ActionUpdate) || it.Status == StatusFailed {
 			continue
 		}
 

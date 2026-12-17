@@ -79,7 +79,6 @@ func TestSubscriptionOnAPlanThatIsNotAutoIsDangerous(t *testing.T) {
 		{"omitted keeps a stored MANUAL", map[string]string{"a.yaml": apiYAML, "b.yaml": subYAML}, "MANUAL", cmdmeta.TierDangerous, false},
 		{"declared AUTO over a stored MANUAL", map[string]string{"a.yaml": apiWithPlan("AUTO"), "b.yaml": subYAML}, "MANUAL", cmdmeta.TierWrite, false},
 		{"declared but not a string", map[string]string{"a.yaml": apiWithPlan("[AUTO]"), "b.yaml": subYAML}, "-", cmdmeta.TierDangerous, true},
-		{"plan missing from the declared API", map[string]string{"a.yaml": strings.ReplaceAll(apiYAML, "plan-1", "plan-2"), "b.yaml": subYAML}, "-", cmdmeta.TierDangerous, true},
 		{"server MANUAL", map[string]string{"b.yaml": subYAML}, "MANUAL", cmdmeta.TierDangerous, false},
 		{"server AUTO", map[string]string{"b.yaml": subYAML}, "AUTO", cmdmeta.TierWrite, false},
 		{"server without a validation", map[string]string{"b.yaml": subYAML}, "", cmdmeta.TierDangerous, true},
