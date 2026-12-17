@@ -24,15 +24,15 @@ import (
 	"sync"
 )
 
-// Canary helpers for tests (05 §4.1). The canary prefix is assembled at run
-// time so this file never contains it as a literal, and no canary value is
-// ever committed: corpus files hold placeholders that Expand fills in.
+// Canary helpers for tests. The canary prefix is assembled at run time so
+// this file never contains it as a literal, and no canary value is ever
+// committed: corpus files hold placeholders that Expand fills in.
 
 // CanaryPrefix starts every generated canary value.
 var CanaryPrefix = "CANARY" + "-SECRET-"
 
 // KnownSecretPaths are the secret-bearing field paths observed on the live
-// 4.14.3 stack (04 §2.1, 05 F5). "[]" matches every array element.
+// 4.14.3 stack. "[]" matches every array element.
 var KnownSecretPaths = []string{
 	"endpointGroups[].endpoints[].configuration.upstreamAuth.token",
 	"endpointGroups[].endpoints[].configuration.upstreamAuth.clientSecret",

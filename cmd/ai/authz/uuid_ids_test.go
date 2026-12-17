@@ -21,7 +21,7 @@ import (
 	"gravitee.io/gctl/internal/clierr"
 )
 
-// SR-WP2-11: policy, PDP, endpoint, schema, SCIM connection and run ids are
+// Policy, PDP, endpoint, schema, SCIM connection and run ids are
 // server-assigned UUIDs (live on authz 3.25.3), so a leaf refuses any other
 // shape with exit 2 before its first request. Entity ids stay free-form.
 func TestServerIDsMustBeUUIDs(t *testing.T) {

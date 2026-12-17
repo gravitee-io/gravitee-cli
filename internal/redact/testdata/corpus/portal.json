@@ -1,6 +1,6 @@
 {
   "area": "portal",
-  "owner": "wp6-declarative",
+  "owner": " ",
   "description": "Developer-portal shapes (management v2 portals, navigation, subscription forms): no field is secret by design, so the cases pin the value-pattern rules on the free-text fields and keep the structural ones.",
   "cases": [
     {

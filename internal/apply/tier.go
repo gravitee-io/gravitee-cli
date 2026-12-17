@@ -22,15 +22,15 @@ import (
 )
 
 // pepPolicy is the authz enforcement step whose removal or change turns a
-// write into a dangerous one (SEC-06).
+// write into a dangerous one.
 const pepPolicy = "authz-pep"
 
-// tierOf computes an item's tier (SEC-06, 07 §2): the kind's base tier,
-// raised to dangerous by any security-reducing change. reasons names each
+// tierOf computes an item's tier: the kind's base tier, raised
+// to dangerous by any security-reducing change. reasons names each
 // escalation.
 func tierOf(d *Doc, action string, current, body map[string]any) (string, []string) {
 	if action == ActionDelete {
-		return cmdmeta.TierDangerous, []string{"a delete is dangerous (T1)"}
+		return cmdmeta.TierDangerous, []string{"a delete is dangerous"}
 	}
 
 	if action == ActionNoop || action == ActionAbsent {
@@ -42,11 +42,11 @@ func tierOf(d *Doc, action string, current, body map[string]any) (string, []stri
 	tier := cmdmeta.TierWrite
 
 	if d.auto != nil && d.auto.Tier == cmdmeta.TierDangerous {
-		reasons = append(reasons, d.Kind+" is always dangerous (SEC-06)")
+		reasons = append(reasons, d.Kind+" is always dangerous")
 	}
 
 	if d.rec != nil && d.rec.Tier == cmdmeta.TierDangerous {
-		reasons = append(reasons, d.Kind+" replaces an environment-wide singleton (T5)")
+		reasons = append(reasons, d.Kind+" replaces an environment-wide singleton")
 	}
 
 	reasons = append(reasons, escalations(d, current, body)...)
@@ -68,18 +68,18 @@ func escalations(d *Doc, current, body map[string]any) []string {
 		reasons = append(reasons, providerEscalations(current, body)...)
 	case "Guardrail":
 		if current != nil && policyDisabledOrRemoved(current, body) {
-			reasons = append(reasons, "a guardrail policy is disabled or removed (T7)")
+			reasons = append(reasons, "a guardrail policy is disabled or removed")
 		}
 	case "AuthzEntity":
 		reasons = append(reasons, entityEscalations(current, body)...)
 	}
 
 	if restarted(d, current, body) {
-		reasons = append(reasons, "state goes from STOPPED to STARTED: a stopped proxy starts serving again (T3)")
+		reasons = append(reasons, "state goes from STOPPED to STARTED: a stopped proxy starts serving again")
 	}
 
 	if pepChanged(current, body) {
-		reasons = append(reasons, "an authz-pep step is removed, changed or its flow disabled (SEC-06)")
+		reasons = append(reasons, "an authz-pep step is removed, changed or its flow disabled")
 	}
 
 	reasons = append(reasons, planEscalations(current, body)...)
@@ -98,7 +98,7 @@ type area struct {
 }
 
 // changedAreas are the parts of an API whose change is dangerous on an
-// update (FB-22; security review SEC-6 added resources, CORS and payload
+// update (the security review added resources, CORS and payload
 // logging); one that changes only metadata (version, description, labels)
 // stays write. Other listener settings (paths, entrypoints) stay write.
 var changedAreas = map[string][]area{
@@ -128,7 +128,7 @@ func underArea(path string, a area) bool {
 }
 
 // areaEscalations names, once per area, the first changed path of an
-// update under a security-relevant area of an API (FB-22).
+// update under a security-relevant area of an API.
 func areaEscalations(kind, action string, changes []Change) []string {
 	if action != ActionUpdate {
 		return nil
@@ -153,7 +153,7 @@ func areaEscalations(kind, action string, changes []Change) []string {
 	return reasons
 }
 
-// studioEscalations: turning off FGA or the tools list filter (T2). The
+// studioEscalations: turning off FGA or the tools list filter. The
 // aim automation spec gives both `default: false` and a PUT converges to
 // the declaration, so a studio that leaves either out turns it off.
 func studioEscalations(current, body map[string]any) []string {
@@ -161,7 +161,7 @@ func studioEscalations(current, body map[string]any) []string {
 
 	for _, k := range []string{"enableFGA", "filterToolsList"} {
 		if studioFlag(current, k) && !studioFlag(body, k) {
-			reasons = append(reasons, "studio."+k+" goes from true to false (T2)")
+			reasons = append(reasons, "studio."+k+" goes from true to false")
 		}
 	}
 
@@ -175,9 +175,9 @@ func studioFlag(m map[string]any, key string) bool {
 	return v
 }
 
-// restarted: a kill switch reversed (T3). An McpProxy without state is
+// restarted: a kill switch reversed. An McpProxy without state is
 // STARTED (aim automation spec default); an ApiV4Definition without state
-// keeps its state (live run, spikes.md WP6-fix).
+// keeps its state (live run).
 func restarted(d *Doc, current, body map[string]any) bool {
 	if current == nil || (d.Kind != "McpProxy" && d.Kind != "ApiV4Definition") {
 		return false
@@ -197,7 +197,7 @@ func restarted(d *Doc, current, body map[string]any) bool {
 }
 
 // entityEscalations: an authorization entity whose parents or active flag
-// change (T7): parents grant every permission of the parent, and active
+// change: parents grant every permission of the parent, and active
 // publishes the entity. Both apply exactly as declared (authz automation
 // spec): parents absent are none, active absent is true.
 func entityEscalations(current, body map[string]any) []string {
@@ -208,11 +208,11 @@ func entityEscalations(current, body map[string]any) []string {
 	var reasons []string
 
 	if !sameSet(current["parents"], body["parents"]) {
-		reasons = append(reasons, "the entity's parents change (T7)")
+		reasons = append(reasons, "the entity's parents change")
 	}
 
 	if activeOf(current) != activeOf(body) {
-		reasons = append(reasons, "the entity's active flag changes (T7)")
+		reasons = append(reasons, "the entity's active flag changes")
 	}
 
 	return reasons
@@ -394,9 +394,9 @@ func securityType(plan map[string]any) string {
 	return t
 }
 
-// planEscalations: a KEY_LESS plan, a plan whose security type changes
-// (T7, SEC-06), and a plan the manifest no longer carries, which the PUT
-// closes, terminating its subscriptions (T1). The body is the effective
+// planEscalations: a KEY_LESS plan, a plan whose security type changes,
+// and a plan the manifest no longer carries, which the PUT
+// closes, terminating its subscriptions. The body is the effective
 // body: omitted plans are none.
 func planEscalations(current, body map[string]any) []string {
 	var reasons []string
@@ -407,24 +407,24 @@ func planEscalations(current, body map[string]any) []string {
 	for key, w := range want {
 		wt := securityType(w)
 		if wt == "KEY_LESS" {
-			// Diff-aware (FB-22): an unchanged keyless plan is no new
+			// Diff-aware: an unchanged keyless plan is no new
 			// exposure; a new one, or one that becomes keyless, is.
 			if prev, ok := have[key]; !ok || securityType(prev) != "KEY_LESS" {
-				reasons = append(reasons, "plan "+key+" is KEY_LESS: anyone can call the API (T7)")
+				reasons = append(reasons, "plan "+key+" is KEY_LESS: anyone can call the API")
 			}
 
 			continue
 		}
 
 		if prev, ok := have[key]; ok && wt != "" && securityType(prev) != "" && securityType(prev) != wt {
-			reasons = append(reasons, "plan "+key+" changes its security type (SEC-06)")
+			reasons = append(reasons, "plan "+key+" changes its security type")
 		}
 	}
 
 	if _, declared := body["plans"]; declared {
 		for key, prev := range have {
 			if _, kept := want[key]; !kept && prev["status"] != "CLOSED" {
-				reasons = append(reasons, "plan "+key+" will be closed; its subscriptions are terminated (T1)")
+				reasons = append(reasons, "plan "+key+" will be closed; its subscriptions are terminated")
 			}
 		}
 	}
@@ -433,7 +433,7 @@ func planEscalations(current, body map[string]any) []string {
 }
 
 // credentialEscalations: an update that sends a credential or changes an
-// authentication type or strategy (T4). A stored credential is never read
+// authentication type or strategy. A stored credential is never read
 // back in clear, so sending one is treated as replacing it.
 func credentialEscalations(current, body map[string]any) []string {
 	if current == nil {
@@ -450,11 +450,11 @@ func credentialEscalations(current, body map[string]any) []string {
 		switch {
 		case (key == "type" || key == "strategy") && authPath(path):
 			if prev, ok := fieldOf(current, path).(string); ok && prev != v {
-				reasons = appendOnce(reasons, seen, "the authentication "+key+" at "+path+" changes (T4)")
+				reasons = appendOnce(reasons, seen, "the authentication "+key+" at "+path+" changes")
 			}
 		case v != "" && !discriminators[key] && secretPath(path):
 			if prev, ok := fieldOf(current, path).(string); !ok || prev != v {
-				reasons = appendOnce(reasons, seen, "a credential at "+path+" is replaced (T4)")
+				reasons = appendOnce(reasons, seen, "a credential at "+path+" is replaced")
 			}
 		}
 	})
@@ -496,7 +496,7 @@ func providerEscalations(current, body map[string]any) []string {
 	if current != nil {
 		for _, k := range []string{"connection", "authProfileId"} {
 			if v, ok := body[k]; ok && Subset(v, current[k]) != nil {
-				reasons = append(reasons, "the provider "+k+" is replaced (T4)")
+				reasons = append(reasons, "the provider "+k+" is replaced")
 			}
 		}
 	}
@@ -514,7 +514,7 @@ func providerEscalations(current, body map[string]any) []string {
 		out, _ := po["outputPer1M"].(float64)
 
 		if in == 0 && out == 0 {
-			reasons = append(reasons, "model "+nameOf(m)+" is priced at 0 (T7)")
+			reasons = append(reasons, "model "+nameOf(m)+" is priced at 0")
 		}
 	}
 

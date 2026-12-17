@@ -169,7 +169,7 @@ func TestPrintObjectTableSanitisesAndIDValidates(t *testing.T) {
 	}
 }
 
-// Review SEC-WP3-08: --force used to keep an existing file's mode.
+// Review: --force used to keep an existing file's mode.
 func TestWriteFileForceLeavesTheFile0600AndLeavesNoTemp(t *testing.T) {
 	dir := t.TempDir()
 	f, _ := testFactory()
@@ -197,7 +197,7 @@ func TestWriteFileForceLeavesTheFile0600AndLeavesNoTemp(t *testing.T) {
 	}
 }
 
-// Review SEC-WP3-02: the mask check reaches arrays and nested objects.
+// Review: the mask check reaches arrays and nested objects.
 func TestMaskedPathsAndRefuseMaskedMerge(t *testing.T) {
 	doc := map[string]any{
 		"draftArazzo": "header: Bearer ********",
@@ -383,8 +383,8 @@ func TestAuthTypeReadsAnAbsentAuthAsNone(t *testing.T) {
 	}
 }
 
-// SEC-WP3C1-02: HintID keeps a printable id and replaces anything a shell
-// would read differently.
+// HintID keeps a printable id and replaces anything a shell would read
+// differently.
 func TestHintIDKeepsOnlyPrintableIDs(t *testing.T) {
 	for id, want := range map[string]string{
 		"src-1": "src-1", "mcp-tool.a_b": "mcp-tool.a_b", "x'; rm -rf ~": "<id>", "a b": "<id>", "-rf": "<id>", "": "<id>", "$(id)": "<id>",

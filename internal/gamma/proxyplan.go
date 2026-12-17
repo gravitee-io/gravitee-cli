@@ -25,7 +25,7 @@ import (
 )
 
 // ProxyType is the AI proxy type behind an APIM API id: it picks the AIM
-// route family {AIM}/{llm|mcp|a2a}-proxies (07 P1b-1).
+// route family {AIM}/{llm|mcp|a2a}-proxies.
 type ProxyType struct {
 	apiType string
 }
@@ -85,7 +85,7 @@ func (t ProxyType) Kind() string {
 
 // Security names a CLI security choice in this proxy type's plan DTO. The
 // MCP DTO spells keyless KEYLESS, LLM and A2A spell it KEY_LESS (aim 6.0.0
-// bytecode, WP11 spikes).
+// bytecode).
 func (t ProxyType) Security(cli string) (string, bool) {
 	switch cli {
 	case "keyless":
@@ -109,7 +109,7 @@ func (t ProxyType) Security(cli string) (string, bool) {
 
 // IsKeyless reports a keyless security type in any spelling: case, "_",
 // "-" and surrounding spaces are ignored, so a spelling the server might
-// accept never skips the dangerous tier (V11-02).
+// accept never skips the dangerous tier.
 func IsKeyless(securityType string) bool {
 	return canonicalSecurity(securityType) == "KEYLESS"
 }
@@ -119,7 +119,7 @@ func canonicalSecurity(s string) string {
 }
 
 // securityTypes are the security type names of each proxy type's plan DTO
-// (aim 6.0.0 DTO annotations, WP11 spikes).
+// (aim 6.0.0 DTO annotations).
 var securityTypes = map[ProxyType][]string{
 	MCPProxy: {"KEYLESS", "API_KEY", "JWT", "OAUTH2", "OAUTH2_AM", "OAUTH2_GENERIC", "OAUTH2_AUTH0", "MTLS"},
 	LLMProxy: {"KEY_LESS", "API_KEY", "JWT", "OAUTH2", "MTLS"},
@@ -128,7 +128,7 @@ var securityTypes = map[ProxyType][]string{
 
 // CheckSecurityType accepts only a security type name of this proxy type's
 // plan DTO, spelled exactly; anything else is a usage error before any
-// call, so an unexpected spelling can never be sent unconfirmed (V11-02).
+// call, so an unexpected spelling can never be sent unconfirmed.
 func (t ProxyType) CheckSecurityType(name string) error {
 	names := securityTypes[t]
 
@@ -151,8 +151,8 @@ func (t ProxyType) CheckSecurityType(name string) error {
 
 // isSharedKey reports whether a JWT plan configuration holds a shared
 // secret in resolverParameter: an HMAC signature, or a GIVEN_KEY resolver
-// without a signature whose value is not a PEM key or a URL (WP11-SEC-04).
-// An EL or secret:// reference names a secret without holding it.
+// without a signature whose value is not a PEM key or a URL. An EL or
+// secret:// reference names a secret without holding it.
 func isSharedKey(conf map[string]any) (string, bool) {
 	v, _ := conf["resolverParameter"].(string)
 	if strings.TrimSpace(v) == "" || v == redact.Mask || redact.IsReference(v) {
@@ -231,7 +231,7 @@ func maskSharedKeys(data []byte, err error) ([]byte, error) {
 	return json.Marshal(doc)
 }
 
-// ProxyPlanService covers the plans of an AI proxy (wp11-platform).
+// ProxyPlanService covers the plans of an AI proxy.
 type ProxyPlanService interface {
 	// ResolveProxyType reads the v2 API (decoded in memory, only type is
 	// kept) and returns its proxy type; any other API type is exit 8.

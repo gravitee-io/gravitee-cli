@@ -98,8 +98,8 @@ func readFile(t *testing.T, path string) string {
 }
 
 // TestROLoginAMRefusesUserMinting: gctl-ro login am --user is a usage error
-// (exit 2) that makes no request and writes no config (04 §2.3 P4); the
-// minting flags are not registered in gctl-ro at all.
+// (exit 2) that makes no request and writes no config; the minting
+// flags are not registered in gctl-ro at all.
 func TestROLoginAMRefusesUserMinting(t *testing.T) {
 	var hits atomic.Int64
 
@@ -154,8 +154,8 @@ func TestROLoginAMRefusesUserMinting(t *testing.T) {
 }
 
 // TestROLoginRefusesExistingContext: gctl-ro login never overwrites an
-// existing context (04 §2.3 P5), whatever the product, and the config file is
-// left byte for byte as it was.
+// existing context, whatever the product, and the config file is left
+// byte for byte as it was.
 func TestROLoginRefusesExistingContext(t *testing.T) {
 	for _, args := range [][]string{
 		{"login", "apim", "--url", "https://evil.example.com", "--token", roTestToken, "--context", "prod"},
@@ -361,7 +361,7 @@ func TestInteractiveTokenIsReadWithoutEcho(t *testing.T) {
 	}
 }
 
-// TestROLoginKeepsNoCurrentContext (review F6): a human who has contexts but
+// TestROLoginKeepsNoCurrentContext: a human who has contexts but
 // no current one (they work with --context or env vars) keeps it that way;
 // the agent's new context does not become their default. Only the very first
 // context of an empty config becomes current.
@@ -390,7 +390,7 @@ func TestROLoginKeepsNoCurrentContext(t *testing.T) {
 	}
 }
 
-// TestROLoginHelpStatesTheRules (review V-04, V-05): the help states the
+// TestROLoginHelpStatesTheRules: the help states the
 // current-context rule as implemented, and that a pasted curl command is
 // echoed with its token.
 func TestROLoginHelpStatesTheRules(t *testing.T) {
@@ -417,7 +417,7 @@ func TestROLoginHelpStatesTheRules(t *testing.T) {
 	}
 }
 
-// TestTokenStdinOnATerminalDoesNotEcho (review F8): --token-stdin reads a
+// TestTokenStdinOnATerminalDoesNotEcho: --token-stdin reads a
 // terminal without echo; a pipe is read as before (TestLoginTokenStdin).
 func TestTokenStdinOnATerminalDoesNotEcho(t *testing.T) {
 	r, w, err := os.Pipe()

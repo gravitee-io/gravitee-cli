@@ -123,7 +123,7 @@ func newUpdateCmd(f *factory.Factory) *cobra.Command {
 }
 
 // planUpdate plans the PUT; on a live group, a change that loses or alters
-// a check is dangerous and the plan names the steps (SEC-06).
+// a check is dangerous and the plan names the steps.
 func planUpdate(w *aiop.Write, path, id string, curRaw []byte, current, next map[string]any) {
 	w.Items = []aicmd.PlanItem{{Action: "update", Method: http.MethodPut, Path: path, Kind: "SharedPolicyGroup",
 		ID: id, BeforeDigest: aicmd.BeforeDigest(curRaw), BodyDigest: aicmd.BodyDigest(next)}}
@@ -188,7 +188,7 @@ func stepMaps(v any) []map[string]any {
 // they are, in the same order: removed, disabled, edited (policy,
 // configuration or condition) or moved before another step. Steps added
 // after them are not listed. Each reason is a plan note with the step's
-// name and policy, sanitised (SEC-10).
+// name and policy, sanitised.
 func weakenedSteps(cur, next any) []string {
 	after := stepMaps(next)
 	pos := 0
@@ -383,7 +383,7 @@ func lifecycleCmd(f *factory.Factory, verb, action, wanted, tier, long string, n
 // group to dangerous. A PENDING group was deployed before and changed
 // since, possibly by another writer; the server does not show the deployed
 // steps next to the pending ones, so gctl cannot prove the change keeps
-// every check, and fails closed (SEC-06: deploy publishes whatever is
+// every check, and fails closed (deploy publishes whatever is
 // pending, someone else's change included).
 func deployPlan(w *aiop.Write, cur map[string]any) {
 	w.Notes = append(w.Notes, stepNotes(cur)...)

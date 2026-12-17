@@ -22,7 +22,7 @@ import (
 	"gravitee.io/gctl/internal/redact"
 )
 
-// Mutant guard (wp5, agent identity create-am): the one-time AM client
+// Mutant guard (agent, agent identity create-am): the one-time AM client
 // secret of {identity, clientSecret} leaves the service only as the opaque
 // secretout.Secret, registered with the scrubber; the bytes are redacted.
 func TestCreateAgentIdentityAMTakesTheSecretOut(t *testing.T) {
@@ -32,7 +32,7 @@ func TestCreateAgentIdentityAMTakesTheSecretOut(t *testing.T) {
 
 	var gotPath string
 
-	svc, _ := wp1Service(nil, func(path string, _ any) ([]byte, error) {
+	svc, _ := discoveryService(nil, func(path string, _ any) ([]byte, error) {
 		gotPath = path
 
 		return []byte(`{"identity":{"source":"ACCESS_MANAGEMENT","accessManagementClient":"CREATED","clientId":"cid-1"},"clientSecret":"` + secret + `"}`), nil
@@ -60,7 +60,7 @@ func TestCreateAgentIdentityAMTakesTheSecretOut(t *testing.T) {
 	}
 
 	// A client that authenticates without a secret: no secret, no error.
-	svc, _ = wp1Service(nil, func(string, any) ([]byte, error) {
+	svc, _ = discoveryService(nil, func(string, any) ([]byte, error) {
 		return []byte(`{"identity":{"source":"ACCESS_MANAGEMENT"}}`), nil
 	})
 

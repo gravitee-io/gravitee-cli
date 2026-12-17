@@ -23,10 +23,9 @@ import (
 	"gravitee.io/gctl/internal/mcpcli/mcpclitest"
 )
 
-// Completion r1s5 (spike WP3-COMPL-16): set-upstream-auth checks the shape
-// of the upstream auth before any call, names the type transition and the
-// endpoints it leaves alone, and reads back the keys it sent and the other
-// servers' endpoints.
+// Set-upstream-auth checks the shape of the upstream auth
+// before any call, names the type transition and the endpoints it leaves
+// alone, and reads back the keys it sent and the other servers' endpoints.
 
 // twoServers is a studio whose first endpoint serves t1 (catalog server
 // srv1) with auth1 and whose second serves t9 (server other) with auth9.
@@ -151,7 +150,7 @@ func TestSetUpstreamAuthRouteBodyAndReadBack(t *testing.T) {
 		"GET "+aimP+"/mcp-proxies/st1")
 
 	// One entry, for srv1 only: the other server's credential is never
-	// re-sent (it reads back masked) and the PUT keeps it (WP3-COMPL-16).
+	// re-sent (it reads back masked) and the PUT keeps it.
 	b := s.Body(t, "PUT", aimP+"/mcp-studios/st1/specification")
 	ua, _ := b["upstreamAuth"].([]any)
 	spec, _ := b["specification"].(map[string]any)

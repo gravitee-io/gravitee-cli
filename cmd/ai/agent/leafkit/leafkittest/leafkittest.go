@@ -13,8 +13,8 @@
 // limitations under the License.
 
 // Package leafkittest runs `gctl ai` leaves against a scripted fake client
-// for the wp5 command tests (agent, catalog, a2a-proxy). It is imported by
-// tests only.
+// for the agent command tests (agent, catalog, a2a-proxy). It is imported
+// by tests only.
 package leafkittest
 
 import (

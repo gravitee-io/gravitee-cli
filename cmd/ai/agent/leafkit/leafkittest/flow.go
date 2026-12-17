@@ -38,7 +38,7 @@ type Flow struct {
 	Dangerous bool
 }
 
-// CheckFlow proves the confirmation model (SEC-05) and the calls of one
+// CheckFlow proves the confirmation model and the calls of one
 // scenario:
 //   - dangerous: no token → exit 2 with only reads; a non-TTY --yes → exit 2;
 //   - write: runs unconfirmed, but a protected context → exit 2, only reads;

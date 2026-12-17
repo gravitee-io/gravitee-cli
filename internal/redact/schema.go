@@ -21,7 +21,7 @@ import (
 	"unicode/utf8"
 )
 
-// The schema rule (FB-25): a schema document names fields, it does not carry
+// The schema rule: a schema document names fields, it does not carry
 // their values, so it is redacted by Schema/SchemaValue and never by the
 // generic key rule, in both binaries. The gctl-ro printer prints a schema
 // document through printer.PrintSchema / printer.WriteSchema, which apply
@@ -35,7 +35,7 @@ var schemaValueKeywords = map[string]bool{
 
 // schemaTextKeywords are the keywords whose string (or string list) value is
 // schema vocabulary about a field. Below a secret-named property any other
-// scalar is masked (security review SEC-8: an "x-value" holds a value, not
+// scalar is masked (an "x-value" holds a value, not
 // vocabulary). Nested form objects are not affected.
 var schemaTextKeywords = map[string]bool{
 	"type": true, "title": true, "description": true, "format": true, "pattern": true, "$ref": true, "$id": true,
@@ -44,7 +44,7 @@ var schemaTextKeywords = map[string]bool{
 }
 
 // schemaAPIKeyMarkers make an object with a string "key" an API key (the
-// APIM ApiKey shape; the gctl-ro printer's shape rule, SEC-8).
+// APIM ApiKey shape; the gctl-ro printer's shape rule).
 var schemaAPIKeyMarkers = []string{"revoked", "expired", "paused", "revokedAt", "expireAt"}
 
 // schemaLabelMaps are the Gravitee form keywords whose members map an enum
@@ -55,14 +55,14 @@ var schemaLabelMaps = map[string]bool{"enumLabelMap": true, "titleMap": true}
 // schema names fields; it does not carry their values. The generic key rule
 // masks everything below a secret-named key, which turns the type, title,
 // format and description of a property such as clientSecret or password into
-// "********" (37 of the 124 live schemas on 4.14.3, spikes.md WP1-C9), so the
+// "********" (37 of the 124 live schemas on 4.14.3), so the
 // schema can no longer check a configuration. Here:
 //   - a value keyword (default, examples, example, const, enum) below a
 //     secret-named key is masked deeply; elsewhere it gets the generic rules;
 //   - any value that is not an object directly below a secret-named key
 //     (string, number, array), outside a label map, is masked (it is not
 //     schema vocabulary: a property's schema is an object);
-//   - the name/value rule of SEC-02 applies to every object: the "value" of
+//   - the name/value rule applies to every object: the "value" of
 //     an object whose string "name" or "key" names a credential is masked;
 //   - every other string is schema text (schemaText): only the shape of a
 //     credential (a JWT, a private key, a provider token) is masked in a
@@ -140,7 +140,7 @@ func redactSchemaNode(v any, secret bool) any {
 // schemaText is the rule for the schema's own text (a title, description,
 // pattern or label): a schema documents fields, so an assignment-looking
 // phrase ("?key=value&key=value", "password: the user's password") is
-// documentation and stays (FB-25). Only what has the shape of a credential
+// documentation and stays. Only what has the shape of a credential
 // is masked: a private key, a JWT, a provider token (sk-…, ghp_…, AKIA…),
 // a Basic credential that decodes to user:password, URL userinfo and a
 // credential-named query parameter with a long value (?key=<12+ bytes>).
@@ -177,7 +177,7 @@ func maskLongQueryValue(match string) string {
 	return name + "=" + Mask
 }
 
-// maskSecretNameValue applies the SEC-02 name/value rule to one schema
+// maskSecretNameValue applies the name/value rule to one schema
 // object: when its string "name" (or "key") names a credential
 // (IsSecretName), its "value" is masked deeply. A schema property
 // named "name" is an object, never a string, so schema vocabulary is kept.
@@ -206,7 +206,7 @@ func maskSecretNameValue(m map[string]any) {
 // maskPropertyValues masks, in the schema of a secret-named property, each
 // direct string or scalar list under a keyword that is not vocabulary
 // (schemaTextKeywords), a value keyword or a label map: an "x-value" holds a
-// value (SEC-8). Nested form objects (gioConfig.displayIf) are vocabulary
+// value. Nested form objects (gioConfig.displayIf) are vocabulary
 // and are not touched here.
 func maskPropertyValues(m map[string]any) {
 	for k, c := range m {

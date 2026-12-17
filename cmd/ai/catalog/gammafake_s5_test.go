@@ -30,7 +30,7 @@ import (
 	"gravitee.io/gctl/internal/testutil/gammafake"
 )
 
-// s5Leaves are the catalog leaves of completion r1 session 5.
+// s5Leaves are a batch of catalog leaves.
 var s5Leaves = []string{
 	"model delete", "model update", "price-list list", "skill delete", "skill get", "skill list",
 	"source create", "source delete", "source get", "source list", "source discover", "source sync",
@@ -38,13 +38,12 @@ var s5Leaves = []string{
 
 // TestCatalogS5LeavesAgainstGammafake drives the session-5 leaves over a
 // real HTTP client against gammafake, whose sources, sync runs and skills
-// keep the live rules (WP5-R5): every example of the twelve leaves (a skill
-// or agent-provider source is seeded where the example needs one), then
-// source create → rerun "exists" (no write) → another definition exit 6
-// (no write) → get / list → delete cycle; sync of an agent-provider source
-// --wait → failed outcome, sync of an MCP source exit 2 (no write); a
-// seeded skill → list --q / get / item get → delete cycle; model delete
-// cycle.
+// keep the live rules: every example of the twelve leaves (a skill or
+// agent-provider source is seeded where the example needs one), then source
+// create → rerun "exists" (no write) → another definition exit 6 (no write)
+// → get / list → delete cycle; sync of an agent-provider source --wait →
+// failed outcome, sync of an MCP source exit 2 (no write); a seeded skill →
+// list --q / get / item get → delete cycle; model delete cycle.
 func TestCatalogS5LeavesAgainstGammafake(t *testing.T) { //nolint:cyclop,funlen // one scenario, step by step
 	defer catalog.SetPollInterval(time.Millisecond)()
 

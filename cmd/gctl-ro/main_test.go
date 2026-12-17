@@ -116,8 +116,9 @@ func TestMainInProcessMatchesTheBinary(t *testing.T) {
 }
 
 // TestMainInProcessRefusesPrunedAndMintingCommands: the proxy and catalog
-// exports (AIM _export routes, 07 §11; amendments N-7) are not in gctl-ro, so
-// main exits 2 (USAGE) on them; gctl-ro login never mints a token (exit 2).
+// exports (AIM _export routes) are not in gctl-ro,
+// so main exits 2 (USAGE) on them; gctl-ro login never mints a token (exit
+// 2).
 func TestMainInProcessRefusesPrunedAndMintingCommands(t *testing.T) {
 	for _, group := range proxyExportGroups {
 		res := runMain(t, "ai", group, "export", "x", "-o", "json")

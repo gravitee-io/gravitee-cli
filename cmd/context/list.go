@@ -80,12 +80,12 @@ func runList(f *factory.Factory) error {
 		items = append(items, map[string]any{
 			"current": current,
 			"name":    name,
-			// The values commands use (FB-08): an unset org/env is DEFAULT.
+			// The values commands use: an unset org/env is DEFAULT.
 			"org":  orDefault(ctx.Org, config.DefaultOrg),
 			"env":  orDefault(ctx.Env, config.DefaultEnv),
 			"apim": hasAPIM,
 			"am":   hasAM,
-			// "failed" when the last call of this context got HTTP 401 (F-C1).
+			// "failed" when the last call of this context got HTTP 401.
 			"auth": authOf(failed, name),
 		})
 	}

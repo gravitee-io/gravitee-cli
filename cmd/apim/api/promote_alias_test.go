@@ -25,7 +25,7 @@ import (
 	"gravitee.io/gctl/internal/testutil"
 )
 
-// SEC-AF-01: --to-env naming the source environment another way (other
+// --to-env naming the source environment another way (other
 // case, or one of its hrids) planned a replace of the source API in place.
 func TestPromoteRefusesAnAliasOfTheSourceEnvironment(t *testing.T) {
 	for _, tt := range []struct{ name, envs, toEnv string }{

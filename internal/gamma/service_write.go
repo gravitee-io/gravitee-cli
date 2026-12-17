@@ -20,8 +20,8 @@ import (
 	"gravitee.io/gctl/internal/redact"
 )
 
-// Write helpers shared by every area (wp11-platform P0, amendment
-// 2026-12-14). Like get and post, each one redacts the response body.
+// Write helpers shared by every area. Like get and post, each one
+// redacts the response body.
 
 // put performs a PUT and redacts the response.
 func (s *service) put(path string, err error, body any) ([]byte, error) {

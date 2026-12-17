@@ -1,5 +1,5 @@
-# Routes used by the mcp area (owner: wp3-mcp), one "METHOD template" per
-# line. Pinned by the probe in routes_wp3_test.go.
+# Routes used by the mcp area, one "METHOD template" per
+# line. Pinned by the probe in routes_mcp_test.go.
 GET /gamma/organizations/{org}/environments/{env}/modules/aim/mcp-proxies?page&perPage
 GET /gamma/organizations/{org}/environments/{env}/modules/aim/mcp-proxies/{id}
 DELETE /gamma/organizations/{org}/environments/{env}/modules/aim/mcp-proxies/{id}

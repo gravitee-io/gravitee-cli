@@ -42,7 +42,7 @@ func newUnpublishCmd(f *factory.Factory) *cobra.Command {
 
 	cmdutil.AddAPIFlag(cmd, &apiID)
 
-	// Not a read: the verb is not in the tier table (R2-C21).
+	// Not a read: the verb is not in the tier table.
 	cmdmeta.MarkWrite(cmd, cmdmeta.DryRunNone)
 	cmdmeta.Surfaces(cmd, cmdmeta.SurfaceManagement)
 

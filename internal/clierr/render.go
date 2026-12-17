@@ -39,7 +39,7 @@ type Envelope struct {
 // EnvelopeBody holds the error fields. Every key is always present so agents
 // can rely on a fixed key set; absent values are null.
 //
-// Field order is the documented order (01 §5.3); keep it.
+// Field order is the documented order; keep it.
 type EnvelopeBody struct {
 	Code          string  `json:"code"`
 	ExitCode      int     `json:"exitCode"`
@@ -74,10 +74,10 @@ func ToEnvelope(e *Error) Envelope {
 	return Envelope{Error: body}
 }
 
-// cleanDetails runs details through the redactor (SEC-01): they may carry
+// cleanDetails runs details through the redactor: they may carry
 // server-derived data such as a plan built from a before-state or server
 // findings. A value that cannot be encoded is dropped rather than shown raw.
-// Invisible runes are escaped later, by the envelope encoders (SEC-10).
+// Invisible runes are escaped later, by the envelope encoders.
 func cleanDetails(details any) any {
 	if details == nil {
 		return nil
@@ -133,7 +133,7 @@ func Render(w io.Writer, e *Error, format string) error {
 }
 
 // renderJSON writes the envelope with bidi and zero-width characters escaped
-// as \uXXXX, like every other structured output (SEC-10).
+// as \uXXXX, like every other structured output.
 func renderJSON(w io.Writer, env Envelope) error {
 	var buf bytes.Buffer
 

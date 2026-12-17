@@ -1,5 +1,5 @@
-# Routes used by the guardrail area (owner: wp11-platform), one "METHOD template"
-# per line. The route probe is in routes_guardrail_test.go (wp11-platform).
+# Routes used by the guardrail area, one "METHOD template"
+# per line. The route probe is in routes_guardrail_test.go.
 DELETE /gamma/organizations/{org}/environments/{env}/guardrails/{id}
 GET /gamma/organizations/{org}/environments/{env}/guardrails/{id}
 GET /gamma/organizations/{org}/environments/{env}/guardrails/{id}/apis?page&perPage

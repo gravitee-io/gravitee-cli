@@ -12,7 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-// Package mcpclitest is the command-test harness of the WP3 groups: a
+// Package mcpclitest is the command-test harness of the mcp groups: a
 // routed fake server behind a RecordingClient, a factory wired to it, and
 // helpers to run a leaf, confirm a plan and read the exit code. Tests only.
 package mcpclitest

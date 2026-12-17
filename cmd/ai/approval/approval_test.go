@@ -174,7 +174,7 @@ func TestExport(t *testing.T) {
 const pending = `{"id":"a1","status":"PENDING","canDecide":true}`
 
 // TestDecide: --deny is a write (no token needed on an unprotected
-// context); --approve is dangerous (07 T6a) and needs the plan's token.
+// context); --approve is dangerous and needs the plan's token.
 func TestDecide(t *testing.T) {
 	s := leaftest.New(
 		leaftest.Route{Method: "GET", Pattern: "approvals/a1$", Bodies: []string{pending, `{"id":"a1","status":"REJECTED"}`}},

@@ -17,7 +17,7 @@ package aicmd
 import "gravitee.io/gctl/internal/redact"
 
 // Cell makes an untrusted server string safe for one table cell or one text
-// line on stderr (SEC-10): escape sequences, controls and bidi characters are
+// line on stderr: escape sequences, controls and bidi characters are
 // removed and line breaks become "⏎". JSON and YAML output need no cell
 // sanitising: their encoders escape control characters.
 func Cell(s string) string {

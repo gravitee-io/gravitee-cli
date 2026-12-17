@@ -19,21 +19,21 @@ import (
 	"testing"
 )
 
-func wp12Spans(doc map[string]any) []any {
+func observeSpans(doc map[string]any) []any {
 	out, _ := doc["spans"].([]any)
 
 	return out
 }
 
-func wp12Total(doc map[string]any) any {
+func observeTotal(doc map[string]any) any {
 	p, _ := doc["pagination"].(map[string]any)
 
 	return p["totalCount"]
 }
 
-// The 4.14.3 trace rules (WP12-C6-1): apiId required, EQ only, a repeated
-// name keeps the last condition, at most 200 traces found; get needs
-// apiId and 404s a trace of another API; only enum filters list values.
+// The 4.14.3 trace rules: apiId required, EQ only, a repeated name keeps
+// the last condition, at most 200 traces found; get needs apiId and 404s
+// a trace of another API; only enum filters list values.
 func TestTraceRules(t *testing.T) {
 	s := New(t)
 	obs := s.URL + "/gamma/organizations/DEFAULT/environments/DEFAULT/observability"
@@ -55,11 +55,11 @@ func TestTraceRules(t *testing.T) {
 	}
 
 	for _, c := range cases {
-		status, doc := wp12Do(t, http.MethodPost, search, c.body)
+		status, doc := observeDo(t, http.MethodPost, search, c.body)
 
 		got := doc["technicalCode"]
 		if status == http.StatusOK {
-			got = wp12Total(doc)
+			got = observeTotal(doc)
 		}
 
 		if status != c.status || got != c.want {
@@ -67,22 +67,22 @@ func TestTraceRules(t *testing.T) {
 		}
 	}
 
-	if status, doc := wp12Do(t, http.MethodGet, obs+"/traces/trace-2?apiId=api-1", ""); status != http.StatusOK || len(wp12Spans(doc)) != 2 {
+	if status, doc := observeDo(t, http.MethodGet, obs+"/traces/trace-2?apiId=api-1", ""); status != http.StatusOK || len(observeSpans(doc)) != 2 {
 		t.Errorf("get: %d %v", status, doc)
 	}
 
 	for url, want := range map[string]int{
-		obs + "/traces/trace-2":                                                       http.StatusBadRequest,
-		obs + "/traces/trace-2?apiId=api-busy":                                        http.StatusNotFound,
-		obs + "/traces/filters/HTTP_METHOD/values":                                    http.StatusOK,
-		obs + "/traces/filters/HTTP_STATUS_CODE/values":                               http.StatusBadRequest,
-		obs + "/traces/filters/HTTP_ROUTE/values?page=1":                              http.StatusBadRequest,
-		obs + "/traces/filters/NOPE/values":                                           http.StatusNotFound,
-		obs + "/traces/filters/definition":                                            http.StatusOK,
-		s.URL + "/management/v2/organizations/D/environments/D/apis/" + WP12AbsentAPI: http.StatusNotFound,
-		s.URL + "/management/v2/organizations/D/environments/D/apis/" + WP12LLMAPI:    http.StatusOK,
+		obs + "/traces/trace-2":                                                          http.StatusBadRequest,
+		obs + "/traces/trace-2?apiId=api-busy":                                           http.StatusNotFound,
+		obs + "/traces/filters/HTTP_METHOD/values":                                       http.StatusOK,
+		obs + "/traces/filters/HTTP_STATUS_CODE/values":                                  http.StatusBadRequest,
+		obs + "/traces/filters/HTTP_ROUTE/values?page=1":                                 http.StatusBadRequest,
+		obs + "/traces/filters/NOPE/values":                                              http.StatusNotFound,
+		obs + "/traces/filters/definition":                                               http.StatusOK,
+		s.URL + "/management/v2/organizations/D/environments/D/apis/" + ObserveAbsentAPI: http.StatusNotFound,
+		s.URL + "/management/v2/organizations/D/environments/D/apis/" + ObserveLLMAPI:    http.StatusOK,
 	} {
-		if status, _ := wp12Do(t, http.MethodGet, url, ""); status != want {
+		if status, _ := observeDo(t, http.MethodGet, url, ""); status != want {
 			t.Errorf("GET %s: %d, want %d", url, status, want)
 		}
 	}
@@ -104,18 +104,18 @@ func TestV2TokenAnalytics(t *testing.T) {
 		return v["value"]
 	}
 
-	_, doc := wp12Do(t, http.MethodPost, v2+"measures", `{`+metric+`,"filters":[{"name":"API","operator":"IN","value":["`+WP12LLMAPI+`","other"]}]}`)
+	_, doc := observeDo(t, http.MethodPost, v2+"measures", `{`+metric+`,"filters":[{"name":"API","operator":"IN","value":["`+ObserveLLMAPI+`","other"]}]}`)
 	if value(doc) != float64(897) {
 		t.Fatalf("LLM proxy: %v", doc)
 	}
 
-	_, doc = wp12Do(t, http.MethodPost, v2+"measures", `{`+metric+`,"filters":[{"name":"API","operator":"EQ","value":"`+WP12AbsentAPI+`"}]}`)
+	_, doc = observeDo(t, http.MethodPost, v2+"measures", `{`+metric+`,"filters":[{"name":"API","operator":"EQ","value":"`+ObserveAbsentAPI+`"}]}`)
 	if value(doc) != float64(0) {
 		t.Fatalf("unknown API: %v", doc)
 	}
 
-	_, doc = wp12Do(t, http.MethodPost, v2+"facets", `{`+metric+`,"by":["LLM_PROXY_MODEL"],"filters":[{"name":"API","operator":"EQ","value":"`+WP12LLMAPI+`"}]}`)
-	if got := wp12AsJSON(doc); got != `{"metrics":[{"buckets":[{"key":"placeholder-model","measures":[{"name":"SUM","value":897}],"name":"placeholder-model","type":"LEAF"}],"name":"LLM_PROMPT_TOTAL_TOKEN","unit":"TOKENS"}]}` {
+	_, doc = observeDo(t, http.MethodPost, v2+"facets", `{`+metric+`,"by":["LLM_PROXY_MODEL"],"filters":[{"name":"API","operator":"EQ","value":"`+ObserveLLMAPI+`"}]}`)
+	if got := observeAsJSON(doc); got != `{"metrics":[{"buckets":[{"key":"placeholder-model","measures":[{"name":"SUM","value":897}],"name":"placeholder-model","type":"LEAF"}],"name":"LLM_PROMPT_TOTAL_TOKEN","unit":"TOKENS"}]}` {
 		t.Fatalf("facets: %s", got)
 	}
 }

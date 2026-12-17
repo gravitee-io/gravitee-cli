@@ -26,8 +26,8 @@ import (
 	"gravitee.io/gctl/internal/testutil/mcpfake"
 )
 
-// Completion r1s2 (spikes WP3-COMPL-7/8): catalog names, the import
-// destination, and the unit-test classes of create, delete, get and import.
+// Completion r1s2 (a live probe): catalog names, the import destination,
+// and the unit-test classes of create, delete, get and import.
 
 func named(id, name, source, kind string) string {
 	b, _ := json.Marshal(map[string]any{"id": id, "sourceId": source, "sourceKind": kind, "entityId": "mcp-server." + slug(name),
@@ -44,7 +44,7 @@ func source(id, name string) string {
 
 func TestSlugMatchesTheAIMSlugs(t *testing.T) {
 	for in, want := range map[string]string{
-		"dr-e2e-7e3fc2ed-X srv": "dr-e2e-7e3fc2ed-x-srv", // spike 7e3fc2ed
+		"dr-e2e-7e3fc2ed-X srv": "dr-e2e-7e3fc2ed-x-srv", // live probe
 		"Weather":               "weather",
 		"  My  Server!! ":       "my-server",
 		"a__b":                  "a-b",
@@ -61,7 +61,7 @@ func createArgs(name string) []string {
 }
 
 // A taken name (same slug, another case, another source) exits 6 before
-// any write; the AIM answer would be a 500 (PG-WP3-3).
+// any write; the AIM answer would be a 500.
 func TestCreateRefusesATakenNameBeforeAnyWrite(t *testing.T) {
 	for _, name := range []string{"weather", "WEATHER", "Weather!"} {
 		s := mcpclitest.New().On("GET", aimP+"/catalog/mcp-servers", page(named("s1", "Weather", "other-src", "manual")))
@@ -140,9 +140,9 @@ func discoverRoute(s *mcpclitest.Server) *mcpclitest.Server {
 }
 
 // An existing source of the same exact name: AIM would answer 200 with THAT
-// source and the import would replace its server (spike WP3-COMPL-7). The
-// import refuses with exit 6 and writes nothing, on --dry-run too when
-// --name is given, and after discovery when the name comes from the server.
+// source and the import would replace its server. The import refuses with
+// exit 6 and writes nothing, on --dry-run too when --name is given, and
+// after discovery when the name comes from the server.
 func TestImportRefusesTheNameOfAnExistingSource(t *testing.T) {
 	cases := map[string][]string{
 		"--name, dry run":       importArgs("--name", "weather", "--dry-run"),
@@ -169,8 +169,8 @@ func TestImportRefusesTheNameOfAnExistingSource(t *testing.T) {
 		})
 	}
 
-	// Negative: the same name in another case is a different source (spike
-	// 7e3fc2ed: "SRCA" next to "srca" answered 201).
+	// Negative: the same name in another case is a different source (live:
+	// "SRCA" next to "srca" answered 201).
 	s := discoverRoute(importServer()).On("GET", aimP+"/catalog/sources", page(source("src-old", "Weather")))
 	if err := s.Factory("json").Run(NewMCPServerCmd, importArgs("--name", "weather")...); err != nil {
 		t.Fatal(err)
@@ -197,8 +197,8 @@ func TestImportNeverAdoptsOrDeletesAnExistingSource(t *testing.T) {
 	}
 }
 
-// W -> D (07 T9/T4): --source naming a source that already holds a server
-// replaces that server; a source without one stays W.
+// W -> D: --source naming a source that already holds a server replaces
+// that server; a source without one stays W.
 func TestImportIntoASourceThatHoldsAServerIsDangerous(t *testing.T) {
 	up := mcpfake.New(mcpfake.Options{Name: "weather", Tools: 2})
 	defer up.Close()

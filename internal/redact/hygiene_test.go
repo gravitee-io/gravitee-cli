@@ -34,7 +34,7 @@ type hygieneRule struct {
 	re   *regexp.Regexp
 }
 
-// hygieneRules are the SEC-02 value patterns plus the default local-stack
+// hygieneRules are the secret value patterns plus the default local-stack
 // credentials.
 var hygieneRules = []hygieneRule{
 	{"pem-private-key", regexp.MustCompile(`-----BEGIN [A-Z ]*PRIVATE KEY(?: BLOCK)?-----`)},
@@ -49,16 +49,16 @@ var hygieneRules = []hygieneRule{
 	{"google-api-key", regexp.MustCompile(`\bAIza[0-9A-Za-z_-]{30,}`)},
 	{"gitlab-token", regexp.MustCompile(`\bglpat-[A-Za-z0-9_-]{20,}`)},
 	// The colon is a one-character class so this source line is not itself
-	// a default-credential literal for the repository leak gate (O-12); the
+	// a default-credential literal for the repository leak gate; the
 	// pattern matches exactly the same text.
 	{"default-credentials", regexp.MustCompile(`\badmin[:]admin\b`)},
 }
 
 // TestFixturesAndDocsCarryNoSecrets walks every testdata directory, docs/
-// and every Markdown file in the repository, and fails on any SEC-02 value
-// pattern or default credential (04 "Also required in Phase 1"). It reports
-// path, line and rule name only. There is no per-line exemption: fixtures
-// that need a secret-shaped value build it at run time (canaries) instead.
+// and every Markdown file in the repository, and fails on any secret value
+// pattern or default credential (04 "Also required "). It reports path,
+// line and rule name only. There is no per-line exemption: fixtures that
+// need a secret-shaped value build it at run time (canaries) instead.
 func TestFixturesAndDocsCarryNoSecrets(t *testing.T) {
 	_, file, _, _ := runtime.Caller(0)
 	root := filepath.Join(filepath.Dir(file), "..", "..")
@@ -107,7 +107,7 @@ const liveTokenEnv = "GCTL_APIM_" + "TOKEN"
 
 // TestRepoCarriesNoLiveToken fails when the token of the current e2e run
 // (GCTL_APIM_TOKEN, when set) appears literally in any file of the
-// repository. It reports the path and the rule name only (review SR2-10).
+// repository. It reports the path and the rule name only.
 func TestRepoCarriesNoLiveToken(t *testing.T) {
 	token := os.Getenv(liveTokenEnv)
 	if len(token) < 8 {

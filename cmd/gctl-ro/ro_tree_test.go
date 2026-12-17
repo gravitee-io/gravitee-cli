@@ -36,11 +36,11 @@ import (
 	"gravitee.io/gctl/internal/testutil/gammafake"
 )
 
-// The RO tree audit (07 §11 item 2): ExcludeFromRO leaves are absent from
-// gctl-ro, and every ai read leaf, run black-box against the fake, either
-// reads with GET (plus a POST on the read-only allow-list, N-6) only, or (a
-// POST read without SEC-S2 evidence, ✅ᴾ) exits 4; no read leaf in gctl-ro
-// may call a deny-listed GET route.
+// The RO tree audit (item 2): ExcludeFromRO leaves are absent from gctl-ro,
+// and every ai read leaf, run black-box against the fake, either reads with
+// GET (plus a POST on the read-only allow-list) only, or (a POST read
+// without evidence that it stores nothing, ✅ᴾ) exits 4; no read leaf in gctl-ro may call a
+// deny-listed GET route.
 
 var roBin string
 
@@ -164,16 +164,15 @@ func excludedFromRO() []string {
 	return out
 }
 
-// proxyExportGroups are the ai groups whose export leaf reads
-// GET {AIM}/…/{id}/_export. 07 §11 denies every AIM _export GET in gctl-ro
-// (rule aim-export) while 07 §5/§8/§9 listed these leaves as R and in gctl-ro;
-// the decision (amendments, N-7) keeps the deny rule and marks the four leaves
-// ExcludeFromRO: a proxy export carries upstream credentials, so redaction
-// would be the only guard.
+// proxyExportGroups are the ai groups whose export leaf reads GET
+// {AIM}/…/{id}/_export. denies every AIM _export GET in gctl-ro (rule
+// aim-export) while / / listed these leaves as R and in gctl-ro; the decision
+// keeps the deny rule and marks the four leaves ExcludeFromRO: a proxy
+// export carries upstream credentials, so redaction would be the only guard.
 var proxyExportGroups = []string{"mcp-proxy", "mcp-server", "llm-proxy", "a2a-proxy"}
 
-// TestExcludeFromROLeavesAreAbsent: the bulk-export read leaves (07 P1b-10)
-// and the proxy/catalog exports (N-7) carry the marker in gctl, and neither
+// TestExcludeFromROLeavesAreAbsent: the bulk-export read leaves
+// and the proxy/catalog exports carry the marker in gctl, and neither
 // the gctl-ro tree nor gctl-ro commands --json --include-hidden has them.
 func TestExcludeFromROLeavesAreAbsent(t *testing.T) {
 	excluded := excludedFromRO()
@@ -191,7 +190,7 @@ func TestExcludeFromROLeavesAreAbsent(t *testing.T) {
 		}
 
 		if !found {
-			t.Errorf("%s lost its ExcludeFromRO marker (07 P1b-10)", want)
+			t.Errorf("%s lost its ExcludeFromRO marker", want)
 		}
 	}
 
@@ -243,7 +242,7 @@ func TestProxyExportsStayReadInGctl(t *testing.T) {
 		}
 
 		if !cmdmeta.IsExcludedFromRO(leaf) {
-			t.Errorf("gctl ai %s export: lost its ExcludeFromRO marker (N-7)", g)
+			t.Errorf("gctl ai %s export: lost its ExcludeFromRO marker", g)
 		}
 
 		if rule := client.DeniedBy(routes[g]); rule != "aim-export" {
@@ -297,7 +296,7 @@ func auditRun(path string, res result, requests []gammafake.Request) []string {
 
 	for _, r := range requests {
 		if r.Method != http.MethodGet && (r.Method != http.MethodPost || !roPostGuard.PostAllowed(r.Path)) {
-			problems = append(problems, fmt.Sprintf("%s: forwarded %s %s (RO-6)", path, r.Method, r.Path))
+			problems = append(problems, fmt.Sprintf("%s: forwarded %s %s", path, r.Method, r.Path))
 		}
 
 		if r.Method == http.MethodGet && client.GetDenied(r.Path) {
@@ -307,7 +306,7 @@ func auditRun(path string, res result, requests []gammafake.Request) []string {
 
 	switch {
 	case strings.Contains(res.stderr, "read-only guard: GET"):
-		problems = append(problems, fmt.Sprintf("%s: an R leaf in gctl-ro calls a deny-listed GET route (07 §11)", path))
+		problems = append(problems, fmt.Sprintf("%s: an R leaf in gctl-ro calls a deny-listed GET route", path))
 	case strings.Contains(res.stderr, "read-only guard: POST") && res.code != 4:
 		problems = append(problems, fmt.Sprintf("%s: POST read blocked by the guard but exit %d, want 4", path, res.code))
 	case strings.Contains(res.stderr, "read-only guard") && res.code != 4:
@@ -331,7 +330,7 @@ func TestEveryROAILeafReadsOrExits4(t *testing.T) {
 		}
 
 		if l.Tier != cmdmeta.TierRead {
-			t.Errorf("%s: tier %q in gctl-ro (RO-1)", l.Path, l.Tier)
+			t.Errorf("%s: tier %q in gctl-ro", l.Path, l.Tier)
 		}
 
 		before := len(fake.Requests())
@@ -382,7 +381,7 @@ func TestAuditRunBites(t *testing.T) {
 	}
 }
 
-// TestROExplainReadsThroughTheGuard (B1 AC7): gctl-ro has ai explain, and
+// TestROExplainReadsThroughTheGuard: gctl-ro has ai explain, and
 // its two log searches (POSTs on the read-only allow-list) and the decision
 // re-read reach the fake; the explanation is printed.
 func TestROExplainReadsThroughTheGuard(t *testing.T) {
@@ -424,8 +423,7 @@ func TestROExplainReadsThroughTheGuard(t *testing.T) {
 	}
 }
 
-// TestROLoginMintingIsUsage is 06 §7.10 black-box: gctl-ro login am --user
-// exits 2.
+// TestROLoginMintingIsUsage is black-box: gctl-ro login am --user exits 2.
 func TestROLoginMintingIsUsage(t *testing.T) {
 	res := runRO(t, nil, "login", "am", "--url", "http://localhost:1", "--user", "admin", "--password-stdin")
 	if res.code != 2 {

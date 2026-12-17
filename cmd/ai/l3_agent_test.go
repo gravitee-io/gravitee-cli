@@ -18,9 +18,9 @@ import (
 	"path/filepath"
 )
 
-// L3 canary cases of `gctl ai agent` (owner: wp5-agent). Printed fields get
-// pattern-shaped canaries (bearer, jwt, sk, userinfo and query-key URLs);
-// {{secret}} sits under secret keys only.
+// L3 canary cases of `gctl ai agent`. Printed fields get pattern-shaped
+// canaries (bearer, jwt, sk, userinfo and query-key URLs); {{secret}} sits
+// under secret keys only.
 
 const (
 	agentBase = `^/gamma/organizations/[^/]+/environments/[^/]+/modules/aim/catalog/agents`

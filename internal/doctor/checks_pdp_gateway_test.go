@@ -47,7 +47,7 @@ func pdpGatewayFake() *fake {
 	return f
 }
 
-// FB-35: no PDP -> the remediation creates one (not a read).
+// no PDP -> the remediation creates one (not a read).
 func TestNoPDPRemediationCreatesOne(t *testing.T) {
 	f := healthy()
 	f.DoctorPDPsFunc = func() ([]byte, error) { return []byte(`[]`), nil }
@@ -66,7 +66,7 @@ func TestNoPDPRemediationCreatesOne(t *testing.T) {
 	}
 }
 
-// FB-35: a running gateway whose plugins lack the PDP service is a warning
+// a running gateway whose plugins lack the PDP service is a warning
 // naming gravitee_gamma_enabled; gateways with the plugin, stopped ones,
 // unknown plugin lists and unreadable details give nothing.
 func TestGatewayWithoutPDPServiceIsWarned(t *testing.T) {

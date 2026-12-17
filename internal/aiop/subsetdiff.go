@@ -97,15 +97,15 @@ func ReadbackDiff(what string, dropped, changed []string, hint string) error {
 }
 
 // TechStoredDifferently is the technicalCode of a create that succeeded
-// but whose read-back differs (FB-38): the object exists, so a retry of
+// but whose read-back differs: the object exists, so a retry of
 // the create fails with "exists"; fix or delete it by its id instead.
 const TechStoredDifferently = "gctl.created.storedDifferently"
 
 // StatusStoredDifferently is the details.status of that error.
 const StatusStoredDifferently = "created_stored_differently"
 
-// CreatedDiffers turns the read-back error of a create into its own status
-// (FB-38): still exit 6 (a read-back mismatch, house rule), but the message
+// CreatedDiffers turns the read-back error of a create into its own status:
+// still exit 6 (a read-back mismatch, house rule), but the message
 // starts with "created", technicalCode is TechStoredDifferently, and the
 // details carry the new object's id, created: true and the status, next to
 // any dropped/changed paths. A non-clierr error is returned unchanged.

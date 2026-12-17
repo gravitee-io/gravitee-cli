@@ -96,7 +96,7 @@ func decodeJSON(t *testing.T, b []byte) any {
 	return v
 }
 
-// TestROCorpusEveryFormat is the SEC-01 corpus test of gctl-ro for every
+// TestROCorpusEveryFormat is the secret corpus test of gctl-ro for every
 // product: each response shape goes through a gctl-ro printer in json, yaml
 // and id, and through the writer as a raw document (the direct-write path).
 // No canary survives, every keep pointer is unchanged, and json and yaml carry
@@ -362,8 +362,8 @@ func TestROWriterKeepsSurroundingWhitespace(t *testing.T) {
 	}
 }
 
-// TestROWriterFreeText covers direct writes that are not one JSON document
-// (review V-01, F1, F4): a PEM body over several lines, a YAML block scalar,
+// TestROWriterFreeText covers direct writes that are not one JSON document:
+// a PEM body over several lines, a YAML block scalar,
 // a stringified JSON value on a YAML or JSON line, compact JSON inside an
 // error line, and two documents in one write. No canary survives, and the
 // text around a masked value is kept.
@@ -447,7 +447,7 @@ func TestROWriterFreeText(t *testing.T) {
 	}
 }
 
-// TestROYAMLKeepsTokenCounts (review F3): a numeric "...tokens" value is a
+// TestROYAMLKeepsTokenCounts: a numeric "...tokens" value is a
 // token count; the line rule keeps it, as the printer layer does, so gctl-ro
 // -o yaml prints the same numbers as -o json and as gctl.
 func TestROYAMLKeepsTokenCounts(t *testing.T) {

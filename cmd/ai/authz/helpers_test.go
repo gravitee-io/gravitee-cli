@@ -234,7 +234,7 @@ func planToken(t *testing.T, fk *fakeAuthz, args ...string) (string, map[string]
 
 // allPreviews reports that every mutating call is a non-persisting read
 // made to build a plan: the import preview (dryRun=true), a schema impact
-// preview or a validate (spikes SB-AZ-3/4: they persist nothing).
+// preview or a validate (a live probe: they persist nothing).
 func allPreviews(calls []string) bool {
 	for _, c := range calls {
 		if !strings.Contains(c, "dryRun=true") && !strings.HasSuffix(c, "/schemas/impact") && !strings.HasSuffix(c, "/validate") {

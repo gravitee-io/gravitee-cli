@@ -284,8 +284,8 @@ func runReorder(f *factory.Factory, cmd *cobra.Command, apiID, planID string, or
 	}
 
 	// 4.14.3: 400 "Only published plans can be reordered", and an order past
-	// the last published plan answers 200 and changes nothing (spikes.md
-	// WP11-C5): both stop here, before any write.
+	// the last published plan answers 200 and changes nothing: both stop
+	// here, before any write.
 	if st := aiop.Str(current, "status"); st != statusPublished {
 		return clierr.Conflict("plan %q is %s: only a PUBLISHED plan can be reordered", clierr.Sanitize(planID), clierr.Sanitize(st))
 	}

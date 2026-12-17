@@ -83,7 +83,7 @@ func runSet(f *factory.Factory, cmd *cobra.Command, id string, fl *setFlags) err
 		return err
 	}
 
-	// SEC-06: the deploy after the PUT publishes whatever is pending, so it
+	// the deploy after the PUT publishes whatever is pending, so it
 	// runs only when nothing was pending before this change.
 	pre, err := f.AI().DeploymentState(id)
 	if err != nil {
@@ -126,7 +126,7 @@ func runSet(f *factory.Factory, cmd *cobra.Command, id string, fl *setFlags) err
 }
 
 // section resolves a --section word to its read, projection, write and
-// escalation rules (SB-LLM-2 shapes).
+// escalation rules (shapes).
 func section(f *factory.Factory, id, name string) (kit.Section, error) {
 	sec := kit.Section{Name: name, BaseTier: cmdmeta.TierWrite, Path: Path(id) + "/" + name,
 		ServerKeys: map[string]bool{"id": true, "entityId": true}}
@@ -280,7 +280,7 @@ func projectFlows(v any) (any, error) {
 // normalizeFlows accepts the GET shape ({flows, flowExecution}) or the PUT
 // shape ({commonFlows, flowExecution}). Plan flows (a "plans" key) are
 // refused: the flows GET does not read them back, so a change to them could
-// neither be compared (T7) nor verified.
+// neither be compared nor verified.
 func normalizeFlows(v any) (any, error) {
 	m, err := obj(v)
 	if err != nil {

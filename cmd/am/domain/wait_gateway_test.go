@@ -26,7 +26,7 @@ import (
 	"gravitee.io/gctl/internal/testutil"
 )
 
-// FB-29: --gateway-url is the gateway; without it (and without AM_GATEWAY)
+// --gateway-url is the gateway; without it (and without AM_GATEWAY)
 // the entrypoint is probed, said on stderr, and a timeout names the fix.
 func TestWaitGatewayURLSource(t *testing.T) {
 	t.Setenv("AM_GATEWAY", "")

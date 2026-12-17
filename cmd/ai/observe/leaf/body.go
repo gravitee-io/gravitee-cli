@@ -40,7 +40,7 @@ const MaxBodyBytes = 4 << 20
 
 // ReadBody reads a JSON or YAML object from path ("-" is stdin). Every
 // string under a secret key is registered with the known-secrets scrubber
-// before any request (07 P1b-5, SEC-03).
+// before any request.
 func ReadBody(f *factory.Factory, path string) (map[string]any, error) {
 	if path == "" {
 		return nil, clierr.Usage("a body file is required: pass -f <file> (or -f - for stdin)")
@@ -156,7 +156,7 @@ func registerAll(v any) {
 	}
 }
 
-// ReadSecretStdin reads one secret line from stdin (07 P1b-5) and registers
+// ReadSecretStdin reads one secret line from stdin and registers
 // it with the scrubber before any request.
 func ReadSecretStdin(f *factory.Factory) (string, error) {
 	r := bufio.NewReader(io.LimitReader(f.IOStreams.In, 64<<10))
@@ -177,10 +177,9 @@ func ReadSecretStdin(f *factory.Factory) (string, error) {
 }
 
 // IDFor returns a name-based UUID (version 5 layout over SHA-256) of the
-// body, for objects whose id the client chooses (dashboards, SB-OBS-2). The
-// same file always gives the same id, so a --dry-run token confirms the
-// same request, and a second run of a create answers a conflict instead of
-// a duplicate.
+// body, for objects whose id the client chooses (dashboards). The same file
+// always gives the same id, so a --dry-run token confirms the same request,
+// and a second run of a create answers a conflict instead of a duplicate.
 func IDFor(body any) string {
 	data, _ := json.Marshal(normalise(body))
 	sum := sha256.Sum256(data)
@@ -241,7 +240,7 @@ func Pick(m map[string]any, keys ...string) map[string]any {
 }
 
 // RefuseMask fails with exit 2 when a string of body holds the redaction
-// mask (SEC-02 item 4): a value read back redacted and sent again would
+// mask: a value read back redacted and sent again would
 // overwrite the stored secret with the mask. allowed lists the paths where
 // the server documents that a masked value keeps the stored one; a path is
 // the keys joined by "." with "[]" for an array element, such as

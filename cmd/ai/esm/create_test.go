@@ -42,9 +42,9 @@ func listOf(items ...string) string {
 	return `{"data":[` + strings.Join(items, ",") + `],"pagination":{"totalCount":` + strconv.Itoa(len(items)) + `}}`
 }
 
-// The server refuses a second connection with a name (409, spike
-// WP12-C2-1): create reads first, so a re-run of the same file sends
-// nothing and other values are a conflict before any POST.
+// The server refuses a second connection with a name (409): create
+// reads first, so a re-run of the same file sends nothing and other
+// values are a conflict before any POST.
 func TestConnectionCreateIsIdempotent(t *testing.T) {
 	routesOf := func(stored string) *leaftest.Server {
 		return leaftest.New(leaftest.R("GET", `connections\?`, listOf(stored)), leaftest.R("GET", "connections/c1$", stored), leaftest.R("POST", ".", stored))

@@ -71,8 +71,8 @@ func runGet(f *factory.Factory, id string, systemProperties bool) error {
 	}
 
 	if systemProperties {
-		// -D options can carry passwords (review SEC-WP15-03): mask them in
-		// full gctl too, not only through the gctl-ro writer.
+		// -D options can carry passwords: mask them in full gctl too, not
+		// only through the gctl-ro writer.
 		if sp, ok := m["systemProperties"]; ok {
 			m["systemProperties"] = redact.Value(sp)
 		}

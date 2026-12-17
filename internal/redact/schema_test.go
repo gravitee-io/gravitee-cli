@@ -19,11 +19,11 @@ import (
 	"testing"
 )
 
-// fb25Schema is the shape of the live jwt policy schema that FB-25 reported:
+// liveJWTSchema is the shape of the live jwt policy schema as reported:
 // a secret-named definition (authConfigurationToken) referenced from a
 // property named "token", a password property and a description that reads
 // like an assignment.
-const fb25Schema = `{"definitions":{"authConfigurationToken":{"title":"Token","type":"object","required":["value"],
+const liveJWTSchema = `{"definitions":{"authConfigurationToken":{"title":"Token","type":"object","required":["value"],
 "properties":{"value":{"type":"string","title":"Token value","format":"password","minLength":1,"default":"tok-default-1234567"}}}},
 "properties":{"auth":{"oneOf":[{"properties":{"token":{"$ref":"#/definitions/authConfigurationToken"},"type":{"const":"token"}}}]},
 "password":{"type":"string","title":"Password","examples":["hunter2-example"]},
@@ -31,7 +31,7 @@ const fb25Schema = `{"definitions":{"authConfigurationToken":{"title":"Token","t
 "bearer":{"type":"string","description":"Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.c2lnbmF0dXJlLXZhbHVl"}}}`
 
 func TestSchemaKeepsTheVocabularyAndMasksOnlyValues(t *testing.T) {
-	out, err := Schema([]byte(fb25Schema))
+	out, err := Schema([]byte(liveJWTSchema))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -98,7 +98,7 @@ func TestSchemaLabelMapKeepsLabelsAndMasksTokens(t *testing.T) {
 	}
 }
 
-// The SEC-02 name/value rule applies inside a schema; a long credential
+// The name/value rule applies inside a schema; a long credential
 // query value in schema text is masked, a short placeholder is not.
 func TestSchemaNameValueRuleAndQueryValues(t *testing.T) {
 	v := SchemaValue(map[string]any{
@@ -124,7 +124,7 @@ func TestSchemaNameValueRuleAndQueryValues(t *testing.T) {
 	}
 }
 
-// SEC-8: below a secret-named property a string under a keyword that is
+// below a secret-named property a string under a keyword that is
 // not schema vocabulary (x-value) is a value and is masked, a list of
 // scalars too; the vocabulary stays. An object with an API key's markers
 // masks its key (the gctl-ro shape rule, now in both binaries).

@@ -24,11 +24,11 @@ import (
 	"gravitee.io/gctl/internal/cmdmeta"
 )
 
-// RO-6 (WP8R1-F4): every leaf gctl-ro lists runs its L3 case through the
-// read-only guard without being refused by the guard itself. A leaf whose
-// request the guard would always refuse (a POST read off ROPostAllowList)
-// must be ExcludeFromRO, so `commands --json` never lists a gctl-ro leaf
-// that can only exit 4.
+// every leaf gctl-ro lists runs its L3 case through the read-only
+// guard without being refused by the guard itself. A leaf whose request
+// the guard would always refuse (a POST read off ROPostAllowList) must be
+// ExcludeFromRO, so `commands --json` never lists a gctl-ro leaf that can
+// only exit 4.
 func TestRO6EveryGctlROLeafPassesItsOwnGuard(t *testing.T) {
 	_, ro := trees()
 
@@ -58,6 +58,6 @@ func TestRO6EveryGctlROLeafPassesItsOwnGuard(t *testing.T) {
 
 	if len(refused) > 0 {
 		t.Fatalf("%d gctl-ro leaves are refused by gctl-ro's own guard; mark them ExcludeFromRO or admit the "+
-			"route with SEC-S2 evidence:\n%v", len(refused), refused)
+			"route with evidence that it stores nothing:\n%v", len(refused), refused)
 	}
 }

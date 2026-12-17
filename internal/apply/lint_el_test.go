@@ -32,7 +32,7 @@ func rulesOf(fs []Finding) string {
 	return strings.Join(out, ",")
 }
 
-// FB-32: a flow condition that is not one EL template fails open, so it is
+// a flow condition that is not one EL template fails open, so it is
 // a lint error (exit 7 before any request); a selection rule only warns.
 func TestELLintFlagsConditionsThatFailOpen(t *testing.T) {
 	cases := map[string]struct {
@@ -87,7 +87,7 @@ func TestELLintScope(t *testing.T) {
 	}
 }
 
-// FB-27: a JWT plan's selectionRule that reads claims warns; an invalid
+// a JWT plan's selectionRule that reads claims warns; an invalid
 // selection rule warns (the plan is not selected: fail closed).
 func TestELLintSelectionRules(t *testing.T) {
 	body := obj("plans", []any{
@@ -118,7 +118,7 @@ func TestELLintSelectionRules(t *testing.T) {
 	}
 }
 
-// FB-32 end to end: a manifest with a fail-open condition fails the client
+// End to end: a manifest with a fail-open condition fails the client
 // lint (exit 7) and sends nothing.
 func TestFailOpenConditionStopsThePlan(t *testing.T) {
 	e, rec := engineOn(newMemStack())
@@ -136,7 +136,7 @@ func TestFailOpenConditionStopsThePlan(t *testing.T) {
 	}
 }
 
-// SEC-5: an unknown root or #request.method.name() on a condition makes the
+// an unknown root or #request.method.name() on a condition makes the
 // evaluation fail (the flow is skipped: fail open), so it stops the plan
 // like APPLY-010.
 func TestFailingConditionEvaluationStopsThePlan(t *testing.T) {

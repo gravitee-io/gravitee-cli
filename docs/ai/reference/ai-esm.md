@@ -274,7 +274,7 @@ gctl ai esm connection schema --target CLUSTER -o json
 
 Test an ESM connection without saving it
 
-Test a connection draft ({target, security?}): the server connects to the target and describes the cluster, saving nothing. A write tier, because the server makes an outbound connection (07 T8).
+Test a connection draft ({target, security?}): the server connects to the target and describes the cluster, saving nothing. A write tier, because the server makes an outbound connection.
 
 ```text
 gctl ai esm connection test

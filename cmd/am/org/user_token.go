@@ -65,7 +65,7 @@ func newOrgUserTokenListCmd(f *factory.Factory) *cobra.Command {
 				return err
 			}
 
-			// One rule for secrets in output (FB-E6): a token value is
+			// One rule for secrets in output: a token value is
 			// never printed.
 			masked, _ := secretout.MaskPaths(data, "[].token", "token", "data[].token")
 

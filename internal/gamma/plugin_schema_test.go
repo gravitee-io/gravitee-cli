@@ -54,7 +54,7 @@ func at(v any, path ...string) any {
 // The vocabulary of a secret-named property (type, title, format,
 // description, minLength, $ref, gioConfig.displayIf) survives; its value
 // keywords (default, examples, example, const, enum) are masked deeply.
-// Live shape: azure-foundry and oauth2 on 4.14.3 (spikes.md WP1-C9).
+// Live shape: azure-foundry and oauth2 on 4.14.3.
 func TestRedactSchemaKeepsTheVocabularyOfSecretProperties(t *testing.T) {
 	v := redactSchemaJSON(t, `{"type":"object","required":["clientSecret"],"properties":{
 		"clientSecret":{"type":"string","title":"Client secret","format":"password","minLength":1,
@@ -223,7 +223,7 @@ func TestRedactSchemaEmptyAndText(t *testing.T) {
 // PluginSchema reads the raw body once and returns it through RedactSchema
 // (route probe: the plugin-routes file); a client error passes through.
 func TestPluginSchemaUsesRedactSchema(t *testing.T) {
-	svc, rec := wp1Service(func(string) ([]byte, error) {
+	svc, rec := discoveryService(func(string) ([]byte, error) {
 		return []byte(`{"properties":{"clientSecret":{"type":"string","default":"x"}}}`), nil
 	}, nil)
 
@@ -236,7 +236,7 @@ func TestPluginSchemaUsesRedactSchema(t *testing.T) {
 		t.Fatalf("calls %v", calls)
 	}
 
-	svc2, _ := wp1Service(func(string) ([]byte, error) { return nil, client.MapHTTPError(404, nil) }, nil)
+	svc2, _ := discoveryService(func(string) ([]byte, error) { return nil, client.MapHTTPError(404, nil) }, nil)
 	if _, err := svc2.PluginSchema(PluginKindPolicy, "nope"); err == nil {
 		t.Fatal("a 404 must pass through")
 	}
@@ -264,7 +264,7 @@ func TestRedactSchemaSecrecyIsInherited(t *testing.T) {
 	}
 }
 
-// SR-WP1C-02: a number or an array directly below a secret-named key, and
+// a number or an array directly below a secret-named key, and
 // the value of a name/value pair naming a credential at any depth, are
 // masked like the generic rules mask them; the vocabulary stays.
 func TestRedactSchemaMasksNonObjectSecretsAndNameValuePairs(t *testing.T) {

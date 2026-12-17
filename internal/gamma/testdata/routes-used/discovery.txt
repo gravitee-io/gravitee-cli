@@ -1,4 +1,4 @@
-# METHOD path-template used by DiscoveryService (owner: WP0, read by WP1).
+# METHOD path-template used by DiscoveryService (read by discovery).
 GET /gamma/organizations/{org}/environments/{env}/modules
 GET /gamma/organizations/{org}/environments/{env}/modules/aim/_settings
 GET /management/organizations/{org}/user

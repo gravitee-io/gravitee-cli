@@ -469,7 +469,7 @@ func newPdpEndpointAddCmd(f *factory.Factory) *cobra.Command {
 			}
 
 			// The server keeps one endpoint per targetPdpId and tag (409
-			// EndpointAlreadyExists, spikes SB-AZ-2): refuse before the write.
+			// EndpointAlreadyExists): refuse before the write.
 			existing, lerr := f.AI().ListAuthzPDPEndpoints(pdpID)
 			if lerr != nil {
 				return lerr
@@ -577,8 +577,8 @@ func newPdpEndpointRemoveCmd(f *factory.Factory) *cobra.Command {
 }
 
 func findEndpoint(f *factory.Factory, pdpID, id string) (map[string]any, error) {
-	// Endpoint ids are server UUIDs (SR-WP2-11), like the PDP id the list
-	// route validates.
+	// Endpoint ids are server UUIDs, like the PDP id the list route
+	// validates.
 	if err := client.ValidateUUID(id); err != nil {
 		return nil, err
 	}

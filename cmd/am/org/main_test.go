@@ -21,7 +21,7 @@ import (
 
 // TestMain points HOME at a temporary directory: a command that gets a
 // one-time secret writes it to ~/.gctl/secrets when no --secret-file is
-// given (FB-13, FB-28), and no test may write there.
+// given, and no test may write there.
 func TestMain(m *testing.M) {
 	home, err := os.MkdirTemp("", "gctl-test-home-")
 	if err != nil {

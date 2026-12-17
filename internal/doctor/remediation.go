@@ -12,8 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-// Package doctor holds the gctl ai doctor checks. This file is the SEC-10
-// remediation builder (WP0); the checks themselves arrive with WP1.
+// Package doctor holds the gctl ai doctor checks. This file is the
+// remediation builder; the checks themselves arrive with discovery.
 package doctor
 
 import (
@@ -25,7 +25,7 @@ import (
 )
 
 // Remediation is a doctor finding's fix: a gctl command line, and the same
-// command as an argv so an agent never passes it through a shell (SEC-10).
+// command as an argv so an agent never passes it through a shell.
 type Remediation struct {
 	Command string   `json:"remediation"`
 	Argv    []string `json:"remediationArgv"`

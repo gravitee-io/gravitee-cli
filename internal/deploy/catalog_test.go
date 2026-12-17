@@ -54,12 +54,12 @@ func embedsLicence(body []byte) bool {
 }
 
 // checkLicence: no template embeds a licence, and a recorded licence
-// redaction always has its marker (WP9-R1-03).
+// redaction always has its marker.
 func checkLicence(t *testing.T, tp Template, body []byte) {
 	t.Helper()
 
 	if embedsLicence(body) {
-		t.Errorf("%s: embeds a signed licence (WP9-R1-03)", tp.ID)
+		t.Errorf("%s: embeds a signed licence", tp.ID)
 	}
 
 	if slices.Contains(tp.Redactions, "licence") != strings.Contains(string(body), "<redacted-by-gctl-licence>") {

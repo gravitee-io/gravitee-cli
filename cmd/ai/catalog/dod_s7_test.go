@@ -24,8 +24,8 @@ import (
 	kt "gravitee.io/gctl/cmd/ai/agent/leafkit/leafkittest"
 )
 
-// Per-leaf DoD classes (05 §4.2) of catalog sync-run list|get (completion
-// r1 session 7). Live shapes and codes: spike WP5-R7.
+// Per-leaf DoD classes of catalog sync-run list|get.
+// Live shapes and codes: a live probe.
 
 const (
 	s7Source = "5c31ce64-63a3-5726-b593-d5b0f1e85fe0"
@@ -39,7 +39,7 @@ func s7RunPage() string {
 
 // sync-run list: the environment route or a source's route with the spec
 // filters (status upper-cased, trigger only with --source), checked before
-// any call; paging; every format; HTTP errors to 05 §7.3.
+// any call; paging; every format; HTTP errors to.
 func TestS7SyncRunListFiltersAndErrors(t *testing.T) {
 	envRoute := "GET " + cat + "/sync-runs?"
 	srcRoute := "GET " + sources + "/" + s7Source + "/sync-runs?"
@@ -95,7 +95,7 @@ func TestS7SyncRunListFiltersAndErrors(t *testing.T) {
 // sync-run get: one GET on the escaped ids, json == yaml == the server
 // document, -o id / table; the record filters reach the route only when
 // set (status upper-cased) and are checked before any call; '/' and a
-// missing id exit 2 with no call; HTTP errors to 05 §7.3.
+// missing id exit 2 with no call; HTTP errors to.
 func TestS7SyncRunGetRecordsAndErrors(t *testing.T) { //nolint:cyclop // one class per block
 	body := `{"id":"` + s7Run + `","outcome":"SUCCESS","trigger":"Manual","position":1,"total":3,"counters":{"created":1},` +
 		`"records":{"data":[{"id":"r1","agentName":"Sales","providerAgentId":"p1","result":"CREATED"}],"pagination":{"page":1,"perPage":20,"totalCount":1}}}`

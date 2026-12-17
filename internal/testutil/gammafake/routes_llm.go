@@ -16,9 +16,9 @@ package gammafake
 
 import "net/http"
 
-// llm routes (owner: wp4-llm): LLM proxies and AIM providers/models,
-// serving the recorded 4.14.3 fixtures; writes answer the shapes spikes
-// SB-LLM-1..5 recorded (design/spikes.md), with synthetic ids.
+// llm routes: LLM proxies and AIM providers/models, serving the
+// recorded 4.14.3 fixtures; writes answer the shapes a live probe..5
+// recorded, with synthetic ids.
 const (
 	aimBase      = "/gamma/organizations/{org}/environments/{env}/modules/aim"
 	fakeLLMID    = "b7639b7f-2ce1-5bed-a472-3d83ff59ccd6"

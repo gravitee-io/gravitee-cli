@@ -1,4 +1,4 @@
-# Routes used by the edge area (owner: wp1-discovery), one "METHOD template" per line.
+# Routes used by the edge area, one "METHOD template" per line.
 # Derived from the recorder (routes_edge_test.go); compared by TestRoutesUsedMatchTheService.
 DELETE /gamma/organizations/{org}/environments/{env}/modules/edge/daemon-authentication/certificate/{id}
 GET /gamma/organizations/{org}/environments/{env}/modules/edge/agents

@@ -155,7 +155,7 @@ func mustRun(t *testing.T, e *env, args ...string) Result {
 	return e.result(t)
 }
 
-// AC1 (fake): a keyless call to a keyed API is found by its transaction id,
+// Fake: a keyless call to a keyed API is found by its transaction id,
 // with status 401, GATEWAY_PLAN_UNRESOLVABLE and the plan cause; no authz.
 func TestPlanUnresolvable(t *testing.T) {
 	e := newEnv(t)
@@ -191,7 +191,7 @@ func TestPlanUnresolvable(t *testing.T) {
 	}
 }
 
-// AC2 (fake) + AC5 golden: an FGA-denied tools/call joins its FORBID
+// Fake + golden: an FGA-denied tools/call joins its FORBID
 // decision by request id, re-reads it, and the JSON result is pinned.
 func TestForbidJoinsTheDecision(t *testing.T) {
 	e := newEnv(t)
@@ -271,7 +271,7 @@ func TestPollsUntilIndexed(t *testing.T) {
 	}
 }
 
-// AC3: an id that is never indexed polls for the whole --wait, then exits 5
+// an id that is never indexed polls for the whole --wait, then exits 5
 // with the documented text; it never claims the request did not happen.
 func TestNotFoundAfterWait(t *testing.T) {
 	e := newEnv(t)
@@ -301,7 +301,7 @@ func TestNotFoundAfterWait(t *testing.T) {
 	}
 }
 
-// AC4: an invalid id or flag is refused before any HTTP call.
+// an invalid id or flag is refused before any HTTP call.
 func TestInvalidInputMakesNoCall(t *testing.T) {
 	e := newEnv(t)
 
@@ -333,7 +333,7 @@ func TestInvalidInputMakesNoCall(t *testing.T) {
 	}
 }
 
-// AC5: no headers, bodies, entrypoint request, payload, subject, query
+// no headers, bodies, entrypoint request, payload, subject, query
 // strings, userinfo or approval data reach any output format.
 func TestOutputAllowList(t *testing.T) {
 	forbidden := []string{
@@ -359,7 +359,7 @@ func TestOutputAllowList(t *testing.T) {
 	}
 }
 
-// AC6: hostile server text selects nothing and reaches neither likelyCause
+// hostile server text selects nothing and reaches neither likelyCause
 // nor next; escapes and bidi characters are removed everywhere.
 func TestHostileServerText(t *testing.T) {
 	e := newEnv(t)
@@ -497,7 +497,7 @@ func TestManyDecisionsKeepTheRefusal(t *testing.T) {
 	}
 }
 
-// AC7: in gctl-ro the two searches pass the read-only guard and the next
+// in gctl-ro the two searches pass the read-only guard and the next
 // commands name gctl-ro.
 func TestReadOnlyGuardAdmitsTheSearches(t *testing.T) {
 	e := newEnv(t)

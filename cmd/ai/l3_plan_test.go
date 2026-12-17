@@ -14,9 +14,10 @@
 
 package ai
 
-// L3 canary cases for `ai plan` (wp11-platform).
+// L3 canary cases for `ai plan`.
 
-// l3V2APIMCP is the v2 API detail every wp11 proxy leaf reads for its type.
+// l3V2APIMCP is the v2 API detail every platform proxy leaf reads for its
+// type.
 const l3V2APIMCP = `{"id": "a1", "type": "MCP_PROXY", "name": "{{jwt}}", "description": "{{bearer}}",
 	"endpointGroups": [{"endpoints": [{"configuration": {"upstreamAuth": {"token": "{{secret}}"}}}]}]}`
 

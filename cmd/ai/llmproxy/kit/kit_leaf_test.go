@@ -257,7 +257,7 @@ func TestReadSecretLimits(t *testing.T) {
 func TestRegisterAll(t *testing.T) {
 	t.Cleanup(aicmd.ResetSecrets)
 
-	const s = "header-value-wp4-not-real-03"
+	const s = "header-value-llm-not-real-03"
 
 	kit.RegisterAll(map[string]any{"X-Team": s, "list": []any{"short"}, "ref": "secret://vault/x"})
 

@@ -15,7 +15,7 @@
 package explain
 
 // Cause is the likely-cause line of an explanation. Code and Text always come
-// from the constant table below, never from server text (SEC-10): a hostile
+// from the constant table below, never from server text: a hostile
 // errorKey or rule name can select an entry, but cannot reach the output
 // through it. Evidence names the result fields the entry was chosen from.
 type Cause struct {

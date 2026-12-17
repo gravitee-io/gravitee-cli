@@ -29,7 +29,7 @@ func seededConfig() *config.Config {
 	}}
 }
 
-// FB-07: login keeps making the context current (upstream behaviour) but
+// login keeps making the context current (upstream behaviour) but
 // says on stderr that it switched away from another one.
 func TestLoginSwitchIsAnnounced(t *testing.T) {
 	f, _ := setupInteractiveTest(t, seededConfig(), "")
@@ -83,7 +83,7 @@ func TestLoginNoUse(t *testing.T) {
 	}
 }
 
-// FB-08: a new context stores the org and env it uses (DEFAULT when not
+// a new context stores the org and env it uses (DEFAULT when not
 // given); an existing value is kept unless --org/--env is passed.
 func TestLoginStoresDefaultOrgEnv(t *testing.T) {
 	f, _ := setupInteractiveTest(t, nil, "")

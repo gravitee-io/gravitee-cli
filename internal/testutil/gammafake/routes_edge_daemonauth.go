@@ -34,18 +34,18 @@ import (
 	"time"
 )
 
-// Edge daemon authentication (owner: wp1-discovery), stateful per fake. The
-// rules are those of the edge 3.0.1 module (DaemonAuthentication and
-// FleetCertificateRefusedException class files, spikes.md WP1-R2S2): the
-// thumbprint is base64url (no padding) of the SHA-256 of the DER; a CA, a PEM
-// that does not parse and a thumbprint already enrolled are refused with 400
-// and technicalCode edge.fleetCertificate.{ca,invalid,empty,alreadyUsed}
-// (also on _validate); at least one method stays on, mTLS on and keyless off
-// need an active certificate, and the last active certificate cannot be
-// removed while mTLS is on (edge.fleetCertificate.remove.last). The GET
-// starts from the recorded fixture (keyless on, mTLS off, no certificate).
-// The write answer bodies are synthetic (never observed live: the
-// singletons are not written on the shared stack, 07 P1b-8).
+// Edge daemon authentication, stateful per fake. The rules are those of the
+// edge 3.0.1 module (DaemonAuthentication and
+// FleetCertificateRefusedException class files): the thumbprint is base64url
+// (no padding) of the SHA-256 of the DER; a CA, a PEM that does not parse and
+// a thumbprint already enrolled are refused with 400 and technicalCode
+// edge.fleetCertificate.{ca,invalid,empty,alreadyUsed} (also on _validate);
+// at least one method stays on, mTLS on and keyless off need an active
+// certificate, and the last active certificate cannot be removed while mTLS
+// is on (edge.fleetCertificate.remove.last). The GET starts from the recorded
+// fixture (keyless on, mTLS off, no certificate). The write answer bodies are
+// synthetic (never observed live: the singletons are not written on the
+// shared stack).
 func init() {
 	register("edge-daemon-auth", func(s *Server) {
 		const auth = "/gamma/organizations/{org}/environments/{env}/modules/edge/daemon-authentication"

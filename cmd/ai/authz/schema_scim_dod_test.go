@@ -21,7 +21,7 @@ import (
 	"gravitee.io/gctl/internal/clierr"
 )
 
-// 07 §19 DoD for schema base set|delete, schema update|delete|impact|
+// DoD for schema base set|delete, schema update|delete|impact|
 // delete-impact and scim connection create|get|delete|limits|capabilities|
 // discover.
 
@@ -59,12 +59,12 @@ func schemaScimFake(t *testing.T) *fakeAuthz {
 
 var scimCreateArgs = []string{"scim", "connection", "create", "--name", "corp", "--slug", "corp", "--base-url", "https://directory.example.com/scim", "--token-stdin", "--enabled=false"}
 
-// Escalation fixtures (07 §2): schema update/delete and the base schema
-// set/delete are D (SEC-06 AuthzSchema; the base schema is an
-// environment-wide singleton, P1b-8), and so is scim connection delete;
-// scim connection create and discover stay W (negative fixtures). Every dry
-// run sends no persisting write; every D plan is refused without a token
-// and with --yes but no TTY, with zero persisting writes.
+// Escalation fixtures: schema update/delete and the base schema set/delete
+// are D (AuthzSchema; the base schema is an environment-wide
+// singleton), and so is scim connection delete; scim connection
+// create and discover stay W (negative fixtures). Every dry run sends no
+// persisting write; every D plan is refused without a token and with --yes
+// but no TTY, with zero persisting writes.
 func TestSchemaScimEscalationFixtures(t *testing.T) {
 	newText := writeFile(t, "n.txt", "entity B;")
 
@@ -183,7 +183,7 @@ func TestSchemaTargetsOneGateway(t *testing.T) {
 		{"schema", "impact", "--name", "n", "--schema-file", text, "--target", "a", "--target", "b@t"},
 		{"schema", "update", schemaID, "--target", "a", "--target", "b"},
 		{"schema", "create", "-f", writeFile(t, "b.json", `{"name":"n","schema":"entity A;","targets":["a","b"]}`)},
-		// Live (authz 3.25.3, spike WP2-R2 session 4): the server counts
+		// Live (authz 3.25.3): the server counts
 		// each tag form as its own gateway (400 InvalidArgument).
 		{"schema", "impact", "--name", "n", "--schema-file", text, "--target", "a@t1", "--target", "a@t2"},
 		{"schema", "create", "--name", "n", "--schema-file", text, "--target", "a", "--target", "a@t1"},

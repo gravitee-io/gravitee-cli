@@ -80,7 +80,7 @@ func TestListAndGet(t *testing.T) {
 }
 
 func TestCreateReadsTheArazzoFileAndReadsBack(t *testing.T) {
-	// The read-back must show the draft sent (r2s5): the fake's tool holds it.
+	// The read-back must show the draft sent: the fake's tool holds it.
 	az := writeFile(t, "wf.yaml", "arazzo: 1.1.0\n")
 	s := mcpclitest.New().On("POST", aimP+"/workflow-tools", `{"id":"`+wfID+`"}`).On("GET", aimP+"/workflow-tools/"+wfID, tool("DRAFT", "")).
 		On("GET", aimP+"/workflow-tools", emptyList)
@@ -115,8 +115,8 @@ func TestUpdateSendsThePatchAndSkipsNoOps(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	// Only the patched key is sent: the PUT keeps the others (SB-WF-1), and
-	// the redacted read-back is never written back (review SEC-WP3-02).
+	// Only the patched key is sent: the PUT keeps the others, and the
+	// redacted read-back is never written back.
 	if b := s.Body(t, "PUT", aimP+"/workflow-tools/"+wfID); len(b) != 1 || b["description"] != "d2" {
 		t.Fatalf("PUT body = %v", b)
 	}
@@ -196,7 +196,7 @@ func TestDeleteNamesTheCatalogToolAndNeedsAToken(t *testing.T) {
 	}
 }
 
-// validate is a POST read (07 P1b-7): in gctl-ro the read-only guard refuses
+// validate is a POST read: in gctl-ro the read-only guard refuses
 // it with exit 4 until its non-persistence evidence enters the allow-list.
 func TestValidateUnderTheReadOnlyGuardIsExit4(t *testing.T) {
 	az := writeFile(t, "wf.yaml", "arazzo: 1.1.0\n")
@@ -209,8 +209,8 @@ func TestValidateUnderTheReadOnlyGuardIsExit4(t *testing.T) {
 	}
 }
 
-// Review SEC-WP3-02 (a): a credential in free text of the stored Arazzo
-// reads back masked; an update of another key never sends it back.
+// Review (a): a credential in free text of the stored Arazzo reads back
+// masked; an update of another key never sends it back.
 func TestUpdateNeverWritesTheMaskedArazzoBack(t *testing.T) {
 	stored := map[string]any{"id": wfID, "name": "onboard", "description": "d", "status": "DRAFT",
 		"draftArazzo": "arazzo: 1.1.0\n# call with Authorization: Bearer 0123456789abcdef0123456789abcdef0123\n"}

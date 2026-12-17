@@ -1,6 +1,6 @@
 {
   "area": "agent",
-  "owner": "wp5-agent",
+  "owner": " ",
   "description": "Secret-bearing shapes of the agent routes: the _fetchCard credential (request), a card or metadata that quotes one, and the one-time AM client secret of identity/access-management (07 \u00a79.2). Values are placeholders expanded at test time.",
   "cases": [
     {

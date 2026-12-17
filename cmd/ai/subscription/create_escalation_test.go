@@ -21,11 +21,11 @@ import (
 	"gravitee.io/gctl/internal/aiop/aioptest"
 )
 
-// WP11-SEC-R1-01: the server accepts at once a subscription made by an API
-// owner or admin, also on a MANUAL plan, so `subscription create` on a plan
-// that is not explicitly AUTO is dangerous: refused without a token, with a
-// malformed or another leaf's token, and a write token minted while the plan
-// was AUTO does not confirm it once the plan is MANUAL.
+// The server accepts at once a subscription made by an API owner or admin,
+// also on a MANUAL plan, so `subscription create` on a plan that is not
+// explicitly AUTO is dangerous: refused without a token, with a malformed or
+// another leaf's token, and a write token minted while the plan was AUTO
+// does not confirm it once the plan is MANUAL.
 func TestCreateOnAPlanWithoutAutoValidationIsDangerous(t *testing.T) {
 	create := func(plan string) []string { return subArgs("create", "--plan", plan, "--application", "app1") }
 

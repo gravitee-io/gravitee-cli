@@ -12,9 +12,9 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-// Package authprofile holds `gctl ai auth-profile` (wp4-llm): the AIM
-// credentials vault. A secret enters only through stdin (--secret-stdin) or
-// a -f file and is never printed: no GET returns it (SB-LLM-4).
+// Package authprofile holds `gctl ai auth-profile`: the AIM credentials
+// vault. A secret enters only through stdin (--secret-stdin) or a -f file
+// and is never printed: no GET returns it.
 package authprofile
 
 import (

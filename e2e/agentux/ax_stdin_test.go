@@ -42,7 +42,7 @@ func readsStdin(argv []string) bool {
 	return false
 }
 
-// AX-02 over every ai leaf (R2-F4): stdin is a pipe whose write end stays
+// AX-02 over every ai leaf: stdin is a pipe whose write end stays
 // open for the whole run. A leaf whose example does not ask for stdin must
 // finish (any exit code) instead of waiting for input; Run fails the test
 // on its timeout.

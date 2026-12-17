@@ -277,7 +277,7 @@ func TestReadAndListLeaves(t *testing.T) {
 	}
 }
 
-// FB-25: a schema leaf prints through the schema rule in every format; the
+// a schema leaf prints through the schema rule in every format; the
 // gctl-ro writer (below the scrub writer, as in gctl ai) does not mask the
 // vocabulary of a secret-named property.
 func TestSchemaLeafKeepsTheVocabularyOnGctlRO(t *testing.T) {

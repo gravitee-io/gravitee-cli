@@ -104,7 +104,7 @@ func TestPdpCreate(t *testing.T) {
 	}
 }
 
-// set-strict: true is W, false is D (T2); the same value sends nothing.
+// set-strict: true is W, false is D; the same value sends nothing.
 func TestPdpSetStrict(t *testing.T) {
 	fk := newFake(t, map[string][]reply{
 		"GET /pdps/dddddddd-dddd-4ddd-8ddd-dddddddddddd":        {{body: pdpJSON(false)}, {body: pdpJSON(true)}},

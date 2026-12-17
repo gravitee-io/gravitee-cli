@@ -23,7 +23,7 @@ import (
 	"gravitee.io/gctl/internal/testutil"
 )
 
-// FB-44: -o json carries heartbeatAgeSeconds and stale per instance; the
+// -o json carries heartbeatAgeSeconds and stale per instance; the
 // server's last_heartbeat_at is kept.
 func TestListJSONHeartbeatFields(t *testing.T) {
 	now := time.Date(2026, 12, 16, 12, 0, 0, 0, time.UTC)

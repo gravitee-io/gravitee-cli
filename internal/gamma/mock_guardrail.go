@@ -14,8 +14,8 @@
 
 package gamma
 
-// MockGuardrail is the test double for GuardrailService (wp11-platform). An unset func field
-// makes the method fail with errNotMocked.
+// MockGuardrail is the test double for GuardrailService. An unset func field makes the
+// method fail with errNotMocked.
 type MockGuardrail struct {
 	ListGuardrailsFunc       func(opts ListOpts) (Page, error)
 	GetGuardrailFunc         func(id string) ([]byte, error)

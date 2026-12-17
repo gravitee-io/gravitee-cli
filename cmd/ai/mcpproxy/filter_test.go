@@ -22,8 +22,8 @@ import (
 	"gravitee.io/gctl/internal/mcpcli/mcpclitest"
 )
 
-// Completion r2s1: filter-tools-list (R2-C17) and the FGA plan notes
-// (R2-C16), spike WP3-R2-1.
+// Filter-tools-list and the FGA plan notes,
+// a live probe.
 
 func filterProxy(fga, filter bool) string {
 	var m map[string]any
@@ -156,7 +156,7 @@ func TestFilterToolsListUnchangedNoDeployAndReadBack(t *testing.T) {
 	}
 }
 
-// R2-C16: fga enable warns (plan note and stderr) when no plan identifies a
+// fga enable warns (plan note and stderr) when no plan identifies a
 // user; disable says the filter goes too.
 func TestFgaPlanNotes(t *testing.T) {
 	for name, tc := range map[string]struct {

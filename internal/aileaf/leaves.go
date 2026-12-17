@@ -61,7 +61,7 @@ func ReadLeaf(f *factory.Factory, h Help, args cobra.PositionalArgs, fetch Objec
 
 // SchemaLeaf is ReadLeaf for a schema document (a plugin or connection
 // configuration schema): it prints through the schema rule, in both binaries,
-// instead of the generic gctl-ro second layer (FB-25).
+// instead of the generic gctl-ro second layer.
 func SchemaLeaf(f *factory.Factory, h Help, args cobra.PositionalArgs, fetch ObjectFetch) *cobra.Command {
 	cmd := ReadLeaf(f, h, args, fetch)
 	cmd.RunE = func(_ *cobra.Command, a []string) error {

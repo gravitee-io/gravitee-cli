@@ -16,7 +16,7 @@ package gamma
 
 import "encoding/json"
 
-// The authz route probe calls every AuthzService method once (WP2).
+// The authz route probe calls every AuthzService method once.
 func init() {
 	registerRouteProbe("authz", func(s Service) {
 		opts := ListOpts{Page: 1, PerPage: 10}

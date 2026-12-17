@@ -157,8 +157,7 @@ func (o *bootstrapOptions) run(ctx context.Context, httpClient bootstrapClient) 
 	out := o.factory.IOStreams.Out
 
 	// With --save the token goes to the config file only: it is never
-	// printed, so it cannot land in a terminal log or an agent transcript
-	// (SEC-G4).
+	// printed, so it cannot land in a terminal log or an agent transcript.
 	if o.save {
 		if err := o.saveTokenToConfig(tokenValue); err != nil {
 			return fmt.Errorf("minted PAT %q (ID: %s) but could not save it, so revoke it and retry: %w", o.tokenName, tokenID, err)
@@ -178,7 +177,7 @@ func (o *bootstrapOptions) run(ctx context.Context, httpClient bootstrapClient) 
 }
 
 // failureBody is a server error body made safe to show: secrets masked,
-// control characters escaped, and cut to 200 characters (SEC-G4).
+// control characters escaped, and cut to 200 characters.
 func failureBody(raw []byte) string {
 	red, err := redact.JSON(raw)
 	if err != nil {

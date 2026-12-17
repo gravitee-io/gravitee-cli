@@ -27,8 +27,8 @@ import (
 )
 
 // Action is the result of a write or dangerous command: the house
-// {id,status} plus the OBSERVED fields read back after the call (01 §4.5),
-// the target and the invocation id.
+// {id,status} plus the OBSERVED fields read back after the call, the
+// target and the invocation id.
 type Action struct {
 	Fields map[string]any
 	Target *Target
@@ -94,7 +94,7 @@ func (a Action) MarshalJSON() ([]byte, error) {
 // PrintAction prints an action result: JSON/YAML document, the id for -o id
 // (only when it passes ValidatePrintableID), otherwise "<status> <id>" plus one
 // "key: value" line per observed field. Keys and values are both sanitised:
-// a key may come from the server (SEC-10).
+// a key may come from the server.
 func PrintAction(f *factory.Factory, a Action) error {
 	p := NewPrinter(f)
 	if p.quiet {

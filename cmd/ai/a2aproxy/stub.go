@@ -12,10 +12,10 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-// Package a2aproxy holds `gctl ai a2a-proxy` (owner: wp5-agent, moved from
-// WP4): A2A proxies, which front a catalog agent (or any A2A endpoint)
-// through the gateway. The AIM routes have no published spec; the request
-// shapes come from spike SB-A2A-1.
+// Package a2aproxy holds `gctl ai a2a-proxy` (moved from llm): A2A
+// proxies, which front a catalog agent (or any A2A endpoint) through the
+// gateway. The AIM routes have no published spec; the request shapes come
+// from a live probe.
 package a2aproxy
 
 import (

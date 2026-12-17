@@ -56,8 +56,8 @@ func leafPaths(root *cobra.Command) map[string]bool {
 	return out
 }
 
-// The WP15 reads are in gctl and gctl-ro; the writes only in gctl.
-func TestWP15CommandsRegistered(t *testing.T) {
+// The apimam reads are in gctl and gctl-ro; the writes only in gctl.
+func TestApimAmCommandsRegistered(t *testing.T) {
 	reads := []string{"api deployments", "api events", "instance list", "instance get", "tag list"}
 	writes := []string{"api rollback", "api set-tags", "tag create", "tag delete", "api deploy"}
 

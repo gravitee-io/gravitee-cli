@@ -1,7 +1,7 @@
 {
   "area": "edge",
-  "owner": "wp1-discovery",
-  "description": "Secret-bearing shapes of the edge module (WP1 spikes, 4.14.3). Values are placeholders expanded at test time.",
+  "owner": " ",
+  "description": "Secret-bearing shapes of the edge module (4.14.3). Values are placeholders expanded at test time.",
   "cases": [
     {
       "name": "daemon-authentication: a PEM in a certificate entry is masked, the methods booleans stay",

@@ -22,9 +22,8 @@ import (
 )
 
 // GuardrailService covers the env-scoped Gamma guardrails and their
-// deployments (wp11-platform). A guardrail reaches the APIs that reference
-// it (an LLM proxy's guardrails section), never APIs it names itself
-// (VERIFIED live, WP11 SB-GR-1).
+// deployments. A guardrail reaches the APIs that reference it (an LLM
+// proxy's guardrails section), never APIs it names itself (VERIFIED live).
 type GuardrailService interface {
 	// ListGuardrails is GET {GAMMA}/guardrails ({data,pagination}, 1-based).
 	ListGuardrails(opts ListOpts) (Page, error)

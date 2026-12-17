@@ -23,17 +23,17 @@ import (
 	"gravitee.io/gctl/internal/cmdmeta"
 )
 
-// StubSpec describes one hidden stub leaf of the Phase-1b inventory by its
-// path below the group that AddStubs receives.
+// StubSpec describes one hidden stub leaf of the inventory by its path
+// below the group that AddStubs receives.
 type StubSpec struct {
 	Path             string   // words below the group, e.g. "am domain list"
 	Args             string   // positional arguments for Use, e.g. "<domainId>"
 	Short            string   // one-line help
 	Tier             string   // base tier (cmdmeta.Tier*)
-	MaxTier          string   // highest tier it can reach (SEC-06)
+	MaxTier          string   // highest tier it can reach
 	Surfaces         []string // API surfaces it calls (cmdmeta.Surface*)
-	SecurityRelevant bool     // T6: grants access (R7)
-	ExcludeFromRO    bool     // a read leaf that bulk-exports personal data (07 P1b-10)
+	SecurityRelevant bool     // T6: grants access
+	ExcludeFromRO    bool     // a read leaf that bulk-exports personal data
 }
 
 // StubGroup is the help of an intermediate group that AddStubs creates.
@@ -46,7 +46,7 @@ type StubGroup struct {
 // reused when they exist and otherwise created from groups, keyed by their
 // path below parent ("am domain"). A missing group help or a leaf that
 // already exists is a programming error and panics, so the tree tests catch
-// it. Area work packages replace a stub by deleting its spec and adding the
+// it. Area owners replace a stub by deleting its spec and adding the
 // real command in its place.
 func AddStubs(parent *cobra.Command, groups map[string]StubGroup, stubs []StubSpec) {
 	for _, s := range stubs {

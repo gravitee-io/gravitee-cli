@@ -30,9 +30,8 @@ import (
 )
 
 // The alert leaves (create, delete, events, get, info, list, update) and
-// audit, delete, get and group members of `deployable` against the 05 §4.2
-// unit classes and the 07 §2 tier rules (wp11 completion r1 fixer, F1: the
-// leaves outside the session 2–6 batches).
+// audit, delete, get and group members of `deployable` against the unit
+// classes and the tier rules.
 
 const (
 	alertBody   = `{"name":"slow","severity":"INFO","enabled":false,"source":"REQUEST","type":"MISSING_DATA","conditions":[{"type":"MISSING_DATA","duration":5,"timeUnit":"MINUTES"}]}`

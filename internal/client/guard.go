@@ -22,22 +22,22 @@ import (
 	"strings"
 )
 
-// ROPostAllowList is the gctl-ro POST allow-list (06 §2.3, SEC-09). An entry
-// is added only together with SEC-S2 evidence that the call does not persist
-// anything (a GET of the related collection is unchanged around it), recorded
-// in the spikes file. Patterns are matched against the full escaped path and
-// must be anchored (^…$).
+// ROPostAllowList is the gctl-ro POST allow-list. An entry is added
+// only together with evidence that the call does not persist anything
+// (a GET of the related collection is unchanged around it), recorded in the
+// live probes. Patterns are matched against the full escaped path and must be
+// anchored (^…$).
 //
-// N-6 admits the reads that only check a text the caller sends: authz policy
+// The allow-list admits the reads that only check a text the caller sends: authz policy
 // and schema validation, schema impact, and the A2A card parser (no network
 // call). The authz evaluate route (authz check) stays out: it answers a
 // decision for any principal and resource the caller names.
 //
-// B1 (`ai explain`) admits the two log searches, without a query (no paging
+// `ai explain` adds the two log searches, without a query (no paging
 // parameters): the Gamma observability log search and the management v2
 // environment log search. Both only read the request and decision logs the
-// token may already read; SEC-S2 evidence in spikes B1-2 (the newest audit
-// event and the dashboard count are unchanged around three searches of each).
+// token may already read; proved live (the newest audit event and the
+// dashboard count are unchanged around three searches of each).
 var ROPostAllowList = []*regexp.Regexp{
 	regexp.MustCompile(`^/gamma/organizations/[^/]+/environments/[^/]+/modules/authz/(policies/validate|schema/validate|schemas/impact)$`),
 	regexp.MustCompile(`^/gamma/organizations/[^/]+/environments/[^/]+/modules/aim/catalog/agents/_parseCard$`),
@@ -45,13 +45,13 @@ var ROPostAllowList = []*regexp.Regexp{
 	regexp.MustCompile(`^/management/v2/organizations/[^/]+/environments/[^/]+/logs/search$`),
 }
 
-// ROGetDenyList is the gctl-ro GET deny-list (07 §11, defence in depth). A
-// GET whose path matches one of these is refused with a GuardError (exit 4)
-// even if a future read leaf calls it: each route either returns a stored
-// secret, bulk-exports a resource, or is a GET that starts a job or opens an
+// ROGetDenyList is the gctl-ro GET deny-list (defence in depth). A GET whose
+// path matches one of these is refused with a GuardError (exit 4) even if a
+// future read leaf calls it: each route either returns a stored secret,
+// bulk-exports a resource, or is a GET that starts a job or opens an
 // unbounded stream. Patterns are matched against the lowercased path with its
-// query removed, both as sent and percent-decoded, after dot segments,
-// path parameters and repeated slashes are resolved (getDenyForms).
+// query removed, both as sent and percent-decoded, after dot segments, path
+// parameters and repeated slashes are resolved (getDenyForms).
 var ROGetDenyList = []DenyRule{
 	// A user's API key under any resource (users/{sid}/api-key). No gctl
 	// leaf reads one; the server still serves the AIM route.
@@ -76,7 +76,7 @@ type DenyRule struct {
 // ReadOnlyGuard wraps a client for gctl-ro: GET is allowed unless the path is
 // on the GET deny-list, POST only on an anchored allow-list, and PUT, PATCH
 // and DELETE are always refused with a GuardError (exit 4) before any request
-// is sent (SEC-09).
+// is sent.
 type ReadOnlyGuard struct {
 	inner     GraviteeClient
 	allowPOST []*regexp.Regexp
@@ -87,7 +87,7 @@ func NewReadOnlyGuard(inner GraviteeClient, allowPOST []*regexp.Regexp) *ReadOnl
 	return &ReadOnlyGuard{inner: inner, allowPOST: allowPOST}
 }
 
-// Unwrap returns the wrapped client. It is for tests only (RO-9); a grep test
+// Unwrap returns the wrapped client. It is for tests only; a grep test
 // in cmd/ai forbids calling it from the ai packages.
 func (g *ReadOnlyGuard) Unwrap() GraviteeClient {
 	return g.inner
@@ -233,8 +233,8 @@ func Anchored(re *regexp.Regexp) bool {
 // allows in a path: unreserved characters, sub-delims, ":", "@", "/", and
 // "%" followed by two hex digits. Raw spaces, controls and non-ASCII bytes
 // (a U+FF0E look-alike dot) are refused before any allow-list pattern runs,
-// so an entry written as [^/]+ cannot accept them (review SEC3-R3-08), and
-// so are their percent-escaped forms (escapeOK, review V-06).
+// so an entry written as [^/]+ cannot accept them, and
+// so are their percent-escaped forms (escapeOK).
 func pathCharsetOK(path string) bool {
 	for i := 0; i < len(path); i++ {
 		c := path[i]
@@ -256,7 +256,7 @@ func pathCharsetOK(path string) bool {
 // path: not a C0 control or DEL, not a byte of a non-ASCII character (an
 // escaped U+FF0E look-alike dot is %EF%BC%8E), and not ";", "?" or "#",
 // which a server that decodes before routing would read as a path
-// parameter, a query or a fragment (review V-06).
+// parameter, a query or a fragment.
 func escapeOK(b byte) bool {
 	return b >= 0x20 && b < 0x7f && b != ';' && b != '?' && b != '#'
 }

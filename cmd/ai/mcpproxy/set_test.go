@@ -97,7 +97,7 @@ func TestSetConnectionReadBackMismatchIsExit6(t *testing.T) {
 }
 
 // proxyWithoutAuth is a PROXY whose endpoint stores no upstreamAuth, as AIM
-// 4.14.3 stores {type: none} and {type: passthrough} (spike 9013794b).
+// 4.14.3 stores {type: none} and {type: passthrough} (live probe).
 func proxyWithoutAuth() string {
 	b, _ := json.Marshal(map[string]any{
 		"id": "p1", "name": "weather", "mode": "PROXY", "serverUrl": "https://mcp.example.com/mcp", "contextPath": "/weather",
@@ -283,9 +283,9 @@ func TestHumanApprovalGetPrintsTheFlags(t *testing.T) {
 	}
 }
 
-// V-WP3R1-04: the help and the plan say only what AIM stores for a
-// passthrough connection; they make no claim about gateway forwarding,
-// which no test proves.
+// The help and the plan say only what AIM stores for a passthrough
+// connection; they make no claim about gateway forwarding, which no
+// test proves.
 func TestSetConnectionPassthroughTextClaimsOnlyWhatIsStored(t *testing.T) {
 	long := setConnectionLong(t)
 	for _, text := range []string{long, passthroughNote} {

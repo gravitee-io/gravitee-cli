@@ -20,43 +20,43 @@ import (
 	"strconv"
 )
 
-// Observe analytics (owner: wp12-observe), with the 4.14.3 answers
-// recorded in spikes.md (WP12-R2-1): the definition lists each metric's
-// measures (the gateway timings have no P50), a measure a metric does not
-// support is a 400 with no technical code, an unknown metric a 400
-// observability.query.unknown_metric; facets nest one bucket level per
-// --by dimension (GROUP, then LEAF), time-series buckets carry key and
-// timestamp. Every string is a placeholder.
+// Observe analytics, with the 4.14.3 answers recorded live: the
+// definition lists each metric's measures (the gateway timings have no
+// P50), a measure a metric does not support is a 400 with no technical
+// code, an unknown metric a 400 observability.query.unknown_metric;
+// facets nest one bucket level per --by dimension (GROUP, then LEAF),
+// time-series buckets carry key and timestamp. Every string is a
+// placeholder.
 
-// wp12AnalyticsMeasures are the measures of each defined metric.
-var wp12AnalyticsMeasures = map[string][]string{
+// observeAnalyticsMeasures are the measures of each defined metric.
+var observeAnalyticsMeasures = map[string][]string{
 	"HTTP_REQUESTS":               {"COUNT"},
 	"HTTP_GATEWAY_LATENCY":        {"AVG", "MIN", "MAX", "P90", "P95", "P99"},
 	"HTTP_ENDPOINT_RESPONSE_TIME": {"AVG", "MIN", "MAX", "P90", "P95", "P99"},
 }
 
-// wp12AnalyticsOrder is the definition's metric order.
-var wp12AnalyticsOrder = []string{"HTTP_REQUESTS", "HTTP_ENDPOINT_RESPONSE_TIME", "HTTP_GATEWAY_LATENCY"}
+// observeAnalyticsOrder is the definition's metric order.
+var observeAnalyticsOrder = []string{"HTTP_REQUESTS", "HTTP_ENDPOINT_RESPONSE_TIME", "HTTP_GATEWAY_LATENCY"}
 
-// wp12AnalyticsUnits are the units of the defined metrics.
-var wp12AnalyticsUnits = map[string]string{
+// observeAnalyticsUnits are the units of the defined metrics.
+var observeAnalyticsUnits = map[string]string{
 	"HTTP_REQUESTS": "COUNT", "HTTP_GATEWAY_LATENCY": "MILLISECONDS", "HTTP_ENDPOINT_RESPONSE_TIME": "MILLISECONDS",
 }
 
-// wp12FacetKeys are the bucket keys and names of each facet dimension.
-var wp12FacetKeys = map[string][][2]string{
+// observeFacetKeys are the bucket keys and names of each facet dimension.
+var observeFacetKeys = map[string][][2]string{
 	"API":                    {{"api-1", "placeholder-api"}, {"api-2", "placeholder-api-2"}},
 	"HTTP_STATUS_CODE_GROUP": {{"2xx", "2xx Success"}, {"5xx", "5xx Server Error"}},
 }
 
 func analyticsDefinition(*http.Request) Response {
-	metrics := make([]any, 0, len(wp12AnalyticsOrder))
-	for _, name := range wp12AnalyticsOrder {
-		metrics = append(metrics, map[string]any{"name": name, "label": name, "unit": wp12AnalyticsUnits[name],
-			"measures": wp12AnalyticsMeasures[name], "origin": "BUILT_IN", "facets": []string{"API", "HTTP_STATUS_CODE_GROUP"}})
+	metrics := make([]any, 0, len(observeAnalyticsOrder))
+	for _, name := range observeAnalyticsOrder {
+		metrics = append(metrics, map[string]any{"name": name, "label": name, "unit": observeAnalyticsUnits[name],
+			"measures": observeAnalyticsMeasures[name], "origin": "BUILT_IN", "facets": []string{"API", "HTTP_STATUS_CODE_GROUP"}})
 	}
 
-	return wp12JSON(http.StatusOK, map[string]any{
+	return observeJSON(http.StatusOK, map[string]any{
 		"families": []any{map[string]any{"name": "GATEWAY", "label": "Gateway", "metrics": metrics}},
 		"dimensions": []any{
 			map[string]any{"name": "API", "label": "API", "origin": "BUILT_IN"},
@@ -91,7 +91,7 @@ func analyticsBuckets(name string, measures []any, by []string) []any {
 
 	out := []any{}
 
-	for _, kv := range wp12FacetKeys[by[0]] {
+	for _, kv := range observeFacetKeys[by[0]] {
 		b := map[string]any{"key": kv[0], "name": kv[1]}
 		if len(by) > 1 {
 			b["type"], b["buckets"] = "GROUP", analyticsBuckets(name, measures, by[1:])
@@ -108,23 +108,23 @@ func analyticsBuckets(name string, measures []any, by []string) []any {
 // analyticsMetric answers one metric of a query, or the 400 of an unknown
 // metric or of a measure the metric does not support.
 func analyticsMetric(kind, name string, measures []any, by []string) (map[string]any, *Response) {
-	supported, known := wp12AnalyticsMeasures[name]
+	supported, known := observeAnalyticsMeasures[name]
 	if !known {
-		r := wp12BadRequest("observability.query.unknown_metric", "Metric '"+name+"' is not supported")
+		r := observeBadRequest("observability.query.unknown_metric", "Metric '"+name+"' is not supported")
 
 		return nil, &r
 	}
 
 	for _, ms := range measures {
 		if s, _ := ms.(string); !slices.Contains(supported, s) {
-			r := wp12JSON(http.StatusBadRequest, map[string]any{"message": "Measure " + s + " is not supported for metric " + name,
+			r := observeJSON(http.StatusBadRequest, map[string]any{"message": "Measure " + s + " is not supported for metric " + name,
 				"http_status": http.StatusBadRequest})
 
 			return nil, &r
 		}
 	}
 
-	metric := map[string]any{"unit": wp12AnalyticsUnits[name]}
+	metric := map[string]any{"unit": observeAnalyticsUnits[name]}
 
 	switch kind {
 	case "facets":
@@ -147,7 +147,7 @@ func analyticsMetric(kind, name string, measures []any, by []string) (map[string
 
 func analyticsQuery(kind string) func(r *http.Request) Response {
 	return func(r *http.Request) Response {
-		body := wp12Body(r)
+		body := observeBody(r)
 
 		var by []string
 
@@ -171,7 +171,7 @@ func analyticsQuery(kind string) func(r *http.Request) Response {
 			out = append(out, metric)
 		}
 
-		return wp12JSON(http.StatusOK, map[string]any{"metrics": out})
+		return observeJSON(http.StatusOK, map[string]any{"metrics": out})
 	}
 }
 
@@ -180,8 +180,8 @@ func asSlice(v any) []any {
 	return s
 }
 
-// wp12AnalyticsRoutes registers the analytics definition and queries.
-func wp12AnalyticsRoutes(s *Server, obs string) {
+// observeAnalyticsRoutes registers the analytics definition and queries.
+func observeAnalyticsRoutes(s *Server, obs string) {
 	s.Handle(http.MethodGet, obs+"/analytics/definition", analyticsDefinition)
 
 	for _, k := range []string{"measures", "facets", "time-series"} {

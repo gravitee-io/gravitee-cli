@@ -21,10 +21,11 @@ import (
 	"testing"
 )
 
-// Every area double in MockService honours one contract (wp11 completion,
-// coverage floor): for each XFunc field there is a method X that, with the
-// field unset, fails with errNotMocked, and with the field set, calls it
-// exactly once with the arguments it was given and returns its results.
+// Every area double in MockService honours one contract (platform
+// completion, coverage floor): for each XFunc field there is a method X
+// that, with the field unset, fails with errNotMocked, and with the field
+// set, calls it exactly once with the arguments it was given and returns
+// its results.
 func TestEveryMockMethodDelegatesToItsFunc(t *testing.T) {
 	sentinel := errors.New("sentinel")
 	errType := reflect.TypeFor[error]()

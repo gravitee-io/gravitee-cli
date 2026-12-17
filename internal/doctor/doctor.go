@@ -26,7 +26,7 @@ import (
 	"gravitee.io/gctl/internal/gamma"
 )
 
-// Concurrency is how many per-API reads run at once (03 WP1: 4).
+// Concurrency is how many per-API reads run at once (03 discovery: 4).
 const Concurrency = 4
 
 // DefaultSyncMaxAge is the default --sync-max-age of AI-AUTHZ-002.
@@ -80,7 +80,7 @@ type errAbort struct{ err error }
 func (e errAbort) Error() string { return e.err.Error() }
 
 // Run executes the selected checks and returns the report. A 401 anywhere
-// aborts the run with that error (exit 3, 02 §2.1 AI-CONN-001).
+// aborts the run with that error (exit 3, AI-CONN-001).
 func Run(svc gamma.Service, opts Options) (Report, error) {
 	if opts.Now == nil {
 		opts.Now = time.Now

@@ -82,7 +82,7 @@ func TestAddStubsBuildsAnnotatedHiddenLeaves(t *testing.T) {
 	}
 }
 
-// 07 P1b-10: ExcludeFromRO keeps a read leaf out of the read-only tree;
+// ExcludeFromRO keeps a read leaf out of the read-only tree;
 // a group left empty by it disappears too.
 func TestReadOnlyTreeHonoursExcludeFromRO(t *testing.T) {
 	root := ReadOnlyTree(stubTree())

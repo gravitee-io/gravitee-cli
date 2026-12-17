@@ -54,9 +54,9 @@ func pdpPolicyFake(t *testing.T) *fakeAuthz {
 	})
 }
 
-// Escalation fixtures (07 §2): each trigger of a W→D leaf plans as
-// dangerous, its negative fixture stays W, and every D leaf plans as D.
-// A dry run sends no write.
+// Escalation fixtures: each trigger of a W→D leaf plans as dangerous,
+// its negative fixture stays W, and every D leaf plans as D. A dry run
+// sends no write.
 func TestPdpPolicyEscalationFixtures(t *testing.T) {
 	text := writeFile(t, "p.gapl", harmless)
 	broad := writeFile(t, "b.gapl", "permit(principal, action, resource);")
@@ -69,9 +69,9 @@ func TestPdpPolicyEscalationFixtures(t *testing.T) {
 		{"pdp create", []string{"pdp", "create", "--name", "team", "--target-pdp-id", "team"}, "write"},
 		{"pdp create --strict", []string{"pdp", "create", "--name", "team", "--strict"}, "write"},
 		{"pdp set-strict true (negative)", []string{"pdp", "set-strict", pdpID, "--strict=true"}, "write"},
-		{"pdp set-strict false (T2)", []string{"pdp", "set-strict", pdpID, "--strict=false"}, "dangerous"},
+		{"pdp set-strict false", []string{"pdp", "set-strict", pdpID, "--strict=false"}, "dangerous"},
 		{"pdp delete", []string{"pdp", "delete", pdpID}, "dangerous"},
-		{"pdp endpoint add (T6)", []string{"pdp", "endpoint", "add", pdpID, "--path", "/y"}, "write"},
+		{"pdp endpoint add", []string{"pdp", "endpoint", "add", pdpID, "--path", "/y"}, "write"},
 		{"pdp endpoint remove", []string{"pdp", "endpoint", "remove", pdpID, epID}, "dangerous"},
 		{"policy create (negative)", []string{"policy", "create", "--name", "dr", "--text-file", text}, "write"},
 		{"policy create --deploy", []string{"policy", "create", "--name", "dr", "--text-file", text, "--deploy"}, "dangerous"},

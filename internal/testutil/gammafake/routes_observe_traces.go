@@ -22,43 +22,42 @@ import (
 	"strings"
 )
 
-// Observe traces and LLM token analytics (owner: wp12-observe), with the
-// 4.14.3 rules recorded in spikes.md (SB-OBS-1, WP12-C6-1). Every string is
-// a placeholder. The trace and v2 analytics routes are wired from
-// routes_observe.go (the first registration of a template wins).
+// Observe traces and LLM token analytics, with the 4.14.3 rules recorded live. Every string is a placeholder. The trace and v2 analytics
+// routes are wired from routes_observe.go (the first registration of a
+// template wins).
 
-// WP12TraceAPI holds three traces (one GET, two POST, one of them 500);
-// WP12BusyTraceAPI holds more traces than one search finds.
+// ObserveTraceAPI holds three traces (one GET, two POST, one of them 500);
+// ObserveBusyTraceAPI holds more traces than one search finds.
 const (
-	WP12TraceAPI     = "api-1"
-	WP12BusyTraceAPI = "api-busy"
-	// WP12LLMAPI is an LLM proxy with token usage; WP12AbsentAPI is unknown.
-	WP12LLMAPI    = "llm-api-1"
-	WP12AbsentAPI = "absent-api"
-	// wp12TraceCap is the most traces one 4.14.3 search finds.
-	wp12TraceCap = 200
+	ObserveTraceAPI     = "api-1"
+	ObserveBusyTraceAPI = "api-busy"
+	// ObserveLLMAPI is an LLM proxy with token usage; ObserveAbsentAPI is unknown.
+	ObserveLLMAPI    = "llm-api-1"
+	ObserveAbsentAPI = "absent-api"
+	// observeTraceCap is the most traces one 4.14.3 search finds.
+	observeTraceCap = 200
 )
 
-type wp12Trace struct {
+type observeTrace struct {
 	id, api, method, route string
 	status                 int
 }
 
-func wp12TraceStore() []wp12Trace {
-	traces := []wp12Trace{
-		{"trace-1", WP12TraceAPI, "POST", "/placeholder", 200},
-		{"trace-2", WP12TraceAPI, "POST", "/placeholder", 500},
-		{"trace-3", WP12TraceAPI, "GET", "/placeholder/items", 200},
+func observeTraceStore() []observeTrace {
+	traces := []observeTrace{
+		{"trace-1", ObserveTraceAPI, "POST", "/placeholder", 200},
+		{"trace-2", ObserveTraceAPI, "POST", "/placeholder", 500},
+		{"trace-3", ObserveTraceAPI, "GET", "/placeholder/items", 200},
 	}
 
-	for i := range wp12TraceCap + 5 {
-		traces = append(traces, wp12Trace{fmt.Sprintf("busy-%03d", i), WP12BusyTraceAPI, "POST", "/busy", 200})
+	for i := range observeTraceCap + 5 {
+		traces = append(traces, observeTrace{fmt.Sprintf("busy-%03d", i), ObserveBusyTraceAPI, "POST", "/busy", 200})
 	}
 
 	return traces
 }
 
-func (tr wp12Trace) summary() map[string]any {
+func (tr observeTrace) summary() map[string]any {
 	status := "unset"
 	if tr.status >= 500 {
 		status = "error"
@@ -68,8 +67,8 @@ func (tr wp12Trace) summary() map[string]any {
 		"rootOperationName": tr.method + " " + tr.route, "rootServiceName": "placeholder-gateway", "status": status, "spanCount": 2}
 }
 
-// wp12TraceFilters are the trace filter definitions of 4.14.3: EQ only.
-var wp12TraceFilters = []map[string]any{
+// observeTraceFilters are the trace filter definitions of 4.14.3: EQ only.
+var observeTraceFilters = []map[string]any{
 	{"name": "HTTP_METHOD", "label": "HTTP method", "type": "enum", "operators": []string{"EQ"},
 		"enumValues": []string{"GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"}},
 	{"name": "HTTP_STATUS_CODE", "label": "HTTP status code", "type": "number", "operators": []string{"EQ"},
@@ -77,8 +76,8 @@ var wp12TraceFilters = []map[string]any{
 	{"name": "HTTP_ROUTE", "label": "HTTP route", "type": "string", "operators": []string{"EQ"}},
 }
 
-func wp12TraceFilter(name string) (map[string]any, bool) {
-	for _, f := range wp12TraceFilters {
+func observeTraceFilter(name string) (map[string]any, bool) {
+	for _, f := range observeTraceFilters {
 		if f["name"] == name {
 			return f, true
 		}
@@ -87,7 +86,7 @@ func wp12TraceFilter(name string) (map[string]any, bool) {
 	return nil, false
 }
 
-func wp12PageOf(items []any, r *http.Request) map[string]any {
+func observePageOf(items []any, r *http.Request) map[string]any {
 	page, _ := strconv.Atoi(r.URL.Query().Get("page"))
 	perPage, _ := strconv.Atoi(r.URL.Query().Get("perPage"))
 	page, perPage = max(page, 1), max(perPage, 1)
@@ -111,12 +110,12 @@ func traceConditions(body map[string]any) (map[string]string, Response, bool) {
 		name, _ := f["name"].(string)
 		op, _ := f["operator"].(string)
 
-		if _, ok := wp12TraceFilter(name); !ok {
-			return nil, wp12BadRequest("tracing.filter.unknown_name", "Filter '"+name+"' is not supported by this backend"), false
+		if _, ok := observeTraceFilter(name); !ok {
+			return nil, observeBadRequest("tracing.filter.unknown_name", "Filter '"+name+"' is not supported by this backend"), false
 		}
 
 		if !strings.EqualFold(op, "EQ") {
-			return nil, wp12BadRequest("tracing.filter.unsupported_operator",
+			return nil, observeBadRequest("tracing.filter.unsupported_operator",
 				"Operator '"+strings.ToLower(op)+"' is not supported yet for filter '"+name+"'"), false
 		}
 
@@ -126,7 +125,7 @@ func traceConditions(body map[string]any) (map[string]string, Response, bool) {
 	return conds, Response{}, true
 }
 
-func (tr wp12Trace) matches(conds map[string]string) bool {
+func (tr observeTrace) matches(conds map[string]string) bool {
 	for name, v := range conds {
 		switch name {
 		case "HTTP_METHOD":
@@ -148,13 +147,13 @@ func (tr wp12Trace) matches(conds map[string]string) bool {
 }
 
 // searchTraces needs apiId (400 tracing.scope.missing) and finds at most
-// wp12TraceCap traces: totalCount stops there.
+// observeTraceCap traces: totalCount stops there.
 func searchTraces(r *http.Request) Response {
-	body := wp12Body(r)
+	body := observeBody(r)
 
 	api, _ := body["apiId"].(string)
 	if api == "" {
-		return wp12BadRequest("tracing.scope.missing", "Required scope dimension 'apiId' is missing")
+		return observeBadRequest("tracing.scope.missing", "Required scope dimension 'apiId' is missing")
 	}
 
 	conds, resp, ok := traceConditions(body)
@@ -164,25 +163,25 @@ func searchTraces(r *http.Request) Response {
 
 	found := []any{}
 
-	for _, tr := range wp12TraceStore() {
-		if tr.api == api && tr.matches(conds) && len(found) < wp12TraceCap {
+	for _, tr := range observeTraceStore() {
+		if tr.api == api && tr.matches(conds) && len(found) < observeTraceCap {
 			found = append(found, tr.summary())
 		}
 	}
 
-	return wp12JSON(http.StatusOK, wp12PageOf(found, r))
+	return observeJSON(http.StatusOK, observePageOf(found, r))
 }
 
 // getTrace needs apiId; a trace of another API is not found.
 func getTrace(r *http.Request) Response {
 	api := r.URL.Query().Get("apiId")
 	if api == "" {
-		return wp12BadRequest("tracing.scope.missing", "Required scope dimension 'apiId' is missing")
+		return observeBadRequest("tracing.scope.missing", "Required scope dimension 'apiId' is missing")
 	}
 
-	id := wp12Seg(r, 7)
+	id := observeSeg(r, 7)
 
-	for _, tr := range wp12TraceStore() {
+	for _, tr := range observeTraceStore() {
 		if tr.id == id && tr.api == api {
 			doc := tr.summary()
 			doc["spans"] = []any{
@@ -194,35 +193,35 @@ func getTrace(r *http.Request) Response {
 					"attributes": map[string]any{}, "events": []any{}, "payloadLogs": []any{}},
 			}
 
-			return wp12JSON(http.StatusOK, doc)
+			return observeJSON(http.StatusOK, doc)
 		}
 	}
 
-	return wp12JSON(http.StatusNotFound, map[string]any{"message": "Trace " + id + " not found for API " + api, "http_status": http.StatusNotFound})
+	return observeJSON(http.StatusNotFound, map[string]any{"message": "Trace " + id + " not found for API " + api, "http_status": http.StatusNotFound})
 }
 
 func traceFilterDefinitions(*http.Request) Response {
-	data := make([]any, 0, len(wp12TraceFilters))
-	for _, f := range wp12TraceFilters {
+	data := make([]any, 0, len(observeTraceFilters))
+	for _, f := range observeTraceFilters {
 		data = append(data, f)
 	}
 
-	return wp12JSON(http.StatusOK, map[string]any{"data": data})
+	return observeJSON(http.StatusOK, map[string]any{"data": data})
 }
 
 // traceFilterValues lists an enum filter's values; a number or string
 // filter is 400 value_listing_not_supported; an unknown name 404.
 func traceFilterValues(r *http.Request) Response {
-	name := wp12Seg(r, 8)
+	name := observeSeg(r, 8)
 
-	f, ok := wp12TraceFilter(name)
+	f, ok := observeTraceFilter(name)
 	if !ok {
-		return wp12JSON(http.StatusNotFound, map[string]any{"message": "Trace filter '" + name + "' not found", "http_status": http.StatusNotFound})
+		return observeJSON(http.StatusNotFound, map[string]any{"message": "Trace filter '" + name + "' not found", "http_status": http.StatusNotFound})
 	}
 
 	values, enum := f["enumValues"].([]string)
 	if !enum {
-		return wp12BadRequest("tracing.filter.value_listing_not_supported",
+		return observeBadRequest("tracing.filter.value_listing_not_supported",
 			"Filter type '"+strings.ToUpper(fmt.Sprint(f["type"]))+"' does not support value listing (filter '"+name+"')")
 	}
 
@@ -231,23 +230,23 @@ func traceFilterValues(r *http.Request) Response {
 		items = append(items, map[string]any{"value": v})
 	}
 
-	return wp12JSON(http.StatusOK, wp12PageOf(items, r))
+	return observeJSON(http.StatusOK, observePageOf(items, r))
 }
 
-// wp12TokenUsage is the token usage of WP12LLMAPI per model and provider.
-var wp12TokenUsage = map[string]float64{
+// observeTokenUsage is the token usage of ObserveLLMAPI per model and provider.
+var observeTokenUsage = map[string]float64{
 	"LLM_PROMPT_TOKEN_SENT": 209, "LLM_PROMPT_TOKEN_RECEIVED": 688, "LLM_PROMPT_TOTAL_TOKEN": 897, "LLM_PROMPT_TOKEN_TOTAL_COST": 0.01585,
 }
 
-var wp12TokenUnits = map[string]string{
+var observeTokenUnits = map[string]string{
 	"LLM_PROMPT_TOKEN_SENT": "TOKENS", "LLM_PROMPT_TOKEN_RECEIVED": "TOKENS", "LLM_PROMPT_TOTAL_TOKEN": "TOKENS", "LLM_PROMPT_TOKEN_TOTAL_COST": "CURRENCY",
 }
 
-var wp12TokenFacets = map[string]string{"LLM_PROXY_MODEL": "placeholder-model", "LLM_PROXY_PROVIDER": "placeholder-provider"}
+var observeTokenFacets = map[string]string{"LLM_PROXY_MODEL": "placeholder-model", "LLM_PROXY_PROVIDER": "placeholder-provider"}
 
-// wp12AsksForLLM reports whether the API filter of an analytics body names
-// WP12LLMAPI (EQ value or IN list).
-func wp12AsksForLLM(body map[string]any) bool {
+// observeAsksForLLM reports whether the API filter of an analytics body names
+// ObserveLLMAPI (EQ value or IN list).
+func observeAsksForLLM(body map[string]any) bool {
 	filters, _ := body["filters"].([]any)
 
 	for _, raw := range filters {
@@ -258,11 +257,11 @@ func wp12AsksForLLM(body map[string]any) bool {
 
 		switch v := f["value"].(type) {
 		case string:
-			if v == WP12LLMAPI {
+			if v == ObserveLLMAPI {
 				return true
 			}
 		case []any:
-			if slices.Contains(v, any(WP12LLMAPI)) {
+			if slices.Contains(v, any(ObserveLLMAPI)) {
 				return true
 			}
 		}
@@ -271,15 +270,15 @@ func wp12AsksForLLM(body map[string]any) bool {
 	return false
 }
 
-// wp12AnalyticsMetric answers one requested metric: an LLM token metric
+// observeAnalyticsMetric answers one requested metric: an LLM token metric
 // counts only for the LLM proxy; other metrics keep the placeholder COUNT 5.
-func wp12AnalyticsMetric(name, kind string, by []any, llm bool) map[string]any {
+func observeAnalyticsMetric(name, kind string, by []any, llm bool) map[string]any {
 	unit, value := "COUNT", 5.0
 
-	if u, token := wp12TokenUnits[name]; token {
+	if u, token := observeTokenUnits[name]; token {
 		unit, value = u, 0
 		if llm {
-			value = wp12TokenUsage[name]
+			value = observeTokenUsage[name]
 		}
 	}
 
@@ -295,7 +294,7 @@ func wp12AnalyticsMetric(name, kind string, by []any, llm bool) map[string]any {
 	buckets := []any{}
 
 	if value != 0 {
-		key := wp12TokenFacets[fmt.Sprint(by[0])]
+		key := observeTokenFacets[fmt.Sprint(by[0])]
 		buckets = append(buckets, map[string]any{"key": key, "name": key, "type": "LEAF", "measures": measures})
 	}
 
@@ -305,12 +304,12 @@ func wp12AnalyticsMetric(name, kind string, by []any, llm bool) map[string]any {
 }
 
 // v2Analytics answers the v2 measures and facets: the LLM token metrics
-// count only for WP12LLMAPI (any other or unknown API is 0, as 4.14.3
+// count only for ObserveLLMAPI (any other or unknown API is 0, as 4.14.3
 // answers).
 func v2Analytics(kind string) Handler {
 	return func(r *http.Request) Response {
-		body := wp12Body(r)
-		llm := wp12AsksForLLM(body)
+		body := observeBody(r)
+		llm := observeAsksForLLM(body)
 		by, _ := body["by"].([]any)
 
 		requested, _ := body["metrics"].([]any)
@@ -319,17 +318,17 @@ func v2Analytics(kind string) Handler {
 		for _, raw := range requested {
 			m, _ := raw.(map[string]any)
 			name, _ := m["name"].(string)
-			out = append(out, wp12AnalyticsMetric(name, kind, by, llm))
+			out = append(out, observeAnalyticsMetric(name, kind, by, llm))
 		}
 
-		return wp12JSON(http.StatusOK, map[string]any{"metrics": out})
+		return observeJSON(http.StatusOK, map[string]any{"metrics": out})
 	}
 }
 
-// wp12TraceRoutes registers the trace routes, the v2 token analytics and
+// observeTraceRoutes registers the trace routes, the v2 token analytics and
 // the v2 API details the tokens leaf reads (literal ids, so the generic
 // v2 API detail of other areas keeps answering every other id).
-func wp12TraceRoutes(s *Server, obs string) {
+func observeTraceRoutes(s *Server, obs string) {
 	s.Handle(http.MethodPost, obs+"/traces/search", searchTraces)
 	s.Handle(http.MethodGet, obs+"/traces/filters/definition", traceFilterDefinitions)
 	s.Handle(http.MethodGet, obs+"/traces/filters/{name}/values", traceFilterValues)
@@ -340,10 +339,10 @@ func wp12TraceRoutes(s *Server, obs string) {
 		s.Handle(http.MethodPost, v2+"/analytics/"+k, v2Analytics(k))
 	}
 
-	s.Handle(http.MethodGet, v2+"/apis/"+WP12LLMAPI, JSON(`{"id":"`+WP12LLMAPI+`","name":"placeholder-llm","type":"LLM_PROXY"}`))
-	s.Handle(http.MethodGet, v2+"/apis/"+WP12TraceAPI, JSON(`{"id":"`+WP12TraceAPI+`","name":"placeholder-mcp","type":"MCP_PROXY"}`))
-	s.Handle(http.MethodGet, v2+"/apis/"+WP12AbsentAPI, func(*http.Request) Response {
-		return wp12JSON(http.StatusNotFound, map[string]any{"httpStatus": http.StatusNotFound,
-			"message": "Api [" + WP12AbsentAPI + "] cannot be found.", "technicalCode": "api.notFound"})
+	s.Handle(http.MethodGet, v2+"/apis/"+ObserveLLMAPI, JSON(`{"id":"`+ObserveLLMAPI+`","name":"placeholder-llm","type":"LLM_PROXY"}`))
+	s.Handle(http.MethodGet, v2+"/apis/"+ObserveTraceAPI, JSON(`{"id":"`+ObserveTraceAPI+`","name":"placeholder-mcp","type":"MCP_PROXY"}`))
+	s.Handle(http.MethodGet, v2+"/apis/"+ObserveAbsentAPI, func(*http.Request) Response {
+		return observeJSON(http.StatusNotFound, map[string]any{"httpStatus": http.StatusNotFound,
+			"message": "Api [" + ObserveAbsentAPI + "] cannot be found.", "technicalCode": "api.notFound"})
 	})
 }

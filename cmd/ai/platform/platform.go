@@ -12,8 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-// Package platform holds `gctl ai platform` (wp1-discovery): the Gamma
-// platform module's AM connection, AM environments and AM domains.
+// Package platform holds `gctl ai platform`: the Gamma platform
+// module's AM connection, AM environments and AM domains.
 package platform
 
 import (
@@ -40,11 +40,11 @@ import (
 
 // amTokenKey is the request key that carries the AM access token in
 // am-config writes: AmDtos$AmConnectionRequest of the platform 4.14.3
-// module, the body of both PUT {PLAT}/am/am-config and POST …/_test (O-9).
+// module, the body of both PUT {PLAT}/am/am-config and POST …/_test.
 // The server ignores an unknown key, so a wrong name would never send the
 // token: live, a bogus token under this key makes _test fail with 401 while
-// the same token under "accessToken" is dropped and the stored one is used
-// (spikes.md WP1-C1). The GET reports only hasAccessToken.
+// the same token under "accessToken" is dropped and the stored one is used.
+// The GET reports only hasAccessToken.
 const amTokenKey = "serviceAccountAccessToken"
 
 // amConnectionKeys are the fields of AmConnectionRequest; baseUrl is
@@ -157,11 +157,10 @@ func newDomainGroup(f *factory.Factory) *cobra.Command {
 // notFoundOr turns AIM's relay of an AM 403 into a not-found when the id is
 // provably absent. The platform 4.14.3 module answers an AM environment or
 // domain id that AM does not hold with 403 {code: am_upstream_error,
-// upstreamStatus: 403, "Permission denied"}, not 404 (a product gap,
-// spikes.md WP1-C8; the same relay as the AIM agent reads, WP1-C7). On that
-// 403 the environments are listed and, for a domain, the environment's
-// domains: when a list succeeds without the id, it exits 5; otherwise the
-// 403 stands (exit 4).
+// upstreamStatus: 403, "Permission denied"}, not 404 (a product gap; the
+// same relay as the AIM agent reads). On that 403 the environments are
+// listed and, for a domain, the environment's domains: when a list succeeds
+// without the id, it exits 5; otherwise the 403 stands (exit 4).
 func notFoundOr(svc gamma.Service, env, domain string, err error) error {
 	if err == nil || !isAMUpstream403(err) {
 		return err
@@ -267,8 +266,8 @@ func readAMConfig(f *factory.Factory, file string, tokenStdin bool) (map[string]
 		}
 
 		// The server stores a token without text as no token: it would
-		// clear the stored one (AmConnectionServiceImpl.encryptOrPreserve,
-		// spikes.md WP1-R2S4).
+		// clear the stored one
+		// (AmConnectionServiceImpl.encryptOrPreserve).
 		if strings.TrimSpace(token) == "" {
 			return nil, "", clierr.Usage("--token-stdin read only whitespace: the server would clear the stored access token")
 		}
@@ -457,7 +456,7 @@ func newSetCmd(f *factory.Factory) *cobra.Command {
 	cmdmeta.Idempotent(cmd, true)
 	cmdmeta.Surfaces(cmd, cmdmeta.SurfaceGamma)
 
-	cmdmeta.VerifiedOn(cmd, cmdmeta.VerifiedScratch) // drift check: proved on the scratch stack (07 P1b-8)
+	cmdmeta.VerifiedOn(cmd, cmdmeta.VerifiedScratch) // drift check: proved on the scratch stack
 
 	return cmd
 }
@@ -533,7 +532,7 @@ func newTestCmd(f *factory.Factory) *cobra.Command {
 	cmdmeta.MarkWrite(cmd, cmdmeta.DryRunClient)
 	cmdmeta.Idempotent(cmd, true)
 	// The server sends an AM access token (the stored one by default) to the
-	// URL of the file (SR-WP1C-01).
+	// URL of the file.
 	cmdmeta.SecurityRelevant(cmd)
 	cmdmeta.Surfaces(cmd, cmdmeta.SurfaceGamma)
 
@@ -569,7 +568,7 @@ func decodeObject(data []byte) (map[string]any, error) {
 // checkTestTarget applies the baseUrl rules of am test and returns the URL
 // the server will call, for the plan. A file without baseUrl tests the
 // stored connection. Without a token from stdin the server uses the stored
-// access token, so only the stored baseUrl is accepted (SR-WP1C-01).
+// access token, so only the stored baseUrl is accepted.
 func checkTestTarget(svc gamma.Service, body map[string]any, withToken bool) (string, error) {
 	raw, has := body["baseUrl"]
 	if !has {

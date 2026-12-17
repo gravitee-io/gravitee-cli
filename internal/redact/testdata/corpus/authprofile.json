@@ -1,7 +1,7 @@
 {
   "area": "authprofile",
-  "owner": "wp4-llm",
-  "description": "Secret-bearing shapes of this area. The owning work package adds a case for every secret-bearing field it finds (values are placeholders expanded at test time).",
+  "owner": " ",
+  "description": "Secret-bearing shapes of this area. The owning area adds a case for every secret-bearing field it finds (values are placeholders expanded at test time).",
   "cases": [
     {
       "name": "AIM auth-profiles create/rotate bodies: every strategy",

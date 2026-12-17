@@ -25,17 +25,16 @@ import (
 	"testing"
 )
 
-// P11.11 (wp11 completion r1 s6): subscription list, pause, reject, resume
-// and transfer to the full DoD: every write read back from the raw API, W
-// re-runs and D re-runs send nothing, list equals the raw API (status
-// filter included), the 4.14.3 refusals and the transfer of an ended
-// subscription (spikes.md WP11-C6) stop before any write, and the transfer
-// of a live subscription to a MANUAL plan needs a confirmation. The
+// P11.11: subscription list, pause, reject,
+// resume and transfer to the full DoD: every write read back from the raw
+// API, W re-runs and D re-runs send nothing, list equals the raw API
+// (status filter included), the 4.14.3 refusals and the transfer of an
+// ended subscription stop before any write, and the transfer of a live
+// subscription to a MANUAL plan needs a confirmation. The
 // pause/resume/transfer/list leaves also run on a run-owned LLM and A2A
-// proxy. r2s6 (spikes.md WP11-R2S6): a transfer onto a plan the
-// application holds stops before any write and moves once the held one is
-// CLOSED; export and list leave ended subscriptions out unless --status
-// names them.
+// proxy. more6: a transfer onto a plan the application holds stops before
+// any write and moves once the held one is CLOSED; export and list leave
+// ended subscriptions out unless --status names them.
 func TestP1111_SubscriptionTransitionLeaves(t *testing.T) {
 	requireWrite(t)
 
@@ -55,7 +54,7 @@ func p1111Plan(t *testing.T, apiID, name, security, validation string, publish b
 		args = append(args, "--validation", validation)
 	}
 
-	id := wp11Str(aiOK(t, p1111, args...), "id")
+	id := platformStr(aiOK(t, p1111, args...), "id")
 	if publish {
 		aiOK(t, p1111, "plan", "publish", "--api", apiID, id)
 	}
@@ -69,7 +68,7 @@ func p1111Raw(t *testing.T, p p1110Paths, sid string) string {
 
 	m := p.sub(t, sid)
 
-	return wp11Str(m, "status") + " " + wp11Str(m, "planId")
+	return platformStr(m, "status") + " " + platformStr(m, "planId")
 }
 
 // p1111Step runs a W step (no token), checks the CLI result and the raw
@@ -78,11 +77,11 @@ func p1111Step(t *testing.T, p p1110Paths, sid, want string, args ...string) {
 	t.Helper()
 
 	r := aiOK(t, p1111, args...)
-	if got := wp11Str(r, "state") + " " + wp11Str(r, "planId"); got != want || p1111Raw(t, p, sid) != want {
+	if got := platformStr(r, "state") + " " + platformStr(r, "planId"); got != want || p1111Raw(t, p, sid) != want {
 		t.Fatalf("%s: cli %s, raw %s, want %s", args[1], got, p1111Raw(t, p, sid), want)
 	}
 
-	wp11Unchanged(t, p1111, args...)
+	platformUnchanged(t, p1111, args...)
 }
 
 // p1111D runs a D step (refused without a token, then confirmed), checks the
@@ -90,12 +89,12 @@ func p1111Step(t *testing.T, p p1110Paths, sid, want string, args ...string) {
 func p1111D(t *testing.T, p p1110Paths, sid, want string, args ...string) {
 	t.Helper()
 
-	r := wp11Confirmed(t, p1111, args...)
-	if got := wp11Str(r, "state") + " " + wp11Str(r, "planId"); got != want || p1111Raw(t, p, sid) != want {
+	r := platformConfirmed(t, p1111, args...)
+	if got := platformStr(r, "state") + " " + platformStr(r, "planId"); got != want || p1111Raw(t, p, sid) != want {
 		t.Fatalf("%s: cli %s, raw %s, want %s", args[1], got, p1111Raw(t, p, sid), want)
 	}
 
-	wp11Unchanged(t, p1111, args...)
+	platformUnchanged(t, p1111, args...)
 }
 
 // p1111List: list equals the raw list (ids and statuses), with and without
@@ -112,7 +111,7 @@ func p1111List(t *testing.T, p p1110Paths, status string) {
 	ids := func(items []map[string]any) string {
 		out := make([]string, 0, len(items))
 		for _, m := range items {
-			out = append(out, wp11Str(m, "id")+"="+wp11Str(m, "status"))
+			out = append(out, platformStr(m, "id")+"="+platformStr(m, "status"))
 		}
 
 		sort.Strings(out)
@@ -125,11 +124,11 @@ func p1111List(t *testing.T, p p1110Paths, status string) {
 			Content []map[string]any `json:"content"`
 		}
 
-		wp11RawJSON(t, p.subs()+query, &page)
+		platformRawJSON(t, p.subs()+query, &page)
 
 		return ids(page.Content)
 	}, func() string {
-		data, total := wp11List(t, p1111, args...)
+		data, total := platformList(t, p1111, args...)
 		for _, m := range data {
 			if _, ok := m["apiKeys"]; ok {
 				t.Fatal("list: an item carries apiKeys")
@@ -149,8 +148,8 @@ func p1111MCP(t *testing.T) {
 	a1, a2 := appFixture(t, "p1111-a1"), appFixture(t, "p1111-a2")
 
 	var plans []map[string]any
-	wp11RawJSON(t, p.plans(), &plans)
-	pa := wp11Str(plans[0], "id") // the fixture's API_KEY plan (created without a validation)
+	platformRawJSON(t, p.plans(), &plans)
+	pa := platformStr(plans[0], "id") // the fixture's API_KEY plan (created without a validation)
 
 	pb := p1111Plan(t, p.apiID, "p1111-b", "api-key", "auto", true)
 	pm := p1111Plan(t, p.apiID, "p1111-m", "api-key", "manual", true)
@@ -177,7 +176,7 @@ func p1111MCP(t *testing.T) {
 	p1111Step(t, p, s1, "ACCEPTED "+pb, "subscription", "transfer", "--api", p.apiID, s1, "--plan", pb)
 
 	after := p.keys(t, s1)
-	if len(after) != len(keys) || wp11Str(after[0], "id") != wp11Str(keys[0], "id") || after[0]["revoked"] == true {
+	if len(after) != len(keys) || platformStr(after[0], "id") != platformStr(keys[0], "id") || after[0]["revoked"] == true {
 		t.Fatal("transfer: the API keys of the subscription changed")
 	}
 
@@ -186,19 +185,19 @@ func p1111MCP(t *testing.T) {
 	tr := func(plan string) []string {
 		return []string{"subscription", "transfer", "--api", p.apiID, s1, "--plan", plan}
 	}
-	wp11Exit(t, p1111, 6, "plan publish", tr(ps)...)
-	wp11Exit(t, p1111, 6, "same security type", tr(pt)...)
-	wp11Exit(t, p1111, 5, "plan list", tr("00000000-0000-4000-8000-000000001111")...)
+	platformExit(t, p1111, 6, "plan publish", tr(ps)...)
+	platformExit(t, p1111, 6, "same security type", tr(pt)...)
+	platformExit(t, p1111, 5, "plan list", tr("00000000-0000-4000-8000-000000001111")...)
 
 	// reject of an ACCEPTED subscription (4.14.3: 500) names close.
-	wp11Exit(t, p1111, 6, "subscription close", "subscription", "reject", "--api", p.apiID, s1, "--reason", "gctl ai e2e")
+	platformExit(t, p1111, 6, "subscription close", "subscription", "reject", "--api", p.apiID, s1, "--reason", "gctl ai e2e")
 
 	// A PENDING subscription (application side): transfer to an AUTO plan
 	// is W and it stays PENDING; pause and resume name accept.
 	s2 := pendingSubscription(t, a2, pm)
 	p1111Step(t, p, s2, "PENDING "+pa, "subscription", "transfer", "--api", p.apiID, s2, "--plan", pa)
-	wp11Exit(t, p1111, 6, "subscription accept", "subscription", "pause", "--api", p.apiID, s2)
-	wp11Exit(t, p1111, 6, "subscription accept", "subscription", "resume", "--api", p.apiID, s2)
+	platformExit(t, p1111, 6, "subscription accept", "subscription", "pause", "--api", p.apiID, s2)
+	platformExit(t, p1111, 6, "subscription accept", "subscription", "resume", "--api", p.apiID, s2)
 
 	// reject (W) with a reason: raw REJECTED, the reason stored as the v2
 	// publisherMessage; re-run zero writes.
@@ -206,16 +205,16 @@ func p1111MCP(t *testing.T) {
 	p1111Step(t, p, s2, "REJECTED "+pa, "subscription", "reject", "--api", p.apiID, s2, "--reason", reason)
 
 	var v2 map[string]any
-	wp11RawJSON(t, v2Base+"/apis/"+url.PathEscape(p.apiID)+"/subscriptions/"+url.PathEscape(s2), &v2)
+	platformRawJSON(t, v2Base+"/apis/"+url.PathEscape(p.apiID)+"/subscriptions/"+url.PathEscape(s2), &v2)
 
-	if wp11Str(v2, "publisherMessage") != reason {
+	if platformStr(v2, "publisherMessage") != reason {
 		t.Fatal("reject: the reason is not stored as the v2 publisherMessage")
 	}
 
 	// 4.14.3 moves a REJECTED subscription to another plan (200); gctl
 	// refuses before the POST.
-	wp11Exit(t, p1111, 6, "subscription create", "subscription", "transfer", "--api", p.apiID, s2, "--plan", pb)
-	wp11Exit(t, p1111, 6, "", "subscription", "pause", "--api", p.apiID, s2)
+	platformExit(t, p1111, 6, "subscription create", "subscription", "transfer", "--api", p.apiID, s2, "--plan", pb)
+	platformExit(t, p1111, 6, "", "subscription", "pause", "--api", p.apiID, s2)
 
 	p1111List(t, p, "")
 	p1111List(t, p, "REJECTED")
@@ -238,16 +237,16 @@ func p1111Held(t *testing.T, p p1110Paths, sid, app, from, to string) {
 	other := p1110Create(t, p, to, app)
 	args := []string{"subscription", "transfer", "--api", p.apiID, sid, "--plan", to}
 
-	wp11Exit(t, p1111, 6, "gctl ai subscription close", args...)
-	wp11Exit(t, p1111, 6, other, append(args, "--dry-run")...)
+	platformExit(t, p1111, 6, "gctl ai subscription close", args...)
+	platformExit(t, p1111, 6, other, append(args, "--dry-run")...)
 
 	if got := p1111Raw(t, p, sid); got != "ACCEPTED "+from {
 		t.Fatalf("held transfer: raw %s, want ACCEPTED %s", got, from)
 	}
 
-	if c := wp11Confirmed(t, p1111, "subscription", "close", "--api", p.apiID, other); wp11Str(c, "state") != "CLOSED" ||
-		wp11Str(p.sub(t, other), "status") != "CLOSED" {
-		t.Fatalf("close of the held subscription: cli %s", wp11Str(c, "state"))
+	if c := platformConfirmed(t, p1111, "subscription", "close", "--api", p.apiID, other); platformStr(c, "state") != "CLOSED" ||
+		platformStr(p.sub(t, other), "status") != "CLOSED" {
+		t.Fatalf("close of the held subscription: cli %s", platformStr(c, "state"))
 	}
 
 	p1111D(t, p, sid, "ACCEPTED "+to, args...)
@@ -270,15 +269,15 @@ func p1111Export(t *testing.T, p p1110Paths, status string) {
 		Content []map[string]any `json:"content"`
 	}
 
-	wp11RawJSON(t, p.subs()+query, &page)
+	platformRawJSON(t, p.subs()+query, &page)
 
 	want := map[string]int{}
 	for _, m := range page.Content {
-		want[wp11Str(m, "status")]++
+		want[platformStr(m, "status")]++
 	}
 
-	if e := aiOK(t, p1111, args...); wp11Str(e, "status") != "exported" {
-		t.Fatalf("export %s: %s", status, wp11Str(e, "status"))
+	if e := aiOK(t, p1111, args...); platformStr(e, "status") != "exported" {
+		t.Fatalf("export %s: %s", status, platformStr(e, "status"))
 	}
 
 	data, err := os.ReadFile(out) //nolint:gosec // test temp file

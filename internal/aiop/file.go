@@ -24,7 +24,7 @@ import (
 // WriteNewFile writes data to a new file at path with mode 0600, like
 // secretout.WriteFile: an existing path needs force, a symbolic link or a
 // non-regular file is always refused, and the file is created with O_EXCL.
-// It is for bulk exports that hold personal data (07 P1b-10).
+// It is for bulk exports that hold personal data.
 func WriteNewFile(path string, data []byte, force bool) (int, error) {
 	if path == "" {
 		return 0, clierr.Usage("an output file is required").WithHint("pass -f <path>")

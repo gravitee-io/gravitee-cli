@@ -14,7 +14,7 @@
 
 package ai
 
-// L3 canary case of `ai explain` (B1): the connection log puts the corpus
+// L3 canary case of `ai explain`: the connection log puts the corpus
 // shapes in every field the result prints and under the header, body,
 // entrypoint and approval fields it must leave out; the decision search and
 // its re-read are the observe canary documents.
@@ -34,7 +34,7 @@ const explainLog = `{"data": [{
 func init() {
 	l3Cases["ai explain"] = l3Case{routes: map[string]string{
 		`^/management/v2/organizations/[^/]+/environments/[^/]+/logs/search$`: explainLog,
-		gammaRE("observability/logs/search"):                                  wp12List(),
-		gammaRE("observability/logs/decisions/[^/?]+"):                        wp12Obj,
+		gammaRE("observability/logs/search"):                                  observeList(),
+		gammaRE("observability/logs/decisions/[^/?]+"):                        observeObj,
 	}, args: []string{"t1", "--wait", "0s"}}
 }

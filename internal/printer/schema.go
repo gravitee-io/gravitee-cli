@@ -23,7 +23,7 @@ import (
 	"gravitee.io/gctl/internal/redact"
 )
 
-// Schema documents (FB-25). A plugin or connection configuration schema names
+// Schema documents. A plugin or connection configuration schema names
 // fields; it does not carry their values. Its secret-named properties
 // (password, token, clientSecret …) must keep their type, title and format,
 // or the schema cannot be used to write a configuration. So a schema is

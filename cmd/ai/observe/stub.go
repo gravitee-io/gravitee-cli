@@ -12,9 +12,9 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-// Package observe holds `gctl ai observe` (wp12-observe): request logs,
-// GAPL authorization decisions, traces, analytics queries, LLM token usage,
-// filters, dashboards and custom metric definitions.
+// Package observe holds `gctl ai observe`: request logs, GAPL authorization
+// decisions, traces, analytics queries, LLM token usage, filters,
+// dashboards and custom metric definitions.
 package observe
 
 import (
@@ -24,8 +24,8 @@ import (
 	"gravitee.io/gctl/internal/factory"
 )
 
-// NewObserveCmd builds the group. Every 07 §16.1 leaf is built (`dashboard
-// update` sends If-Match through client.IfMatchClient, SB-OBS-2).
+// NewObserveCmd builds the group. Every leaf is built (`dashboard update`
+// sends If-Match through client.IfMatchClient).
 func NewObserveCmd(f *factory.Factory) *cobra.Command {
 	cmd := aicmd.GroupCmd("observe", "Search logs, traces, decisions and analytics; manage dashboards and metrics")
 	aicmd.ROHelp(cmd, "Search logs, traces, decisions and analytics", "")

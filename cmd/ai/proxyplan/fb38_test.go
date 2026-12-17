@@ -24,7 +24,7 @@ import (
 	"gravitee.io/gctl/internal/clierr"
 )
 
-// FB-38: a plan that is created but stored with another config exits 6
+// a plan that is created but stored with another config exits 6
 // with its own status: technicalCode gctl.created.storedDifferently, the
 // message starts with "created", and details carry the id, created: true
 // and the dropped paths, so a script does not retry the create.

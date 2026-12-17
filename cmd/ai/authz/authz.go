@@ -12,9 +12,9 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-// Package authz holds `gctl ai authz` (WP2): GAPL policies, entities, PDPs
-// and their AuthZEN endpoints, schemas, SCIM sync, evaluate (check),
-// principal sync and the local GAPL lint. The policy language is GAPL.
+// Package authz holds `gctl ai authz`: GAPL policies, entities, PDPs and
+// their AuthZEN endpoints, schemas, SCIM sync, evaluate (check), principal
+// sync and the local GAPL lint. The policy language is GAPL.
 package authz
 
 import (

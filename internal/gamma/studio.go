@@ -15,14 +15,14 @@
 package gamma
 
 // StudioService covers the STUDIO-only routes of MCP proxies (create,
-// composition, upstream auth, FGA, unavailable items). Owned by wp3-mcp. A
-// studio is read and deleted through the mcp-proxies routes (MCPService).
+// composition, upstream auth, FGA, unavailable items). Owned by. A studio
+// is read and deleted through the mcp-proxies routes (MCPService).
 type StudioService interface {
 	// CreateMCPStudio is POST {AIM}/mcp-studios.
 	CreateMCPStudio(body any) ([]byte, error)
 	// SetMCPStudioSpecification is PUT {AIM}/mcp-studios/{id}/specification
 	// {specification, upstreamAuth?}. It changes the read-back on aim 6.0.0
-	// (spike SB-MCP-3) and leaves the API NEED_REDEPLOY.
+	// and leaves the API NEED_REDEPLOY.
 	SetMCPStudioSpecification(id string, body any) ([]byte, error)
 	// SetMCPStudioFGA is PUT {AIM}/mcp-studios/{id}/fga {"enabled":…}.
 	SetMCPStudioFGA(id string, enabled bool) ([]byte, error)
@@ -30,12 +30,12 @@ type StudioService interface {
 	MCPStudioUnavailableItems(id string) ([]byte, error)
 	// SetMCPStudioFilterToolsList is PUT {AIM}/mcp-studios/{id}/fga
 	// {"enabled":true,"filterToolsList":…}: AIM keeps the tools/list filter
-	// only while FGA is on (spike WP3-R2-1), so the body keeps FGA on.
+	// only while FGA is on, so the body keeps FGA on.
 	SetMCPStudioFilterToolsList(id string, filter bool) ([]byte, error)
 	// UpdateStudioAPI is PUT {V2}/apis/{id} with a whole V4 API definition
 	// (read with APIDefinition; the caller refuses one that holds a masked
-	// secret): used to rewrite the endpoint target of a studio's API tools
-	// (spike WP3-R2-1).
+	// secret): used to rewrite the endpoint target of a studio's API
+	// tools.
 	UpdateStudioAPI(id string, body any) ([]byte, error)
 }
 

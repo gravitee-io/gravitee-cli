@@ -41,7 +41,7 @@ spec:
 `
 
 // EdgeConfiguration is always dangerous; its dry run is _validate (FAIL and
-// NOT_MET is severe, other NOT_MET outcomes are warnings, F9); it is never
+// NOT_MET is severe, other NOT_MET outcomes are warnings); it is never
 // created nor deleted.
 func TestEdgeConfigurationReconcile(t *testing.T) {
 	stack := newMemStack()
@@ -128,9 +128,8 @@ func TestAuthProfileUpdateNeverSendsCredentials(t *testing.T) {
 	}
 }
 
-// AiWorkspace is parked with `ai workspace` (amendments 2026-12-15): it is
-// not a reconcile kind and has no backend, so a manifest naming it is an
-// unknown kind.
+// AiWorkspace is parked with `ai workspace`: it is not a reconcile kind
+// and has no backend, so a manifest naming it is an unknown kind.
 func TestAiWorkspaceIsNotAnApplyKind(t *testing.T) {
 	if reconcileKindByName("AiWorkspace") != nil {
 		t.Fatal("AiWorkspace is still a reconcile kind")
@@ -265,8 +264,8 @@ func TestFromConsole(t *testing.T) {
 	}
 }
 
-// Review V-03: the dry run validates the proxy section, as the server
-// expects (SB-EDGE-2); posting the whole document is a 400.
+// the dry run validates the proxy section, as the server
+// expects; posting the whole document is a 400.
 func TestEdgeValidateSendsTheProxySection(t *testing.T) {
 	stack := newMemStack()
 	e, rec := engineOn(stack)
@@ -302,7 +301,7 @@ func TestEdgeValidateSendsTheProxySection(t *testing.T) {
 	}
 }
 
-// Review V-05: a manifest that changes a locked URL (gatewayUrl,
+// a manifest that changes a locked URL (gatewayUrl,
 // reactorUrl) is refused with exit 2 before any write, as `edge config
 // apply` refuses it; leaving them out or repeating them is fine.
 func TestEdgeLockedURLsAreRefused(t *testing.T) {
@@ -346,7 +345,7 @@ func TestEdgeLockedURLsAreRefused(t *testing.T) {
 	}
 }
 
-// Review V-06: an exported masked secret becomes a valueFrom.env
+// an exported masked secret becomes a valueFrom.env
 // placeholder, so the export loads (no APPLY-002) and plans once the named
 // variable is set; --hrid on a name-keyed reconcile kind says it does not
 // apply.
@@ -417,11 +416,11 @@ func TestExportedMaskedSecretsBecomeEnvPlaceholders(t *testing.T) {
 	}
 }
 
-// Guardrail (WP11 SB-GR-1, live in D6b.4): a list item has no policies or
-// version, so apply reads the detail to compare (a re-apply is a noop, not
-// a diff of every policy); an update is a conditional PUT whose If-Match is
-// the version read just before (a plain PUT answers 428); disabling a
-// policy of the stored guardrail is dangerous.
+// Guardrail (live in D6b.4): a list item has no policies or version, so
+// apply reads the detail to compare (a re-apply is a noop, not a diff of
+// every policy); an update is a conditional PUT whose If-Match is the
+// version read just before (a plain PUT answers 428); disabling a policy of
+// the stored guardrail is dangerous.
 func TestGuardrailReconcileIsConditional(t *testing.T) {
 	g := "apiVersion: gctl.gravitee.io/v1alpha1\nkind: Guardrail\nname: g1\nspec:\n  name: g1\n  description: one\n" +
 		"  phase: REQUEST\n  apiTypes: [llm-proxy]\n  resources: []\n" +
@@ -476,7 +475,7 @@ func TestGuardrailReconcileIsConditional(t *testing.T) {
 		t.Fatalf("second update: %+v, If-Match %v", res4.Summary, stack.etags)
 	}
 
-	// A disabled policy of the stored guardrail is dangerous (T7).
+	// A disabled policy of the stored guardrail is dangerous.
 	e5, _ := engineOn(stack)
 	off := strings.Replace(strings.Replace(g, "description: one", "description: three", 1), "enabled: true", "enabled: false", 1)
 

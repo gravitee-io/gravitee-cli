@@ -27,7 +27,7 @@ import (
 
 // appSecretPaths are where an AM application, or one of its secrets, holds a
 // client secret. Every am app command masks them, in every -o format and in
-// gctl and gctl-ro alike (FB-28, FB-E6): the value leaves gctl only through
+// gctl and gctl-ro alike: the value leaves gctl only through
 // --secret-file, or for a secret AM shows once, through an automatic 0600
 // file whose path is printed.
 var appSecretPaths = []string{

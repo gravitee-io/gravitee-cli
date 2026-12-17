@@ -31,7 +31,7 @@ type Finding struct {
 }
 
 // Lint returns the findings for one policy text, ordered by position then
-// rule. The signature is frozen: doctor (I1) and apply (I2) call it.
+// rule. The signature is frozen: doctor and apply call it.
 func Lint(text string) []Finding {
 	var out []Finding
 

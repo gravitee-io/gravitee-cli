@@ -12,8 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-// Package doctor holds `gctl ai doctor` (wp1-discovery): read-only health
-// and governance checks over the Gamma stack (internal/doctor).
+// Package doctor holds `gctl ai doctor`: read-only health and governance
+// checks over the Gamma stack (internal/doctor).
 package doctor
 
 import (

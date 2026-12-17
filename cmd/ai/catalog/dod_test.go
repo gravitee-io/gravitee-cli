@@ -25,15 +25,14 @@ import (
 	"gravitee.io/gctl/internal/clierr"
 )
 
-// Per-leaf DoD classes (05 §4.2) of catalog item get|list|delete, knowledge
-// create|delete|fetch-remote|get|list|update and model create|get|list
-// (completion r1 session 4). Answer shapes and rules: spikes SB-CAT-1 and
-// WP5-R4.
+// Per-leaf DoD classes of catalog item get|list|delete, knowledge
+// create|delete|fetch-remote|get|list|update and model create|get|list.
+// Answer shapes and rules: a live probe.
 
 // The document reads: one GET on the escaped id (':' and '.' stay one
 // segment, '/' is refused with no call), json == yaml == the server
 // document, -o id prints the id, -o table prints key lines, and the HTTP
-// errors map to the 05 §7.3 exit codes with an error envelope.
+// errors map to the exit codes with an error envelope.
 func TestCatalogGetLeavesRouteOutputAndErrors(t *testing.T) {
 	for _, c := range []struct{ leaf, coll, kind string }{
 		{"item", "items", "model"}, {"model", "models", "model"}, {"knowledge", "knowledge", "knowledge"},
@@ -140,11 +139,11 @@ func TestCatalogListLeavesRoutesFiltersAndFormats(t *testing.T) {
 	}
 }
 
-// create looks the server's unique key up first (WP5-R4): a model's
-// queryName (a taken one is a 500) and a knowledge entry's name (409),
-// environment-wide and in any case. The holder that matches the request is
-// "exists" with nothing sent; any other holder exits 6 with nothing sent;
-// a substring hit is no holder; a failing lookup sends nothing.
+// create looks the server's unique key up first: a model's queryName (a
+// taken one is a 500) and a knowledge entry's name (409), environment-wide
+// and in any case. The holder that matches the request is "exists" with
+// nothing sent; any other holder exits 6 with nothing sent; a substring
+// hit is no holder; a failing lookup sends nothing.
 func TestCreateLooksTheUniqueKeyUpFirst(t *testing.T) {
 	modelDef := writeFile(t, "def.yaml", "name: m\nqueryName: q\nprovider: example\n")
 	knowledge := writeFile(t, "k.yaml", "sourceId: s-1\ndefinition:\n  name: k\n  type: text\n  content: c\n")
@@ -233,8 +232,8 @@ func TestCreateLooksTheUniqueKeyUpFirst(t *testing.T) {
 }
 
 // item delete of an agent with an identity is refused before any write
-// (the agent's own delete is refused by the server; PG-WP5-1); an unbound
-// agent and the other kinds are deleted, and only agents read an identity.
+// (the agent's own delete is refused by the server); an unbound agent and
+// the other kinds are deleted, and only agents read an identity.
 func TestItemDeleteRefusesAnAgentWithAnIdentity(t *testing.T) {
 	agent := `{"id":"a1","kind":"agent","sourceId":"s-1","definition":{"name":"bot"}}`
 
@@ -281,8 +280,8 @@ func TestKnowledgeUpdateFlow(t *testing.T) {
 }
 
 // A delete of an absent object is exit 5 from its plan read, with nothing
-// sent; the server's refusal of a planned write maps to 05 §7.3 after
-// exactly one write.
+// sent; the server's refusal of a planned write maps to after exactly one
+// write.
 func TestCatalogDeleteAbsentAndServerRefusals(t *testing.T) {
 	for _, leaf := range []struct{ group, coll string }{{"item", "items"}, {"model", "models"}, {"knowledge", "knowledge"}} {
 		fk := kt.New().On("GET", cat+"/"+leaf.coll+"/x1", kt.Status(404, `{"http_status":404,"message":"not found"}`))

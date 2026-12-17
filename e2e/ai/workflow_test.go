@@ -26,9 +26,9 @@ import (
 )
 
 // M3b.5: a workflow tool over a run-created v4 PROXY API with a published
-// OpenAPI page (spike SB-WF-2): generate (stores nothing) → validate →
-// create → update → publish (mints mcp-tool.<name>) → delete (the catalog
-// tool goes with it). The source API is never started.
+// OpenAPI page: generate (stores nothing) → validate → create → update →
+// publish (mints mcp-tool.<name>) → delete (the catalog tool goes with
+// it). The source API is never started.
 func TestM3b5_WorkflowToolLifecycle(t *testing.T) {
 	requireWrite(t)
 
@@ -51,13 +51,13 @@ func TestM3b5_WorkflowToolLifecycle(t *testing.T) {
 
 	before := items()
 
-	gen := wp3OK(t, "M3b.5", "api-tool", "generate", "--api", apiID)
+	gen := mcpOK(t, "M3b.5", "api-tool", "generate", "--api", apiID)
 	if data, _ := gen["data"].([]any); len(data) != 1 || !strings.Contains(mustJSON(gen), "getThing") {
 		t.Fatal("generate did not return the OpenAPI operation as a tool")
 	}
 
 	if items() != before {
-		t.Skip("external-drift: the catalog item count moved during generate (SB-WF-3 expects none)")
+		t.Skip("external-drift: the catalog item count moved during generate (expects none)")
 	}
 
 	m3b5ManualServer(t, apiID, gen)
@@ -72,21 +72,21 @@ func TestM3b5_WorkflowToolLifecycle(t *testing.T) {
 				"parameters":      []any{map[string]any{"name": "id", "in": "path", "value": "$inputs.id"}},
 				"successCriteria": []any{map[string]any{"condition": "$statusCode == 200"}}}}}},
 	}
-	file := wp3File(t, "wf.arazzo.json", arazzo)
+	file := mcpFile(t, "wf.arazzo.json", arazzo)
 
-	if v := wp3OK(t, "M3b.5", "workflow-tool", "validate", "-f", file); v["valid"] != true {
+	if v := mcpOK(t, "M3b.5", "workflow-tool", "validate", "-f", file); v["valid"] != true {
 		t.Fatalf("validate: valid %v", v["valid"])
 	}
 
-	created := wp3OK(t, "M3b.5", "workflow-tool", "create", "--name", name, "--arazzo-file", file)
-	id := wp3Str(created, "id")
+	created := mcpOK(t, "M3b.5", "workflow-tool", "create", "--name", name, "--arazzo-file", file)
+	id := mcpStr(created, "id")
 
 	if id == "" || created["workflowStatus"] != "DRAFT" {
 		t.Fatalf("create: %v", created["status"])
 	}
 
 	deleted := false
-	wp3Cleanup(t, aim+"/workflow-tools/"+url.PathEscape(id), &deleted)
+	mcpCleanup(t, aim+"/workflow-tools/"+url.PathEscape(id), &deleted)
 
 	m3b5WorkflowReadsAndCreateRefusals(t, id, name, file)
 
@@ -103,21 +103,21 @@ func TestM3b5_WorkflowToolLifecycle(t *testing.T) {
 	}
 	nameBefore, arazzoBefore := arazzoOf()
 
-	patch := wp3File(t, "patch.json", map[string]any{"description": "dr-e2e workflow tool"})
-	if out := wp3OK(t, "M3b.5", "workflow-tool", "update", id, "-f", patch); out["status"] != "updated" {
+	patch := mcpFile(t, "patch.json", map[string]any{"description": "dr-e2e workflow tool"})
+	if out := mcpOK(t, "M3b.5", "workflow-tool", "update", id, "-f", patch); out["status"] != "updated" {
 		t.Fatalf("update: %v", out["status"])
 	}
 
-	// The update sends only description (review SEC-WP3-02): the server
-	// keeps name and draftArazzo.
+	// The update sends only description: the server keeps name and
+	// draftArazzo.
 	if nameAfter, arazzoAfter := arazzoOf(); nameAfter != nameBefore || arazzoAfter != arazzoBefore || arazzoBefore == "" {
 		t.Fatal("a description-only update changed name or draftArazzo")
 	}
 
-	wp3Idempotent(t, "M3b.5", "workflow-tool", "update", id, "-f", patch)
+	mcpIdempotent(t, "M3b.5", "workflow-tool", "update", id, "-f", patch)
 
-	pub := wp3OK(t, "M3b.5", "workflow-tool", "publish", id)
-	item := wp3Str(pub, "publishedMcpToolId")
+	pub := mcpOK(t, "M3b.5", "workflow-tool", "publish", id)
+	item := mcpStr(pub, "publishedMcpToolId")
 
 	if item == "" {
 		t.Fatal("publish minted no catalog tool")
@@ -134,7 +134,7 @@ func TestM3b5_WorkflowToolLifecycle(t *testing.T) {
 }
 
 // m3b5ManualServer covers the hand-made catalog server leaves on the run's
-// own mcp.server source (07 P1b-11; never a manual source, the environment
+// own mcp.server source (never a manual source, the environment
 // singleton): create (read-back, a taken name exits 6), update (then an
 // idempotent rerun),
 // prompt and resource add/update/delete, tool import-from-apis from the
@@ -147,8 +147,8 @@ func m3b5ManualServer(t *testing.T, apiID string, gen map[string]any) {
 
 	srcID := m3b5OwnSource(t, p+"msrc")
 
-	srv := wp3OK(t, "M3b.5", "mcp-server", "create", "--name", p+"man", "--source", srcID, "--url", "https://example.com/mcp")
-	sid := wp3Str(srv, "id")
+	srv := mcpOK(t, "M3b.5", "mcp-server", "create", "--name", p+"man", "--source", srcID, "--url", "https://example.com/mcp")
+	sid := mcpStr(srv, "id")
 
 	if sid == "" || srv["sourceId"] != srcID || srv["status"] != "created" {
 		t.Fatalf("mcp-server create: %v", srv["status"])
@@ -159,16 +159,16 @@ func m3b5ManualServer(t *testing.T, apiID string, gen map[string]any) {
 	t.Cleanup(func() { m3b5DeleteAPISources(t) })
 
 	deleted := false
-	wp3Cleanup(t, aim+"/catalog/mcp-servers/"+url.PathEscape(sid), &deleted)
+	mcpCleanup(t, aim+"/catalog/mcp-servers/"+url.PathEscape(sid), &deleted)
 
 	m3b5CreateRerun(t, sid, srcID, p+"man")
 
-	patch := wp3File(t, "srv.json", map[string]any{"extensions": map[string]any{"description": "dr-e2e manual server"}})
-	if out := wp3OK(t, "M3b.5", "mcp-server", "update", sid, "-f", patch); out["status"] != "updated" {
+	patch := mcpFile(t, "srv.json", map[string]any{"extensions": map[string]any{"description": "dr-e2e manual server"}})
+	if out := mcpOK(t, "M3b.5", "mcp-server", "update", sid, "-f", patch); out["status"] != "updated" {
 		t.Fatalf("mcp-server update: %v", out["status"])
 	}
 
-	wp3Idempotent(t, "M3b.5", "mcp-server", "update", sid, "-f", patch)
+	mcpIdempotent(t, "M3b.5", "mcp-server", "update", sid, "-f", patch)
 	m3b5UpdateEscalates(t, sid)
 	m3b5ServerRename(t, sid, p+"man")
 
@@ -185,15 +185,15 @@ func m3b5ManualServer(t *testing.T, apiID string, gen map[string]any) {
 		tools = append(tools, map[string]any{"apiId": apiID, "definition": m["toolDefinition"], "gatewayMapping": m["gatewayMapping"]})
 	}
 
-	req := wp3File(t, "from-apis.json", map[string]any{"sources": []any{map[string]any{"apiId": apiID, "apiName": p + "wfsrc"}}, "tools": tools})
+	req := mcpFile(t, "from-apis.json", map[string]any{"sources": []any{map[string]any{"apiId": apiID, "apiName": p + "wfsrc"}}, "tools": tools})
 	m3b5FromAPIs(t, sid, req, len(tools))
 
-	wp3Confirm(t, "M3b.5", "mcp-server", "delete", sid)
+	mcpConfirm(t, "M3b.5", "mcp-server", "delete", sid)
 	deleted = true
 
-	wp3Gone(t, aim+"/catalog/mcp-servers/"+url.PathEscape(sid))
+	mcpGone(t, aim+"/catalog/mcp-servers/"+url.PathEscape(sid))
 
-	// Review V-01: import-from-apis made the server create one apim.api
+	// import-from-apis made the server create one apim.api
 	// catalog source for the run's API; it is not removed with the server.
 	if n := m3b5DeleteAPISources(t); n != 1 {
 		t.Fatalf("apim.api catalog sources of this run deleted: %d, want 1", n)
@@ -276,8 +276,7 @@ func mustJSON(v any) string {
 
 // m3b5SourceAPI creates the run's source API with a published OpenAPI page
 // and a published KEY_LESS plan, never started, and deletes it at the end
-// (plan closed first). It is a raw fixture: the API is another area's object
-// (07 P1b-11).
+// (plan closed first). It is a raw fixture: the API is another area's object.
 func m3b5SourceAPI(t *testing.T) string {
 	t.Helper()
 

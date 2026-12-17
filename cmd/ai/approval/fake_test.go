@@ -114,7 +114,7 @@ func ruleUpdatesAndDeleteAgainstTheFake(t *testing.T, c client.GraviteeClient, i
 	}
 }
 
-// R2-C19: the confirm token of --approve binds --reason and --validity
+// the confirm token of --approve binds --reason and --validity
 // too. A token planned without --reason, or with another reason, is
 // refused (exit 6) with no POST; the token planned with the same --reason
 // approves, and the decision the server stores carries that reason.

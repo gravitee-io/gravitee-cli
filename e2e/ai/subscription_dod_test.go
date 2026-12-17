@@ -28,12 +28,13 @@ import (
 	"time"
 )
 
-// P11.10 (wp11 completion r1 s5): the subscription accept, change-end-date,
-// close, create, export, get and key reveal|renew|revoke|set-expiry leaves
-// and plan deprecate|reorder to the full DoD: every write read back from the
-// raw API, W re-runs and D re-runs send nothing, reads equal the raw API,
-// the 4.14.3 refusals and silent no-ops (spikes.md WP11-C5) stop before any
-// write. The subscription leaves also run on a run-owned LLM and A2A proxy.
+// P11.10: the subscription accept,
+// change-end-date, close, create, export, get and key
+// reveal|renew|revoke|set-expiry leaves and plan deprecate|reorder to the
+// full DoD: every write read back from the raw API, W re-runs and D re-runs
+// send nothing, reads equal the raw API, the 4.14.3 refusals and silent
+// no-ops stop before any write. The subscription leaves also run on a
+// run-owned LLM and A2A proxy.
 func TestP1110_SubscriptionAndPlanLeaves(t *testing.T) {
 	requireWrite(t)
 
@@ -46,11 +47,11 @@ func TestP1110_SubscriptionAndPlanLeaves(t *testing.T) {
 // when hint is set, carry it on stderr.
 func p1110Exit(t *testing.T, code int, hint string, args ...string) {
 	t.Helper()
-	wp11Exit(t, "P11.10", code, hint, args...)
+	platformExit(t, "P11.10", code, hint, args...)
 }
 
-// wp11Exit is p1110Exit for any e2e id.
-func wp11Exit(t *testing.T, id string, code int, hint string, args ...string) {
+// platformExit is p1110Exit for any e2e id.
+func platformExit(t *testing.T, id string, code int, hint string, args ...string) {
 	t.Helper()
 
 	before := len(mutating(t))
@@ -74,15 +75,15 @@ func wp11Exit(t *testing.T, id string, code int, hint string, args ...string) {
 func p1110Unchanged(t *testing.T, args ...string) map[string]any {
 	t.Helper()
 
-	return wp11Unchanged(t, "P11.10", args...)
+	return platformUnchanged(t, "P11.10", args...)
 }
 
-// wp11Unchanged is p1110Unchanged for any e2e id.
-func wp11Unchanged(t *testing.T, id string, args ...string) map[string]any {
+// platformUnchanged is p1110Unchanged for any e2e id.
+func platformUnchanged(t *testing.T, id string, args ...string) map[string]any {
 	t.Helper()
 
 	doc := noMutation(t, id, args...)
-	if s := wp11Str(doc, "status"); s != "unchanged" && s != "exists" {
+	if s := platformStr(doc, "status"); s != "unchanged" && s != "exists" {
 		t.Fatalf("re-run of %s: status %s", strings.Join(args[:min(3, len(args))], " "), s)
 	}
 
@@ -105,7 +106,7 @@ func (p p1110Paths) sub(t *testing.T, id string) map[string]any {
 
 	var m map[string]any
 
-	wp11RawJSON(t, p.subs()+"/"+url.PathEscape(id), &m)
+	platformRawJSON(t, p.subs()+"/"+url.PathEscape(id), &m)
 
 	return m
 }
@@ -118,10 +119,10 @@ func (p p1110Paths) keys(t *testing.T, sid string) []map[string]any {
 		Data []map[string]any `json:"data"`
 	}
 
-	wp11RawJSON(t, v2Base+"/apis/"+url.PathEscape(p.apiID)+"/subscriptions/"+url.PathEscape(sid)+"/api-keys?perPage=100", &env)
+	platformRawJSON(t, v2Base+"/apis/"+url.PathEscape(p.apiID)+"/subscriptions/"+url.PathEscape(sid)+"/api-keys?perPage=100", &env)
 
 	for _, k := range env.Data {
-		proxy.Register(wp11Str(k, "id"))
+		proxy.Register(platformStr(k, "id"))
 	}
 
 	return env.Data
@@ -129,7 +130,7 @@ func (p p1110Paths) keys(t *testing.T, sid string) []map[string]any {
 
 func p1110Key(keys []map[string]any, id string) map[string]any {
 	for _, k := range keys {
-		if wp11Str(k, "id") == id {
+		if platformStr(k, "id") == id {
 			return k
 		}
 	}
@@ -139,7 +140,7 @@ func p1110Key(keys []map[string]any, id string) map[string]any {
 
 // total is the raw subscription count of the default list: 4.14.3 lists
 // (and exports) only PENDING, ACCEPTED and PAUSED subscriptions unless a
-// status is named (spikes.md WP11-R2S6).
+// status is named.
 func (p p1110Paths) total(t *testing.T) int {
 	t.Helper()
 
@@ -147,7 +148,7 @@ func (p p1110Paths) total(t *testing.T) int {
 		TotalElements int `json:"totalElements"`
 	}
 
-	wp11RawJSON(t, p.subs()+"?page=0&perPage=100", &page)
+	platformRawJSON(t, p.subs()+"?page=0&perPage=100", &page)
 
 	return page.TotalElements
 }
@@ -164,7 +165,7 @@ func noKeyIn(t *testing.T, keys []map[string]any, s string) {
 	t.Helper()
 
 	for _, k := range keys {
-		if v := wp11Str(k, "key"); v != "" && strings.Contains(s, v) {
+		if v := platformStr(k, "key"); v != "" && strings.Contains(s, v) {
 			t.Fatal("an API key value reached the output (rule: subscription-key)")
 		}
 	}
@@ -172,9 +173,9 @@ func noKeyIn(t *testing.T, keys []map[string]any, s string) {
 
 // p1110Create subscribes appID to planID with the CLI, reads it back raw and
 // re-runs it (exists, zero writes). On a plan the raw API does not list as
-// AUTO the create is D (WP11-SEC-R1-01: the token owner's subscription is
-// accepted at once, skipping the approval): refused without a token, with
-// the skipped approval in the plan, then confirmed.
+// AUTO the create is D (the token owner's subscription is accepted at
+// once, skipping the approval): refused without a token, with the skipped
+// approval in the plan, then confirmed.
 func p1110Create(t *testing.T, p p1110Paths, planID, appID string) string {
 	t.Helper()
 
@@ -186,21 +187,21 @@ func p1110Create(t *testing.T, p p1110Paths, planID, appID string) string {
 		c = aiOK(t, "P11.10", args...)
 	} else {
 		plan := refused(t, "P11.10", args...)
-		if b, _ := json.Marshal(plan); wp11Str(plan, "tier") != "dangerous" || !strings.Contains(string(b), "approval is skipped") {
-			t.Fatalf("create on a plan without AUTO validation: tier %s", wp11Str(plan, "tier"))
+		if b, _ := json.Marshal(plan); platformStr(plan, "tier") != "dangerous" || !strings.Contains(string(b), "approval is skipped") {
+			t.Fatalf("create on a plan without AUTO validation: tier %s", platformStr(plan, "tier"))
 		}
 
-		c = wp11Confirmed(t, "P11.10", args...)
+		c = platformConfirmed(t, "P11.10", args...)
 	}
-	sid := wp11Str(c, "id")
+	sid := platformStr(c, "id")
 	raw := p.sub(t, sid)
 
-	if wp11Str(c, "status") != "created" || wp11Str(raw, "status") != "ACCEPTED" || wp11Str(raw, "planId") != planID ||
-		wp11Str(raw, "applicationId") != appID || wp11Str(c, "state") != "ACCEPTED" {
-		t.Fatalf("create: cli %s/%s raw %s", wp11Str(c, "status"), wp11Str(c, "state"), wp11Str(raw, "status"))
+	if platformStr(c, "status") != "created" || platformStr(raw, "status") != "ACCEPTED" || platformStr(raw, "planId") != planID ||
+		platformStr(raw, "applicationId") != appID || platformStr(c, "state") != "ACCEPTED" {
+		t.Fatalf("create: cli %s/%s raw %s", platformStr(c, "status"), platformStr(c, "state"), platformStr(raw, "status"))
 	}
 
-	if again := p1110Unchanged(t, args...); wp11Str(again, "id") != sid {
+	if again := p1110Unchanged(t, args...); platformStr(again, "id") != sid {
 		t.Fatal("create re-run returned another subscription")
 	}
 
@@ -213,11 +214,11 @@ func p1110RawValidation(t *testing.T, p p1110Paths, planID string) string {
 	t.Helper()
 
 	var plans []map[string]any
-	wp11RawJSON(t, p.plans(), &plans)
+	platformRawJSON(t, p.plans(), &plans)
 
 	for _, pl := range plans {
-		if wp11Str(pl, "id") == planID {
-			return strings.ToUpper(wp11Str(pl, "validation"))
+		if platformStr(pl, "id") == planID {
+			return strings.ToUpper(platformStr(pl, "validation"))
 		}
 	}
 
@@ -236,7 +237,7 @@ func p1110Get(t *testing.T, p p1110Paths, sid string) {
 		m := p.sub(t, sid)
 		k, _ := m["apiKeys"].([]any)
 
-		return fmt.Sprint(wp11Str(m, "id"), wp11Str(m, "status"), wp11Str(m, "planId"), wp11Str(m, "applicationId"), len(k))
+		return fmt.Sprint(platformStr(m, "id"), platformStr(m, "status"), platformStr(m, "planId"), platformStr(m, "applicationId"), len(k))
 	}, func() string {
 		r := ai(t, "P11.10", "subscription", "get", "--api", p.apiID, sid)
 		noKeyIn(t, keys, r.Stdout+r.Stderr)
@@ -245,7 +246,7 @@ func p1110Get(t *testing.T, p p1110Paths, sid string) {
 		_ = json.Unmarshal([]byte(r.Stdout), &m)
 		k, _ := m["apiKeys"].([]any)
 
-		return fmt.Sprint(wp11Str(m, "id"), wp11Str(m, "status"), wp11Str(m, "planId"), wp11Str(m, "applicationId"), len(k))
+		return fmt.Sprint(platformStr(m, "id"), platformStr(m, "status"), platformStr(m, "planId"), platformStr(m, "applicationId"), len(k))
 	})
 
 	p1110Exit(t, 5, "", "subscription", "get", "--api", p.apiID, "00000000-0000-4000-8000-000000001110")
@@ -259,8 +260,8 @@ func p1110Export(t *testing.T, p p1110Paths, keys []map[string]any) {
 	out := filepath.Join(t.TempDir(), "subs.csv")
 	before := p.total(t)
 
-	if e := aiOK(t, "P11.10", "subscription", "export", "--api", p.apiID, "-f", out); wp11Str(e, "status") != "exported" {
-		t.Fatalf("export: %s", wp11Str(e, "status"))
+	if e := aiOK(t, "P11.10", "subscription", "export", "--api", p.apiID, "-f", out); platformStr(e, "status") != "exported" {
+		t.Fatalf("export: %s", platformStr(e, "status"))
 	}
 
 	info, err := os.Stat(out)
@@ -293,9 +294,9 @@ func p1110MCP(t *testing.T) {
 		return []string{"plan", "create", "--api", p.apiID, "--name", runPrefix() + name, "--security", "api-key", "--validation", validation}
 	}
 
-	pa := wp11Str(aiOK(t, "P11.10", planArgs("p1110-a", "auto")...), "id")
-	pm := wp11Str(aiOK(t, "P11.10", planArgs("p1110-m", "manual")...), "id")
-	ps := wp11Str(aiOK(t, "P11.10", planArgs("p1110-s", "auto")...), "id")
+	pa := platformStr(aiOK(t, "P11.10", planArgs("p1110-a", "auto")...), "id")
+	pm := platformStr(aiOK(t, "P11.10", planArgs("p1110-m", "manual")...), "id")
+	ps := platformStr(aiOK(t, "P11.10", planArgs("p1110-s", "auto")...), "id")
 
 	aiOK(t, "P11.10", "plan", "publish", "--api", p.apiID, pa)
 	aiOK(t, "P11.10", "plan", "publish", "--api", p.apiID, pm)
@@ -307,18 +308,18 @@ func p1110MCP(t *testing.T) {
 	sid := p1110Create(t, p, pa, a1)
 	p1110Get(t, p, sid)
 
-	k1 := wp11Str(p.keys(t, sid)[0], "id")
+	k1 := platformStr(p.keys(t, sid)[0], "id")
 
 	p1110Keys(t, p, sid, k1)
 	p1110EndDate(t, p, sid)
 	p1110Export(t, p, p.keys(t, sid))
 
-	// accept (D) of a PENDING subscription (application side, spikes.md
-	// WP11-C1); raw ACCEPTED; re-run zero writes.
+	// accept (D) of a PENDING subscription (application side); raw
+	// ACCEPTED; re-run zero writes.
 	s2 := pendingSubscription(t, a2, pm)
-	if a := wp11Confirmed(t, "P11.10", "subscription", "accept", "--api", p.apiID, s2); wp11Str(a, "state") != "ACCEPTED" ||
-		wp11Str(p.sub(t, s2), "status") != "ACCEPTED" {
-		t.Fatalf("accept: cli %s raw %s", wp11Str(a, "state"), wp11Str(p.sub(t, s2), "status"))
+	if a := platformConfirmed(t, "P11.10", "subscription", "accept", "--api", p.apiID, s2); platformStr(a, "state") != "ACCEPTED" ||
+		platformStr(p.sub(t, s2), "status") != "ACCEPTED" {
+		t.Fatalf("accept: cli %s raw %s", platformStr(a, "state"), platformStr(p.sub(t, s2), "status"))
 	}
 
 	p1110Unchanged(t, "subscription", "accept", "--api", p.apiID, s2)
@@ -340,12 +341,12 @@ func p1110Keys(t *testing.T, p p1110Paths, sid, k1 string) {
 	t.Helper()
 
 	// renew: a new key, listed raw; the server gives the previous key an
-	// expiry (spikes.md WP11-C5: about 2 hours).
+	// expiry (a live probe: about 2 hours).
 	r := aiOK(t, "P11.10", "subscription", "key", "renew", "--api", p.apiID, sid)
-	k2 := wp11Str(r, "id")
+	k2 := platformStr(r, "id")
 	keys := p.keys(t, sid)
 
-	if k2 == "" || k2 == k1 || p1110Key(keys, k2) == nil || wp11Str(p1110Key(keys, k1), "expireAt") == "" {
+	if k2 == "" || k2 == k1 || p1110Key(keys, k2) == nil || platformStr(p1110Key(keys, k1), "expireAt") == "" {
 		t.Fatal("renew: the new key is not listed raw, or the previous key got no expiry")
 	}
 
@@ -354,15 +355,15 @@ func p1110Keys(t *testing.T, p p1110Paths, sid, k1 string) {
 	soon := time.Now().Add(30 * 24 * time.Hour).UTC().Format(time.RFC3339)
 	later := time.Now().Add(60 * 24 * time.Hour).UTC().Format(time.RFC3339)
 
-	if s := aiOK(t, "P11.10", "subscription", "key", "set-expiry", "--api", p.apiID, sid, k2, "--at", soon); wp11Str(s, "status") != "updated" ||
-		!p1110SameInstant(wp11Str(p1110Key(p.keys(t, sid), k2), "expireAt"), soon) {
+	if s := aiOK(t, "P11.10", "subscription", "key", "set-expiry", "--api", p.apiID, sid, k2, "--at", soon); platformStr(s, "status") != "updated" ||
+		!p1110SameInstant(platformStr(p1110Key(p.keys(t, sid), k2), "expireAt"), soon) {
 		t.Fatal("set-expiry: raw expireAt")
 	}
 
 	p1110Unchanged(t, "subscription", "key", "set-expiry", "--api", p.apiID, sid, k2, "--at", soon)
-	wp11Confirmed(t, "P11.10", "subscription", "key", "set-expiry", "--api", p.apiID, sid, k2, "--at", later)
+	platformConfirmed(t, "P11.10", "subscription", "key", "set-expiry", "--api", p.apiID, sid, k2, "--at", later)
 
-	if !p1110SameInstant(wp11Str(p1110Key(p.keys(t, sid), k2), "expireAt"), later) {
+	if !p1110SameInstant(platformStr(p1110Key(p.keys(t, sid), k2), "expireAt"), later) {
 		t.Fatal("set-expiry later: raw expireAt")
 	}
 
@@ -373,21 +374,21 @@ func p1110Keys(t *testing.T, p p1110Paths, sid, k1 string) {
 	out := filepath.Join(t.TempDir(), "key.txt")
 	args := []string{"subscription", "key", "reveal", "--api", p.apiID, sid, "-f", out}
 
-	tok := wp11RefusedToken(t, "P11.10", args...)
+	tok := platformRefusedToken(t, "P11.10", args...)
 
 	rv := ai(t, "P11.10", append(args, "--confirm", tok)...)
 	noKeyIn(t, keys, rv.Stdout+rv.Stderr)
 
 	data, _ := os.ReadFile(out) //nolint:gosec // test temp file
 	if info, err := os.Stat(out); rv.Code != 0 || err != nil || info.Mode().Perm() != 0o600 ||
-		strings.TrimSpace(string(data)) != wp11Str(p1110Key(keys, k2), "key") {
+		strings.TrimSpace(string(data)) != platformStr(p1110Key(keys, k2), "key") {
 		t.Fatalf("reveal: exit %d (%s)", rv.Code, errorCode(rv.Stderr))
 	}
 
 	p1110Exit(t, 2, "", append(args, "--confirm", tok)...)
 
 	// revoke (D): raw revoked; re-run zero writes.
-	if rk := wp11Confirmed(t, "P11.10", "subscription", "key", "revoke", "--api", p.apiID, sid, k2); rk["revoked"] != true ||
+	if rk := platformConfirmed(t, "P11.10", "subscription", "key", "revoke", "--api", p.apiID, sid, k2); rk["revoked"] != true ||
 		p1110Key(p.keys(t, sid), k2)["revoked"] != true {
 		t.Fatal("revoke: raw revoked")
 	}
@@ -404,7 +405,7 @@ func p1110Keys(t *testing.T, p p1110Paths, sid, k1 string) {
 	}
 
 	if k := p1110Key(p.keys(t, sid), k1); k["expired"] != true {
-		t.Fatal("the raw past expiry did not expire the key (spikes.md WP11-C5)")
+		t.Fatal("the raw past expiry did not expire the key")
 	}
 
 	if rk := p1110Unchanged(t, "subscription", "key", "revoke", "--api", p.apiID, sid, k1); rk["expired"] != true {
@@ -424,14 +425,14 @@ func p1110EndDate(t *testing.T, p p1110Paths, sid string) {
 		return []string{"subscription", "change-end-date", "--api", p.apiID, sid, "--at", at}
 	}
 
-	if c := aiOK(t, "P11.10", args(soon)...); wp11Str(c, "status") != "updated" || !p1110SameInstant(wp11Str(p.sub(t, sid), "endingAt"), soon) {
+	if c := aiOK(t, "P11.10", args(soon)...); platformStr(c, "status") != "updated" || !p1110SameInstant(platformStr(p.sub(t, sid), "endingAt"), soon) {
 		t.Fatal("change-end-date: raw endingAt")
 	}
 
 	p1110Unchanged(t, args(soon)...)
-	wp11Confirmed(t, "P11.10", args(later)...)
+	platformConfirmed(t, "P11.10", args(later)...)
 
-	if !p1110SameInstant(wp11Str(p.sub(t, sid), "endingAt"), later) || wp11Str(p.sub(t, sid), "status") != "ACCEPTED" {
+	if !p1110SameInstant(platformStr(p.sub(t, sid), "endingAt"), later) || platformStr(p.sub(t, sid), "status") != "ACCEPTED" {
 		t.Fatal("change-end-date later: raw endingAt / status")
 	}
 
@@ -443,9 +444,9 @@ func p1110EndDate(t *testing.T, p p1110Paths, sid string) {
 func p1110Close(t *testing.T, p p1110Paths, sid string) {
 	t.Helper()
 
-	if c := wp11Confirmed(t, "P11.10", "subscription", "close", "--api", p.apiID, sid); wp11Str(c, "state") != "CLOSED" ||
-		wp11Str(p.sub(t, sid), "status") != "CLOSED" {
-		t.Fatalf("close: cli %s", wp11Str(c, "state"))
+	if c := platformConfirmed(t, "P11.10", "subscription", "close", "--api", p.apiID, sid); platformStr(c, "state") != "CLOSED" ||
+		platformStr(p.sub(t, sid), "status") != "CLOSED" {
+		t.Fatalf("close: cli %s", platformStr(c, "state"))
 	}
 
 	for _, k := range p.keys(t, sid) {
@@ -467,12 +468,12 @@ func p1110Order(t *testing.T, p p1110Paths) map[string]string {
 
 	var list []map[string]any
 
-	wp11RawJSON(t, p.plans(), &list)
+	platformRawJSON(t, p.plans(), &list)
 
 	out := map[string]string{}
 
 	for _, pl := range list {
-		out[wp11Str(pl, "id")] = fmt.Sprint(pl["order"]) + "/" + wp11Str(pl, "status")
+		out[platformStr(pl, "id")] = fmt.Sprint(pl["order"]) + "/" + platformStr(pl, "status")
 	}
 
 	return out
@@ -498,8 +499,8 @@ func p1110Plans(t *testing.T, p p1110Paths, pa, pm, ps, s2 string) {
 
 	before := p1110Order(t, p)
 
-	if o := aiOK(t, "P11.10", "plan", "reorder", "--api", p.apiID, pm, "--order", "1"); wp11Str(o, "status") != "reordered" {
-		t.Fatalf("reorder: %s", wp11Str(o, "status"))
+	if o := aiOK(t, "P11.10", "plan", "reorder", "--api", p.apiID, pm, "--order", "1"); platformStr(o, "status") != "reordered" {
+		t.Fatalf("reorder: %s", platformStr(o, "status"))
 	}
 
 	after := p1110Order(t, p)
@@ -511,12 +512,12 @@ func p1110Plans(t *testing.T, p p1110Paths, pa, pm, ps, s2 string) {
 
 	// deprecate (D): raw DEPRECATED, the accepted subscription stays
 	// ACCEPTED; re-run zero writes; no new subscription, no reorder.
-	if d := wp11Confirmed(t, "P11.10", "plan", "deprecate", "--api", p.apiID, pm); wp11Str(d, "state") != "DEPRECATED" ||
+	if d := platformConfirmed(t, "P11.10", "plan", "deprecate", "--api", p.apiID, pm); platformStr(d, "state") != "DEPRECATED" ||
 		!strings.HasSuffix(p1110Order(t, p)[pm], "/DEPRECATED") {
-		t.Fatalf("deprecate: %s", wp11Str(d, "state"))
+		t.Fatalf("deprecate: %s", platformStr(d, "state"))
 	}
 
-	if s := wp11Str(p.sub(t, s2), "status"); s != "ACCEPTED" {
+	if s := platformStr(p.sub(t, s2), "status"); s != "ACCEPTED" {
 		t.Fatalf("subscription on the deprecated plan: %s", s)
 	}
 
@@ -532,16 +533,16 @@ func p1110Proxy(t *testing.T, apiID, coll string) {
 	p := p1110Paths{apiID: apiID, coll: coll}
 	app := appFixture(t, "p1110-"+coll[:3])
 
-	plan := wp11Str(aiOK(t, "P11.10", "plan", "create", "--api", apiID, "--name", runPrefix()+"p1110-"+coll[:3],
+	plan := platformStr(aiOK(t, "P11.10", "plan", "create", "--api", apiID, "--name", runPrefix()+"p1110-"+coll[:3],
 		"--security", "api-key", "--validation", "auto"), "id")
 	aiOK(t, "P11.10", "plan", "publish", "--api", apiID, plan)
 
 	sid := p1110Create(t, p, plan, app)
 	p1110Get(t, p, sid)
 
-	k1 := wp11Str(p.keys(t, sid)[0], "id")
+	k1 := platformStr(p.keys(t, sid)[0], "id")
 
-	if r := aiOK(t, "P11.10", "subscription", "key", "renew", "--api", apiID, sid); p1110Key(p.keys(t, sid), wp11Str(r, "id")) == nil || wp11Str(r, "id") == k1 {
+	if r := aiOK(t, "P11.10", "subscription", "key", "renew", "--api", apiID, sid); p1110Key(p.keys(t, sid), platformStr(r, "id")) == nil || platformStr(r, "id") == k1 {
 		t.Fatal("renew: the new key is not listed raw")
 	}
 

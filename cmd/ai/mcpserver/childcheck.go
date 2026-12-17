@@ -24,10 +24,10 @@ import (
 	"gravitee.io/gctl/internal/mcpcli"
 )
 
-// Completion r1s3 (spikes WP3-COMPL-11/12): AIM answers a child id under
-// any server path, lists the children of a server that does not exist as an
-// empty page, and answers a second prompt or resource with a taken name with
-// a 500. These checks keep the CLI answers about the server that was named.
+// Completion r1s3 (a live probe): AIM answers a child id under any server
+// path, lists the children of a server that does not exist as an empty page,
+// and answers a second prompt or resource with a taken name with a 500.
+// These checks keep the CLI answers about the server that was named.
 
 // getChild reads one child and requires it to belong to server id (its
 // parentId). A child of another server, or a catalog API tool (no parent),
@@ -70,8 +70,8 @@ func sameChild(kind gamma.MCPChildKind, name, other string) bool {
 
 // requireFreeChild refuses (exit 6, before any write) a child whose name
 // (uri for a resource) the server already holds: AIM answers 409 for a tool
-// and 500 for a prompt or resource (PG-WP3-4), and a rerun must not write.
-// The child self (the one an update renames; "" for an add) is skipped.
+// and 500 for a prompt or resource, and a rerun must not write. The child
+// self (the one an update renames; "" for an add) is skipped.
 func requireFreeChild(f *factory.Factory, id string, kind gamma.MCPChildKind, name, self string) error {
 	ci := children[kind]
 

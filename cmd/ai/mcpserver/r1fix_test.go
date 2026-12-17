@@ -24,7 +24,7 @@ import (
 	"gravitee.io/gctl/internal/mcpcli/mcpclitest"
 )
 
-// Completion round 1 fixer: regression tests for SEC-WP3C1-01..03.
+// Regression tests for..03.
 
 // storedEntryServer is a server stored from an entry whose AIM slug is not
 // gctl's slug of its name.
@@ -42,9 +42,9 @@ func entryNamed(t *testing.T, name string) string {
 	return writeFile(t, "e.json", strings.Replace(doc, `"name":"w"`, `"name":"`+name+`"`, 1))
 }
 
-// SEC-WP3C1-01: an entry without an entityId whose AIM slug differs from
-// gctl's guess ('_' kept, non-ASCII kept) is still found, so the
-// replacement is dangerous: exit 2 without a token and no _import.
+// An entry without an entityId whose AIM slug differs from gctl's guess
+// ('_' kept, non-ASCII kept) is still found, so the replacement is
+// dangerous: exit 2 without a token and no _import.
 func TestImportEntryFindsTheServerAIMWouldReplace(t *testing.T) {
 	for _, tc := range []struct{ name, aimSlug string }{{"my_srv", "my_srv"}, {"Météo", "météo"}, {"MY_SRV", "my_srv"}} {
 		stored := storedEntryServer("s7", strings.ToLower(tc.name), tc.aimSlug)
@@ -68,8 +68,8 @@ func TestImportEntryFindsTheServerAIMWouldReplace(t *testing.T) {
 	}
 }
 
-// SEC-WP3C1-01: two servers that both answer to the entry's name are exit 6
-// before any write (the CLI cannot tell which one AIM replaces).
+// Two servers that both answer to the entry's name are exit 6 before any
+// write (the CLI cannot tell which one AIM replaces).
 func TestImportEntryRefusesAnAmbiguousName(t *testing.T) {
 	s := entryServer(page(storedEntryServer("s7", "my_srv", "my_srv"), storedEntryServer("s8", "my srv", "my-srv")), heldExport)
 
@@ -81,9 +81,9 @@ func TestImportEntryRefusesAnAmbiguousName(t *testing.T) {
 	}
 }
 
-// SEC-WP3C1-01: a run planned as a new server whose answer says created
-// false (AIM replaced a server the plan did not name) is exit 6, never
-// "updated" with exit 0.
+// A run planned as a new server whose answer says created false (AIM
+// replaced a server the plan did not name) is exit 6, never "updated"
+// with exit 0.
 func TestImportEntryPlannedAsNewThatReplacesIsAMismatch(t *testing.T) {
 	file := entryNamed(t, "fresh")
 	s := entryServer(page(server("s1")), heldExport).
@@ -108,8 +108,8 @@ func truncatedServers() string {
 	return `{"data":[` + strings.Join(items, ",") + `],"pagination":{"page":1,"perPage":10001,"totalCount":20000}}`
 }
 
-// SEC-WP3C1-03: a server list cut at the fetch cap cannot prove a source
-// holds no server or a name is free: refused (exit 8), no write.
+// A server list cut at the fetch cap cannot prove a source holds no
+// server or a name is free: refused (exit 8), no write.
 func TestTruncatedServerListIsRefused(t *testing.T) {
 	s := mcpclitest.New().On("GET", aimP+"/catalog/mcp-servers", truncatedServers())
 	f := s.Factory("json").F
@@ -130,8 +130,8 @@ func TestTruncatedServerListIsRefused(t *testing.T) {
 	}
 }
 
-// SEC-WP3C1-02: a server id that is unsafe to paste into a shell never
-// reaches a hint; a plain id still does.
+// A server id that is unsafe to paste into a shell never reaches a
+// hint; a plain id still does.
 func TestHintsNeverCarryAnUnsafeServerID(t *testing.T) {
 	const bad = `x'; rm -rf ~ #`
 

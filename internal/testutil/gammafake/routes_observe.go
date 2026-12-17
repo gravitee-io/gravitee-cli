@@ -24,39 +24,39 @@ import (
 	"sync"
 )
 
-// observe routes (owner: wp12-observe). The shapes are synthetic, keyed like
-// the 4.14.3 answers recorded in spikes.md (WP12 lines); every string is a
-// placeholder. Writable collections keep state per fake server, so a test
-// can create, read back, update and delete.
+// observe routes. The shapes are synthetic, keyed like the 4.14.3 answers
+// recorded live (observe lines); every string is a placeholder.
+// Writable collections keep state per fake server, so a test can create,
+// read back, update and delete.
 
-const wp12Gamma = "/gamma/organizations/{org}/environments/{env}"
+const observeGamma = "/gamma/organizations/{org}/environments/{env}"
 
-// wp12Store is an in-memory collection of JSON objects keyed by id.
-type wp12Store struct {
+// observeStore is an in-memory collection of JSON objects keyed by id.
+type observeStore struct {
 	items map[string]map[string]any
 	mu    sync.Mutex
 	next  int
 	// ifMatch makes a PUT need If-Match: "<current version>" (428 without
-	// it, 412 when stale), as the dashboards route does (SB-OBS-2).
+	// it, 412 when stale), as the dashboards route does.
 	ifMatch bool
 }
 
-func newWP12Store() *wp12Store {
-	return &wp12Store{items: map[string]map[string]any{}}
+func newObserveStore() *observeStore {
+	return &observeStore{items: map[string]map[string]any{}}
 }
 
-func wp12JSON(status int, v any) Response {
+func observeJSON(status int, v any) Response {
 	b, _ := json.Marshal(v)
 
 	return Response{Status: status, Body: b}
 }
 
-func wp12NotFound() Response {
+func observeNotFound() Response {
 	return Response{Status: http.StatusNotFound, Body: []byte(`{"message":"not found","http_status":404}`)}
 }
 
-// wp12Seg returns path segment i (0-based, after the leading slash).
-func wp12Seg(r *http.Request, i int) string {
+// observeSeg returns path segment i (0-based, after the leading slash).
+func observeSeg(r *http.Request, i int) string {
 	segs := split(r.URL.EscapedPath())
 	if i < 0 {
 		i += len(segs)
@@ -69,7 +69,7 @@ func wp12Seg(r *http.Request, i int) string {
 	return segs[i]
 }
 
-func wp12Body(r *http.Request) map[string]any {
+func observeBody(r *http.Request) map[string]any {
 	var m map[string]any
 
 	data, _ := io.ReadAll(io.LimitReader(r.Body, 1<<20))
@@ -82,7 +82,7 @@ func wp12Body(r *http.Request) map[string]any {
 	return m
 }
 
-func (st *wp12Store) create(m map[string]any, prefix string) map[string]any {
+func (st *observeStore) create(m map[string]any, prefix string) map[string]any {
 	st.mu.Lock()
 	defer st.mu.Unlock()
 
@@ -99,7 +99,7 @@ func (st *wp12Store) create(m map[string]any, prefix string) map[string]any {
 	return m
 }
 
-func (st *wp12Store) get(id string) (map[string]any, bool) {
+func (st *observeStore) get(id string) (map[string]any, bool) {
 	st.mu.Lock()
 	defer st.mu.Unlock()
 
@@ -108,7 +108,7 @@ func (st *wp12Store) get(id string) (map[string]any, bool) {
 	return m, ok
 }
 
-func (st *wp12Store) put(id string, m map[string]any) bool {
+func (st *observeStore) put(id string, m map[string]any) bool {
 	st.mu.Lock()
 	defer st.mu.Unlock()
 
@@ -121,7 +121,7 @@ func (st *wp12Store) put(id string, m map[string]any) bool {
 	m["id"], m["version"] = id, v+1
 
 	// The server keeps the fields a PUT cannot change (a dashboard's
-	// module, SB-OBS-2).
+	// module).
 	for _, k := range []string{"module", "createdAt"} {
 		if _, sent := m[k]; !sent && old[k] != nil {
 			m[k] = old[k]
@@ -132,7 +132,7 @@ func (st *wp12Store) put(id string, m map[string]any) bool {
 	return true
 }
 
-func (st *wp12Store) del(id string) bool {
+func (st *observeStore) del(id string) bool {
 	st.mu.Lock()
 	defer st.mu.Unlock()
 
@@ -142,7 +142,7 @@ func (st *wp12Store) del(id string) bool {
 	return ok
 }
 
-func (st *wp12Store) page() map[string]any {
+func (st *observeStore) page() map[string]any {
 	st.mu.Lock()
 	defer st.mu.Unlock()
 
@@ -164,22 +164,22 @@ func (st *wp12Store) page() map[string]any {
 // crud registers list, create, get, put and delete on base. withVersion
 // makes a PUT without the current version a 409 (approval rules and
 // notifications).
-func (st *wp12Store) crud(s *Server, base, prefix string, withVersion bool) {
-	s.Handle(http.MethodGet, base, func(*http.Request) Response { return wp12JSON(200, st.page()) })
-	s.Handle(http.MethodPost, base, func(r *http.Request) Response { return wp12JSON(201, st.create(wp12Body(r), prefix)) })
+func (st *observeStore) crud(s *Server, base, prefix string, withVersion bool) {
+	s.Handle(http.MethodGet, base, func(*http.Request) Response { return observeJSON(200, st.page()) })
+	s.Handle(http.MethodPost, base, func(r *http.Request) Response { return observeJSON(201, st.create(observeBody(r), prefix)) })
 	s.Handle(http.MethodGet, base+"/{id}", func(r *http.Request) Response {
-		if m, ok := st.get(wp12Seg(r, -1)); ok {
-			return wp12JSON(200, m)
+		if m, ok := st.get(observeSeg(r, -1)); ok {
+			return observeJSON(200, m)
 		}
 
-		return wp12NotFound()
+		return observeNotFound()
 	})
 	s.Handle(http.MethodPut, base+"/{id}", func(r *http.Request) Response {
-		id, body := wp12Seg(r, -1), wp12Body(r)
+		id, body := observeSeg(r, -1), observeBody(r)
 		cur, ok := st.get(id)
 
 		if !ok {
-			return wp12NotFound()
+			return observeNotFound()
 		}
 
 		if withVersion && strconv.Itoa(intOf(cur["version"])) != strconv.Itoa(intOf(body["version"])) {
@@ -193,21 +193,21 @@ func (st *wp12Store) crud(s *Server, base, prefix string, withVersion bool) {
 		st.put(id, body)
 		m, _ := st.get(id)
 
-		return wp12JSON(200, m)
+		return observeJSON(200, m)
 	})
 	s.Handle(http.MethodDelete, base+"/{id}", func(r *http.Request) Response {
-		if st.del(wp12Seg(r, -1)) {
+		if st.del(observeSeg(r, -1)) {
 			return Response{Status: http.StatusNoContent}
 		}
 
-		return wp12NotFound()
+		return observeNotFound()
 	})
 }
 
 // checkIfMatch applies the conditional PUT of an ifMatch store: a missing
 // header is 428, an entity tag other than "*" or the current version
 // (strong or weak) is 412.
-func (st *wp12Store) checkIfMatch(r *http.Request, cur map[string]any) (Response, bool) {
+func (st *observeStore) checkIfMatch(r *http.Request, cur map[string]any) (Response, bool) {
 	if !st.ifMatch {
 		return Response{}, false
 	}
@@ -236,17 +236,17 @@ func intOf(v any) int {
 	return -1
 }
 
-const wp12LogItem = `{"apiId":"api-1","apiName":"placeholder-api","apiType":"MCP","timestampEpochMs":1765000000000,
+const observeLogItem = `{"apiId":"api-1","apiName":"placeholder-api","apiType":"MCP","timestampEpochMs":1765000000000,
 "requestId":"req-1","method":"POST","status":200,"uri":"/placeholder","gatewayResponseTime":12,"traceId":"trace-1"}`
 
-const wp12DecisionItem = `{"apiId":"api-1","apiName":"placeholder-api","apiType":"MCP","timestampEpochMs":1765000000000,
+const observeDecisionItem = `{"apiId":"api-1","apiName":"placeholder-api","apiType":"MCP","timestampEpochMs":1765000000000,
 "requestId":"req-2","gateway":"gw-1","customMetrics":{},"additionalMetrics":{},"authz":{"eventId":"ev-1","decision":"FORBID",
 "outcome":"FORBID","enforced":true,"status":"OK","subjectId":"subject-1","subjectType":"User","action":"invoke",
 "resourceId":"tool-1","resourceType":"MCPTool","reasons":[],"matchedRules":[],"durationNanos":1000,"targetPdpId":"pdp-1"}}`
 
 func init() {
 	register("observe", func(s *Server) {
-		obs := wp12Gamma + "/observability"
+		obs := observeGamma + "/observability"
 		page := func(items ...string) string {
 			return `{"data":[` + strings.Join(items, ",") + `],"pagination":{"page":1,"perPage":10,"pageCount":1,"totalCount":` +
 				strconv.Itoa(len(items)) + `}}`
@@ -256,34 +256,34 @@ func init() {
 		// A search that names a REQUEST_ID is ai explain's decision search
 		// (routes_explain.go); any other gets the fixed page.
 		s.Handle(http.MethodPost, obs+"/logs/search", func(r *http.Request) Response {
-			if resp, ok := explainDecisionSearch(wp12Body(r)); ok {
+			if resp, ok := explainDecisionSearch(observeBody(r)); ok {
 				return resp
 			}
 
-			return JSON(page(wp12LogItem, wp12DecisionItem))(r)
+			return JSON(page(observeLogItem, observeDecisionItem))(r)
 		})
 		// An unknown request id is a 404 on the log and an empty list on its
-		// messages (spike WP12-R2S5).
+		// messages.
 		s.Handle(http.MethodGet, obs+"/logs/{id}", func(r *http.Request) Response {
-			if id := wp12Seg(r, -1); id != "req-1" && id != "req-2" {
+			if id := observeSeg(r, -1); id != "req-1" && id != "req-2" {
 				return Response{Status: http.StatusNotFound, Body: []byte(`{"message":"Log not found for API","http_status":404}`)}
 			}
 
-			return JSON(wp12LogItem)(r)
+			return JSON(observeLogItem)(r)
 		})
 		s.Handle(http.MethodGet, obs+"/logs/{id}/messages", JSON(page()))
 		s.Handle(http.MethodGet, obs+"/logs/decisions/{id}", func(r *http.Request) Response {
-			if resp, ok := explainDecisionGet(wp12Seg(r, -1)); ok {
+			if resp, ok := explainDecisionGet(observeSeg(r, -1)); ok {
 				return resp
 			}
 
-			return JSON(wp12DecisionItem)(r)
+			return JSON(observeDecisionItem)(r)
 		})
-		wp12TraceRoutes(s, obs)
+		observeTraceRoutes(s, obs)
 		s.Handle(http.MethodGet, obs+"/filters/definition", JSON(page(`{"name":"API","label":"API","type":"keyword","operators":["EQ","IN"]}`)))
 		s.Handle(http.MethodGet, obs+"/filters/{id}/values", JSON(page(`{"value":"PERMIT","label":"Permit"}`)))
-		wp12AnalyticsRoutes(s, obs)
+		observeAnalyticsRoutes(s, obs)
 
-		wp12Dashboards(s, obs)
+		observeDashboards(s, obs)
 	})
 }

@@ -103,8 +103,8 @@ func TestReadsAgainstTheFake(t *testing.T) {
 }
 
 // TestSeveralFilterNamesAgainstTheFake: the fake answers only the first
-// name of a request, as 4.14.3 does (WP12-C5-1); --names a,b sends one
-// request per name and prints every value with its filter name.
+// name of a request, as 4.14.3 does; --names a,b sends one request per
+// name and prints every value with its filter name.
 func TestSeveralFilterNamesAgainstTheFake(t *testing.T) {
 	_, c := fakeClient(t)
 

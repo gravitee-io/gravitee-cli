@@ -12,9 +12,9 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-// Package leaftest drives the wp12-observe leaves in tests: a scripted
-// client wrapped in a RecordingClient, a factory, and a run through the
-// whole `ai` tree (so the setup hook, scrubbing and tiers apply). It is
+// Package leaftest drives the leaves in tests: a scripted client
+// wrapped in a RecordingClient, a factory, and a run through the whole
+// `ai` tree (so the setup hook, scrubbing and tiers apply). It is
 // imported by tests only.
 package leaftest
 

@@ -12,9 +12,9 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-// Package application holds `gctl ai application` (wp11-platform): the AIM
-// application picker. Applications are created with `gctl apim application
-// create` or the Application apply kind.
+// Package application holds `gctl ai application`: the AIM application
+// picker. Applications are created with `gctl apim application create` or
+// the Application apply kind.
 package application
 
 import (

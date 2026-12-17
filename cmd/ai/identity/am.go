@@ -167,12 +167,11 @@ func amAgentListed(svc gamma.Service, s *amScope, id string) (bool, error) {
 	return false, nil
 }
 
-// readAMAgent reads one AM agent. AIM 4.14.3 answers an agent id the domain
-// never held with AM's 403 (code am_upstream_error, upstreamStatus 403,
-// "Permission denied"), not 404 (a product gap, spikes.md WP1-C7; a deleted agent's id
-// is a 404). On that 403 the domain's agents are listed: when the list
-// succeeds and does not hold the id, the agent does not exist (exit 5);
-// otherwise the 403 stands (exit 4).
+// readAMAgent reads one AM agent. AIM 4.14.3 answers an agent id the domain never held
+// with AM's 403 (code am_upstream_error, upstreamStatus 403, "Permission denied"), not
+// 404 (a product gap; a deleted agent's id is a 404). On that 403 the domain's agents
+// are listed: when the list succeeds and does not hold the id, the agent does not
+// exist (exit 5); otherwise the 403 stands (exit 4).
 func readAMAgent(svc gamma.Service, s *amScope, id string) ([]byte, error) {
 	data, err := svc.AMAgent(s.env, s.domain, id)
 	if err == nil || !isAMUpstream403(err) {
@@ -204,7 +203,7 @@ func isAMUpstream403(err error) bool {
 }
 
 // SecretFile is the {path, bytes} stdout carries for a secret written to a
-// file (07 P1b-6).
+// file.
 type SecretFile struct {
 	Path  string `json:"path"`
 	Bytes int    `json:"bytes"`
@@ -727,8 +726,8 @@ func newTrustDomainCreateCmd(f *factory.Factory) *cobra.Command {
 			}
 
 			jwksURL, _ := body["jwksUrl"].(string)
-			// Dangerous (WP9-R1-04): a new trust anchor that AIM 6.0.0
-			// cannot delete (T4 trust anchor, irreversible).
+			// Dangerous: a new trust anchor that AIM 6.0.0 cannot
+			// delete (T4 trust anchor, irreversible).
 			plan := aileaf.NewPlan(f, c, cmdmeta.TierDangerous)
 
 			if held, ok := trustDomainNamed(page, name); ok {

@@ -32,10 +32,10 @@ type upstreamAuthShape struct {
 	secrets  []string
 }
 
-// upstreamAuthShapes are the studio upstream auth types (spikes WP3-COMPL-3/4).
-// AIM 4.14.3 stores a bearer without a token, an api-key without a key and a
-// basic auth without a password (200), and answers 500 to an unknown type
-// (spike WP3-COMPL-16, PG-WP3-8), so the CLI checks the shape itself.
+// upstreamAuthShapes are the studio upstream auth types (a live probe). AIM
+// 4.14.3 stores a bearer without a token, an api-key without a key and a basic
+// auth without a password (200), and answers 500 to an unknown type, so the CLI
+// checks the shape itself.
 var upstreamAuthShapes = map[string]upstreamAuthShape{
 	"none":              {},
 	"passthrough":       {},

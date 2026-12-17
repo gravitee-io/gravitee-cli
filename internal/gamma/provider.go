@@ -20,10 +20,10 @@ import (
 	"gravitee.io/gctl/internal/client"
 )
 
-// ProviderService covers LLM providers and their models (wp4-llm). The
-// bodies follow the bundled aim 6.0.0 provider spec; the merge rules
-// (headers omitted keep the stored values, a price override survives a
-// provider PUT) were checked by spike SB-LLM-3.
+// ProviderService covers LLM providers and their models. The bodies
+// follow the bundled aim 6.0.0 provider spec; the merge rules (headers
+// omitted keep the stored values, a price override survives a provider
+// PUT) were checked by a live probe.
 type ProviderService interface {
 	// ListProviders is GET {AIM}/providers ({data,pagination}).
 	ListProviders(opts ListOpts) (Page, error)
@@ -81,12 +81,12 @@ func (s *service) CreateProvider(body any) ([]byte, error) {
 
 // UpdateProvider implements ProviderService.
 func (s *service) UpdateProvider(id string, body any) ([]byte, error) {
-	return s.wp4Put(s.providers().ID(id).Build())(body)
+	return s.llmPut(s.providers().ID(id).Build())(body)
 }
 
 // DeleteProvider implements ProviderService.
 func (s *service) DeleteProvider(id string) error {
-	return s.wp4Delete(s.providers().ID(id).Build())
+	return s.llmDelete(s.providers().ID(id).Build())
 }
 
 // TestProvider implements ProviderService.
@@ -106,5 +106,5 @@ func (s *service) GetModel(providerID, modelID string) ([]byte, error) {
 
 // UpdateModel implements ProviderService.
 func (s *service) UpdateModel(providerID, modelID string, body any) ([]byte, error) {
-	return s.wp4Put(s.providers().ID(providerID).Lit("models").ID(modelID).Build())(body)
+	return s.llmPut(s.providers().ID(providerID).Lit("models").ID(modelID).Build())(body)
 }

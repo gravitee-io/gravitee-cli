@@ -122,7 +122,7 @@ func TestTruncationWarnsExactlyOnce(t *testing.T) {
 	}
 }
 
-// TestTableSanitisesHostileNames runs the SEC-10 fixtures through the table.
+// TestTableSanitisesHostileNames runs the hostile-text fixtures through the table.
 func TestTableSanitisesHostileNames(t *testing.T) {
 	f, s := testFactory(nil, "c", false)
 	f.OutputFormat = "table"

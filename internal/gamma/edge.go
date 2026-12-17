@@ -25,7 +25,7 @@ import (
 var EdgeConfigSections = map[string]string{"proxy": "proxy", "shadow-ai": "shadowAi", "urls": ""}
 
 // EdgeService covers the edge module (edge 3.0.1, no published spec; shapes
-// from the WP1 spikes in design/spikes.md). Owned by WP1.
+// from discovery live probes). Owned by discovery.
 type EdgeService interface {
 	// EdgeConfiguration is GET {EDGE}/configuration.
 	EdgeConfiguration() ([]byte, error)
@@ -33,8 +33,8 @@ type EdgeService interface {
 	// of the deployed configuration.
 	EdgeValidation() ([]byte, error)
 	// EdgeValidateDraft is POST {EDGE}/configuration/_validate. The body is
-	// the proxy section ({apps,dnsDomains,routes}), not the whole document
-	// (SB-EDGE-2). Nothing is persisted.
+	// the proxy section ({apps,dnsDomains,routes}), not the whole document.
+	// Nothing is persisted.
 	EdgeValidateDraft(proxy any) ([]byte, error)
 	// EdgeSaveConfiguration is PUT {EDGE}/configuration (section "") or
 	// PUT {EDGE}/configuration/{proxy|shadow-ai|urls}.
@@ -206,7 +206,7 @@ func (s *service) EdgePlatformURLs() ([]byte, error) {
 }
 
 // EdgeFailure is one failing edge route check: severity FAIL and status
-// NOT_MET. NOT_APPLICABLE and MET are never failures (05 F9).
+// NOT_MET. NOT_APPLICABLE and MET are never failures.
 type EdgeFailure struct {
 	App   string `json:"app"`
 	Route string `json:"route"`

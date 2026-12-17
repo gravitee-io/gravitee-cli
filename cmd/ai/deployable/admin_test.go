@@ -23,8 +23,8 @@ import (
 )
 
 // adminServer adds the notification, alert update/events, group and alert
-// reference routes to the store's fake (wp11 completion: the leaves P11.5
-// proves live get the same contract in unit tests).
+// reference routes to the store's fake (platform completion: the leaves
+// P11.5 proves live get the same contract in unit tests).
 func (s *depStore) adminServer() *aioptest.Server {
 	srv := s.server()
 

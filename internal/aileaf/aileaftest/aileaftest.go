@@ -12,10 +12,10 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-// Package aileaftest is the test kit of the wp1-discovery commands: a routed
-// fake Gamma client (method + path → body or status) under a
-// RecordingClient, a factory wired to the real gamma service, and a runner
-// that executes one group command and classifies its error.
+// Package aileaftest is the test kit of the commands: a routed fake Gamma
+// client (method + path → body or status) under a RecordingClient, a factory
+// wired to the real gamma service, and a runner that executes one group
+// command and classifies its error.
 package aileaftest
 
 import (

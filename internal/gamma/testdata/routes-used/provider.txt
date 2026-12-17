@@ -1,4 +1,4 @@
-# Routes used by the provider area (owner: wp4-llm), one "METHOD template" per line.
+# Routes used by the provider area, one "METHOD template" per line.
 DELETE /gamma/organizations/{org}/environments/{env}/modules/aim/providers/{id}
 GET /gamma/organizations/{org}/environments/{env}/modules/aim/providers/_services
 GET /gamma/organizations/{org}/environments/{env}/modules/aim/providers/models?page&perPage

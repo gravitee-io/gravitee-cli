@@ -26,11 +26,11 @@ import (
 	"testing"
 )
 
-// wp6 completion round 2 (live): the PROXY bundle template, and the apply
-// Subscription escalation on a MANUAL plan (WP11-SEC-R1-01 for apply).
+// Live: the PROXY bundle template, and
+// the apply Subscription escalation on a MANUAL plan (for apply).
 
-// wp6Reasons returns the tier reasons of every item of an ApplyResult.
-func wp6Reasons(t *testing.T, r Result) map[string][]string {
+// declarativeReasons returns the tier reasons of every item of an ApplyResult.
+func declarativeReasons(t *testing.T, r Result) map[string][]string {
 	t.Helper()
 
 	var res struct {
@@ -53,9 +53,9 @@ func wp6Reasons(t *testing.T, r Result) map[string][]string {
 	return out
 }
 
-// wp6PlanAndSub returns the v2 validation of the API's plan named plan and
+// declarativePlanAndSub returns the v2 validation of the API's plan named plan and
 // the status of its one subscription.
-func wp6PlanAndSub(t *testing.T, apiHrid, plan string) (string, string) {
+func declarativePlanAndSub(t *testing.T, apiHrid, plan string) (string, string) {
 	t.Helper()
 
 	status, body := rawGet(t, autoBase+"/apis/"+url.PathEscape(apiHrid))
@@ -99,8 +99,8 @@ func wp6PlanAndSub(t *testing.T, apiHrid, plan string) (string, string) {
 	return validation, st
 }
 
-// wp6EditFile replaces old with new in the bundle file once.
-func wp6EditFile(t *testing.T, path, old, new string) {
+// declarativeEditFile replaces old with new in the bundle file once.
+func declarativeEditFile(t *testing.T, path, old, new string) {
 	t.Helper()
 
 	data, err := os.ReadFile(path) //nolint:gosec // the test's own temp file
@@ -120,122 +120,122 @@ func TestD6b8_ProxyBundle(t *testing.T) {
 	requireWrite(t)
 
 	name := runPrefix() + "p"
-	dir := wp6Bundle(t, "D6b.8", "proxy", name)
+	dir := declarativeBundle(t, "D6b.8", "proxy", name)
 
-	t.Cleanup(func() { wp6CleanupBundle(t, dir) })
+	t.Cleanup(func() { declarativeCleanupBundle(t, dir) })
 
 	d := runCLI(t, "D6b.8", CLIOpts{}, "gctl", "ai", "diff", "-f", dir, "--exit-code", "-o", "json")
-	if res := wp6Result(t, d); d.Code != 10 || res.Summary.Create != 3 || res.Tier != "write" {
+	if res := declarativeResult(t, d); d.Code != 10 || res.Summary.Create != 3 || res.Tier != "write" {
 		t.Fatalf("diff exit %d tier %s summary %+v", d.Code, res.Tier, res.Summary)
 	}
 
 	r := runCLI(t, "D6b.8", CLIOpts{}, "gctl", "ai", "apply", "-f", dir, "-o", "json")
-	if r.Code != 0 || wp6Result(t, r).Summary.Create != 3 {
+	if r.Code != 0 || declarativeResult(t, r).Summary.Create != 3 {
 		t.Fatalf("apply exit %d", r.Code)
 	}
 
-	if typ := wp6APIType(t, name+"-proxy"); typ != "PROXY" {
+	if typ := declarativeAPIType(t, name+"-proxy"); typ != "PROXY" {
 		t.Fatalf("v2 type = %q, want PROXY", typ)
 	}
 
-	if v, st := wp6PlanAndSub(t, name+"-proxy", name+"-proxy-plan"); v != "AUTO" || st != "ACCEPTED" {
+	if v, st := declarativePlanAndSub(t, name+"-proxy", name+"-proxy-plan"); v != "AUTO" || st != "ACCEPTED" {
 		t.Fatalf("plan validation %q, subscription %q; want AUTO, ACCEPTED", v, st)
 	}
 
-	before := len(wp6Writes(t))
+	before := len(declarativeWrites(t))
 
-	if r2 := runCLI(t, "D6b.8", CLIOpts{}, "gctl", "ai", "apply", "-f", dir, "-o", "json"); r2.Code != 0 || wp6Result(t, r2).Summary.Noop != 3 {
+	if r2 := runCLI(t, "D6b.8", CLIOpts{}, "gctl", "ai", "apply", "-f", dir, "-o", "json"); r2.Code != 0 || declarativeResult(t, r2).Summary.Noop != 3 {
 		t.Fatalf("re-apply exit %d", r2.Code)
 	}
 
-	if after := len(wp6Writes(t)); after != before {
+	if after := len(declarativeWrites(t)); after != before {
 		t.Fatalf("the second apply sent %d write(s)", after-before)
 	}
 
-	if res := wp6DeleteBundle(t, "D6b.8", dir); res.Summary.Delete != 3 {
+	if res := declarativeDeleteBundle(t, "D6b.8", dir); res.Summary.Delete != 3 {
 		t.Fatalf("delete summary %+v", res.Summary)
 	}
 
-	if s := wp6RawStatus(t, autoBase+"/apis/"+name+"-proxy"); s != http.StatusNotFound {
+	if s := declarativeRawStatus(t, autoBase+"/apis/"+name+"-proxy"); s != http.StatusNotFound {
 		t.Fatalf("the API survived: %d", s)
 	}
 
-	wp6NoBlocked(t)
+	declarativeNoBlocked(t)
 }
 
-// D6b.9 (WP11-SEC-R1-01 for apply, spike WP6R2-1): a Subscription on a
-// MANUAL plan is accepted at once, so apply plans it dangerous: refused
-// without a token (zero writes), runs with the dry run's token, the server
-// shows the subscription ACCEPTED on the MANUAL plan (the approval the
-// escalation names), the rerun is a noop without a token. Then a manifest
-// that omits the plan's validation (AUTO) over the stored MANUAL is T2.
+// D6b.9 (for apply): a Subscription on a MANUAL plan is accepted at once,
+// so apply plans it dangerous: refused without a token (zero writes), runs
+// with the dry run's token, the server shows the subscription ACCEPTED on
+// the MANUAL plan (the approval the escalation names), the rerun is a noop
+// without a token. Then a manifest that omits the plan's validation (AUTO)
+// over the stored MANUAL is T2.
 func TestD6b9_SubscriptionOnAManualPlanIsDangerous(t *testing.T) {
 	requireWrite(t)
 
 	name := runPrefix() + "m"
-	dir := wp6Bundle(t, "D6b.9", "proxy", name)
+	dir := declarativeBundle(t, "D6b.9", "proxy", name)
 	api := filepath.Join(dir, "20-proxy.yaml")
 
-	t.Cleanup(func() { wp6CleanupBundle(t, dir) })
+	t.Cleanup(func() { declarativeCleanupBundle(t, dir) })
 
-	wp6EditFile(t, api, "      status: PUBLISHED\n", "      status: PUBLISHED\n      validation: MANUAL\n")
+	declarativeEditFile(t, api, "      status: PUBLISHED\n", "      status: PUBLISHED\n      validation: MANUAL\n")
 
-	wp6ManualPlanApply(t, dir)
+	declarativeManualPlanApply(t, dir)
 
-	v, st := wp6PlanAndSub(t, name+"-proxy", name+"-proxy-plan")
+	v, st := declarativePlanAndSub(t, name+"-proxy", name+"-proxy-plan")
 	t.Logf("plan validation %s, subscription %s", v, st)
 
 	if v != "MANUAL" || st != "ACCEPTED" {
 		t.Fatalf("plan validation %q, subscription %q; want MANUAL, ACCEPTED (the approval is skipped)", v, st)
 	}
 
-	before := len(wp6Writes(t))
+	before := len(declarativeWrites(t))
 
-	if r2 := runCLI(t, "D6b.9", CLIOpts{}, "gctl", "ai", "apply", "-f", dir, "-o", "json"); r2.Code != 0 || wp6Result(t, r2).Summary.Noop != 3 {
+	if r2 := runCLI(t, "D6b.9", CLIOpts{}, "gctl", "ai", "apply", "-f", dir, "-o", "json"); r2.Code != 0 || declarativeResult(t, r2).Summary.Noop != 3 {
 		t.Fatalf("re-apply exit %d", r2.Code)
 	}
 
-	if after := len(wp6Writes(t)); after != before {
+	if after := len(declarativeWrites(t)); after != before {
 		t.Fatalf("the second apply sent %d write(s)", after-before)
 	}
 
-	wp6ValidationResetIsT2(t, dir, api)
+	declarativeValidationResetIsT2(t, dir, api)
 
-	if v, _ := wp6PlanAndSub(t, name+"-proxy", name+"-proxy-plan"); v != "AUTO" {
+	if v, _ := declarativePlanAndSub(t, name+"-proxy", name+"-proxy-plan"); v != "AUTO" {
 		t.Fatalf("an omitted validation left the plan %q, want AUTO", v)
 	}
 
-	if res := wp6DeleteBundle(t, "D6b.9", dir); res.Summary.Delete != 3 {
+	if res := declarativeDeleteBundle(t, "D6b.9", dir); res.Summary.Delete != 3 {
 		t.Fatalf("delete summary %+v", res.Summary)
 	}
 
-	if s := wp6RawStatus(t, autoBase+"/apis/"+name+"-proxy"); s != http.StatusNotFound {
+	if s := declarativeRawStatus(t, autoBase+"/apis/"+name+"-proxy"); s != http.StatusNotFound {
 		t.Fatalf("the API survived: %d", s)
 	}
 
-	wp6NoBlocked(t)
+	declarativeNoBlocked(t)
 }
 
-// wp6ManualPlanApply: refused without a token (exit 2, zero writes), the
+// declarativeManualPlanApply: refused without a token (exit 2, zero writes), the
 // dry run is dangerous for the Subscription only, the token applies.
-func wp6ManualPlanApply(t *testing.T, dir string) {
+func declarativeManualPlanApply(t *testing.T, dir string) {
 	t.Helper()
 
-	before := len(wp6Writes(t))
+	before := len(declarativeWrites(t))
 
 	if r := runCLI(t, "D6b.9", CLIOpts{}, "gctl", "ai", "apply", "-f", dir, "-o", "json"); r.Code != 2 {
 		t.Fatalf("unconfirmed apply exit %d, want 2", r.Code)
 	}
 
-	if after := len(wp6Writes(t)); after != before {
+	if after := len(declarativeWrites(t)); after != before {
 		t.Fatalf("the refused apply sent %d write(s)", after-before)
 	}
 
 	dry := runCLI(t, "D6b.9", CLIOpts{}, "gctl", "ai", "apply", "-f", dir, "--dry-run", "-o", "json")
-	token := wp6TokenRE.FindString(dry.Stdout)
+	token := declarativeTokenRE.FindString(dry.Stdout)
 
-	reasons := wp6Reasons(t, dry)
-	if dry.Code != 0 || token == "" || wp6Result(t, dry).Tier != "dangerous" || reasons["Subscription"][0] != "dangerous" ||
+	reasons := declarativeReasons(t, dry)
+	if dry.Code != 0 || token == "" || declarativeResult(t, dry).Tier != "dangerous" || reasons["Subscription"][0] != "dangerous" ||
 		!strings.Contains(strings.Join(reasons["Subscription"], "\n"), "this plan's approval is skipped") {
 		t.Fatalf("dry run exit %d, reasons %v", dry.Code, reasons)
 	}
@@ -245,31 +245,31 @@ func wp6ManualPlanApply(t *testing.T, dir string) {
 	}
 
 	r := runCLI(t, "D6b.9", CLIOpts{}, "gctl", "ai", "apply", "-f", dir, "--confirm", token, "-o", "json")
-	if r.Code != 0 || wp6Result(t, r).Summary.Create != 3 {
+	if r.Code != 0 || declarativeResult(t, r).Summary.Create != 3 {
 		t.Fatalf("confirmed apply exit %d", r.Code)
 	}
 }
 
-// wp6ValidationResetIsT2 drops the validation line and changes the version
+// declarativeValidationResetIsT2 drops the validation line and changes the version
 // (so the API is PUT): the diff names T2 on the API, the token applies it.
-func wp6ValidationResetIsT2(t *testing.T, dir, api string) {
+func declarativeValidationResetIsT2(t *testing.T, dir, api string) {
 	t.Helper()
 
-	wp6EditFile(t, api, "      validation: MANUAL\n", "")
-	wp6EditFile(t, api, "  version: \"1.0\"\n", "  version: \"1.1\"\n")
+	declarativeEditFile(t, api, "      validation: MANUAL\n", "")
+	declarativeEditFile(t, api, "  version: \"1.0\"\n", "  version: \"1.1\"\n")
 
 	d := runCLI(t, "D6b.9", CLIOpts{}, "gctl", "ai", "diff", "-f", dir, "--exit-code", "-o", "json")
 
-	reasons := wp6Reasons(t, d)
+	reasons := declarativeReasons(t, d)
 	if d.Code != 10 || reasons["ApiV4Definition"][0] != "dangerous" ||
-		!strings.Contains(strings.Join(reasons["ApiV4Definition"], "\n"), "validation MANUAL to AUTO (T2)") {
+		!strings.Contains(strings.Join(reasons["ApiV4Definition"], "\n"), "validation MANUAL to AUTO") {
 		t.Fatalf("diff exit %d, reasons %v", d.Code, reasons)
 	}
 
 	dry := runCLI(t, "D6b.9", CLIOpts{}, "gctl", "ai", "apply", "-f", dir, "--dry-run", "-o", "json")
 
-	r := runCLI(t, "D6b.9", CLIOpts{}, "gctl", "ai", "apply", "-f", dir, "--confirm", wp6TokenRE.FindString(dry.Stdout), "-o", "json")
-	if r.Code != 0 || wp6Result(t, r).Summary.Update != 1 {
+	r := runCLI(t, "D6b.9", CLIOpts{}, "gctl", "ai", "apply", "-f", dir, "--confirm", declarativeTokenRE.FindString(dry.Stdout), "-o", "json")
+	if r.Code != 0 || declarativeResult(t, r).Summary.Update != 1 {
 		t.Fatalf("T2 apply exit %d", r.Code)
 	}
 }

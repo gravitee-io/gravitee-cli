@@ -21,7 +21,7 @@ import (
 	"gravitee.io/gctl/internal/testutil"
 )
 
-// F3: the JWT notes agree with the plugin schema (revocationCheck is a
+// the JWT notes agree with the plugin schema (revocationCheck is a
 // revocation-list check, not AM revocation) and wrap at 80 columns.
 func TestCreateHelpJWTRevocationIsConsistentAndWrapped(t *testing.T) {
 	long := newCreateCmd(testutil.NewFactory(&testutil.NoOpClient).Factory).Long

@@ -169,7 +169,7 @@ var (
 )
 
 // readTokenStdin reads a secret from stdin (one line, trimmed) and
-// registers it as a known secret before any request (07 P1b-5, SEC-03). On
+// registers it as a known secret before any request. On
 // a terminal it prompts on stderr and reads without echo, so a typed token
 // never reaches the screen or the scrollback.
 func readTokenStdin(f *factory.Factory) (string, error) {
@@ -206,7 +206,7 @@ func readTokenStdin(f *factory.Factory) (string, error) {
 
 // checkBaseURL refuses a SCIM base URL that is not an absolute http(s) URL,
 // or that carries userinfo: a credential in a URL would sit on the command
-// line and in the plan (secrets come from stdin or a -f token, P1b-5).
+// line and in the plan (secrets come from stdin or a -f token).
 func checkBaseURL(raw string) error {
 	if raw == "" {
 		return nil
@@ -230,8 +230,8 @@ func sameBaseURL(a, b string) bool {
 	return strings.TrimRight(a, "/") == strings.TrimRight(b, "/")
 }
 
-// scimEscalations lists why a connection update is dangerous (07 §2 T2/T4):
-// the stored token would follow a new base URL or auth type, a control that
+// scimEscalations lists why a connection update is dangerous: the
+// stored token would follow a new base URL or auth type, a control that
 // deprovisions departed users is turned off, or principal identities are
 // re-mapped.
 func scimEscalations(cur, patch map[string]any, changed []string, newToken bool) []string {
@@ -1194,8 +1194,8 @@ func runScimConnUpdate(f *factory.Factory, cmd *cobra.Command, args []string, in
 }
 
 // pinStoredBaseURL: with a connection id the server probes with the stored
-// token, so only the connection's stored base URL may be probed (review
-// SR-WP2-03). It fills baseUrl with the stored one.
+// token, so only the connection's stored base URL may be probed. It fills
+// baseUrl with the stored one.
 func pinStoredBaseURL(f *factory.Factory, body map[string]any) error {
 	id := str(body, "connectionId")
 	if id == "" {

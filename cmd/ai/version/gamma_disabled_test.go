@@ -22,7 +22,7 @@ import (
 	kit "gravitee.io/gctl/internal/aileaf/aileaftest"
 )
 
-// FB-02: the server answers but no Gamma module is loaded -> gammaDisabled,
+// the server answers but no Gamma module is loaded -> gammaDisabled,
 // a note with the remediation, and the group reasons say why.
 func TestCapabilitiesReportsGammaDisabled(t *testing.T) {
 	srv := kit.NewServer().

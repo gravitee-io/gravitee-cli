@@ -107,7 +107,7 @@ func TestCreateVerifiesTheSlugThenReadsBack(t *testing.T) {
 // Header values arrive only through --headers-file, are registered with the
 // scrubber, and never echo back on stdout or stderr.
 func TestCreateHeadersAreScrubbed(t *testing.T) {
-	const secret = "header-value-wp4-not-real-0001"
+	const secret = "header-value-llm-not-real-0001"
 
 	fk := kittest.New().
 		On("POST", provs+"/_verify/slug", 200, `{"available":true}`).
@@ -151,7 +151,7 @@ func TestUpdateKeepsHeadersAndIsIdempotent(t *testing.T) {
 	kittest.AssertNoMutations(t, fk)
 
 	// A target change while header values (credentials) are stored is
-	// dangerous and names the new host (F2).
+	// dangerous and names the new host.
 	tier, _, notes := kittest.Run(t, fk, "provider", "update", pid, "--target-uri", "https://other.example.com", "--dry-run").WantCode(t, 0).Plan(t)
 	if tier != "dangerous" || !strings.Contains(strings.Join(notes, "|"), "other.example.com") {
 		t.Fatalf("plan %s notes = %v", tier, notes)
@@ -162,7 +162,7 @@ func TestUpdateKeepsHeadersAndIsIdempotent(t *testing.T) {
 
 // A stored value that reads back redacted is never written back.
 func TestUpdateRefusesARedactedStoredValue(t *testing.T) {
-	fk := kittest.New().On("GET", prov, 200, strings.Replace(stored(""), "https://llm.example.com/v1", "https://u:pw-wp4-not-real@llm.example.com/v1", 1))
+	fk := kittest.New().On("GET", prov, 200, strings.Replace(stored(""), "https://llm.example.com/v1", "https://u:pw-llm-not-real@llm.example.com/v1", 1))
 
 	kittest.Run(t, fk, "provider", "update", pid, "--visibility", "EVERYONE").WantCode(t, 7)
 	kittest.AssertNoMutations(t, fk)
@@ -224,7 +224,7 @@ func rotateFake(passed bool) *kittest.Fake {
 // Mutant "rotate-key skips the _test": the test runs before the PUT, and a
 // refused key stops the rotation.
 func TestRotateKeyTestsFirst(t *testing.T) {
-	const key = "new-key-wp4-not-real-000000001"
+	const key = "new-key-llm-not-real-000000001"
 
 	fk := rotateFake(true)
 	stdin := func() kittest.Opts { return kittest.Opts{Stdin: strings.NewReader(key + "\n")} }
@@ -263,7 +263,7 @@ func TestRotateKeyTestsFirst(t *testing.T) {
 		}
 	}
 
-	// F9: --allow-failed-test is in the plan, so a token minted without it
+	// --allow-failed-test is in the plan, so a token minted without it
 	// does not confirm a run with it.
 	kittest.RunWith(t, fk2, stdin(), "provider", "rotate-key", pid, "--key-stdin", "--confirm", d2.Token(t), "--allow-failed-test").WantCode(t, 6)
 
@@ -280,12 +280,12 @@ func TestRotateKeyRefusals(t *testing.T) {
 
 	kittest.Run(t, fk, "provider", "rotate-key", pid).WantCode(t, 2) // no --key-stdin
 	kittest.AssertNoCalls(t, fk)
-	kittest.RunWith(t, fk, kittest.Opts{Stdin: strings.NewReader("k-wp4")}, "provider", "rotate-key", pid, "--key-stdin").WantCode(t, 7) // no auth profile
+	kittest.RunWith(t, fk, kittest.Opts{Stdin: strings.NewReader("k-llm")}, "provider", "rotate-key", pid, "--key-stdin").WantCode(t, 7) // no auth profile
 
 	fk2 := rotateFake(true)
 	fk2.Handle("PUT", aps, func(kittest.Call) (int, string) { return 200, `{}` }) // rotatedAt never advances
 
-	d := kittest.RunWith(t, fk2, kittest.Opts{Stdin: strings.NewReader("k-wp4-0000000001")}, "provider", "rotate-key", pid, "--key-stdin", "--dry-run")
-	kittest.RunWith(t, fk2, kittest.Opts{Stdin: strings.NewReader("k-wp4-0000000001")}, "provider", "rotate-key", pid, "--key-stdin",
+	d := kittest.RunWith(t, fk2, kittest.Opts{Stdin: strings.NewReader("k-llm-0000000001")}, "provider", "rotate-key", pid, "--key-stdin", "--dry-run")
+	kittest.RunWith(t, fk2, kittest.Opts{Stdin: strings.NewReader("k-llm-0000000001")}, "provider", "rotate-key", pid, "--key-stdin",
 		"--confirm", d.Token(t)).WantCode(t, 6)
 }

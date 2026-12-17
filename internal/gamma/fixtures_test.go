@@ -85,8 +85,8 @@ func TestManifestMatchesFilesAndVerifiedMatrix(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	// WP0 recorded 75; area WPs append their own recordings (amendment
-	// 2026-12-14, wp11-platform), so the pin is a floor.
+	// the base set has 75; areas append their own recordings, so
+	// the pin is a floor.
 	if len(m.Fixtures) < 75 {
 		t.Fatalf("manifest lists %d fixtures, want at least 75", len(m.Fixtures))
 	}
@@ -110,7 +110,7 @@ func TestManifestMatchesFilesAndVerifiedMatrix(t *testing.T) {
 }
 
 // TestRecordedErrorsClassify maps every recorded error body to its exit
-// code (05 §7.3, F6), including the three empty-body 401s.
+// code, including the three empty-body 401s.
 func TestRecordedErrorsClassify(t *testing.T) {
 	want := map[string]clierr.Code{
 		"modules.bogus-bearer":               clierr.CodeAuth,

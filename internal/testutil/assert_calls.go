@@ -22,7 +22,7 @@ import (
 )
 
 // AssertNoCalls fails when the recording client saw any request at all, for
-// commands that must refuse before touching the network (05 §4.2 Refusal).
+// commands that must refuse before touching the network.
 func AssertNoCalls(t *testing.T, rec *client.RecordingClient) {
 	t.Helper()
 

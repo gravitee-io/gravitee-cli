@@ -73,8 +73,8 @@ func firstCert(doc map[string]any) (map[string]any, int) {
 }
 
 // _validate refuses what the edge 3.0.1 module refuses, with its
-// technicalCode (spikes.md WP1-R2S2), and answers a leaf's base64url SHA-256
-// thumbprint; methods cannot leave the fleet without authentication.
+// technicalCode, and answers a leaf's base64url SHA-256 thumbprint; methods
+// cannot leave the fleet without authentication.
 func TestDaemonAuthRefusals(t *testing.T) {
 	s := New(t)
 	auth := daemonAuthPath

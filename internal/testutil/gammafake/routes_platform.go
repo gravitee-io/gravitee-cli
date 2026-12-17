@@ -22,7 +22,7 @@ import (
 	"sync"
 )
 
-// platform routes (owner: wp1-discovery): synthetic AM connection reads.
+// platform routes: synthetic AM connection reads.
 func init() {
 	register("platform", func(s *Server) {
 		const plat = "/gamma/organizations/{org}/environments/{env}/modules/platform/am"
@@ -32,10 +32,10 @@ func init() {
 		st := newAMConfigState(amConfig)
 
 		s.Handle(http.MethodGet, plat+"/am-config", st.get)
-		// PUT is never sent live (07 P1b-8, a singleton): stateful per fake,
+		// PUT is never sent live (a singleton): stateful per fake,
 		// following the platform 4.14.3 save (see amConfigState.put).
 		s.Handle(http.MethodPut, plat+"/am-config", st.put)
-		// AmConnectionTestResultResponse {ok, status, message} (spikes.md WP1-C1).
+		// AmConnectionTestResultResponse {ok, status, message}.
 		s.Handle(http.MethodPost, plat+"/am-config/_test", JSON(`{"ok":true,"status":200}`))
 		s.Handle(http.MethodGet, plat+"/environments", JSON(`[{"id":"am-env-1","name":"Default"}]`))
 		s.Handle(http.MethodGet, plat+"/environments/{env}/domains", JSON(`[{"id":"dom-1","hrid":"agents","name":"Agents"}]`))
@@ -65,12 +65,12 @@ func init() {
 var amConfigFields = []string{"baseUrl", "amOrganizationId", "environmentId", "defaultDomainId", "defaultDomainHrid", "gatewayUrl"}
 
 // amConfigState is the stored AM connection of one fake. put follows the
-// platform 4.14.3 save, read from the class files (spikes.md WP1-R2S4):
-// baseUrl blank -> 400 (@NotBlank); amOrganizationId blank -> 400 "AM
-// organization is required" (SaveAmConnectionUseCase); every other field is
-// copied from the request, so a missing one is cleared (null); trailing
-// slashes of baseUrl are stripped; serviceAccountAccessToken missing or
-// null keeps the stored token, one without text clears it
+// platform 4.14.3 save, read from the class files: baseUrl blank -> 400
+// (@NotBlank); amOrganizationId blank -> 400 "AM organization is required"
+// (SaveAmConnectionUseCase); every other field is copied from the request,
+// so a missing one is cleared (null); trailing slashes of baseUrl are
+// stripped; serviceAccountAccessToken missing or null keeps the stored
+// token, one without text clears it
 // (AmConnectionServiceImpl.encryptOrPreserve). The answer is the GET shape.
 type amConfigState struct {
 	mu  sync.Mutex

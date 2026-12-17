@@ -42,8 +42,8 @@ var connectionFields = []string{"name", "description", "groups", "target", "secu
 // patch copied from `connection get` may carry them; they are ignored.
 var connectionReadOnlyFields = []string{"id", "crossId", "createdAt", "updatedAt"}
 
-// ConnectionEscalations lists why a connection update is dangerous (07 T4:
-// a credential replaced; credential egress: the stored credentials sent to
+// ConnectionEscalations lists why a connection update is dangerous (a
+// credential replaced; credential egress: the stored credentials sent to
 // another target). Any reason makes the plan dangerous.
 func ConnectionEscalations(current, desired map[string]any, secretStdin bool) []string {
 	var reasons []string
@@ -54,8 +54,7 @@ func ConnectionEscalations(current, desired map[string]any, secretStdin bool) []
 
 	switch {
 	case current["security"] != nil && desired["security"] == nil:
-		// A PUT without a security block drops the stored credentials
-		// (spikes WP12-C3-1).
+		// A PUT without a security block drops the stored credentials.
 		reasons = append(reasons, "the security block is removed: the stored credentials are dropped")
 	case !leaf.Same(current["security"], desired["security"]):
 		reasons = append(reasons, "the security block changes: how the connection authenticates changes")
@@ -191,7 +190,7 @@ func newConnectionPermissionsCmd(f *factory.Factory) *cobra.Command {
 }
 
 // connectionBody reads -f and, with --secret-stdin, puts the secret read
-// from stdin in the SASL mechanism's secret field (07 P1b-5).
+// from stdin in the SASL mechanism's secret field.
 func connectionBody(f *factory.Factory, file string, secretStdin bool) (map[string]any, error) {
 	body, err := leaf.ReadBody(f, file)
 	if err != nil {
@@ -264,8 +263,8 @@ func newConnectionCreateCmd(f *factory.Factory) *cobra.Command {
 			}
 
 			// The server refuses a second connection with a name (409
-			// CONFLICT, spike WP12-C2-1): read first, so a re-run of the
-			// same file is "exists" with no POST.
+			// CONFLICT): read first, so a re-run of the same file is
+			// "exists" with no POST.
 			existing, found, err := existingConnection(f, name)
 
 			switch {
@@ -605,7 +604,7 @@ func newConnectionTestCmd(f *factory.Factory) *cobra.Command {
 		Use:   "test",
 		Short: "Test an ESM connection without saving it",
 		Long: "Test a connection draft ({target, security?}): the server connects to the target and describes the " +
-			"cluster, saving nothing. A write tier, because the server makes an outbound connection (07 T8).",
+			"cluster, saving nothing. A write tier, because the server makes an outbound connection.",
 		Example: `  printf '%s\n' "$SASL_PASSWORD" | gctl ai esm connection test -f draft.json --secret-stdin`,
 		Args:    aicmd.NoArgs,
 		RunE: func(c *cobra.Command, _ []string) error {

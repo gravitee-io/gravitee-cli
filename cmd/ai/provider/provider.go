@@ -12,9 +12,9 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-// Package provider holds `gctl ai provider` (wp4-llm): the AIM model
-// providers, their connection, their declared models and their credential
-// (an auth profile).
+// Package provider holds `gctl ai provider`: the AIM model providers,
+// their connection, their declared models and their credential (an auth
+// profile).
 package provider
 
 import (

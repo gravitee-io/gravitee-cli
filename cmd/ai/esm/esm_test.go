@@ -85,7 +85,7 @@ func TestReadRoutes(t *testing.T) {
 	}
 }
 
-// TestExplorerBodies pins the explorer request bodies (spec, 07 P1b-7).
+// TestExplorerBodies pins the explorer request bodies (spec).
 func TestExplorerBodies(t *testing.T) {
 	cases := map[string][]string{
 		`{"brokerId":2,"connectionId":"c1"}`:                               {"broker", "describe", "--connection", "c1", "--broker", "2"},
@@ -134,7 +134,7 @@ func TestRefusalsBeforeAnyCall(t *testing.T) {
 }
 
 // TestConnectionCreateSecretStdin: the SASL secret comes from stdin, goes
-// into the mechanism, never reaches stdout or stderr (07 P1b-5, SEC-03).
+// into the mechanism, never reaches stdout or stderr.
 func TestConnectionCreateSecretStdin(t *testing.T) {
 	secret := "s3cr3t-from-stdin-0123456789"
 	body := `{"name":"dr-conn","target":{"type":"DIRECT_BROKER","bootstrapServers":"broker.example.com:9092"},

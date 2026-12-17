@@ -31,11 +31,11 @@ func agentServer(cur string) *kit.Server {
 	return kit.NewServer().On("GET", dom+"/agents/g1", kit.OK(cur)).On("PATCH", dom+"/agents/g1", kit.OK(cur))
 }
 
-// SR-WP1-03 escalation fixtures, at the classifier: a change that re-enables
-// the agent, or changes how it authenticates or what it may access, is
+// escalation fixtures, at the classifier: a change that re-enables the
+// agent, or changes how it authenticates or what it may access, is
 // dangerous; cosmetic fields and disabling (a containment) stay write; an
-// unchanged sensitive field next to a cosmetic change does not escalate.
-// The CLI refuses every non-cosmetic change before the plan on aim 6.0.0
+// unchanged sensitive field next to a cosmetic change does not escalate. The
+// CLI refuses every non-cosmetic change before the plan on aim 6.0.0
 // (TestAMAgentUpdateRefusesFieldsThePatchDrops), so these classify the keys
 // should agentPatchKeys grow.
 func TestAgentUpdateTierClassifies(t *testing.T) {
@@ -70,7 +70,7 @@ func TestAgentUpdateTierClassifies(t *testing.T) {
 	}
 }
 
-// WP1-R2S3: the AIM agent PATCH applies only name and description (aim 6.0.0
+// The AIM agent PATCH applies only name and description (aim 6.0.0
 // UpdateAgentRequest; it drops the rest with a 200). A change to any other
 // field exits 2 after the read and before any PATCH, in a plain run, a dry
 // run and a run with a token, and the refusal names every dropped field.
@@ -105,9 +105,9 @@ func TestAMAgentUpdateRefusesFieldsThePatchDrops(t *testing.T) {
 	}
 }
 
-// WP1-R2S3: cosmetic fields run without a token and the PATCH carries only
-// name and description, also when the file is an edited 'get' output whose
-// other fields keep the agent's values.
+// Cosmetic fields run without a token and the PATCH carries only name and
+// description, also when the file is an edited 'get' output whose other
+// fields keep the agent's values.
 func TestAMAgentUpdateSendsOnlyThePatchFields(t *testing.T) {
 	renamed := strings.Replace(strings.Replace(disabledAgent, `"dr-agent"`, `"renamed"`, 1), `"d1"`, `"d2"`, 1)
 
@@ -142,7 +142,7 @@ func TestAMAgentUpdateSendsOnlyThePatchFields(t *testing.T) {
 	}
 }
 
-// SR-WP1-06: a secret-keyed field at any depth is refused by update.
+// A secret-keyed field at any depth is refused by update.
 func TestAMAgentUpdateRefusesNestedSecretFields(t *testing.T) {
 	e, root := newEnv(agentServer(disabledAgent))
 
@@ -157,8 +157,8 @@ func TestAMAgentUpdateRefusesNestedSecretFields(t *testing.T) {
 	}
 }
 
-// SR-WP1-04: replacing the issuer URL is dangerous (a trust anchor); a
-// rename stays write. The issuer is validated on update as on create.
+// Replacing the issuer URL is dangerous (a trust anchor); a rename
+// stays write. The issuer is validated on update as on create.
 func TestProviderUpdateIssuerChangeIsDangerous(t *testing.T) {
 	mk := func() *kit.Server {
 		return kit.NewServer().On("GET", idps+"/i1", kit.OK(idp)).On("PUT", idps+"/i1", kit.OK(idp))
@@ -190,8 +190,8 @@ func TestProviderUpdateIssuerChangeIsDangerous(t *testing.T) {
 	}
 }
 
-// SR-WP1-01 (identity): an issuer URL that reads back masked is not written
-// back by a rename.
+// (identity): an issuer URL that reads back masked is not written back by a
+// rename.
 func TestProviderUpdateRefusesAMaskedReadBack(t *testing.T) {
 	withUserinfo := strings.Replace(idp, "https://idp.example.com", "https://svc:synthetic-pw-0123456789@idp.example.com", 1)
 	e, root := newEnv(kit.NewServer().On("GET", idps+"/i1", kit.OK(withUserinfo)).On("PUT", idps+"/i1", kit.OK(withUserinfo)))
@@ -205,7 +205,7 @@ func TestProviderUpdateRefusesAMaskedReadBack(t *testing.T) {
 	}
 }
 
-// SR-WP1-04: create accepts https, and http only for a loopback host.
+// Create accepts https, and http only for a loopback host.
 func TestProviderCreateIssuerRule(t *testing.T) {
 	for issuer, want := range map[string]int{
 		"https://idp.example.com": 0, "http://localhost:8092/idp": 0, "http://127.0.0.1/idp": 0, "http://[::1]/idp": 0,
@@ -222,7 +222,7 @@ func TestProviderCreateIssuerRule(t *testing.T) {
 	}
 }
 
-// SR-WP1-03/04/05: the leaves that grant trust or access are marked
+// /04/05: the leaves that grant trust or access are marked
 // securityRelevant, and the two updates that escalate reach dangerous.
 func TestSecurityRelevantAndMaxTiers(t *testing.T) {
 	_, root := newEnv(kit.NewServer())
@@ -242,8 +242,8 @@ func TestSecurityRelevantAndMaxTiers(t *testing.T) {
 	}
 }
 
-// SR-WP1-06: secret-keyed values of a set-credential or am-agent create
-// body, at any depth, are registered with the scrubber.
+// Secret-keyed values of a set-credential or am-agent create body, at
+// any depth, are registered with the scrubber.
 func TestSecretKeyedValuesAreRegistered(t *testing.T) {
 	const (
 		inCred   = "synthetic-nested-secret-0123456789abc"
@@ -270,8 +270,8 @@ func TestSecretKeyedValuesAreRegistered(t *testing.T) {
 
 // An edited am-agent get output, applied, then re-run: the server moved
 // updatedAt on the PATCH, so the file's updatedAt is stale. The re-run is
-// unchanged (no PATCH, exit 0), not a refused change to updatedAt (review
-// r2s4 finding). A file whose id names another agent exits 2 before any call.
+// unchanged (no PATCH, exit 0), not a refused change to updatedAt.
+// A file whose id names another agent exits 2 before any call.
 func TestAMAgentUpdateRerunOfAnEditedGetOutputIsUnchanged(t *testing.T) {
 	stamped := func(desc, updated string) string {
 		return strings.Replace(disabledAgent, `"d1"`, `"`+desc+`","createdAt":"t0","updatedAt":"`+updated+`"`, 1)

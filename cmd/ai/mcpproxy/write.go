@@ -540,10 +540,10 @@ func tagCreated(f *factory.Factory, id string, keys []string, deploy bool) error
 	return nil
 }
 
-// keylessTier escalates a write that creates keyless access to dangerous
-// (07 T7, review SEC-WP3-04): the proxy is deployed on create, so any caller
-// that reaches the gateway can call the upstream with its stored credential.
-// Each document is checked for keyless plans (see mcpcli.HasKeylessPlan).
+// keylessTier escalates a write that creates keyless access to dangerous:
+// the proxy is deployed on create, so any caller that reaches the gateway
+// can call the upstream with its stored credential. Each document is checked
+// for keyless plans (see mcpcli.HasKeylessPlan).
 func keylessTier(docs ...map[string]any) (string, []string) {
 	for _, d := range docs {
 		if mcpcli.HasKeylessPlan(d) {
@@ -683,9 +683,9 @@ func newImportCmd(f *factory.Factory) *cobra.Command {
 	return cmd
 }
 
-// alreadyExists maps the AIM 400 mcp.proxy.already_exists (spike
-// WP3-COMPL-7: the preview and the import of a definition whose proxy
-// exists) to a conflict, exit 6, like a taken context path.
+// alreadyExists maps the AIM 400 mcp.proxy.already_exists (a live
+// probe: the preview and the import of a definition whose proxy exists)
+// to a conflict, exit 6, like a taken context path.
 func alreadyExists(err error) error {
 	if err == nil {
 		return nil

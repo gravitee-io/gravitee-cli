@@ -56,8 +56,8 @@ func plansJSON(types ...string) string {
 	return `{"data":[` + strings.Join(out, ",") + `]}`
 }
 
-// The FGA sequence (06 §7.3): PUT fga → POST deployments → GET general, and
-// governed comes from the observed state.
+// The FGA sequence: PUT fga → POST deployments → GET general, and governed
+// comes from the observed state.
 func TestFgaEnableSequenceAndGoverned(t *testing.T) {
 	s := fgaServer("STUDIO", false)
 	e := s.Factory("json")
@@ -222,8 +222,8 @@ func TestCreateRefusals(t *testing.T) {
 	}
 }
 
-// Review SEC-WP3-04 (07 T7): a create that opens a KEYLESS plan is
-// dangerous, an API-key create stays write.
+// Review : a create that opens a KEYLESS plan is dangerous, an API-key
+// create stays write.
 func TestCreateKeylessPlanEscalatesToDangerous(t *testing.T) {
 	s := createServer(true)
 	args := []string{"create", "--name", "x", "--context-path", "/x", "--server-url", "https://e.example.com", "--plan-security", "keyless"}

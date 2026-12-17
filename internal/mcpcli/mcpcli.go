@@ -12,9 +12,9 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-// Package mcpcli holds the helpers shared by the WP3 command groups
+// Package mcpcli holds the helpers shared by the mcp command groups
 // (mcp-proxy, mcp-studio, mcp-server, workflow-tool, api-tool): reading -f
-// documents, registering the secrets they carry (SEC-03), refusing masked
+// documents, registering the secrets they carry, refusing masked
 // values, read-back checks and the plan/confirm/print flow of a write leaf.
 // It may import factory; it never touches f.Client.
 package mcpcli
@@ -62,7 +62,7 @@ var extraSecretKeys = map[string]bool{
 
 // ReadDocument reads a JSON or YAML document from path (at most
 // MaxFileBytes) and returns it as JSON. Every secret it carries is
-// registered with the known-secrets scrubber before any HTTP call (SEC-03).
+// registered with the known-secrets scrubber before any HTTP call.
 func ReadDocument(path string) (json.RawMessage, error) {
 	if path == "" {
 		return nil, clierr.Usage("a file is required: pass -f <file>")
@@ -284,7 +284,7 @@ const AuthTypeNone = "none"
 // AuthType is the upstream auth type an endpoint configuration stores, as a
 // read-back compares it: an absent upstreamAuth (or one without a type) is
 // "none", because AIM 4.14.3 stores no upstreamAuth object for {type: none}
-// on a proxy or a studio server (spike 9013794b).
+// on a proxy or a studio server (live probe).
 func AuthType(upstreamAuth map[string]any) string {
 	if t := Str(upstreamAuth, "type"); t != "" {
 		return t
@@ -295,9 +295,8 @@ func AuthType(upstreamAuth map[string]any) string {
 
 // ProxyAuthType is the auth type a PROXY-mode connection stores for the
 // requested one: AIM 4.14.3 answers 200 to {type: passthrough} on a proxy
-// connection and stores no upstreamAuth, the same as none (spike
-// WP3-COMPL-3, product gap PG-WP3-10: the request is accepted and silently
-// stored as none).
+// connection and stores no upstreamAuth, the same as none (product gap:
+// the request is accepted and silently stored as none).
 func ProxyAuthType(requested string) string {
 	if requested == "" || requested == "passthrough" {
 		return AuthTypeNone
@@ -315,7 +314,7 @@ func Transition(label, old, next string) string {
 	return label + ": " + old + " -> " + next
 }
 
-// DeploymentStateNote is the SEC-06 note of a plan that redeploys: the
+// DeploymentStateNote is the deploy-escalation note of a plan that redeploys: the
 // current state, and the warning that pending changes go out with it.
 func DeploymentStateNote(state string) string {
 	note := "current deploymentState: " + state
@@ -327,7 +326,7 @@ func DeploymentStateNote(state string) string {
 }
 
 // KeylessNote is the plan note of a write escalated to dangerous because it
-// creates keyless access (07 T7).
+// creates keyless access.
 const KeylessNote = "escalated to dangerous: a KEYLESS plan lets any caller that reaches the gateway use it"
 
 // HasKeylessPlan reports whether a document's top-level "plans" (or the
@@ -358,7 +357,7 @@ func HasKeylessPlan(doc map[string]any) bool {
 }
 
 // ReadStdinSecret reads one secret line from stdin, refuses an empty one
-// and registers it with the scrubber (P1b-5: secrets never travel as flag
+// and registers it with the scrubber (secrets never travel as flag
 // values).
 func ReadStdinSecret(f *factory.Factory, flag string) (string, error) {
 	r := bufio.NewReader(io.LimitReader(f.IOStreams.In, 64<<10))
@@ -439,7 +438,7 @@ func IsNotFound(err error) bool {
 
 // HintID returns id for a suggested command line when it is safe to paste
 // raw (client.ValidatePrintableID: no quotes, spaces or shell characters),
-// else the placeholder: hints never carry arbitrary server text (SEC-10).
+// else the placeholder: hints never carry arbitrary server text.
 func HintID(id, placeholder string) string {
 	if client.ValidatePrintableID(id) == nil {
 		return id
@@ -449,7 +448,7 @@ func HintID(id, placeholder string) string {
 }
 
 // ReadbackMismatch is the exit-6 error of a write whose read-back does not
-// show the intended state (05 §4.2 read-back class).
+// show the intended state (read-back class).
 func ReadbackMismatch(format string, args ...any) *clierr.Error {
 	return clierr.Conflict("read-back mismatch: "+format, args...).
 		WithHint("the server accepted the request but the object does not show the change; inspect it with the get command")
@@ -473,7 +472,7 @@ func Path(prefix string, segs ...string) string {
 	return prefix + "/" + strings.Join(segs, "/")
 }
 
-// Write is one planned write leaf: build the plan, confirm it (SEC-05),
+// Write is one planned write leaf: build the plan, confirm it,
 // run, print.
 type Write struct {
 	F         *factory.Factory
@@ -587,7 +586,7 @@ type Row struct {
 
 // PrintObject prints one redacted server object: the object itself for json
 // and yaml, its id for -o id, otherwise one sanitised "LABEL  value" line per
-// row (SEC-10).
+// row.
 func PrintObject(f *factory.Factory, data []byte, rows []Row) error {
 	p := aicmd.NewPrinter(f)
 

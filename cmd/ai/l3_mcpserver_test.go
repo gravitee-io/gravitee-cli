@@ -14,7 +14,7 @@
 
 package ai
 
-// L3 canary cases of `ai mcp-server` (owner wp3-mcp, 07 §3.2 item 8).
+// L3 canary cases of `ai mcp-server` (item 8).
 
 const l3MCPServer = `{"id": "s1", "entityId": "{{sk}}", "sourceId": "{{ghp}}", "sourceKind": "manual", "origin": "{{aws}}",
 	"definition": {"serverInfo": {"name": "{{jwt}}", "version": "1"}, "protocolVersion": "{{pem}}"},

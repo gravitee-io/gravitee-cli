@@ -13,7 +13,7 @@
 // limitations under the License.
 package ai
 
-// L3 canary cases of `gctl ai catalog` (owner: wp5-agent).
+// L3 canary cases of `gctl ai catalog`.
 
 const (
 	catalogBase = `^/gamma/organizations/[^/]+/environments/[^/]+/modules/aim/catalog`

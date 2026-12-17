@@ -176,8 +176,8 @@ func importServer() *mcpclitest.Server {
 		On("GET", aimP+"/catalog/mcp-servers/s9", serverIn("s9", "weather", "src9"))
 }
 
-// WP9-R1-09: local discovery refuses a link-local or metadata address as a
-// usage error before any call, unless --allow-link-local.
+// Local discovery refuses a link-local or metadata address as a usage
+// error before any call, unless --allow-link-local.
 func TestImportDiscoverLocallyRefusesMetadataHosts(t *testing.T) {
 	for _, u := range []string{"https://169.254.169.254/mcp", "https://metadata.google.internal/mcp", "https://[fe80::1]/mcp"} {
 		s := importServer()
@@ -329,7 +329,7 @@ func TestUpdateMergesRefusesMaskedSecretsAndSkipsNoOps(t *testing.T) {
 		On("PUT", aimP+"/catalog/mcp-servers/s1", `{}`)
 	e := s.Factory("json")
 
-	// A new endpoint repoints the server: dangerous (review SEC-WP3-07).
+	// A new endpoint repoints the server: dangerous.
 	plan := mcpclitest.Plan(t, s, NewMCPServerCmd, "update", "s1", "-f", patch)
 	if plan.Tier != "dangerous" || !strings.Contains(strings.Join(plan.Notes, " "), "upstream endpoint: https://a.example.com -> https://b.example.com") {
 		t.Fatalf("plan = %+v", plan)
@@ -367,8 +367,7 @@ func TestResyncAndTestConnection(t *testing.T) {
 		On("POST", aimP+"/catalog/sources/src1/imports/mcp-server/_test-connection", `{"tools":[{"name":"a"}],"prompts":[],"resources":[]}`)
 	e := s.Factory("json")
 
-	// resync is dangerous (spike WP3-COMPL-11): a token, then a read-back of
-	// the tool count.
+	// resync is dangerous: a token, then a read-back of the tool count.
 	s.On("GET", aimP+"/catalog/mcp-servers/s1/(tools|prompts|resources)", page(), page(), page(), page(), page(), page(), page(`{"id":"a"}`, `{"id":"b"}`, `{"id":"c"}`))
 	token := mcpclitest.Token(t, s, NewMCPServerCmd, "resync", "s1")
 
@@ -393,7 +392,7 @@ func testConnServer(ext map[string]any) *mcpclitest.Server {
 		On("POST", aimP+"/catalog/sources/src1/imports/mcp-server/_test-connection", `{"tools":[],"prompts":[],"resources":[]}`)
 }
 
-// TestTestConnectionReusesTheStoredCredential (spike 9013794b): an empty
+// TestTestConnectionReusesTheStoredCredential (live probe): an empty
 // body tests without any credential, so the stored one is reused by naming
 // its header (or OAuth client) with an empty secret. gctl never sends a
 // secret it did not read from stdin.

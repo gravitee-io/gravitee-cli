@@ -297,7 +297,7 @@ gctl ai llm-proxy list --all -o json
 
 Replace an LLM proxy's whole definition from an export envelope
 
-Overwrite the proxy with the envelope (PUT …/_import/definition). A whole replace can drop a policy step, a plan or a guardrail, so it is dangerous (T9). The proxy then needs a deploy. An envelope equal to the stored export (server ids, timestamps and derived names aside) changes nothing: no call, no token. After the write the export is read back and must hold the envelope (exit 6 otherwise).
+Overwrite the proxy with the envelope (PUT …/_import/definition). A whole replace can drop a policy step, a plan or a guardrail, so it is dangerous. The proxy then needs a deploy. An envelope equal to the stored export (server ids, timestamps and derived names aside) changes nothing: no call, no token. After the write the export is read back and must hold the envelope (exit 6 otherwise).
 
 ```text
 gctl ai llm-proxy reimport <apiId>

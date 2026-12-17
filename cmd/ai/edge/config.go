@@ -33,8 +33,7 @@ import (
 	"gravitee.io/gctl/internal/printer"
 )
 
-// lockedURLKeys lock after the first save (07 §5.1): apply refuses to change
-// them.
+// lockedURLKeys lock after the first save: apply refuses to change them.
 var lockedURLKeys = []string{"gatewayUrl", "reactorUrl"}
 
 // callbackPortKey is saved only by PUT {EDGE}/configuration/urls: the
@@ -43,10 +42,10 @@ var lockedURLKeys = []string{"gatewayUrl", "reactorUrl"}
 const callbackPortKey = "signInCallbackPort"
 
 // bodyShape is the request DTO of one PUT route of edge 3.0.1 (read from the
-// module's JAX-RS resource and DTO classes, 07 §5.1 O-9): the keys the
-// server reads and the keys it requires (@NotNull / @NotBlank). The server
-// ignores an unknown key, so the client refuses one (exit 2) rather than
-// report a change that is never saved.
+// module's JAX-RS resource and DTO classes): the keys the server reads
+// and the keys it requires (@NotNull / @NotBlank). The server ignores an
+// unknown key, so the client refuses one (exit 2) rather than report a
+// change that is never saved.
 type bodyShape struct {
 	allowed  []string
 	required []string
@@ -176,7 +175,7 @@ func newConfigValidateCmd(f *factory.Factory) *cobra.Command {
 }
 
 // proxySection returns the proxy section of a whole configuration, or the
-// document itself when it already is a proxy section (SB-EDGE-2).
+// document itself when it already is a proxy section.
 func proxySection(doc map[string]any) any {
 	if p, ok := doc["proxy"]; ok {
 		return p
@@ -270,7 +269,7 @@ func newConfigApplyCmd(f *factory.Factory) *cobra.Command {
 	cmdmeta.Idempotent(cmd, true)
 	cmdmeta.Surfaces(cmd, cmdmeta.SurfaceGamma)
 
-	cmdmeta.VerifiedOn(cmd, cmdmeta.VerifiedScratch) // drift check: proved on the scratch stack (07 P1b-8)
+	cmdmeta.VerifiedOn(cmd, cmdmeta.VerifiedScratch) // drift check: proved on the scratch stack
 
 	return cmd
 }
@@ -321,7 +320,7 @@ func runApply(f *factory.Factory, c *cobra.Command, opts *applyOpts) error {
 		return err
 	}
 
-	// SEC-02 §4 substring rule: 'edge config get' masks in place (userinfo,
+	// Substring rule: 'edge config get' masks in place (userinfo,
 	// "Bearer ********", "?token=********"), so any string or key holding
 	// the mask anywhere is refused.
 	if p := aileaf.MaskedPath(file); p != "" {

@@ -1,6 +1,6 @@
 {
   "area": "catalog",
-  "owner": "wp5-agent",
+  "owner": " ",
   "description": "Secret-bearing shapes of the catalog routes: source definitions (LLM provider headers and credentials, agent-provider authentication), discovery and model-import requests that carry a token. Values are placeholders expanded at test time.",
   "cases": [
     {
@@ -75,7 +75,7 @@
       ]
     },
     {
-      "name": "agent-provider source as answered live (WP5-R5): plugin configuration as a JSON string with an Entra client secret and a Google service account key",
+      "name": "agent-provider source as answered live: plugin configuration as a JSON string with an Entra client secret and a Google service account key",
       "input": {
         "id": "s-1",
         "sourceKind": "agent.provider.google-agent",
@@ -173,7 +173,7 @@
       ]
     },
     {
-      "name": "sources/_test request and answer (WP5-R6): a google-agent configuration as a JSON string with the service account key, tested against a source",
+      "name": "sources/_test request and answer: a google-agent configuration as a JSON string with the service account key, tested against a source",
       "input": {
         "providerId": "google-agent",
         "sourceId": "s-1",
@@ -193,7 +193,7 @@
       ]
     },
     {
-      "name": "sync run read (WP5-R7): a provider failure message and an agent record reason that echo a bearer token, a JWT and a URL with userinfo",
+      "name": "sync run read: a provider failure message and an agent record reason that echo a bearer token, a JWT and a URL with userinfo",
       "input": {
         "id": "6ff5d707-8022-5ebd-ad37-b5945b30d9a7",
         "outcome": "FAILED",
@@ -239,7 +239,7 @@
       ]
     },
     {
-      "name": "knowledge/_fetchRemote answer (WP5-R12): a fetched document whose content and URI echo credentials",
+      "name": "knowledge/_fetchRemote answer: a fetched document whose content and URI echo credentials",
       "input": {
         "name": "runbook.md",
         "description": "On-call runbook",
@@ -256,7 +256,7 @@
       ]
     },
     {
-      "name": "409 model.in_use answer (WP5-R12): the proxies named in details and the message, with a JWT echoed in the message",
+      "name": "409 model.in_use answer: the proxies named in details and the message, with a JWT echoed in the message",
       "input": {
         "code": "model.in_use",
         "message": "This model is used by the LLM proxies team-llm and cannot be deleted ({{jwt}}).",

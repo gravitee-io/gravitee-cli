@@ -216,7 +216,7 @@ gctl ai catalog knowledge delete <id> --confirm <token> -o json
 
 Fetch a remote document through the control plane
 
-The control plane fetches the URI and answers its name, type, size and content, to prefill a knowledge entry. Nothing is stored, but the server makes an outbound call (07 T8). The server fetches public hosts only: localhost, loopback, private and link-local addresses are refused (400 remote.uri.disallowed-host, exit 7), and a URI that answers 404 is 400 remote.content.not-found (exit 7).
+The control plane fetches the URI and answers its name, type, size and content, to prefill a knowledge entry. Nothing is stored, but the server makes an outbound call. The server fetches public hosts only: localhost, loopback, private and link-local addresses are refused (400 remote.uri.disallowed-host, exit 7), and a URI that answers 404 is 400 remote.content.not-found (exit 7).
 
 ```text
 gctl ai catalog knowledge fetch-remote
@@ -627,7 +627,7 @@ gctl ai catalog source add-models <id> -f models.yaml --confirm <token> -o json
 
 List the deployments of an Azure account no provider holds yet
 
-Ask the server to list an Azure account's deployments ({subscriptionId, resourceGroup, accountName, azureToken? | discoveryCredentialId?, apiVersion?} in -f). Nothing is stored; the control plane calls the Azure management API (07 T8): a pasted azureToken wins, else Gravitee signs in with the OAUTH2 platform credential discoveryCredentialId names. The answer lists the deployments as model import candidates. Missing coordinates (400 source.input.invalid), no token and no credential (llm-provider.azure-token-required), an unknown credential (llm-provider.credential.not-found) or a refused sign-in exit 7. The token is never printed.
+Ask the server to list an Azure account's deployments ({subscriptionId, resourceGroup, accountName, azureToken? | discoveryCredentialId?, apiVersion?} in -f). Nothing is stored; the control plane calls the Azure management API: a pasted azureToken wins, else Gravitee signs in with the OAUTH2 platform credential discoveryCredentialId names. The answer lists the deployments as model import candidates. Missing coordinates (400 source.input.invalid), no token and no credential (llm-provider.azure-token-required), an unknown credential (llm-provider.credential.not-found) or a refused sign-in exit 7. The token is never printed.
 
 ```text
 gctl ai catalog source azure-deployments
@@ -726,7 +726,7 @@ gctl ai catalog source delete <id> --confirm <token> -o json
 
 Discover what an MCP server offers, without saving it
 
-Ask the server to connect to the MCP server in -f ({endpoint, transport, authHeaderName?, authHeaderValue?, oauth?}) and list its capabilities (serverInfo, protocolVersion, tools, prompts, resources). Credentials are used for this call only; nothing is stored. The control plane makes the call (07 T8): an endpoint it cannot reach is answered 400 discover.failed (exit 7).
+Ask the server to connect to the MCP server in -f ({endpoint, transport, authHeaderName?, authHeaderValue?, oauth?}) and list its capabilities (serverInfo, protocolVersion, tools, prompts, resources). Credentials are used for this call only; nothing is stored. The control plane makes the call: an endpoint it cannot reach is answered 400 discover.failed (exit 7).
 
 ```text
 gctl ai catalog source discover
@@ -758,7 +758,7 @@ gctl ai catalog source discover -f discover.yaml --confirm <token> -o json
 
 Start a discovery of the agents an agent-provider source hosts
 
-Start a background discovery job on an agent-provider source (sourceKind agent.provider.*) and print its jobId (202). The control plane calls the provider (07 T8); the job records each agent it finds on the source, and nothing enters the catalog until 'catalog source import-agents'. Follow it with 'catalog source discovered-agents &lt;id&gt; --job &lt;jobId&gt;'; its status and error are in the environment's APIM async jobs. A source already running a discovery or an import answers with that job. Another source kind is a 400 source.not-agent-provider (exit 7); 'catalog source sync' runs a discovery and an import in one go.
+Start a background discovery job on an agent-provider source (sourceKind agent.provider.*) and print its jobId (202). The control plane calls the provider; the job records each agent it finds on the source, and nothing enters the catalog until 'catalog source import-agents'. Follow it with 'catalog source discovered-agents &lt;id&gt; --job &lt;jobId&gt;'; its status and error are in the environment's APIM async jobs. A source already running a discovery or an import answers with that job. Another source kind is a 400 source.not-agent-provider (exit 7); 'catalog source sync' runs a discovery and an import in one go.
 
 ```text
 gctl ai catalog source discover-agents <id>
@@ -844,7 +844,7 @@ gctl ai catalog source get <id> -o json
 
 Import discovered agents into the catalog
 
-Start a background import job of the named discovered agents (their agentId values from 'catalog source discovered-agents') and print its jobId (202). The job fetches each agent from the provider (07 T8) and writes it as an agent catalog item of the source; an agent imported before is refreshed in place (same id). Per-agent errors are in the job (the environment's APIM async jobs), not in this answer. A source running a discovery or another import is a 409 source.job-running (exit 6); another source kind is a 400 source.not-agent-provider (exit 7).
+Start a background import job of the named discovered agents (their agentId values from 'catalog source discovered-agents') and print its jobId (202). The job fetches each agent from the provider and writes it as an agent catalog item of the source; an agent imported before is refreshed in place (same id). Per-agent errors are in the job (the environment's APIM async jobs), not in this answer. A source running a discovery or another import is a 409 source.job-running (exit 6); another source kind is a 400 source.not-agent-provider (exit 7).
 
 ```text
 gctl ai catalog source import-agents <id>
@@ -876,7 +876,7 @@ gctl ai catalog source import-agents <id> --agent <agentId> --confirm <token> -o
 
 List the models a provider source can import
 
-Ask the provider which models it offers (a POST, so a provider token can travel in -f as {azureToken}). Nothing is stored; the control plane may call the provider (07 T8). Only LLM provider sources made from a template (sourceKind llm.provider.*, not llm.provider.custom) offer models: gctl reads the source first and refuses any other kind (exit 2), because the server answers them with a 500 that is not worth retrying. Each candidate carries a candidateId for 'catalog source import-models' and alreadyImported.
+Ask the provider which models it offers (a POST, so a provider token can travel in -f as {azureToken}). Nothing is stored; the control plane may call the provider. Only LLM provider sources made from a template (sourceKind llm.provider.*, not llm.provider.custom) offer models: gctl reads the source first and refuses any other kind (exit 2), because the server answers them with a 500 that is not worth retrying. Each candidate carries a candidateId for 'catalog source import-models' and alreadyImported.
 
 ```text
 gctl ai catalog source import-candidates <id>
@@ -973,7 +973,7 @@ gctl ai catalog source list --kind agent.provider. --q foundry -o json
 
 Re-synchronise the imported models of every provider source
 
-Refresh the registry-owned fields of every imported model of every provider source in the environment from the provider registry. Environment-wide (07 T5): it is never run by the live e2e suite. The answer counts the models updated, unchanged, no longer in the registry and failed. Whether the registry is remote: 'catalog source settings'.
+Refresh the registry-owned fields of every imported model of every provider source in the environment from the provider registry. Environment-wide: it is never run by the live e2e suite. The answer counts the models updated, unchanged, no longer in the registry and failed. Whether the registry is remote: 'catalog source settings'.
 
 ```text
 gctl ai catalog source resync-models
@@ -1026,7 +1026,7 @@ gctl ai catalog source settings -o json
 
 Start a sync run of an agent-provider source
 
-Start a background sync run: the provider's agents are discovered, then imported into the catalog (the control plane calls the provider, 07 T8). gctl reads the source first and refuses any source that is not an agent-provider source (exit 2, nothing sent). The status is "sync-started" with the runId. With --wait, gctl polls the run until it ends (or --timeout, exit 9) and the status is the run's outcome in lower case (success, partial, failed, canceled) with runStatus and failureMessage; a run that ended is not an error of the command (exit 0): check the status. A source already running a discovery or an import is refused by the server (409 source.job-running, exit 6).
+Start a background sync run: the provider's agents are discovered, then imported into the catalog (the control plane calls the provider). gctl reads the source first and refuses any source that is not an agent-provider source (exit 2, nothing sent). The status is "sync-started" with the runId. With --wait, gctl polls the run until it ends (or --timeout, exit 9) and the status is the run's outcome in lower case (success, partial, failed, canceled) with runStatus and failureMessage; a run that ended is not an error of the command (exit 0): check the status. A source already running a discovery or an import is refused by the server (409 source.job-running, exit 6).
 
 ```text
 gctl ai catalog source sync <id>
@@ -1082,7 +1082,7 @@ gctl ai catalog source templates -o json
 
 Test an agent-provider configuration without saving it
 
-Ask the server to reach the agent provider with the configuration in -f ({providerId, configuration, sourceId?}; configuration is the plugin configuration as a JSON string, as on an agent-provider source; with sourceId a secret sent as ******** is the stored one). Nothing is stored; the control plane makes an outbound call (07 T8). The answer is {success, message, elapsedMillis}: a provider that cannot be reached is success false with the reason in message (exit 0). A missing providerId, a plugin that is not deployed or a configuration its schema refuses is a 400 (exit 7). List the plugins with 'gctl ai plugin list --kind agent-provider'.
+Ask the server to reach the agent provider with the configuration in -f ({providerId, configuration, sourceId?}; configuration is the plugin configuration as a JSON string, as on an agent-provider source; with sourceId a secret sent as ******** is the stored one). Nothing is stored; the control plane makes an outbound call. The answer is {success, message, elapsedMillis}: a provider that cannot be reached is success false with the reason in message (exit 0). A missing providerId, a plugin that is not deployed or a configuration its schema refuses is a 400 (exit 7). List the plugins with 'gctl ai plugin list --kind agent-provider'.
 
 ```text
 gctl ai catalog source test
@@ -1114,7 +1114,7 @@ gctl ai catalog source test -f provider-test.yaml --confirm <token> -o json
 
 Update a catalog source from a merge-patch document
 
-Merge the -f document (RFC 7386 JSON merge patch) into the catalog source's current request fields and send the result (the server replaces the whole object). A patch that changes nothing sends nothing; a patch that sets a secret field is always sent. Updatable fields: sourceKind, definition. The read-back must hold every field the patch sets (secret fields are not compared): otherwise the update exits 6 after the write. The server merges the stored credentials into the update, so a patch that moves an endpoint (baseUrl, url, endpoint, host), sets a secret field, points a credential reference elsewhere or changes the sourceKind plans as dangerous (07 T4/T7) and needs --confirm.
+Merge the -f document (RFC 7386 JSON merge patch) into the catalog source's current request fields and send the result (the server replaces the whole object). A patch that changes nothing sends nothing; a patch that sets a secret field is always sent. Updatable fields: sourceKind, definition. The read-back must hold every field the patch sets (secret fields are not compared): otherwise the update exits 6 after the write. The server merges the stored credentials into the update, so a patch that moves an endpoint (baseUrl, url, endpoint, host), sets a secret field, points a credential reference elsewhere or changes the sourceKind plans as dangerous and needs --confirm.
 
 ```text
 gctl ai catalog source update <id>

@@ -28,7 +28,7 @@ import (
 )
 
 // am403 is AIM's relay of AM's 403 for an agent id the domain never held
-// (live 4.14.3, spikes.md WP1-C7).
+// (live 4.14.3).
 const am403 = `{"code":"am_upstream_error","message":"Permission denied","upstreamStatus":403}`
 
 func agentList(items ...string) string {
@@ -303,10 +303,10 @@ func TestAMAgentDelete(t *testing.T) {
 	}
 }
 
-// Product gap (spikes.md WP1-C7): AIM answers 403 (am_upstream_error) for an agent id the domain
-// never held. When the domain's list succeeds without the id, every per-agent
-// leaf exits 5 and sends nothing; when the list holds the id, or cannot be
-// read, or the 403 is another one, the 403 stands (exit 4).
+// Product gap: AIM answers 403 (am_upstream_error) for an agent id the domain never held. When
+// the domain's list succeeds without the id, every per-agent leaf exits 5 and sends nothing;
+// when the list holds the id, or cannot be read, or the 403 is another one, the 403 stands (exit
+// 4).
 func TestAMAgentUnknownIDIsNotFound(t *testing.T) {
 	jwks := file(t, `{"enabled":false}`)
 	change := file(t, `{"description":"d2"}`)
@@ -379,8 +379,8 @@ func identityReads() map[string]readCase {
 	}
 }
 
-// Output class (05 §4.2): json and yaml carry equal data, -o id prints only
-// the ids, the table has its header.
+// Output class: json and yaml carry equal data, -o id prints only the ids,
+// the table has its header.
 func TestIdentityReadsOutputFormats(t *testing.T) {
 	for name, rc := range identityReads() {
 		run := func(format string) string {
@@ -551,7 +551,7 @@ func TestProviderUpdateReadBackMismatchAndUnknownID(t *testing.T) {
 	}
 }
 
-// WP1-R2S4: the provider PUT carries name and issuerUrl only (aim 6.0.0
+// The provider PUT carries name and issuerUrl only (aim 6.0.0
 // AgentIdentityProviderRequest; the server ignores other keys). A change to
 // another field exits 2 after the read, before the plan (dry run and with a
 // token too), naming the field without its value; a key that keeps its
@@ -686,10 +686,10 @@ func TestTrustDomainCreateReadBackAndServerErrors(t *testing.T) {
 	}
 }
 
-// WP1-R2S3: a provider that agents still use exits 6 before any DELETE (dry
-// run too) with the unlink hint; the server would answer 409. A count of 0
-// or a missing count does not refuse, and a 409 from the server (an agent
-// linked between the read and the DELETE) still exits 6.
+// A provider that agents still use exits 6 before any DELETE (dry run too)
+// with the unlink hint; the server would answer 409. A count of 0 or a
+// missing count does not refuse, and a 409 from the server (an agent linked
+// between the read and the DELETE) still exits 6.
 func TestProviderDeleteRefusesAProviderInUse(t *testing.T) {
 	used := strings.Replace(idp, `"agentCount":0`, `"agentCount":2`, 1)
 
@@ -726,10 +726,10 @@ func TestProviderDeleteRefusesAProviderInUse(t *testing.T) {
 	}
 }
 
-// WP1-R2S4: AIM answers an AM domain id it does not hold with 404 "Domain
-// not found." (live 4.14.3): the domain-scoped leaves of this session exit 5
-// with the envelope and nothing is written (trust-domain create reads the
-// list first, so no POST either).
+// AIM answers an AM domain id it does not hold with 404 "Domain not found."
+// (live 4.14.3): the domain-scoped leaves of this session exit 5 with the
+// envelope and nothing is written (trust-domain create reads the list first,
+// so no POST either).
 func TestDomainScopedLeavesUnknownDomainExits5(t *testing.T) {
 	notFound := kit.Status(404, `{"message":"Domain not found.","http_status":404}`)
 

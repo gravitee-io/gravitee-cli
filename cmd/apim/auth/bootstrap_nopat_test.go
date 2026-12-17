@@ -44,7 +44,7 @@ func mintServer(t *testing.T, token string) *httptest.Server {
 	return srv
 }
 
-// TestBootstrapSaveNeverPrintsThePAT is SEC-G4: with --save the minted PAT
+// TestBootstrapSaveNeverPrintsThePAT: with --save the minted PAT
 // goes to the config file only, never to stdout or stderr.
 func TestBootstrapSaveNeverPrintsThePAT(t *testing.T) {
 	pat := redact.NewCanaries().Next()
@@ -86,7 +86,7 @@ func TestBootstrapSaveNeverPrintsThePAT(t *testing.T) {
 	}
 }
 
-// TestBootstrapFailureBodyIsRedactedAndTruncated is SEC-G4: a failure body
+// TestBootstrapFailureBodyIsRedactedAndTruncated: a failure body
 // is shown masked and cut, never in full.
 func TestBootstrapFailureBodyIsRedactedAndTruncated(t *testing.T) {
 	canaries := redact.NewCanaries()

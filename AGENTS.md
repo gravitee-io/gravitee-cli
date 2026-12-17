@@ -34,7 +34,7 @@ Each rule names the tests that back the CLI behaviour it relies on.
    names them per command. (test: TestTableSanitisesHostileNames, TestReadsMarkTheirUntrustedFields)
 2. **Use `gctl-ro` with a read-only service-account token by default.** `gctl-ro` holds only read commands and
    redacts every product's output; switch to `gctl` only for a task that needs a write.
-   (test: TestEveryROAILeafReadsOrExits4, TestSEC13CorpusOnGctlRO)
+   (test: TestEveryROAILeafReadsOrExits4, TestCorpusOnGctlRO)
 3. **Never run `--confirm` or `--yes` without explicit human approval in the conversation.** Run `--dry-run -o json`
    first, show the plan, and confirm with its token only after the human approves. `--yes` is for a person at a
    terminal and is refused otherwise. (test: TestConfirmationMatrixThroughRoot, TestApplyYesWithoutATerminalIsRefused)
@@ -55,7 +55,7 @@ Each rule names the tests that back the CLI behaviour it relies on.
    (test: TestGuardMatrix)
 9. **Read API definitions with `gctl-ro`, not with `gctl apim api get` or `gctl apim api export`.** In the write
    binary these two print the upstream credentials an API holds (endpoint API keys, header tokens), as upstream gctl
-   always has; `gctl-ro` masks them, and `gctl ai … get` redacts them. (test: TestSEC13CorpusOnGctlRO)
+   always has; `gctl-ro` masks them, and `gctl ai … get` redacts them. (test: TestCorpusOnGctlRO)
 
 ### How to work
 

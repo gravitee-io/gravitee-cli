@@ -24,7 +24,7 @@ import (
 	"gravitee.io/gctl/internal/mcpcli/mcpclitest"
 )
 
-// Completion r1s5 (spikes WP3-COMPL-17/18): the unit-test classes (route,
+// Completion r1s5 (a live probe): the unit-test classes (route,
 // refusal, read-back, errors, output) of the seven workflow-tool leaves.
 
 const (
@@ -85,7 +85,7 @@ func TestLeafTiersAndFlags(t *testing.T) {
 	update, _, _ := root.Find([]string{"update"})
 
 	if !cmdmeta.Describe(publish, false).SecurityRelevant || !cmdmeta.Describe(update, false).Idempotent {
-		t.Fatal("publish must be security-relevant (T6) and update idempotent")
+		t.Fatal("publish must be security-relevant and update idempotent")
 	}
 }
 
@@ -113,7 +113,7 @@ func TestListRouteOutputsAndErrors(t *testing.T) {
 	}
 
 	if c := s.Calls()[0]; c != "GET "+aimP+"/workflow-tools?page=2&perPage=5" {
-		t.Fatalf("call = %s (AIM pages are 1-based, WP3-COMPL-17)", c)
+		t.Fatalf("call = %s (AIM pages are 1-based)", c)
 	}
 
 	for status, code := range map[int]int{401: 3, 403: 4, 500: 9} {

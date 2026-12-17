@@ -23,9 +23,9 @@ import (
 	"gravitee.io/gctl/internal/mcpcli/mcpclitest"
 )
 
-// Completion r1s4 (spike WP3-COMPL-13b): the unit-test classes (route,
-// refusal, read-back, errors, output) of the prompt and resource leaves,
-// import-entry (with its W -> D escalation) and test-connection.
+// The unit-test classes (route, refusal, read-back,
+// errors, output) of the prompt and resource leaves, import-entry (with
+// its W -> D escalation) and test-connection.
 
 // child is a prompt or resource of server parent; ident is its name (uri
 // for a resource).
@@ -95,7 +95,7 @@ func TestPromptAndResourceAddRouteRefusalsErrorsAndReadBack(t *testing.T) {
 		}
 
 		// A taken name (a prompt in any case) or uri is exit 6 before any
-		// write, the dry run too (AIM would answer 500, PG-WP3-4).
+		// write, the dry run too (AIM would answer 500).
 		taken := base().On("GET", list, page(child(kind, "c0", "s1", k.other, "d")))
 		for _, extra := range [][]string{nil, {"--dry-run"}} {
 			args := append([]string{kind, "add", "s1", "-f", def}, extra...)

@@ -20,9 +20,9 @@ import (
 	"gravitee.io/gctl/internal/client"
 )
 
-// AuthProfileService covers the AIM credentials vault (auth profiles,
-// wp4-llm). A profile's secret is write-only: no GET returns it (SB-LLM-4),
-// and every response is redacted anyway.
+// AuthProfileService covers the AIM credentials vault (auth profiles). A
+// profile's secret is write-only: no GET returns it, and every response is
+// redacted anyway.
 type AuthProfileService interface {
 	// ListAuthProfiles is GET {AIM}/auth-profiles ({data,pagination}).
 	ListAuthProfiles(opts ListOpts) (Page, error)
@@ -68,12 +68,12 @@ func (s *service) CreateAuthProfile(body any) ([]byte, error) {
 
 // UpdateAuthProfile implements AuthProfileService.
 func (s *service) UpdateAuthProfile(id string, body any) ([]byte, error) {
-	return s.wp4Put(s.authProfiles().ID(id).Build())(body)
+	return s.llmPut(s.authProfiles().ID(id).Build())(body)
 }
 
 // DeleteAuthProfile implements AuthProfileService.
 func (s *service) DeleteAuthProfile(id string) error {
-	return s.wp4Delete(s.authProfiles().ID(id).Build())
+	return s.llmDelete(s.authProfiles().ID(id).Build())
 }
 
 // TestAuthProfile implements AuthProfileService.

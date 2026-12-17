@@ -47,7 +47,7 @@ func TestCommandsJSONIsValidAndAnnotated(t *testing.T) {
 		t.Fatalf("only %d ai leaves listed", len(infos))
 	}
 
-	// Read leaves marked ExcludeFromRO (07 P1b-10) are not in gctl-ro.
+	// Read leaves marked ExcludeFromRO are not in gctl-ro.
 	excluded := map[string]bool{}
 
 	for _, leaf := range cmdmeta.Leaves(NewRootCmd("test")) {
@@ -98,7 +98,7 @@ func TestCommandsTierFilterAndBadTier(t *testing.T) {
 }
 
 // TestCommandsGoldenPerGroup pins `commands --json` per top-level ai group.
-// Each group's golden is owned by the work package that owns the group, so
+// Each group's golden is owned by the area that owns the group, so
 // no golden is shared between packages.
 func TestCommandsGoldenPerGroup(t *testing.T) {
 	isolate(t)

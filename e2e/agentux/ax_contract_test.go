@@ -31,7 +31,7 @@ import (
 var promptRE = regexp.MustCompile(`(?m)(\?\s*$|\[y/N\]|Password:)`)
 
 // envelopeKeys are the keys every error envelope carries (AX-04; the
-// contract of internal/clierr, 01 §5.3).
+// contract of internal/clierr).
 var envelopeKeys = []string{"code", "exitCode", "message", "retryable"}
 
 // checkEnvelope asserts AX-04 for a failed run under -o json: stdout empty,

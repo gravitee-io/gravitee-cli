@@ -34,8 +34,8 @@ var now = time.Now
 // AUTHZ_DECISION, additional-metrics.long_pii_total, custom.actor …).
 var filterNameRE = regexp.MustCompile(`^[A-Za-z][A-Za-z0-9_.-]{0,127}$`)
 
-// Filter is one condition of a search or analytics body (SB-OBS-1):
-// {"name", "operator", "value"}; IN carries an array.
+// Filter is one condition of a search or analytics body: {"name",
+// "operator", "value"}; IN carries an array.
 type Filter struct {
 	Value    any    `json:"value"`
 	Name     string `json:"name"`

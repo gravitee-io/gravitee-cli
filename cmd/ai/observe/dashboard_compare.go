@@ -26,8 +26,8 @@ import (
 // dashboardCreated are the fields a dashboard create sends and reads back.
 var dashboardCreated = append([]string{"module"}, dashboardWritable...)
 
-// moduleRE is the server's rule for a dashboard module (a 400 otherwise,
-// spike WP12-R2S5).
+// moduleRE is the server's rule for a dashboard module (a 400
+// otherwise).
 var moduleRE = regexp.MustCompile(`^[a-z0-9-]{1,64}$`)
 
 // checkModule refuses, before any request, a module the server rejects.
@@ -42,10 +42,9 @@ func checkModule(v any) error {
 }
 
 // dashboardDiff returns the keys whose value read back (data, a GET) is not
-// the intended one. The server's defaults count as equal (spike WP12-R2S5):
-// a filter without "editable" is stored with editable false, an absent or
-// null description reads back absent, absent filters/widgets read back
-// empty or null.
+// the intended one. The server's defaults count as equal: a filter without
+// "editable" is stored with editable false, an absent or null description
+// reads back absent, absent filters/widgets read back empty or null.
 func dashboardDiff(data []byte, want map[string]any, keys ...string) []string {
 	got := leaf.Observed(data, keys...)
 

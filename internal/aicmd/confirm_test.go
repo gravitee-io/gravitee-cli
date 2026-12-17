@@ -32,7 +32,7 @@ import (
 const testPath = "/gamma/organizations/DEFAULT/environments/DEFAULT/modules/aim/catalog/agents/a1"
 
 // runPlanned is a minimal W/D leaf body: read the before-state, plan one
-// mutating call, confirm, then call. It mirrors what area WPs will write.
+// mutating call, confirm, then call. It mirrors what leaves write.
 func runPlanned(f *factory.Factory, tier string, opts ConfirmOpts) error {
 	before, err := f.Client.Get(testPath)
 	if err != nil {
@@ -91,7 +91,7 @@ func tokenFor(t *testing.T, ctx string, protected bool, tier string) string {
 	return tok
 }
 
-// TestConfirmationMatrix is acceptance 6 / SEC-05: zero mutating calls on
+// TestConfirmationMatrix: zero mutating calls on
 // every refusal, exactly the planned call on a valid token.
 func TestConfirmationMatrix(t *testing.T) {
 	stdinIsTerminal = func(io.Reader) bool { return false }
@@ -291,7 +291,7 @@ func plannedWithBody(f *factory.Factory, body map[string]any, note string, opts 
 	return err
 }
 
-// SR2-05: a token from a benign plan does not confirm a different body or a
+// a token from a benign plan does not confirm a different body or a
 // different note on the same path (exit 6, zero mutating calls).
 func TestTokenBindsBodyAndNotes(t *testing.T) {
 	benign := map[string]any{"policyText": `permit(principal == User::"a", action, resource);`}
@@ -354,7 +354,7 @@ func TestBodyDigestIsCanonicalAndRedacted(t *testing.T) {
 	}
 }
 
-// SR2-09(b): a dangerous leaf that builds a "write" plan is still confirmed
+// a dangerous leaf that builds a "write" plan is still confirmed
 // as dangerous: the leaf's base tier is a floor.
 func TestLeafTierIsAFloor(t *testing.T) {
 	stdinIsTerminal = func(io.Reader) bool { return false }
@@ -381,7 +381,7 @@ func TestLeafTierIsAFloor(t *testing.T) {
 	}
 }
 
-// F1 / SR2-01: in text mode the refusal prints the plan before the hint
+// in text mode the refusal prints the plan before the hint
 // that carries the token; the hint names the right place in each mode.
 func TestRefusalShowsThePlanInEveryFormat(t *testing.T) {
 	stdinIsTerminal = func(io.Reader) bool { return false }
@@ -421,7 +421,7 @@ func TestRefusalShowsThePlanInEveryFormat(t *testing.T) {
 	}
 }
 
-// SEC3-R3-04: a token minted for one APIM instance does not confirm the same
+// a token minted for one APIM instance does not confirm the same
 // plan on another instance served from the same host under a different path
 // (exit 6, zero mutating calls); the same instance with a trailing slash is
 // the same target.

@@ -1,4 +1,4 @@
-# Routes used by the discovery_ext area (owner: wp1-discovery), one "METHOD template" per line.
+# Routes used by the discovery_ext area, one "METHOD template" per line.
 # Derived from the recorder (routes_discovery_ext_test.go); compared by TestRoutesUsedMatchTheService.
 GET /gamma/organizations/{org}/environments/{env}/modules/aim/llm-proxies?page&perPage
 GET /gamma/organizations/{org}/environments/{env}/modules/aim/mcp-proxies/{id}

@@ -65,11 +65,11 @@ func credentialRefKey(k string) bool {
 }
 
 // RiskyChanges lists why a merge patch can redirect or replace a stored
-// credential (07 T4/T7): it moves an endpoint (URL, URI, endpoint, host) to
-// a new value, sets or removes a secret-keyed field, or points a
-// credential reference elsewhere. before is the redacted current object;
-// patch is the user's merge patch. Values never appear in the reasons:
-// hosts only, for endpoints.
+// credential: it moves an endpoint (URL, URI, endpoint, host) to a new
+// value, sets or removes a secret-keyed field, or points a credential
+// reference elsewhere. before is the redacted current object; patch is the
+// user's merge patch. Values never appear in the reasons: hosts only, for
+// endpoints.
 func RiskyChanges(before, patch map[string]any) []string {
 	var out []string
 

@@ -1,4 +1,4 @@
-# Routes used by the portal area (owner: wp6-declarative), one "METHOD template" per line.
+# Routes used by the portal area, one "METHOD template" per line.
 DELETE /management/v2/organizations/{org}/environments/{env}/portals/{id}/navigation-items/{id}
 DELETE /management/v2/organizations/{org}/environments/{env}/subscription-forms/{id}
 GET /management/v2/organizations/{org}/environments/{env}/portal-categories

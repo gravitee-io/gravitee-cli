@@ -33,7 +33,7 @@ import (
 	"gravitee.io/gctl/internal/redact"
 )
 
-// One rule for secrets in output (FB-13, FB-28, FB-E6). A command that gets
+// One rule for secrets in output. A command that gets
 // a secret back from the server (an API key, a client secret) never prints
 // it, in any -o format and in either binary:
 //

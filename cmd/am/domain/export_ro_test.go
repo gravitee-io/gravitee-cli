@@ -60,7 +60,7 @@ func secretDomainFake(t *testing.T, c *redact.Canaries) *client.FakeClient {
 	}
 }
 
-// TestROExportFileIsRedacted (review V-02, F2): gctl-ro am domain export -f
+// TestROExportFileIsRedacted: gctl-ro am domain export -f
 // writes the same redacted document it would print, in JSON and YAML, and
 // never replaces an existing file. gctl (the control) writes the raw
 // document and still overwrites.

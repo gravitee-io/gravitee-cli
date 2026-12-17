@@ -14,7 +14,7 @@
 
 package ai
 
-// L3 canary cases of the declarative leaves (owner: wp6-declarative).
+// L3 canary cases of the declarative leaves.
 func init() {
 	const auto = `^/automation/organizations/[^/]+/environments/[^/]+`
 

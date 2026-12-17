@@ -14,8 +14,8 @@
 
 package gamma
 
-// MockApplication is the test double for ApplicationService (wp11-platform). An unset func field
-// makes the method fail with errNotMocked.
+// MockApplication is the test double for ApplicationService. An unset func field makes the
+// method fail with errNotMocked.
 type MockApplication struct {
 	ListAIMApplicationsFunc func() (Page, error)
 }

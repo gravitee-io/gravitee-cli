@@ -74,8 +74,8 @@ func TestRoutes(t *testing.T) {
 	}
 }
 
-// Spikes S3 and SB-AUTO-1: a dry run the server would ignore is refused
-// before any request.
+// Live probe: a dry run the server would ignore is refused before
+// any request.
 func TestNoServerDryRunIsRefusedWithoutACall(t *testing.T) {
 	c, rec := newClient(echo())
 
@@ -175,9 +175,9 @@ func TestKindRegistry(t *testing.T) {
 		}
 	}
 
-	// Spike-derived server dry-run capabilities.
+	// Live-derived server dry-run capabilities.
 	if KindByName("Subscription").DryRunPut || KindByName("ApiV4Definition").DryRunDelete || !KindByName("SharedPolicyGroup").DryRunDelete {
-		t.Fatal("dry-run capabilities differ from spikes S3 / SB-AUTO-1")
+		t.Fatal("dry-run capabilities differ from the live probe")
 	}
 
 	for _, h := range []string{"a-b", "a.b_c-1", "x1y"} {

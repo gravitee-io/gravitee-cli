@@ -28,8 +28,8 @@ import (
 	"gravitee.io/gctl/internal/clierr"
 )
 
-// Fixture shapes follow the live keys recorded by spike SB-A2A-1
-// (design/spikes.md); every value is synthetic.
+// Fixture shapes follow the live keys recorded by a live probe;
+// every value is synthetic.
 
 const (
 	proxies = kt.AIM + "/a2a-proxies"
@@ -222,7 +222,7 @@ func TestSetConnectionIsDangerousDeploysAndReadsBack(t *testing.T) {
 
 	// The same document as stored, secrets included, is still planned and
 	// sent: "unchanged" must never tell that a guessed secret equals the
-	// stored one (SR-WP5-07).
+	// stored one.
 	same := writeFile(t, "same.yaml", "targetUrl: https://a.example.com\nupstreamAuth:\n  type: bearer\n  bearer:\n    token: stored-raw-token-1\n")
 	fk = connFake("", "DEPLOYED")()
 
@@ -357,7 +357,7 @@ func TestDeleteImportReimportDuplicate(t *testing.T) {
 		}
 	}
 
-	// The source proxy has a KEY_LESS plan: the copy is dangerous (SR-WP5-02).
+	// The source proxy has a KEY_LESS plan: the copy is dangerous.
 	kt.CheckFlow(t, kt.Flow{
 		Name: "duplicate", Dangerous: true, Args: []string{"a2a-proxy", "duplicate", "p-1", "--context-path", "/copy"},
 		Setup: func() *kt.Fake {
@@ -409,9 +409,9 @@ func notes(plan map[string]any) string {
 	return fmt.Sprint(plan["notes"])
 }
 
-// SR-WP5-02: without -f a create gets an API key plan and stays a write;
-// --keyless, or a -f / import document with a KEY_LESS plan, plans as
-// dangerous; a duplicate of an API key proxy stays a write.
+// Without -f a create gets an API key plan and stays a write; --keyless,
+// or a -f / import document with a KEY_LESS plan, plans as dangerous; a
+// duplicate of an API key proxy stays a write.
 func TestKeylessPlansAreDangerous(t *testing.T) {
 	base := []string{"a2a-proxy", "create", "--name", "billing", "--context-path", "/billing", "--agent", "ag-1"}
 
@@ -468,8 +468,8 @@ func TestKeylessPlansAreDangerous(t *testing.T) {
 	}
 }
 
-// SR-WP5-03: a create that fronts a stopped agent is refused before any
-// mutating call (the server would accept it, spike SB-A2A-1b).
+// A create that fronts a stopped agent is refused before any mutating
+// call (the server would accept it).
 func TestCreateRefusesAStoppedAgent(t *testing.T) {
 	for _, args := range [][]string{
 		{"a2a-proxy", "create", "--name", "x", "--context-path", "/x", "--agent", "ag-1"},
@@ -484,7 +484,7 @@ func TestCreateRefusesAStoppedAgent(t *testing.T) {
 	}
 }
 
-// F5: the target of an agent-fronted proxy is one of the agent's endpoints,
+// the target of an agent-fronted proxy is one of the agent's endpoints,
 // at create and afterwards (the server answers 400 otherwise).
 func TestAgentFrontedTargetIsChecked(t *testing.T) {
 	fk := createFake()
@@ -507,8 +507,8 @@ func TestAgentFrontedTargetIsChecked(t *testing.T) {
 	}
 }
 
-// SR-WP5-06: the set-connection plan shows the target host before and after
-// and the upstreamAuth type change, never a value.
+// The set-connection plan shows the target host before and after and the
+// upstreamAuth type change, never a value.
 func TestSetConnectionPlanShowsWhereCredentialsGo(t *testing.T) {
 	doc := writeFile(t, "c.yaml", "targetUrl: https://user:pw@b.example.com/x\nupstreamAuth:\n  type: basic\n  basic:\n    password: new-raw-pass-3\n")
 
@@ -524,7 +524,7 @@ func TestSetConnectionPlanShowsWhereCredentialsGo(t *testing.T) {
 	}
 }
 
-// O-5: --force replaces the file with a new 0600 file (the old mode is not
+// --force replaces the file with a new 0600 file (the old mode is not
 // kept, the old content is gone) and a symbolic link is refused even with
 // --force, so the export never writes through a planted link.
 func TestExportForceReplacesTheFileAndRefusesALink(t *testing.T) {

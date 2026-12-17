@@ -16,7 +16,7 @@ package gammafake
 
 import "net/http"
 
-// Subscription routes (owner: wp11-platform).
+// Subscription routes.
 func init() {
 	register("subscription", func(s *Server) {
 		for _, c := range aiCollections {

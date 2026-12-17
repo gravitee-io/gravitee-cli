@@ -12,8 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-// Package catalog holds `gctl ai catalog` (owner: wp5-agent): catalog items,
-// sources and their sync runs, models, price lists, skills and knowledge.
+// Package catalog holds `gctl ai catalog`: catalog items, sources and their
+// sync runs, models, price lists, skills and knowledge.
 package catalog
 
 import (

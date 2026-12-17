@@ -562,7 +562,7 @@ func TestReadLeaves(t *testing.T) {
 	}
 }
 
-// V11-01: the server refuses to delete a running API (400 api.running), so
+// the server refuses to delete a running API (400 api.running), so
 // the delete plan of a started API stops it first: the plan shows both
 // steps, nothing is sent without the token, and with it PATCH started=false
 // precedes the DELETE. The help text no longer promises a direct delete.
@@ -603,8 +603,8 @@ func TestDeleteOfAStartedAPIStopsItFirst(t *testing.T) {
 	}
 }
 
-// WP11-SEC-06: the request-deployment plan shows the state it publishes and
-// warns that pending changes of any author go live.
+// The request-deployment plan shows the state it publishes and warns that
+// pending changes of any author go live.
 func TestRequestDeploymentPlanShowsThePendingState(t *testing.T) {
 	r, _ := run(t, newStore(), "request-deployment", api, "--dry-run", "-o", "json")
 	if r.Err != nil {
@@ -619,13 +619,13 @@ func TestRequestDeploymentPlanShowsThePendingState(t *testing.T) {
 	}
 }
 
-// WP11-SEC-07: a section change that widens access or what is logged is
-// dangerous; a harmless change of the same section stays a write.
+// A section change that widens access or what is logged is dangerous; a
+// harmless change of the same section stays a write.
 func TestSetEscalatesWideningChanges(t *testing.T) {
 	for name, c := range map[string]struct{ section, body string }{
 		"trustAll":       {"dynamic-properties", `{"enabled":true,"configuration":{"url":"https://example.com/props","ssl":{"trustAll":true,"verifyHostname":true}}}`},
 		"verifyHostname": {"dynamic-properties", `{"enabled":true,"configuration":{"url":"https://example.com/props","ssl":{"trustAll":false,"verifyHostname":false}}}`},
-		// WP9-R1-01: v4 endpoint SSL names the switch hostnameVerifier.
+		// V4 endpoint SSL names the switch hostnameVerifier.
 		"hostnameVerifier": {"dynamic-properties", `{"enabled":true,"configuration":{"url":"https://example.com/props","ssl":{"trustAll":false,"hostnameVerifier":false}}}`},
 		"public":           {"general", `{"name":"proxy","visibility":"PUBLIC"}`},
 		"payload":          {"analytics", `{"enabled":true,"logging":{"content":{"headers":false,"payload":true}}}`},
@@ -654,8 +654,8 @@ func TestSetEscalatesWideningChanges(t *testing.T) {
 	}
 }
 
-// WP11-SEC-09: ids sent in request bodies are validated like path ids, as
-// a usage error before any call.
+// Ids sent in request bodies are validated like path ids, as a usage
+// error before any call.
 func TestBodyIDsAreValidated(t *testing.T) {
 	for _, args := range [][]string{
 		{"transfer-ownership", api, "--user", "../u1"},

@@ -21,9 +21,9 @@ import (
 )
 
 const (
-	// MaxManifestBytes caps the total size of the -f inputs (06 §7.6).
+	// MaxManifestBytes caps the total size of the -f inputs.
 	MaxManifestBytes = 10 << 20
-	// MaxDocuments caps the number of documents (06 §7.6).
+	// MaxDocuments caps the number of documents.
 	MaxDocuments = 500
 )
 

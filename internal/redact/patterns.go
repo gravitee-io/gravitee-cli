@@ -21,10 +21,10 @@ import (
 	"unicode/utf8"
 )
 
-// Value-pattern rule (SEC-02 §3): applied to every string of MinPatternLength
-// characters or more, including free text. Matches are replaced in place.
-// The "name=value" credential rules (shortPatterns) apply at any length: a
-// connection string such as "Pwd=hunter2;Srv=a" is short (review V-05).
+// Value-pattern rule (SEC-): applied to every string of MinPatternLength
+// characters or more, including free text. Matches are replaced in place. The
+// "name=value" credential rules (shortPatterns) apply at any length: a
+// connection string such as "Pwd=hunter2;Srv=a" is short.
 
 // MinPatternLength is the shortest string the pattern rule inspects.
 const MinPatternLength = 20
@@ -35,7 +35,7 @@ type pattern struct {
 }
 
 // shortValue is the value of a "name=value" credential: a quoted string on
-// one line (JAAS: password="…"; WP9-R2-05) or a bare run up to a separator.
+// one line (JAAS: password="…") or a bare run up to a separator.
 const shortValue = `(?P<v>"[^"\n]+"|'[^'\n]+'|[^;&\s"',]+)`
 
 // bareValue is a value without quotes. The api_key and header patterns keep
@@ -47,16 +47,16 @@ const bareValue = `(?P<v>[^;&\s"',]+)`
 // value is the group "v"; a quoted value keeps its quotes (maskValues).
 var shortPatterns = []*regexp.Regexp{
 	// Connection strings and free text: "Password=…;", "pwd=…", "password: …",
-	// "passphrase=…" (SEC3-R3-05, review V-05).
+	// "passphrase=…".
 	regexp.MustCompile(`(?i)\b(?:password|passwd|pwd|passphrase)\s*[=:]\s*` + shortValue),
-	// A "token=" / "secret=" pair that starts a word (SEC3-R3-05).
+	// A "token=" / "secret=" pair that starts a word.
 	regexp.MustCompile(`(?i)(?:^|[\s;,(])(?:token|secret|client_secret|access_token|refresh_token)=` + shortValue),
-	// "secret: …", "api_key: …", "api-key=…" (review V-05). The value may not
+	// "secret: …", "api_key: …", "api-key=…". The value may not
 	// start with "/", so a "secret://…" reference is left alone.
 	regexp.MustCompile(`(?i)(?:^|[\s;,(])(?:secret|client[_-]?secret|api[_-]?key)\s*[=:]\s*(?P<v>[^/;&\s"',][^;&\s"',]*)`),
-	// Azure storage and Service Bus connection strings (WP9-R1-06).
+	// Azure storage and Service Bus connection strings.
 	regexp.MustCompile(`(?i)\b(?:AccountKey|SharedAccessKey|SharedAccessSignature)\s*=\s*` + shortValue),
-	// A header credential written as "Name: value" (WP9-R1-06).
+	// A header credential written as "Name: value".
 	regexp.MustCompile(`(?i)\b(?:x-api-key|api-key|x-auth-token|ocp-apim-subscription-key)\s*:\s*` + bareValue),
 	regexp.MustCompile(`(?i)\b(?:proxy-)?authorization\s*:\s*(?:(?:token|bearer|basic|digest|apikey)\s+)*` + bareValue),
 }
@@ -105,13 +105,13 @@ var patterns = []pattern{
 	{regexp.MustCompile(`-----BEGIN [A-Z ]*PRIVATE KEY(?: BLOCK)?-----(?s:.*?)(?:-----END [A-Z ]*PRIVATE KEY(?: BLOCK)?-----|$)`), Mask},
 	{regexp.MustCompile(`eyJ[A-Za-z0-9_-]{4,}\.[A-Za-z0-9_-]{4,}\.[A-Za-z0-9_-]*`), Mask},
 	{regexp.MustCompile(`(?i)(bearer[\s\x{200b}-\x{200d}\x{2060}\x{feff}]+)\S{16,}`), "${1}" + Mask},
-	// Secret query parameters (review SEC3-R3-05 added the OAuth and
-	// pre-signed-URL names; review V-05 the "-" spellings, access-token).
+	// Secret query parameters (the OAuth and
+	// pre-signed-URL names, the "-" spellings, access-token).
 	{queryCredentialRE, "${1}" + Mask},
-	// Vault service tokens, Stripe-style live and test keys (WP9-R1-06).
+	// Vault service tokens, Stripe-style live and test keys.
 	{regexp.MustCompile(`\bhvs\.[A-Za-z0-9_-]{20,}`), Mask},
 	{regexp.MustCompile(`\b(?:sk|rk)_(?:live|test)_[A-Za-z0-9]{16,}`), Mask},
-	// Webhook URLs that carry their secret in the path (WP9-R1-06).
+	// Webhook URLs that carry their secret in the path.
 	{regexp.MustCompile(`(https://hooks\.slack\.com/(?:services|workflows|triggers)/)[^\s"'?#]+`), "${1}" + Mask},
 	{regexp.MustCompile(`(https://(?:discord|discordapp)\.com/api/webhooks/)[^\s"'?#]+`), "${1}" + Mask},
 	{regexp.MustCompile(`\bsk-[A-Za-z0-9_-]{16,}`), Mask},
@@ -125,7 +125,7 @@ var patterns = []pattern{
 
 // basicRE finds "Basic <base64>"; maskBasic masks it only when the base64
 // decodes to "user:password", so prose such as "Basic authentication" stays.
-// It runs at any length: "Basic dXNlcjpwYXNz" is short (WP9-R2-05).
+// It runs at any length: "Basic dXNlcjpwYXNz" is short.
 // queryCredentialRE is a credential-named query parameter (?key=…, &token=…).
 var queryCredentialRE = regexp.MustCompile(`(?i)([?&](?:key|api[-_]?key|token|access[-_]?token|refresh[-_]?token|id[-_]?token|auth[-_]?token|` +
 	`client[-_]?secret|secret|sig|signature|password|x-amz-signature|x-amz-credential|x-amz-security-token|` +
@@ -147,14 +147,14 @@ func maskBasic(match string) string {
 
 // userinfoRE finds URL userinfo: an optional user, ":", a password, then the
 // "@" before the host. The user part may be empty ("redis://:pw@h"), and the
-// password may hold "/" or further "@" (review SEC3-R3-05, F7): the match
+// password may hold "/" or further "@": the match
 // runs to the last "@" of the authority.
 var userinfoRE = regexp.MustCompile(`([A-Za-z][A-Za-z0-9+.-]*://)[^/\s:@]*:[^\s@]*@(?:[^\s@/?#]*@)*`)
 
 // portPathRE is "host:port/…": what userinfoRE also matches when a URL has
 // a port, a path and an "@" later on ("https://h.example.com:8080/p?mail=a@b").
 // The port is 1 to 5 digits; the host must also look like one (hostLike), or
-// "https://user:1234/abc@h" would keep the password "1234/abc" (review V-05).
+// "https://user:1234/abc@h" would keep the password "1234/abc".
 var portPathRE = regexp.MustCompile(`^[A-Za-z][A-Za-z0-9+.-]*://([^/\s:@]*):[0-9]{1,5}(?:[/?#]|$)`)
 
 // hostLike reports whether s reads as a host name: a dotted name or

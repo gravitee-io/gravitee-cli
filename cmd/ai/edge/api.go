@@ -30,7 +30,7 @@ import (
 )
 
 // defaultAPIQuery lists every edge API: the server answers nothing without a
-// query and treats * as a wildcard (WP1 spike).
+// query and treats * as a wildcard (live probe).
 const defaultAPIQuery = "*"
 
 func newAPIGroup(f *factory.Factory) *cobra.Command {

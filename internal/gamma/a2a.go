@@ -24,10 +24,10 @@ import (
 	"gravitee.io/gctl/internal/redact"
 )
 
-// A2AService covers A2A proxies (owner: wp5-agent, moved from WP4, 07 §3.1).
-// The AIM routes have no published spec: the request shapes come from spike
-// SB-A2A-1 (design/spikes.md). Every method returns redacted JSON; a proxy
-// and its export carry the upstream credentials in plaintext on the wire.
+// A2AService covers A2A proxies (moved from llm). The AIM routes have no
+// published spec: the request shapes come from a live probe.
+// Every method returns redacted JSON; a proxy and its
+// export carry the upstream credentials in plaintext on the wire.
 type A2AService interface {
 	ListA2AProxies(opts ListOpts) (Page, error)
 	GetA2AProxy(id string) ([]byte, error)
@@ -107,7 +107,7 @@ func (s *service) PreviewA2AReimport(id string, body any) ([]byte, error) {
 
 // ReimportA2AProxy implements A2AService: replaces the whole definition.
 func (s *service) ReimportA2AProxy(id string, body any) ([]byte, error) {
-	return s.wp5Put(s.a2aProxies().ID(id).Lit("_import", "definition").Build())(body)
+	return s.agentPut(s.a2aProxies().ID(id).Lit("_import", "definition").Build())(body)
 }
 
 // ExportA2AProxy implements A2AService. The export carries the upstream
@@ -130,7 +130,7 @@ var a2aConnectionFields = []string{"targetUrl", "upstreamAuth"}
 // replaces the stored one. Changed compares it with the raw stored
 // connection only when it sets no secret: a document that carries a secret
 // is always sent, so "unchanged" never reveals that a guessed secret equals
-// the stored one (SR-WP5-07). Only the boolean leaves the service.
+// the stored one. Only the boolean leaves the service.
 func (s *service) PrepareA2AConnection(id string, connection []byte) (*PreparedWrite, error) {
 	var conn map[string]any
 	if err := decodeNumber(connection, &conn); err != nil || conn == nil {
@@ -190,5 +190,5 @@ func (s *service) PrepareA2AConnection(id string, connection []byte) (*PreparedW
 
 // DeleteA2AProxy implements A2AService.
 func (s *service) DeleteA2AProxy(id string) error {
-	return s.wp5Delete(s.a2aProxies().ID(id).Build())
+	return s.agentDelete(s.a2aProxies().ID(id).Build())
 }

@@ -14,7 +14,7 @@
 
 package ai
 
-// L3 canary cases of `ai mcp-proxy` (owner wp3-mcp, 07 §3.2 item 8).
+// L3 canary cases of `ai mcp-proxy` (item 8).
 
 const l3MCPProxyDetail = `{
 	"id": "p1", "name": "{{sk}}", "mode": "PROXY", "status": "RUNNING", "contextPath": "/p1",

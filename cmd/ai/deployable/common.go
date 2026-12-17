@@ -102,9 +102,9 @@ func contains(list []string, v string) bool {
 }
 
 // checkIDs validates positional ids (names[i] names args[i]) before any
-// call: an id that cannot be one path segment is exit 2 (05 §4.2 Refusal).
-// Without it, a malformed member, key or notification id would cost a read
-// and end as "not found".
+// call: an id that cannot be one path segment is exit 2. Without it, a
+// malformed member, key or notification id would cost a read and end as
+// "not found".
 func checkIDs(names []string, args []string) error {
 	for i, name := range names {
 		if i < len(args) {

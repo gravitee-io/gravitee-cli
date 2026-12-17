@@ -22,8 +22,8 @@ import (
 	"gravitee.io/gctl/internal/aiop/aioptest"
 )
 
-// plan publish and the proxy's deployment (R2-C16): 4.14.3 leaves a
-// DEPLOYED proxy NEED_REDEPLOY after a plan publish (spikes.md WP11-R2S1).
+// plan publish and the proxy's deployment: 4.14.3 leaves a
+// DEPLOYED proxy NEED_REDEPLOY after a plan publish.
 
 const deployHint = "gctl ai mcp-proxy deploy a1"
 

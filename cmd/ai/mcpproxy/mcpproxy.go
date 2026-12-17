@@ -12,7 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-// Package mcpproxy holds `gctl ai mcp-proxy` (WP3): MCP proxies in PROXY and
+// Package mcpproxy holds `gctl ai mcp-proxy`: MCP proxies in PROXY and
 // STUDIO mode (a studio is read, deployed and deleted here; it is created
 // and composed with `gctl ai mcp-studio`).
 package mcpproxy

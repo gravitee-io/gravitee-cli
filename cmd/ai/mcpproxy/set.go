@@ -132,7 +132,7 @@ func newSetConnectionCmd(f *factory.Factory) *cobra.Command {
 
 // connectionPlan is the plan of set-connection: the PUT (bound to the
 // before-state and the body), the redeploy unless --no-deploy, and notes
-// that name where the credential goes (review SEC-WP3-01).
+// that name where the credential goes.
 func connectionPlan(f *factory.Factory, id string, proxy map[string]any, before []byte, body map[string]any, noDeploy bool) ([]aicmd.PlanItem, []string, error) {
 	newType := mcpcli.Str(body, "upstreamAuth", "type")
 	notes := connectionNotes(mcpcli.Str(proxy, "serverUrl"), mcpcli.Str(body, "serverUrl"), mcpcli.Str(upstreamAuthOf(proxy), "type"), newType)
@@ -180,15 +180,14 @@ func applyConnection(f *factory.Factory, id string, body map[string]any, noDeplo
 }
 
 // passthroughNote is the plan note of a passthrough connection: AIM stores
-// it as none on a PROXY-mode proxy (spike WP3-COMPL-3, product gap
-// PG-WP3-10). It says only what is stored: what the gateway forwards
-// upstream with such a connection is not proved.
+// it as none on a PROXY-mode proxy (product gap). It says only what is
+// stored: what the gateway forwards upstream with such a connection is not
+// proved.
 const passthroughNote = "on a proxy, passthrough is stored as none: the stored connection holds no credential, and the " +
 	"read-back shows none (what the gateway forwards upstream is not checked here)"
 
-// connectionNotes show where the credential goes (review SEC-WP3-01): the
-// upstream endpoint and the auth type, old and new. Userinfo and query are
-// never shown.
+// connectionNotes show where the credential goes: the upstream endpoint
+// and the auth type, old and new. Userinfo and query are never shown.
 func connectionNotes(oldURL, newURL, oldType, newType string) []string {
 	notes := []string{
 		mcpcli.Transition("upstream endpoint", mcpcli.Endpoint(oldURL), mcpcli.Endpoint(newURL)),
@@ -211,7 +210,7 @@ func orNone(s string) string {
 }
 
 // withStateNote appends the current deployment state to the notes of a plan
-// that redeploys (SEC-06: pending changes of another actor go out with it).
+// that redeploys (pending changes of another actor go out with it).
 func withStateNote(f *factory.Factory, id string, notes []string) ([]string, error) {
 	state, err := f.AI().DeploymentState(id)
 	if err != nil {

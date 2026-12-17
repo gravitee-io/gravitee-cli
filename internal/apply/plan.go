@@ -37,7 +37,7 @@ type Engine struct {
 	APIMVersion string
 	Lint        LintOptions
 	// PruneFields resets the fields the server holds and the manifests
-	// omit (FB-26, --prune-fields).
+	// omit (--prune-fields).
 	PruneFields bool
 	docs        []*Doc
 	out         Outputs
@@ -274,7 +274,7 @@ func isNotFound(err error) bool {
 
 // warnDuplicates adds APPLY-004 when an ApiV4Definition or McpProxy is about
 // to be created while an API with the same name exists: Automation never
-// adopts a console-made object, so apply would make a second one (01 §4.3).
+// adopts a console-made object, so apply would make a second one.
 func (e *Engine) warnDuplicates(res *Result) {
 	var creates []*Item
 
@@ -334,7 +334,7 @@ func (e *Engine) apiNames() (map[string]bool, error) {
 	return names, nil
 }
 
-// ConfirmPlan turns the result into the SEC-05 plan an operator confirms:
+// ConfirmPlan turns the result into the plan an operator confirms:
 // one entry per request, with the before-state and body digests, so a token
 // confirms exactly these requests on these objects.
 func (e *Engine) ConfirmPlan(res *Result, command string) (*aicmd.Plan, error) {
@@ -390,7 +390,7 @@ func (e *Engine) calls(it *Item) ([]Call, error) {
 }
 
 // escalationNotes: every escalation of a dangerous item, as a plan note
-// that names the item and its trigger (FB-20), so an approver reading
+// that names the item and its trigger, so an approver reading
 // plan.notes sees why the plan is dangerous.
 func escalationNotes(it *Item) []string {
 	if it.Tier != cmdmeta.TierDangerous || it.Action == ActionNoop || it.Action == ActionAbsent {

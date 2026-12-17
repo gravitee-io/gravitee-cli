@@ -71,7 +71,7 @@ func TagItem(keys []string) aicmd.PlanItem {
 // TagFailedAfterCreate names the new proxy in an error from a step after
 // its create (setting or reading back its sharding tags, the redeploy): the
 // proxy exists, possibly deployed without its tags, and the operator needs
-// its id to fix or delete it (SEC-AF-02). The error keeps its exit code;
+// its id to fix or delete it. The error keeps its exit code;
 // error.details.id carries the id.
 func TagFailedAfterCreate(err error, id string, keys []string) error {
 	if err == nil || id == "" {

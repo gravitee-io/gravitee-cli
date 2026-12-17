@@ -175,7 +175,7 @@ func checkUnless(s statement, emit emitFunc) {
 	}
 }
 
-// GAPL-005. An error (N-2, safest default until decided): the forbid is
+// GAPL-005. An error (safest default until decided): the forbid is
 // skipped when the attribute is omitted, so the request is permitted. On
 // authz 3.25.3 an unguarded forbid fails open the same way (its condition
 // errors and the policy does not apply), so the fix is at the PEP, not in

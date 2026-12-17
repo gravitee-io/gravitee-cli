@@ -25,7 +25,7 @@ import (
 )
 
 // clientSecretPaths are where an OAuth (DCR) application holds its client
-// secret. One rule for secrets in output (FB-E6; security review SEC-2):
+// secret. One rule for secrets in output:
 // get, create and update mask it in every -o format, in both binaries.
 var clientSecretPaths = []string{"settings.oauth.clientSecret", "settings.oauth.client_secret"}
 

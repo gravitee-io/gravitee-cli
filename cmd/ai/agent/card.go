@@ -168,7 +168,7 @@ func newCardFetchCmd(f *factory.Factory) *cobra.Command {
 	s.Untrusted = cardUntrusted
 	s.Long = "The control plane fetches the card (a .json URL as is, otherwise {url}/.well-known/agent-card.json) " +
 		"and answers the definition it prefills. Nothing is stored, but the server makes an outbound call, so the " +
-		"leaf is a write and is not in gctl-ro (07 T8). A credential for the fetch is read from stdin only."
+		"leaf is a write and is not in gctl-ro. A credential for the fetch is read from stdin only."
 	s.Example = "gctl ai agent card fetch --url https://agents.example.com/billing -o json\n" +
 		"gctl ai agent card fetch --url https://agents.example.com/billing --dry-run\n" +
 		"gctl ai agent card fetch --url https://agents.example.com/billing --confirm <token>\n" +

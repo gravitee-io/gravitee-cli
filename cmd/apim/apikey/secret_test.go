@@ -60,7 +60,7 @@ func readSecret(t *testing.T, path string) string {
 	return strings.TrimSpace(string(data))
 }
 
-// FB-13/FB-E6: api-key list masks the key in every -o format, keeps the id,
+// api-key list masks the key in every -o format, keeps the id,
 // says how to get a key, and declares the field secret.
 func TestListMasksTheKeyInEveryFormat(t *testing.T) {
 	for _, format := range []string{printer.FormatTable, printer.FormatJSON, printer.FormatYAML, printer.FormatID} {
@@ -99,7 +99,7 @@ func renewClient() *client.FakeClient {
 	return &client.FakeClient{PostFunc: func(string, any) ([]byte, error) { return resp, nil }}
 }
 
-// FB-13: renew writes the new key to --secret-file, or without it to an
+// renew writes the new key to --secret-file, or without it to an
 // automatic 0600 file whose path is printed; the output masks it.
 func TestRenewWritesTheNewKeyToAFileOnly(t *testing.T) {
 	home := t.TempDir()

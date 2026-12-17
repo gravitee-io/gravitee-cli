@@ -21,7 +21,7 @@ import (
 	"gravitee.io/gctl/internal/cmdmeta"
 )
 
-// FB-16: commands --json states each list's -o json shape.
+// commands --json states each list's -o json shape.
 func TestListOutputShapes(t *testing.T) {
 	root := NewRootCmdRO("t")
 

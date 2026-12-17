@@ -24,11 +24,11 @@ import (
 const validationAuto = "AUTO"
 
 // subscriptionEscalations: the server accepts an Automation subscription at
-// once, also on a plan with MANUAL validation (spike WP6R2-1): the plan's
-// approval gate is skipped. A create, or an update that moves the
-// subscription to another plan, is dangerous unless the target plan's
-// validation is known to be AUTO (fail closed, the rule of `subscription
-// create` and `subscription transfer`, WP11-SEC-R1-01/05).
+// once, also on a plan with MANUAL validation: the plan's approval gate is
+// skipped. A create, or an update that moves the subscription to another
+// plan, is dangerous unless the target plan's validation is known to be
+// AUTO (fail closed, the rule of `subscription create` and `subscription
+// transfer`, /05).
 func (e *Engine) subscriptionEscalations(d *Doc, action string, current, body map[string]any) ([]string, error) {
 	if d.Kind != "Subscription" || (action != ActionCreate && action != ActionUpdate) {
 		return nil, nil
@@ -62,15 +62,15 @@ func (e *Engine) subscriptionEscalations(d *Doc, action string, current, body ma
 	}
 
 	return []string{"plan " + name + " " + what + ", but the server accepts an Automation subscription at once: " +
-		"this plan's approval is skipped (T6)"}, nil
+		"this plan's approval is skipped"}, nil
 }
 
 // planValidation returns the validation the plan apiHrid/planHrid has once
 // the set is applied, or "" when it cannot be known. A plan declared in the
 // set wins over the server: an explicit value is what the PUT stores, an
-// omitted one is AUTO on a new plan (Automation default, spike WP6R2-1) and
-// otherwise the stored value. A plan outside the set is read from the
-// server (one Automation GET of the API).
+// omitted one is AUTO on a new plan (Automation default) and otherwise the
+// stored value. A plan outside the set is read from the server (one
+// Automation GET of the API).
 func (e *Engine) planValidation(apiHrid, planHrid string) (string, error) {
 	if planHrid == "" || strings.HasPrefix(planHrid, "${ref:") {
 		return "", nil
@@ -119,8 +119,8 @@ func (e *Engine) planValidation(apiHrid, planHrid string) (string, error) {
 
 // storedAPI returns the server state of a declared API (nil when it does
 // not exist yet). Plan fills e.out in apply order; a Subscription can come
-// before its API when the API references a document of a higher rank
-// (WP6R2-SEC-02), so an API not planned yet is read here.
+// before its API when the API references a document of a higher rank, so
+// an API not planned yet is read here.
 func (e *Engine) storedAPI(api *Doc) (map[string]any, error) {
 	if e.planned[api] {
 		return e.out[api], nil
@@ -155,12 +155,11 @@ func planByHrid(api map[string]any, hrid string) map[string]any {
 }
 
 // validationEscalations: a plan of an API that stops requiring approval of
-// its subscriptions, MANUAL to AUTO (T2, the `plan update` rule). Fail
-// closed (WP11-SEC-R1-05): over a stored MANUAL plan, anything the PUT sends
-// that is not MANUAL counts as AUTO. For an ApiV4Definition that is also an
-// omitted key (Automation default, spike WP6R2-1), null, "" or a non-string;
-// for other kinds (default not proven) only a declared key counts, with any
-// value but MANUAL.
+// its subscriptions, MANUAL to AUTO (the `plan update` rule). Fail
+// closed: over a stored MANUAL plan, anything the PUT sends that is not
+// MANUAL counts as AUTO. For an ApiV4Definition that is also an omitted key
+// (Automation default), null, "" or a non-string; for other kinds (default
+// not proven) only a declared key counts, with any value but MANUAL.
 func validationEscalations(d *Doc, current, body map[string]any) []string {
 	if current == nil || !hasPath(body, "plans") {
 		return nil
@@ -190,7 +189,7 @@ func validationEscalations(d *Doc, current, body map[string]any) []string {
 			continue
 		}
 
-		reason := "plan " + key + " stops requiring approval of subscriptions: validation MANUAL to AUTO (T2)"
+		reason := "plan " + key + " stops requiring approval of subscriptions: validation MANUAL to AUTO"
 		if !strings.EqualFold(want, validationAuto) && declared {
 			reason += "; the declared value is not MANUAL, so it is treated as AUTO"
 		}

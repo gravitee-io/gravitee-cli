@@ -25,11 +25,11 @@ import (
 	kit "gravitee.io/gctl/internal/aileaf/aileaftest"
 )
 
-// spikeLeaf is a self-signed clientAuth leaf generated for the live spike
-// WP1-R2S2 (private key discarded). The 4.14.3 edge module answered its
-// POST …/certificate/_validate with spikeThumbprint.
+// probeLeaf is a self-signed clientAuth leaf generated for the live a
+// live probe (private key discarded). The 4.14.3 edge module answered its
+// POST …/certificate/_validate with probeThumbprint.
 const (
-	spikeLeaf = "-----BEGIN CERTIFICATE-----\n" +
+	probeLeaf = "-----BEGIN CERTIFICATE-----\n" +
 		"MIIBgjCCASigAwIBAgIUGMgwg2eCYwaSq6VS9w97YBRurNEwCgYIKoZIzj0EAwIw\n" +
 		"HjEcMBoGA1UEAwwTZHItZTJlLXNwaWtlMDEtbGVhZjAeFw0yNjEyMTUyMjQzNTZa\n" +
 		"Fw0yNjEyMTcyMjQzNTZaMB4xHDAaBgNVBAMME2RyLWUyZS1zcGlrZTAxLWxlYWYw\n" +
@@ -40,7 +40,7 @@ const (
 		"o/DgdC19xGNOpYK6uLGrEv62aQIhANAOsABMcvBZtNwXZfsP2dsCVkFB5Aw0N9yE\n" +
 		"khcdG4si\n" +
 		"-----END CERTIFICATE-----\n"
-	spikeThumbprint = "i4WGM6pkHsxHd2yrmU2YQXw59vPpMsX8m9grZSFPONA"
+	probeThumbprint = "i4WGM6pkHsxHd2yrmU2YQXw59vPpMsX8m9grZSFPONA"
 )
 
 type edgeRead struct {
@@ -77,8 +77,8 @@ func normalise(v any) any {
 	return out
 }
 
-// Output class (05 §4.2) over the edge reads: json and yaml carry equal
-// data, -o id prints only the ids of a list, a list table has its header.
+// Output class over the edge reads: json and yaml carry equal data, -o id
+// prints only the ids of a list, a list table has its header.
 func TestEdgeReadsOutputFormats(t *testing.T) {
 	for name, rc := range edgeReads() {
 		run := func(format string) string {
@@ -130,7 +130,7 @@ func TestEdgeReadsOutputFormats(t *testing.T) {
 // leaf is exit 3, 4 or 9 with the JSON error envelope, and nothing mutating
 // is sent after it.
 func TestEdgeLeavesKeepServerErrorCodes(t *testing.T) {
-	cert := writeFile(t, spikeLeaf)
+	cert := writeFile(t, probeLeaf)
 	leaves := map[string]struct {
 		args          []string
 		method, route string
@@ -199,11 +199,11 @@ func TestEdgeLeavesRefuseBadInputWithoutACall(t *testing.T) {
 }
 
 // The thumbprint gctl computes from a PEM is the edge module's: base64url
-// (no padding) SHA-256 of the DER, as the live module answered for this leaf
-// (spikes.md WP1-R2S2). A PEM that does not decode has none.
+// (no padding) SHA-256 of the DER, as the live module answered for this
+// leaf. A PEM that does not decode has none.
 func TestPEMThumbprintIsTheModulesThumbprint(t *testing.T) {
-	if got := pemThumbprint(spikeLeaf); got != spikeThumbprint {
-		t.Fatalf("thumbprint = %q, want %q", got, spikeThumbprint)
+	if got := pemThumbprint(probeLeaf); got != probeThumbprint {
+		t.Fatalf("thumbprint = %q, want %q", got, probeThumbprint)
 	}
 
 	for _, bad := range []string{"", "no pem", "-----BEGIN PRIVATE KEY-----\nAAAA\n-----END PRIVATE KEY-----\n"} {
@@ -223,8 +223,8 @@ func enrolledAuth(id, thumb string) string {
 // edge.fleetCertificate.alreadyUsed), no PUT, no token needed; the dry run
 // plans zero items.
 func TestCertEnrolOfAnEnrolledCertificateIsUnchanged(t *testing.T) {
-	file := writeFile(t, spikeLeaf)
-	listed := enrolledAuth("fc-1", spikeThumbprint)
+	file := writeFile(t, probeLeaf)
+	listed := enrolledAuth("fc-1", probeThumbprint)
 
 	e, root := newEnv(kit.NewServer().On("GET", authPath, kit.OK(listed)))
 	if code := e.Run(t, root(), "daemon-auth", "cert", "enrol", "-f", file); code != 0 {
@@ -232,7 +232,7 @@ func TestCertEnrolOfAnEnrolledCertificateIsUnchanged(t *testing.T) {
 	}
 
 	out := e.JSON(t)
-	if out["status"] != "unchanged" || out["id"] != spikeThumbprint || out["certificateId"] != "fc-1" {
+	if out["status"] != "unchanged" || out["id"] != probeThumbprint || out["certificateId"] != "fc-1" {
 		t.Fatalf("output = %v", out)
 	}
 
@@ -259,18 +259,18 @@ func TestCertEnrolOfAnEnrolledCertificateIsUnchanged(t *testing.T) {
 // returned, and its id is reported; a list holding another certificate only
 // is exit 6 (the count alone no longer passes).
 func TestCertEnrolReadsBackByThumbprint(t *testing.T) {
-	file := writeFile(t, spikeLeaf)
+	file := writeFile(t, probeLeaf)
 	srv := func(after string) *kit.Server {
 		return kit.NewServer().
 			On("GET", authPath, kit.OK(keylessOnAuth), kit.OK(after)).
-			On("POST", authPath+"/certificate/_validate", kit.OK(`{"thumbprint":"`+spikeThumbprint+`"}`)).
+			On("POST", authPath+"/certificate/_validate", kit.OK(`{"thumbprint":"`+probeThumbprint+`"}`)).
 			On("PUT", authPath+"/certificate", kit.OK("{}"))
 	}
 
-	e, root := newEnv(srv(enrolledAuth("fc-1", spikeThumbprint)))
+	e, root := newEnv(srv(enrolledAuth("fc-1", probeThumbprint)))
 	tok := e.ConfirmToken(t, root, "daemon-auth", "cert", "enrol", "-f", file)
 
-	e2, root2 := newEnv(srv(enrolledAuth("fc-1", spikeThumbprint)))
+	e2, root2 := newEnv(srv(enrolledAuth("fc-1", probeThumbprint)))
 	if code := e2.Run(t, root2(), "daemon-auth", "cert", "enrol", "-f", file, "--confirm", tok); code != 0 {
 		t.Fatalf("exit %d: %s", code, e2.Err.String())
 	}
@@ -289,9 +289,9 @@ func TestCertEnrolReadsBackByThumbprint(t *testing.T) {
 // never its thumbprint: a thumbprint is not listed as an id, exit 5, nothing
 // sent.
 func TestCertRemoveMatchesTheIDOnly(t *testing.T) {
-	e, root := newEnv(kit.NewServer().On("GET", authPath, kit.OK(enrolledAuth("fc-1", spikeThumbprint))))
+	e, root := newEnv(kit.NewServer().On("GET", authPath, kit.OK(enrolledAuth("fc-1", probeThumbprint))))
 
-	if code := e.Run(t, root(), "daemon-auth", "cert", "remove", spikeThumbprint, "--dry-run"); code != 5 || len(e.Mutating()) != 0 {
+	if code := e.Run(t, root(), "daemon-auth", "cert", "remove", probeThumbprint, "--dry-run"); code != 5 || len(e.Mutating()) != 0 {
 		t.Fatalf("thumbprint as id: exit %d calls %v", code, e.Calls())
 	}
 }
@@ -299,7 +299,7 @@ func TestCertRemoveMatchesTheIDOnly(t *testing.T) {
 // When the module's inspect answer carries no thumbprint, the read-back
 // needs one more listed certificate than before.
 func TestCertEnrolWithoutAThumbprintReadsBackByCount(t *testing.T) {
-	file := writeFile(t, spikeLeaf)
+	file := writeFile(t, probeLeaf)
 	srv := func(after string) *kit.Server {
 		return kit.NewServer().
 			On("GET", authPath, kit.OK(keylessOnAuth), kit.OK(after)).

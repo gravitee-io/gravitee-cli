@@ -72,7 +72,7 @@ type Factory struct {
 	InjectedClient bool
 	// LeafTier is the base tier (gctl.io/tier) of the ai leaf being run,
 	// set by the ai hook. aicmd.Confirm never lets a plan's tier fall
-	// below it (SEC-05, review SR2-09).
+	// below it.
 	LeafTier string
 }
 

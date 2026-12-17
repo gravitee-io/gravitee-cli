@@ -32,31 +32,32 @@ import (
 const metricsPath = "{GAMMA}/observability/metric-definitions"
 
 // metricFields are the fields of a metric definition record the leaves
-// report (SB-OBS-3 read-back keys, less the timestamps).
+// report (read-back keys, less the timestamps).
 var metricFields = []string{"name", "rawKey", "valueType", "label", "exposed", "unit"}
 
 // metricWritable are the fields a declare or update may send. The server
-// refuses any other property (400 observability.metric_definition.invalid_body,
-// spikes WP12 SB-OBS-3b): the raw key and value type derive from the name.
-// The PUT is a full replace: a label left out is cleared and exposed falls
-// back to true, so an update always sends the merged label/exposed/unit.
+// refuses any other property (400
+// observability.metric_definition.invalid_body): the raw key and value type
+// derive from the name. The PUT is a full replace: a label left out is cleared
+// and exposed falls back to true, so an update always sends the merged
+// label/exposed/unit.
 var metricWritable = []string{"label", "exposed", "unit"}
 
 // metricReadOnly are the fields of the GET and list shapes a patch may
 // repeat; they are never sent.
 var metricReadOnly = []string{"name", "rawKey", "valueType", "createdAt", "updatedAt", "origin", "type", "apiTypes", "lastSeen", "namespace"}
 
-// metricOrigins are the origin values of the list filter (spike WP12-C6-1).
+// metricOrigins are the origin values of the list filter.
 var metricOrigins = []string{"BUILT_IN", "DISCOVERED", "DECLARED"}
 
 // checkMetricName refuses, before any call, a name the record routes
 // cannot hold: built-in metrics (HTTP_REQUESTS, LLM_PROMPT_TOKEN_SENT …)
-// have no record and the server answers 400 invalid_name (WP12-C6-1).
+// have no record and the server answers 400 invalid_name.
 //
 // An additional metric's name carries its value type
 // (additional-metrics.<type>_…); every record route answers 400
-// unknown_type_prefix for another type word (spike WP12-R2S6), so that is
-// refused before any call too.
+// unknown_type_prefix for another type word, so that is refused before
+// any call too.
 func checkMetricName(name string) error {
 	if strings.HasPrefix(name, "custom.") {
 		return nil
@@ -77,13 +78,13 @@ func checkMetricName(name string) error {
 }
 
 // metricTypes are the type words of an additional metric name (the server's
-// unknown_type_prefix message, spike WP12-R2S6).
+// unknown_type_prefix message).
 var metricTypes = []string{"long", "int", "double", "bool", "keyword", "string", "json"}
 
 // checkMetricTypes refuses a label, unit or exposed of another JSON type
 // before any call. The server coerces them (label 5 is stored "5", exposed
-// "false" is stored false, spike WP12-R2S6), so the write would succeed and
-// its read-back would not match the file.
+// "false" is stored false), so the write would succeed and its read-back
+// would not match the file.
 func checkMetricTypes(body map[string]any) error {
 	for _, k := range []string{"label", "unit"} {
 		if v, ok := body[k]; ok && v != nil {
@@ -103,10 +104,10 @@ func checkMetricTypes(body map[string]any) error {
 }
 
 // metricState is a definition's label, exposed and unit as the server
-// stores them (spike WP12-R2S6): a blank or null label and an empty or null
-// unit are not stored, exposed left out or null is true. Two files that
-// differ only there declare the same record, and a PUT of the state clears
-// what it leaves out (the PUT is a full replace).
+// stores them: a blank or null label and an empty or null unit are not
+// stored, exposed left out or null is true. Two files that differ only
+// there declare the same record, and a PUT of the state clears what it
+// leaves out (the PUT is a full replace).
 func metricState(m map[string]any) map[string]any {
 	out := map[string]any{"exposed": true}
 
@@ -140,8 +141,8 @@ func metricDiff(a, b map[string]any) []string {
 }
 
 // checkMetricUnit refuses a unit on a custom.* metric before any call (the
-// server answers 400 unit_not_allowed, SB-OBS-3b). An empty or null unit
-// is no unit: it is never sent.
+// server answers 400 unit_not_allowed). An empty or null unit is no unit:
+// it is never sent.
 func checkMetricUnit(name string, body map[string]any) error {
 	if unit, _ := body["unit"].(string); unit != "" && strings.HasPrefix(name, "custom.") {
 		return clierr.Usage("a unit only applies to an additional metric (additional-metrics.<type>_…), not to %q",
@@ -310,8 +311,8 @@ func newMetricDeclareCmd(f *factory.Factory) *cobra.Command {
 				},
 			}
 
-			// A second declare of a name is a 400 duplicate on the server
-			// (SB-OBS-3b): read first, so a re-run with the same file is
+			// A second declare of a name is a 400 duplicate on the
+			// server: read first, so a re-run with the same file is
 			// "exists" with no POST and other values are a conflict.
 			existing, err := f.AI().GetMetricDefinition(name)
 

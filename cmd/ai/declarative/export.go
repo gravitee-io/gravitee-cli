@@ -127,7 +127,7 @@ func runExport(f *factory.Factory, opts *exportOpts, args []string) error {
 
 	if opts.out == "-" {
 		if p.Format() == printer.FormatID {
-			// SEC-09: the key comes from the server or --hrid; print it raw
+			// the key comes from the server or --hrid; print it raw
 			// only when it is safe to.
 			if client.ValidatePrintableID(x.Key) != nil {
 				p.Warn("the exported key is not printable as an id; use -o yaml or -o json")
@@ -159,7 +159,7 @@ func runExport(f *factory.Factory, opts *exportOpts, args []string) error {
 }
 
 // writeNewFile writes data to path with mode 0600: O_EXCL unless force, and
-// never through a symlink (SEC-04 smaller items, 06 §7.6).
+// never through a symlink.
 func writeNewFile(path string, data []byte, force bool) error {
 	if fi, err := os.Lstat(path); err == nil {
 		if fi.Mode()&os.ModeSymlink != 0 {

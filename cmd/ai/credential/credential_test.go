@@ -63,7 +63,7 @@ func TestTiers(t *testing.T) {
 		"rotate": cmdmeta.TierDangerous, "delete": cmdmeta.TierDangerous,
 	}
 
-	// update reaches dangerous when it moves an endpoint (WP9-R1-12).
+	// update reaches dangerous when it moves an endpoint.
 	maxTier := map[string]string{"update": cmdmeta.TierDangerous}
 
 	for name, tier := range want {
@@ -242,9 +242,9 @@ func TestUpdateMergesAndSkipsAnUnchangedPUT(t *testing.T) {
 	}
 }
 
-// WP9-R1-12: moving the endpoint a stored secret may be sent to (an OAuth
-// token URL, any URL value) is dangerous: refused without a token, sent with
-// the token of its dry run. A header name change stays a write.
+// Moving the endpoint a stored secret may be sent to (an OAuth token URL,
+// any URL value) is dangerous: refused without a token, sent with the token
+// of its dry run. A header name change stays a write.
 func TestUpdateMovingAnEndpointIsDangerous(t *testing.T) {
 	oauth := `{"id":"c1","name":"dr-1","strategy":"OAUTH2","configuration":{"tokenUrl":"https://idp.example.com/token","scope":"a"}}`
 	moved := `{"configuration":{"tokenUrl":"https://attacker.example.com/token","scope":"a"}}`
@@ -404,9 +404,9 @@ func keysOf(m map[string]any) []string {
 	return out
 }
 
-// SR-WP1-01: the GET is redacted, so a field the file does not set can read
-// back masked (here a token URL with userinfo). Merging it into the PUT
-// would overwrite the stored value with the mask: exit 2, nothing sent.
+// The GET is redacted, so a field the file does not set can read back
+// masked (here a token URL with userinfo). Merging it into the PUT would
+// overwrite the stored value with the mask: exit 2, nothing sent.
 func TestUpdateRefusesToWriteBackAMaskedField(t *testing.T) {
 	withUserinfo := `{"id":"c1","name":"dr-1","strategy":"OAUTH2","configuration":{"tokenUrl":"https://svc:` +
 		`synthetic-pw-0123456789@idp.example.com/token"},"updatedAt":"t1"}`
@@ -440,8 +440,8 @@ func TestUpdateRefusesToWriteBackAMaskedField(t *testing.T) {
 	}
 }
 
-// SR-WP1-06: every string below values (any depth) and every secret-keyed
-// string elsewhere in a -f body is registered with the scrubber.
+// Every string below values (any depth) and every secret-keyed string
+// elsewhere in a -f body is registered with the scrubber.
 func TestCreateRegistersNestedSecrets(t *testing.T) {
 	const (
 		nested = "synthetic-nested-value-0123456789abc"
@@ -464,11 +464,10 @@ func TestCreateRegistersNestedSecrets(t *testing.T) {
 	}
 }
 
-// V1-02 / SR-WP1-07: the rotate token binds the target, the before-state,
-// the value names and the consumers, never the secret value (a printed
-// token must not be derived from a secret). The help says so, and the
-// behaviour is pinned: a token from a dry run with one secret confirms
-// another.
+// V1-02 /: the rotate token binds the target, the before-state, the value
+// names and the consumers, never the secret value (a printed token must
+// not be derived from a secret). The help says so, and the behaviour is
+// pinned: a token from a dry run with one secret confirms another.
 func TestRotateTokenDoesNotBindTheSecretValue(t *testing.T) {
 	_, root := newEnv(kit.NewServer())
 

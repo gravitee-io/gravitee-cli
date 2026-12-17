@@ -26,7 +26,7 @@ import (
 	"gravitee.io/gctl/internal/factory"
 )
 
-// Decision outcomes of the AUTHZ_DECISION filter (SB-OBS-1).
+// Decision outcomes of the AUTHZ_DECISION filter.
 var decisionOutcomes = []string{"PERMIT", "FORBID", "NOT_APPLICABLE"}
 
 var logColumns = []aicmd.Column{
@@ -67,7 +67,7 @@ func readLeaf(cmd *cobra.Command, surface string) *cobra.Command {
 
 // postReadLeaf is a read leaf whose request is a POST (a search or an
 // analytics query) off the gctl-ro allow-list: gctl-ro would always refuse
-// it, so it is not in gctl-ro (WP8R1-F4).
+// it, so it is not in gctl-ro.
 func postReadLeaf(cmd *cobra.Command, surface string) *cobra.Command {
 	cmdmeta.ExcludeFromRO(cmd)
 	cmd.Long += " Not in gctl-ro: it reads with a POST that the read-only guard does not admit."
@@ -92,7 +92,7 @@ func newLogsCmd(f *factory.Factory) *cobra.Command {
 		RunE: func(_ *cobra.Command, _ []string) error {
 			// The server takes one condition per filter: two HTTP_STATUS EQ
 			// conditions are 400 observability.filter.repeated and IN is not
-			// supported for HTTP_STATUS (spike WP12-C5-1).
+			// supported for HTTP_STATUS.
 			if len(status) > 1 {
 				return clierr.Usage("--status takes one code (the server accepts one HTTP_STATUS condition per search)").
 					WithHint("for a range use --filter HTTP_STATUS>=400 --filter HTTP_STATUS<=499")
@@ -231,13 +231,13 @@ func newTraceSearchCmd(f *factory.Factory) *cobra.Command {
 }
 
 // traceSearchCap is the most traces one 4.14.3 search finds: its
-// pagination.totalCount stops at 200 (spike WP12-C6-1).
+// pagination.totalCount stops at 200.
 const traceSearchCap = 200
 
 // checkTraceFilters refuses, before any call, what the trace search cannot
-// do (spike WP12-C6-1): every trace filter is EQ only (IN, GTE, LTE are 400
-// tracing.filter.unsupported_operator), and a second condition on a name
-// is silently dropped by the server (the last one wins), so it is refused.
+// do: every trace filter is EQ only (IN, GTE, LTE are 400
+// tracing.filter.unsupported_operator), and a second condition on a name is
+// silently dropped by the server (the last one wins), so it is refused.
 func checkTraceFilters(raw []string) error {
 	seen := map[string]bool{}
 

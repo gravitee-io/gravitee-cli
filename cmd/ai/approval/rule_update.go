@@ -70,9 +70,9 @@ func RuleRequest(rule map[string]any) map[string]any {
 	return req
 }
 
-// RuleEscalations lists why an update removes protection (07 T7: a rule
+// RuleEscalations lists why an update removes protection (a rule
 // disabled, a tool removed, the pattern changed or narrowed, or conditions
-// changed so fewer calls are held) or widens who controls it (04 §2.4: an
+// changed so fewer calls are held) or widens who controls it (an
 // approver added can release held calls, a rule-access entry added can
 // reconfigure the rule). Any reason makes the plan dangerous.
 func RuleEscalations(before, after map[string]any) []string {

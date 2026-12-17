@@ -26,7 +26,7 @@ import (
 	"gravitee.io/gctl/internal/aiop/aioptest"
 )
 
-// guardrail apis, create and delete against the 05 §4.2 unit classes (wp11
+// guardrail apis, create and delete against the unit classes (platform
 // completion r1 s3): routes, outputs, errors, refusals and read-back.
 
 const policies = `[{"name":"creds","policy":"guardrail-llm-rule","enabled":true,"configuration":{"action":"BLOCK"}}]`

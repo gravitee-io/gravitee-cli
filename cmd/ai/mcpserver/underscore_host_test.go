@@ -20,7 +20,7 @@ import (
 	"gravitee.io/gctl/internal/mcpcli/mcpclitest"
 )
 
-// FB-37: a Docker service name with '_' in --url, --endpoint or
+// a Docker service name with '_' in --url, --endpoint or
 // --oauth-token-url is refused in the dry run (exit 2, nothing sent).
 func TestImportRefusesUnderscoreHosts(t *testing.T) {
 	for _, args := range [][]string{

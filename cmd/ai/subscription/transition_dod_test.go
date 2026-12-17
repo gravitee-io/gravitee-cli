@@ -26,8 +26,8 @@ import (
 	"gravitee.io/gctl/internal/aiop/aioptest"
 )
 
-// subscription list, pause, reject, resume and transfer against the 05 §4.2
-// unit classes (wp11 completion r1 s6). Plans of the fake: p1, p2 API_KEY
+// subscription list, pause, reject, resume and transfer against the unit
+// classes. Plans of the fake: p1, p2 API_KEY
 // AUTO, p3 STAGING, p4 DEPRECATED, p5 API_KEY MANUAL, p6 KEY_LESS, p8
 // API_KEY without a validation.
 
@@ -136,7 +136,7 @@ func TestTransitionDoDTiers(t *testing.T) {
 		"transfer manual":  {"ACCEPTED", transferArgs("p5"), "dangerous"},
 		"transfer paused":  {"PAUSED", transferArgs("p5"), "dangerous"},
 		"transfer pending": {"PENDING", transferArgs("p5"), "write"},
-		// WP11-SEC-R1-05: no validation is not AUTO: fail closed.
+		// No validation is not AUTO: fail closed.
 		"transfer no validation": {"ACCEPTED", transferArgs("p8"), "dangerous"},
 	} {
 		srv := newStore(c.status).server()
@@ -341,8 +341,8 @@ func TestTransitionDoDReadBackMismatch(t *testing.T) {
 	}
 }
 
-// State pre-checks (spikes.md WP11-C5, WP11-C6): each stops before any
-// write where 4.14.3 would refuse (400/500) or move an ended subscription.
+// State pre-checks: each stops before any write where 4.14.3 would refuse
+// (400/500) or move an ended subscription.
 func TestTransitionStateIsCheckedBeforeAnyWrite(t *testing.T) {
 	for name, c := range map[string]struct {
 		status string

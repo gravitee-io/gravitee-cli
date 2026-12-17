@@ -20,10 +20,10 @@ import (
 	"testing"
 )
 
-// The plugin routes answer with the live 4.14.3 statuses (spikes.md
-// WP1-C9): 200 for every catalogue read, 204 for key-less's schema and mtls's
-// page, 404 for an unknown id, and no route for agent-provider pages or a
-// single proxy-resource.
+// The plugin routes answer with the live 4.14.3 statuses: 200 for every
+// catalogue read, 204 for key-less's schema and mtls's page, 404 for an
+// unknown id, and no route for agent-provider pages or a single
+// proxy-resource.
 func TestPluginRoutesServe(t *testing.T) {
 	s := New(t)
 	org := "/gamma/organizations/DEFAULT/plugins"

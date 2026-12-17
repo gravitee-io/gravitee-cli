@@ -20,11 +20,10 @@ import (
 	"strings"
 )
 
-// Conditional PUT (wp11-platform, amendment 2026-12-14). The Gamma guardrail
-// update refuses a PUT without If-Match (428, VERIFIED live, WP11 SB-GR-1),
-// so the clients that gctl ai uses can send one. A client that does not
-// implement IfMatchClient cannot update such an object; callers check with
-// a type assertion and fail with an unsupported error.
+// Conditional PUT. The Gamma guardrail update refuses a PUT without If-Match
+// (428, VERIFIED live), so the clients that gctl ai uses can send one. A
+// client that does not implement IfMatchClient cannot update such an object;
+// callers check with a type assertion and fail with an unsupported error.
 
 // IfMatchClient sends a PUT with an If-Match header.
 type IfMatchClient interface {

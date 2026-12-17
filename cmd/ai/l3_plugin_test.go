@@ -14,7 +14,7 @@
 
 package ai
 
-// L3 canary cases of the plugin group (wp1-discovery).
+// L3 canary cases of the plugin group.
 func init() {
 	const plugins = `^/gamma/organizations/[^/]+/plugins/policies`
 

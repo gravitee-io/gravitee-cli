@@ -20,9 +20,9 @@ import (
 	"gravitee.io/gctl/internal/clierr"
 )
 
-// ProxyStats is the one document of `mcp-proxy stats` and `llm-proxy stats`
-// (WP8R1-F8): the request count and the status ranges of a proxy over a
-// window, from management v2 analytics.
+// ProxyStats is the one document of `mcp-proxy stats` and `llm-proxy
+// stats`: the request count and the status ranges of a proxy over a window,
+// from management v2 analytics.
 type ProxyStats struct {
 	StatusRanges map[string]int64 `json:"statusRanges"`
 	ID           string           `json:"id"`

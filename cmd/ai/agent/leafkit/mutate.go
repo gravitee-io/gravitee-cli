@@ -38,10 +38,10 @@ type Step struct {
 type Planned struct {
 	Steps []Step
 	Notes []string
-	// Dangerous lists why this run of a write leaf is dangerous (07 T7: a
-	// write that can remove protection or grant open access is escalated at
-	// run time from the computed plan). Any reason raises the plan's tier
-	// to dangerous and becomes a plan note; the leaf's MaxTier must be
+	// Dangerous lists why this run of a write leaf is dangerous (a write
+	// that can remove protection or grant open access is escalated at run
+	// time from the computed plan). Any reason raises the plan's tier to
+	// dangerous and becomes a plan note; the leaf's MaxTier must be
 	// dangerous.
 	Dangerous []string
 	// Unchanged, set with no Steps, is the action printed when nothing needs
@@ -60,7 +60,7 @@ type Planned struct {
 // before any call, then may read the before-state with GETs.
 type PlanFunc func(svc gamma.Service, args []string) (*Planned, error)
 
-// Mutate builds a write or dangerous leaf (SEC-05): it plans, confirms
+// Mutate builds a write or dangerous leaf: it plans, confirms
 // (--dry-run, --confirm, --yes on a TTY), runs the steps, reads back and
 // prints the observed outcome. flags adds the leaf's own flags.
 func Mutate(f *factory.Factory, spec Spec, flags func(cmd *cobra.Command), plan PlanFunc) *cobra.Command {

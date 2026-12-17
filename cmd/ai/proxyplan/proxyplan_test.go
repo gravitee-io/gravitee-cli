@@ -45,8 +45,8 @@ type planStore struct {
 	// lie makes the read-back disagree with the write (exit 6 tests).
 	lie bool
 	// state is the proxy's deploymentState: a publish of a DEPLOYED proxy
-	// leaves it NEED_REDEPLOY, a deploy makes it DEPLOYED (4.14.3,
-	// spikes.md WP11-R2S1). stuck keeps it NEED_REDEPLOY after a deploy.
+	// leaves it NEED_REDEPLOY, a deploy makes it DEPLOYED (4.14.3). stuck
+	// keeps it NEED_REDEPLOY after a deploy.
 	state string
 	stuck bool
 	// deployFail is the status a deploy answers with (0: 202).
@@ -169,8 +169,8 @@ func (s *planStore) server(apiType string) *aioptest.Server {
 	return srv
 }
 
-// reorder follows 4.14.3 (spikes.md WP11-C5): only a PUBLISHED plan, an
-// order past the last published plan is 200 and ignored, the others shift.
+// reorder follows 4.14.3: only a PUBLISHED plan, an order past the last
+// published plan is 200 and ignored, the others shift.
 func (s *planStore) reorder(plan map[string]any, to int) (int, string) {
 	if plan == nil || plan["status"] != "PUBLISHED" {
 		return 400, `{"message":"Only published plans can be reordered","http_status":400}`
@@ -545,9 +545,9 @@ func writeJSON(t *testing.T, body string) string {
 	return p
 }
 
-// V11-02 / WP11-SEC-09: a -f security type that is not a DTO name of the
-// proxy type is a usage error before any write; keyless in a non-canonical
-// spelling is never sent unconfirmed.
+// a -f security type that is not a DTO name of the proxy type is
+// a usage error before any write; keyless in a non-canonical spelling is
+// never sent unconfirmed.
 func TestSecurityTypeSpellingIsChecked(t *testing.T) {
 	for _, typ := range []string{"keyless", "Keyless", "key_less", "KEY_LESS", "BASIC"} {
 		create := writeJSON(t, `{"name":"open","validation":"AUTO","security":{"type":"`+typ+`"}}`)
@@ -579,8 +579,8 @@ func TestSecurityTypeSpellingIsChecked(t *testing.T) {
 	}
 }
 
-// WP11-SEC-01: publishing a keyless plan opens the API to unauthenticated
-// callers, so it is dangerous; publishing an API_KEY plan stays a write.
+// Publishing a keyless plan opens the API to unauthenticated callers, so
+// it is dangerous; publishing an API_KEY plan stays a write.
 func TestPublishKeylessIsDangerous(t *testing.T) {
 	st := newStore()
 	st.plans = append(st.plans, map[string]any{"id": "p3", "name": "open", "status": "STAGING", "order": 3,
@@ -610,8 +610,8 @@ func TestPublishKeylessIsDangerous(t *testing.T) {
 	}
 }
 
-// WP11-SEC-02: a change to the security configuration with the same type,
-// or validation going from MANUAL to AUTO, is dangerous; AUTO to MANUAL
+// A change to the security configuration with the same type, or
+// validation going from MANUAL to AUTO, is dangerous; AUTO to MANUAL
 // (adding a review) stays a write.
 func TestUpdateSecurityConfigurationOrAutoValidationIsDangerous(t *testing.T) {
 	for name, body := range map[string]string{
@@ -636,8 +636,8 @@ func TestUpdateSecurityConfigurationOrAutoValidationIsDangerous(t *testing.T) {
 	}
 }
 
-// WP11-SEC-04: an HMAC shared key read from -f never reaches the output,
-// even when the server echoes it in an error.
+// An HMAC shared key read from -f never reaches the output, even when
+// the server echoes it in an error.
 func TestCreateFromFileRegistersTheSharedKey(t *testing.T) {
 	const key = "hmac-shared-key-from-file-0042"
 

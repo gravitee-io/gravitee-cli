@@ -16,7 +16,7 @@ package gammafake
 
 import "net/http"
 
-// Discovery, deployable and analytics routes (owner: WP0).
+// Discovery, deployable and analytics routes.
 func init() {
 	register("discovery", func(s *Server) {
 		const gamma = "/gamma/organizations/{org}/environments/{env}"

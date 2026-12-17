@@ -217,7 +217,7 @@ func newChildUpdateCmd(f *factory.Factory, kind gamma.MCPChildKind) *cobra.Comma
 
 			// The current child comes from a redacted read: a schema property
 			// named like a credential (token, api_key) reads back masked and
-			// must not be written back (review SEC-WP3-02).
+			// must not be written back.
 			if err = mcpcli.RefuseMaskedMerge(merged, "the definition key (for example inputSchema)"); err != nil {
 				return err
 			}
@@ -341,7 +341,7 @@ func checkFromAPIs(doc []byte) (int, error) {
 	return len(in.Tools), nil
 }
 
-// fromAPIsNote says where the imported tools go (spike WP3-COMPL-12).
+// fromAPIsNote says where the imported tools go.
 const fromAPIsNote = "the tools become catalog API tools of an apim-api catalog source per API (reused or created), not " +
 	"tools of this server: AIM does not attach them to it, deleting the server leaves them, deleting that source removes them"
 

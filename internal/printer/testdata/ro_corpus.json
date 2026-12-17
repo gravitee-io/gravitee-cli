@@ -1,7 +1,7 @@
 {
   "area": "ro",
-  "owner": "wp10-ro",
-  "description": "Secret-bearing response shapes of the apim and am read commands in gctl-ro (SEC-13 (a)). Each secret placeholder is expanded into a generated canary at test time; no secret value is committed. Shapes that need an RO shape rule (an API key's key, storepass and keypass, keystore file content) live here and not in internal/redact/testdata/corpus, because the generic key rule does not mask them.",
+  "owner": " ",
+  "description": "Secret-bearing response shapes of the apim and am read commands in gctl-ro. Each secret placeholder is expanded into a generated canary at test time; no secret value is committed. Shapes that need an RO shape rule (an API key's key, storepass and keypass, keystore file content) live here and not in internal/redact/testdata/corpus, because the generic key rule does not mask them.",
   "cases": [
     {
       "name": "apim v2 LLM proxy detail (apim api get / export)",
@@ -312,7 +312,7 @@
       ]
     },
     {
-      "name": "apim jwt plan with an HMAC shared key (review V-03)",
+      "name": "apim jwt plan with an HMAC shared key",
       "route": "GET /management/v2/environments/{env}/apis/{id}/plans",
       "input": {
         "data": [
@@ -358,7 +358,7 @@
       ]
     },
     {
-      "name": "kafka sasl jaas config with a quoted password (review V-03)",
+      "name": "kafka sasl jaas config with a quoted password",
       "route": "GET /management/v2/environments/{env}/apis/{id}",
       "input": {
         "endpointGroups": [
@@ -382,7 +382,7 @@
       ]
     },
     {
-      "name": "ssl keystore content without a file name (review V-03)",
+      "name": "ssl keystore content without a file name",
       "route": "GET /management/v2/environments/{env}/apis/{id}",
       "input": {
         "ssl": {
@@ -404,7 +404,7 @@
       ]
     },
     {
-      "name": "apim encrypted property and custom auth header (review F5)",
+      "name": "apim encrypted property and custom auth header",
       "route": "GET /management/v2/environments/{env}/apis/{id}",
       "input": {
         "properties": [

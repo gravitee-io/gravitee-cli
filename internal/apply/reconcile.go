@@ -35,7 +35,7 @@ type Call struct {
 
 // Backend reads and writes one client-reconcile kind on its module API.
 // At I3 the area services take this role; until then the backends below
-// call the routes of the bundled 4.14.3 specs and the area spikes.
+// call the routes of the bundled 4.14.3 specs and live probes.
 type Backend interface {
 	// Find returns the server object with the doc's natural key and its id,
 	// or nil when absent. The object is raw (compare only, never printed).
@@ -223,7 +223,7 @@ func contains(list []string, s string) bool {
 	return false
 }
 
-// providerBackend adds the models[].pricingOverride writes (SB-LLM-3: PUT
+// providerBackend adds the models[].pricingOverride writes (PUT
 // {AIM}/providers/{pid}/models/{id} {pricingOverride}) and compares models
 // by name.
 type providerBackend struct{ restBackend }
@@ -263,8 +263,8 @@ func nameOf(v any) string {
 }
 
 // stripPricing returns the provider body without pricingOverride (the
-// provider PUT keeps a stored override when it is omitted, SB-LLM-3) and
-// the overrides by model name.
+// provider PUT keeps a stored override when it is omitted) and the
+// overrides by model name.
 func stripPricing(body map[string]any) (map[string]any, map[string]any) {
 	out := map[string]any{}
 	for k, v := range body {
@@ -379,13 +379,13 @@ func (b *providerBackend) Calls(doc *Doc, action, id string) ([]Call, error) {
 	return calls, nil
 }
 
-// guardrailBackend is {GAMMA}/guardrails (WP11 SB-GR-1). Two things differ
-// from restBackend: a list item has no policies, resources or version, so
-// Find reads the detail of the matching item; and a PUT without If-Match
+// guardrailBackend is {GAMMA}/guardrails. Two things differ from
+// restBackend: a list item has no policies, resources or version, so Find
+// reads the detail of the matching item; and a PUT without If-Match
 // answers 428, so Update sends the version of a fresh read as the entity
 // tag (the GET ETag is that version, quoted). A guardrail changed by
-// someone else between the read and the PUT is refused by the server
-// (the entity tag no longer matches): apply reports a failed item, never a
+// someone else between the read and the PUT is refused by the server (the
+// entity tag no longer matches): apply reports a failed item, never a
 // blind overwrite.
 type guardrailBackend struct{ restBackend }
 
@@ -454,7 +454,7 @@ func (b *guardrailBackend) Update(doc *Doc, id string, body map[string]any) (map
 
 // edgeBackend is the singleton edge configuration: GET/PUT
 // {EDGE}/configuration, with POST …/_validate as its dry run. It is never
-// created or deleted, and never written live in e2e (07 P1b-8).
+// created or deleted, and never written live in e2e.
 type edgeBackend struct {
 	rest automation.REST
 }
@@ -567,11 +567,11 @@ func (b *edgeBackend) Delete(*Doc, string) error {
 // Validate posts the draft's proxy section ({apps,dnsDomains,routes}) to
 // {EDGE}/configuration/_validate (non-persisting, G0-nonpersist): the
 // server validates the proxy section, not the whole document, and answers
-// 400 "apps must not be null" to a whole document (spike SB-EDGE-2). A
-// manifest without a proxy section has nothing to validate. The answer has
-// the shape of the recorded GET …/configuration/validation:
+// 400 "apps must not be null" to a whole document. A manifest without a
+// proxy section has nothing to validate. The answer has the shape of the
+// recorded GET …/configuration/validation:
 // apps[].routes[].outcomes[{id,label,severity,status}]. An outcome with
-// severity FAIL and status NOT_MET is severe (F9); any other NOT_MET
+// severity FAIL and status NOT_MET is severe; any other NOT_MET
 // outcome is a warning.
 func (b *edgeBackend) Validate(_ *Doc, body map[string]any) (automation.Findings, bool, error) {
 	proxy, ok := body["proxy"]

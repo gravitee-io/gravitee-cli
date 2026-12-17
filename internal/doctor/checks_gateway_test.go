@@ -163,7 +163,7 @@ func TestGatewayCheckSkipsOnUnreadableData(t *testing.T) {
 	}
 }
 
-// Without the WP1 reads the check skips.
+// Without the discovery reads the check skips.
 func TestGatewayCheckWithoutDiscoveryExtSkips(t *testing.T) {
 	f := healthy()
 

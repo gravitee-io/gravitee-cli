@@ -12,10 +12,10 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-// Package kit holds the leaf helpers shared by the wp4-llm groups
-// (llm-proxy, provider, model, auth-profile): document and list
-// printing, -f bodies, secrets from stdin, plans and read-back checks. It
-// lives under cmd/ai/llmproxy so the work package owns it (06 §9).
+// Package kit holds the leaf helpers shared by the groups (llm-proxy,
+// provider, model, auth-profile): document and list printing, -f bodies,
+// secrets from stdin, plans and read-back checks. It lives under
+// cmd/ai/llmproxy so the area owns it.
 package kit
 
 import (
@@ -250,7 +250,7 @@ func IDArgs(names ...string) cobra.PositionalArgs {
 // ReadBody reads a -f file ("-" is stdin) as one JSON or YAML document. It
 // refuses a body that carries a redacted value ("********"), which would be
 // written back over the real secret, and registers every value under a
-// secret key with the known-secrets scrubber before any call (07 P1b-5).
+// secret key with the known-secrets scrubber before any call.
 func ReadBody(f *factory.Factory, path string) (any, error) {
 	if path == "" {
 		return nil, clierr.Usage("a body file is required (-f <file>, or -f - for stdin)")
@@ -384,7 +384,7 @@ func RegisterSecrets(v any) {
 	walk(v, false)
 }
 
-// ReadSecret reads one secret from stdin (--*-stdin flags, 07 P1b-5): the
+// ReadSecret reads one secret from stdin (--*-stdin flags): the
 // trailing newline is dropped, an empty value is refused, and the value is
 // registered with the scrubber before it is returned.
 func ReadSecret(f *factory.Factory, flag string) (string, error) {
@@ -440,7 +440,7 @@ func Done(f *factory.Factory, id, status string, fields map[string]any) error {
 }
 
 // ReadBackMismatch is the exit-6 error when the state read after a write is
-// not the state asked for (05 §4.2 Read-back).
+// not the state asked for (Read-back).
 func ReadBackMismatch(what string) *clierr.Error {
 	return clierr.Conflict("the read-back after the write does not match the request: %s", what).
 		WithHint("re-run the matching get to see the stored state; another writer may have changed it")
@@ -465,7 +465,7 @@ func IsZero(n json.Number) bool {
 	return err == nil && f == 0
 }
 
-// Exec confirms the plan (SEC-05: dry run, token, --yes on a TTY), then runs
+// Exec confirms the plan (dry run, token, --yes on a TTY), then runs
 // do and prints its action result. Nothing mutating happens before the
 // confirmation.
 func Exec(f *factory.Factory, opts aicmd.ConfirmOpts, plan *aicmd.Plan, do func() (Outcome, error)) error {

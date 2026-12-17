@@ -203,7 +203,7 @@ var orgScoped = map[string]bool{
 }
 
 // addDomainFlags gives every domain-scoped am leaf that has no --domain of
-// its own a --domain flag (FB-33): it overrides the context's domain (set
+// its own a --domain flag: it overrides the context's domain (set
 // with 'gctl am set domain') for that one run, so no command needs that
 // stateful step first.
 func addDomainFlags(f *factory.Factory, am *cobra.Command) {

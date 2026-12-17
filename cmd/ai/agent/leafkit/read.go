@@ -34,9 +34,9 @@ import (
 type FetchOne func(svc gamma.Service, args []string) ([]byte, error)
 
 // Get builds a read leaf printing one redacted server object: the raw
-// object for json and yaml (01 §5.4), "key: value" lines of its scalar
-// fields for table, and its id for -o id. An empty answer (HTTP 204) prints
-// {} and the empty note on stderr.
+// object for json and yaml, "key: value" lines of its scalar fields for
+// table, and its id for -o id. An empty answer (HTTP 204) prints {} and the
+// empty note on stderr.
 func Get(f *factory.Factory, spec Spec, empty string, fetch FetchOne) *cobra.Command {
 	return GetWith(f, spec, empty, nil, fetch)
 }

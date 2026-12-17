@@ -22,8 +22,8 @@ import (
 	"gravitee.io/gctl/internal/clierr"
 )
 
-// L3 canary cases for the authz read leaves (WP2). Every template puts
-// corpus secret shapes in printed fields and under secret keys.
+// L3 canary cases for the authz read leaves. Every template puts corpus
+// secret shapes in printed fields and under secret keys.
 
 const az = `^/gamma/organizations/[^/]+/environments/[^/]+/modules/authz`
 
@@ -106,8 +106,8 @@ func init() {
 
 // TestL3AuthzCasesAreNotRefused: every authz L3 case must reach the fake
 // and serve canaries. A case refused with a usage error (for example a
-// non-UUID id after SR-WP2-11) passes the generic L3 check while proving
-// nothing, so the authz cases may not rely on that exemption.
+// non-UUID id after) passes the generic L3 check while proving nothing,
+// so the authz cases may not rely on that exemption.
 func TestL3AuthzCasesAreNotRefused(t *testing.T) {
 	n := 0
 

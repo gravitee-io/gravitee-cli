@@ -12,9 +12,9 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-// Package plugin holds `gctl ai plugin` (wp1-discovery): the policy,
-// resource and agent-provider plugin catalogue of the organization, and the
-// AIM proxy resource catalogue, with their JSON schemas and documentation.
+// Package plugin holds `gctl ai plugin`: the policy, resource and
+// agent-provider plugin catalogue of the organization, and the AIM proxy
+// resource catalogue, with their JSON schemas and documentation.
 package plugin
 
 import (
@@ -57,7 +57,7 @@ func NewPluginCmd(f *factory.Factory) *cobra.Command {
 		return svc.PluginList(listKind)
 	})
 	addKindFlag(list, &listKind, gamma.PluginKinds)
-	// Plugin manifests are third-party text (04 R8).
+	// Plugin manifests are third-party text.
 	cmdmeta.UntrustedOutputFields(list, "name", "description")
 
 	get := newGetCmd(f, &getKind)
@@ -257,7 +257,7 @@ func newDocsCmd(f *factory.Factory, kind *string) *cobra.Command {
 var pluginGetKinds = []string{gamma.PluginKindPolicy, gamma.PluginKindResource, gamma.PluginKindAgentProvider}
 
 // findAnyKind reads id as a policy and, when that is not found (404 or an
-// empty answer), in the other kinds (FB-31). Exactly one other kind having
+// empty answer), in the other kinds. Exactly one other kind having
 // it: its answer, with a note naming the kind. None or several: the policy
 // answer (or a not-found error naming every kind tried). last kinds are
 // tried only when no other kind has the id (the AIM proxy-resource

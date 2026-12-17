@@ -34,7 +34,7 @@ import (
 
 const autoBase = "/automation/organizations/DEFAULT/environments/DEFAULT/"
 
-// store is an in-memory Automation API (spike S3 semantics): 404
+// store is an in-memory Automation API (a live probe semantics): 404
 // hrid.notFound when absent, PUT stores unless ?dryRun=true.
 type store struct {
 	objects map[string]map[string]any

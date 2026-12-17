@@ -87,7 +87,7 @@ func TestApplyWriteIsIdempotent(t *testing.T) {
 	}
 }
 
-// SEC-05 on a dangerous plan (an AuthzPolicy): no flag, a non-TTY --yes and
+// The confirmation model on a dangerous plan (an AuthzPolicy): no flag, a non-TTY --yes and
 // a wrong token make zero mutating calls; the dry-run token runs the plan.
 func TestApplyDangerousNeedsAToken(t *testing.T) {
 	dir := writeFiles(t, map[string]string{"p.yaml": policyDoc})
@@ -359,8 +359,8 @@ func studioNamesEveryServer(t *testing.T, d *apply.Doc) {
 	}
 }
 
-// Review SR-WP6-13 (SEC-09): -o id prints an id raw only when it is safe
-// to: a reconcile natural key from the manifest or an --hrid that is not
+// Review: -o id prints an id raw only when it is safe to: a
+// reconcile natural key from the manifest or an --hrid that is not
 // printable is skipped with a warning.
 func TestIDOutputPrintsOnlyPrintableIDs(t *testing.T) {
 	st := newStore()

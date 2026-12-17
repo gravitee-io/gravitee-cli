@@ -22,7 +22,7 @@ import (
 	"gravitee.io/gctl/internal/client"
 )
 
-// FB-29: am plugin schema -o json|yaml prints the schema document.
+// am plugin schema -o json|yaml prints the schema document.
 func TestPluginSchemaStructuredOutput(t *testing.T) {
 	data := []byte(`{"type":"object","properties":{"clientId":{"type":"string","title":"Client ID"}}}`)
 

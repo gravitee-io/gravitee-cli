@@ -29,11 +29,11 @@ import (
 	"gravitee.io/gctl/internal/gamma"
 )
 
-// WP0 live tests (E0.x). E0.1–E0.6 are read-only (every request is a GET);
-// E0.7 is the write-mode smoke and runs only with E2E_MODE=write.
+// foundation live tests (E0.x). E0.1–E0.6 are read-only (every request is
+// a GET); E0.7 is the write-mode smoke and runs only with E2E_MODE=write.
 
 // gammaBase and autoBase use GCTL_ORG and GCTL_ENV (default DEFAULT); they
-// are set by TestMain (review F9).
+// are set by TestMain.
 var (
 	gammaBase string
 	autoBase  string
@@ -93,8 +93,8 @@ func TestE02_ReadOnlyTree(t *testing.T) {
 	}
 }
 
-// E0.3 (G1): the PAT is accepted as a Bearer on /gamma and /automation.
-// The PAT was minted by the stack owner, so only the read half of spike S1 runs here.
+// E0.3: the PAT is accepted as a Bearer on /gamma and /automation.
+// The PAT was minted by the stack owner, so only the read half of a live probe runs here.
 func TestE03_BearerAcceptedOnGammaAndAutomation(t *testing.T) {
 	requireLive(t)
 
@@ -115,7 +115,7 @@ func TestE03_BearerAcceptedOnGammaAndAutomation(t *testing.T) {
 	}
 }
 
-// E0.4: no context exits 3 before any HTTP request (05 F14).
+// E0.4: no context exits 3 before any HTTP request.
 func TestE04_NoContextExitsBeforeHTTP(t *testing.T) {
 	requireLive(t)
 
@@ -172,9 +172,10 @@ func canonical(m map[string]string) string {
 	return strings.Join(parts, ",")
 }
 
-// E0.5: the WP0 plumbing end to end on the live stack: `gctl ai version`
-// through the hardened client, hook, service, redaction and printer. The
-// module map and the verdict are recomputed from raw GETs (sandwich rule).
+// E0.5: the foundation plumbing end to end on the live stack: `gctl ai
+// version` through the hardened client, hook, service, redaction and
+// printer. The module map and the verdict are recomputed from raw GETs
+// (sandwich rule).
 func TestE05_VersionLive(t *testing.T) {
 	requireLive(t)
 

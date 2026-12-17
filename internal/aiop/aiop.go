@@ -12,10 +12,10 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-// Package aiop holds the shared runtime of the wp11-platform leaves (ai plan,
-// subscription, application, deployable, guardrail): reading -f bodies with
-// secret registration, decoding redacted server JSON, printing objects and
-// lists, and running a planned write through the SEC-05 confirmation model.
+// Package aiop holds the shared runtime of the leaves (ai plan, subscription,
+// application, deployable, guardrail): reading -f bodies with secret
+// registration, decoding redacted server JSON, printing objects and lists,
+// and running a planned write through the confirmation model.
 package aiop
 
 import (
@@ -55,8 +55,8 @@ func P(base string, segs ...string) string {
 }
 
 // ReadObject reads a JSON object from path ("-" reads stdin). Every string
-// under a secret key is registered with the SEC-03 scrubber before the
-// caller makes any HTTP call (07 P1b-5).
+// under a secret key is registered with the known-secret scrubber before the
+// caller makes any HTTP call.
 func ReadObject(path string, stdin io.Reader) (map[string]any, error) {
 	v, err := ReadJSON(path, stdin)
 	if err != nil {
@@ -269,7 +269,7 @@ func RequireFlag(name, value string) error {
 
 // RequireID is RequireFlag for an id that is sent in a request body: it
 // must also pass the path-segment rules (client.ValidateID), so a body id
-// gets the same hygiene as a path id (SEC-09).
+// gets the same hygiene as a path id.
 func RequireID(name, value string) error {
 	if err := RequireFlag(name, value); err != nil {
 		return err
@@ -301,7 +301,7 @@ func PrintList(f *factory.Factory, items []json.RawMessage, total int, truncated
 
 // PrintObject prints one redacted object: the document for json and yaml,
 // the id for -o id, otherwise one "key: value" line per top-level field
-// (nested values summarised). Every cell is sanitised (SEC-10).
+// (nested values summarised). Every cell is sanitised.
 func PrintObject(f *factory.Factory, data []byte) error {
 	p := aicmd.NewPrinter(f)
 
@@ -346,7 +346,7 @@ func PrintFields(f *factory.Factory, m map[string]any) error {
 	return err
 }
 
-// PrintID prints one id when it is safe to print raw (SEC-09).
+// PrintID prints one id when it is safe to print raw.
 func PrintID(f *factory.Factory, id string) error {
 	p := aicmd.NewPrinter(f)
 	if id == "" || clientValidPrintable(id) != nil {

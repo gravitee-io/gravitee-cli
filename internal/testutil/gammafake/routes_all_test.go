@@ -23,8 +23,8 @@ import (
 )
 
 // Every registered route answers a well-formed request without a server
-// error (wp11 completion, coverage floor): each template is called with its
-// placeholders filled, in the order a command uses it (create, read,
+// error (coverage floor): each template is called with
+// its placeholders filled, in the order a command uses it (create, read,
 // update, delete, read again), so the stateful collections see a full life
 // cycle. A handler that panics or answers 5xx fails the test.
 func TestEveryRouteAnswersWithoutAServerError(t *testing.T) {

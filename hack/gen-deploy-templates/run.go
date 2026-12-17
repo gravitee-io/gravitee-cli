@@ -248,8 +248,8 @@ var credentialShapes = []struct {
 }
 
 // licenceBlobRE finds a long base64 run: a signed Gravitee licence pasted in
-// the docs as an example (WP9-R1-03). It is redacted only when it decodes to
-// licence fields (isLicenceBlob), so an ordinary base64 value stays.
+// the docs as an example. It is redacted only when it decodes to licence
+// fields (isLicenceBlob), so an ordinary base64 value stays.
 var licenceBlobRE = regexp.MustCompile(`[A-Za-z0-9+/]{200,}={0,2}`)
 
 // licenceFields are field names that only a Gravitee licence file carries.

@@ -42,7 +42,7 @@ type Section struct {
 	Complete func(before, want any) any
 	// Write PUTs the body.
 	Write func(body any) ([]byte, error)
-	// Escalate returns the reasons the change is dangerous (T7), if any.
+	// Escalate returns the reasons the change is dangerous, if any.
 	Escalate func(before, after any) []string
 	// Path is the display path of the PUT.
 	Path string

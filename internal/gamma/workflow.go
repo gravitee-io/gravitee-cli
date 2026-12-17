@@ -16,9 +16,9 @@ package gamma
 
 import "net/url"
 
-// WorkflowService covers workflow tools (Arazzo) and API tools. Owned by
-// wp3-mcp. There is no execute route on aim 6.0.0: a published workflow tool
-// runs as the catalog tool mcp-tool.<name> through a studio.
+// WorkflowService covers workflow tools (Arazzo) and API tools. Owned by.
+// There is no execute route on aim 6.0.0: a published workflow tool runs as
+// the catalog tool mcp-tool.<name> through a studio.
 type WorkflowService interface {
 	// ListWorkflowTools is GET {AIM}/workflow-tools (1-based AIM page).
 	ListWorkflowTools(opts ListOpts) (Page, error)
@@ -29,7 +29,7 @@ type WorkflowService interface {
 	// UpdateWorkflowTool is PUT {AIM}/workflow-tools/{id}.
 	UpdateWorkflowTool(id string, body any) ([]byte, error)
 	// DeleteWorkflowTool is DELETE {AIM}/workflow-tools/{id}; it also
-	// removes the published catalog tool (spike SB-WF-2).
+	// removes the published catalog tool.
 	DeleteWorkflowTool(id string) error
 	// ValidateWorkflowTool is POST {AIM}/workflow-tools/validate {draftArazzo}
 	// (stores nothing).
@@ -41,7 +41,7 @@ type WorkflowService interface {
 	ListAPIToolSources(opts ListOpts) (Page, error)
 	// GenerateAPIToolCapabilities is POST
 	// {AIM}/catalog/api-tools/_generateCapabilities {apiIds} (stores
-	// nothing, spike SB-WF-3).
+	// nothing).
 	GenerateAPIToolCapabilities(apiIDs []string) ([]byte, error)
 }
 

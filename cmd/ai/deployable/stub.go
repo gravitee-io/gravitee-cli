@@ -12,9 +12,9 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-// Package deployable holds `gctl ai deployable` (wp11-platform): the settings,
-// lifecycle, members, groups, metadata, notifications and alerts of any AI
-// proxy (LLM, MCP or A2A) through {AIM}/deployable/{apiId}.
+// Package deployable holds `gctl ai deployable`: the settings, lifecycle,
+// members, groups, metadata, notifications and alerts of any AI proxy (LLM,
+// MCP or A2A) through {AIM}/deployable/{apiId}.
 package deployable
 
 import (

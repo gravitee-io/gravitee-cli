@@ -13,8 +13,8 @@
 // limitations under the License.
 package gamma
 
-// Route probe of the agent area (owner: wp5-agent): every AgentService method
-// is called once; the recorded set must equal routes-used/agent.txt.
+// Route probe of the agent area: every AgentService method is called once;
+// the recorded set must equal routes-used/agent.txt.
 func init() {
 	registerRouteProbe("agent", func(s Service) {
 		_, _ = s.ListAgents(ListOpts{Page: 1, PerPage: 10}, nil)

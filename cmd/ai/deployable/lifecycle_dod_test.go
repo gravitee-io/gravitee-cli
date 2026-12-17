@@ -28,8 +28,7 @@ import (
 
 // The lifecycle and settings leaves of `deployable` (notification update,
 // request-deployment, roles, rollback, score, set, start, stop,
-// transfer-ownership) against the 05 §4.2 unit classes and the 07 §2 tier
-// rules (wp11 completion r1 s3).
+// transfer-ownership) against the unit classes and the tier rules.
 
 const (
 	notifUpdate = `{"name":"ops","notifier":"default-webhook","config":"https://example.com/hook","hooks":["API_STARTED","API_STOPPED"]}`
@@ -66,8 +65,8 @@ func TestLifecycleLeavesTiers(t *testing.T) {
 		{"set properties", accessStore, []string{"set", api, "--section", "properties", "-f", props}, "write", false},
 		{"set resources (W→D)", accessStore, []string{"set", api, "--section", "resources", "-f", res}, "dangerous", true},
 		{"set PUBLIC (W→D)", accessStore, []string{"set", api, "--section", "general", "-f", public}, "dangerous", true},
-		{"start (T3)", accessStore, []string{"start", api}, "dangerous", true},
-		{"stop (T3)", startedStore, []string{"stop", api}, "dangerous", true},
+		{"start", accessStore, []string{"start", api}, "dangerous", true},
+		{"stop", startedStore, []string{"stop", api}, "dangerous", true},
 		{"rollback", accessStore, []string{"rollback", api, "--to", "ev1"}, "dangerous", true},
 		{"transfer-ownership user", accessStore, []string{"transfer-ownership", api, "--user", "u1"}, "dangerous", true},
 		{"transfer-ownership group", accessStore, []string{"transfer-ownership", api, "--group", "g1"}, "dangerous", true},
@@ -258,8 +257,8 @@ func TestLifecycleErrorsMapToExitCodes(t *testing.T) {
 		}
 	}
 
-	// Scoring disabled for the environment (the live answer, spikes.md
-	// WP11 SB-DEP-1): exit 7 with the technical code.
+	// Scoring disabled for the environment (the live answer): exit 7
+	// with the technical code.
 	srv := aioptest.New().Status("POST", depP+"/scoring/_evaluate", 400,
 		`{"message":"API scoring is disabled","technicalCode":"deployable.scoring.disabled","http_status":400}`)
 	if r := aioptest.Run(t, srv, "deployable", "score", api, "-o", "json"); r.Code != 7 || !strings.Contains(r.Stderr, "deployable.scoring.disabled") {
@@ -337,9 +336,9 @@ func TestRollbackChecksTheEvent(t *testing.T) {
 }
 
 // A group the server refuses as primary owner (no member with the API
-// PRIMARY_OWNER role: 400 api.transferNotAllowed, spikes.md WP11 r1s3) is
-// exit 7 with a hint naming the role; a user transfer keeps the plain
-// error.
+// PRIMARY_OWNER role: 400 api.transferNotAllowed, a live probe
+// r1s3) is exit 7 with a hint naming the role; a user transfer keeps the
+// plain error.
 func TestTransferToAGroupNeedsAPrimaryOwnerMember(t *testing.T) {
 	refused := func() *aioptest.Server {
 		st := accessStore()

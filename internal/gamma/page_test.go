@@ -86,7 +86,7 @@ func TestFetchAllLLMPastEnd400EndsCleanly(t *testing.T) {
 func TestExplicitPagePastEndIsEmptyNotError(t *testing.T) {
 	var seen []url.Values
 
-	// Page 0 answers the total probe (review F4).
+	// Page 0 answers the total probe.
 	fetch := fixtureFetcher(t, map[string]string{"8": "aim.llm-proxies.past-end-400", "0": "aim.llm-proxies.page0"}, &seen)
 
 	page, err := ListPage(fetch, SpringPage{}, 9, 4)
@@ -127,7 +127,7 @@ func TestAuthzNeverSendsPageZero(t *testing.T) {
 }
 
 // cappedServer has total items and silently caps the page size at limit,
-// like catalog/items (05 F10).
+// like catalog/items.
 func cappedServer(total, limit int, calls *int) Fetcher {
 	return func(q url.Values) ([]byte, error) {
 		*calls++
@@ -231,7 +231,7 @@ func TestListRedactsItems(t *testing.T) {
 	}
 }
 
-// llmServer emulates the live 4.14.3 llm-proxies list (05 Q5): 0-based
+// llmServer emulates the live 4.14.3 llm-proxies list: 0-based
 // pages, pageElements = the items on this page, and 400 pagination.invalid
 // past the end.
 func llmServer(total int, calls *int) Fetcher {
@@ -255,7 +255,7 @@ func llmServer(total int, calls *int) Fetcher {
 	}
 }
 
-// Review F5: FetchAll stops once it holds the reported total. On an
+// FetchAll stops once it holds the reported total. On an
 // llm-shaped surface (last page partial, past the end a 400) that is exactly
 // ceil(total/perPage) requests, never one more that ends in a 400.
 func TestFetchAllStopsAtTheTotalOnLLMSemantics(t *testing.T) {
@@ -273,7 +273,7 @@ func TestFetchAllStopsAtTheTotalOnLLMSemantics(t *testing.T) {
 	}
 }
 
-// Review F3: a collection of exactly the cap is complete, not truncated;
+// a collection of exactly the cap is complete, not truncated;
 // one more item is truncated.
 func TestFetchAllAtExactlyTheCapIsNotTruncated(t *testing.T) {
 	calls := 0
@@ -289,7 +289,7 @@ func TestFetchAllAtExactlyTheCapIsNotTruncated(t *testing.T) {
 	}
 }
 
-// Review F4: an explicit llm page past the end reports the real total (as mcp
+// an explicit llm page past the end reports the real total (as mcp
 // does), not 0.
 func TestExplicitLLMPagePastEndKeepsTheTotal(t *testing.T) {
 	calls := 0
@@ -331,7 +331,7 @@ func synthPages(sizes []int, total, reportedPerPage int, calls *int) Fetcher {
 	}
 }
 
-// Review V-06 (mutation survivor 1): a paged surface that reports no total
+// a paged surface that reports no total
 // and reaches the limit cannot tell whether items were left behind, so the
 // result is Truncated, even with exactly limit items.
 func TestFetchAllNoTotalAtLimitIsTruncated(t *testing.T) {
@@ -351,7 +351,7 @@ func TestFetchAllNoTotalAtLimitIsTruncated(t *testing.T) {
 	}
 }
 
-// Review V-06 (mutation survivor 2): when the server caps the page size and
+// when the server caps the page size and
 // its total over-counts, FetchAll stops after the page count derived from
 // the total and the server-reported size, without asking for one more page.
 func TestFetchAllPageCountStopSavesARequest(t *testing.T) {

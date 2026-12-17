@@ -41,7 +41,7 @@ type decideFlags struct {
 }
 
 // body validates the flags and returns the decision body and its tier:
-// --deny is a write, --approve dangerous (07 T6a: an injected agent
+// --deny is a write, --approve dangerous (an injected agent
 // approving its own request is a direct bypass).
 func (d *decideFlags) body() (map[string]any, string, error) {
 	if d.approve == d.deny {

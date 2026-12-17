@@ -22,7 +22,7 @@ import (
 	"gravitee.io/gctl/internal/clierr"
 )
 
-// UnderscoreHost returns the hostname of raw when it contains '_' (FB-37).
+// UnderscoreHost returns the hostname of raw when it contains '_'.
 // An underscore is not valid in a URI host (RFC 3986 reg-name allows it,
 // but Java's URI parser, which AIM uses, then reports no host): AIM answers
 // "Endpoint must have a host" (discover.failed) or rejects the plan. Docker

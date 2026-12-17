@@ -22,7 +22,7 @@ import (
 
 // healthyPDPStatus are the PDP statuses AI-AUTHZ-001 accepts. PUBLISHED is
 // the value seen on 4.14.3; the others are accepted for forward
-// compatibility until WP2's S5 pins the vocabulary.
+// compatibility until authz's S5 pins the vocabulary.
 var healthyPDPStatus = map[string]bool{"PUBLISHED": true, "ACTIVE": true, "HEALTHY": true, "UP": true, "RUNNING": true}
 
 // failedSyncStatus are the principal-sync statuses AI-AUTHZ-002 fails on.
@@ -94,7 +94,7 @@ func checkPDPs(e *Env) []Finding {
 const pdpServicePlugin = "service-authz-pdp"
 
 // pdpCreateRemediation creates a PDP for the default target, the one
-// `ai authz policy create --target default` uses (FB-35).
+// `ai authz policy create --target default` uses.
 var pdpCreateRemediation = []string{"gctl", "ai", "authz", "pdp", "create", "--name", "default", "--target-pdp-id", "default"}
 
 // gatewaysWithoutPDP returns one warning per running gateway whose plugin

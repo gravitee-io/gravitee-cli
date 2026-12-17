@@ -31,11 +31,11 @@ import (
 // cluster does not have.
 const unknownBroker = "INVALID_PARAMETERS"
 
-// MaxBrowse is the most messages `message browse` returns (07 §16.1).
+// MaxBrowse is the most messages `message browse` returns.
 const MaxBrowse = 100
 
 // Explorer reads connect to the cluster behind a connection: they are POST
-// reads that persist nothing (07 P1b-7). Proved live against a disposable
+// reads that persist nothing. Proved live against a disposable
 // Kafka fixture the e2e run starts itself (O12.8, O12.11), and by unit and
 // gammafake tests.
 
@@ -110,7 +110,7 @@ func explore(f *factory.Factory, use, short, op, itemsKey string, cols []aicmd.C
 	_ = el.cmd.MarkFlagRequired("connection")
 	readLeaf(el.cmd)
 	// The explorer reads are POSTs off the gctl-ro allow-list, so gctl-ro
-	// would always refuse them (WP8R1-F4).
+	// would always refuse them.
 	cmdmeta.ExcludeFromRO(el.cmd)
 	el.cmd.Long += " Not in gctl-ro: it reads with a POST that the read-only guard does not admit."
 
@@ -209,9 +209,9 @@ func newConsumerGroupDescribeCmd(f *factory.Factory) *cobra.Command {
 }
 
 // unknownConsumerGroup refuses the answer 4.14.3 gives for a group id the
-// cluster does not know: 200, state DEAD, no members, no offsets (spike
-// WP12-R2S3; Kafka describes any id). A DEAD group that still holds
-// members or committed offsets is printed as it is.
+// cluster does not know: 200, state DEAD, no members, no offsets (Kafka
+// describes any id). A DEAD group that still holds members or committed
+// offsets is printed as it is.
 func unknownConsumerGroup(data []byte) error {
 	doc, err := leaf.Decode(data)
 	if err != nil {
@@ -249,7 +249,7 @@ func newBrokerDescribeCmd(f *factory.Factory) *cobra.Command {
 		return nil
 	})
 	// 4.14.3 answers an id the cluster does not have with 400
-	// INVALID_PARAMETERS (spike WP12-R2S2), not 404.
+	// INVALID_PARAMETERS, not 404.
 	el.onErr = func(err error, _ map[string]any) error {
 		if ce := clierr.Classify(err); ce.TechnicalCode == unknownBroker {
 			return ce.WithHint("the cluster's broker ids are its nodes[].id: 'gctl ai esm cluster describe --connection <connectionId>'")

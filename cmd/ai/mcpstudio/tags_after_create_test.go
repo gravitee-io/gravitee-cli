@@ -21,7 +21,7 @@ import (
 	"gravitee.io/gctl/internal/clierr"
 )
 
-// SEC-AF-02: a failure after the studio create (tag PUT, redeploy) names the
+// a failure after the studio create (tag PUT, redeploy) names the
 // created studio, keeps the exit code and puts the id in error.details.
 func TestCreateStudioWithTagFailureNamesTheStudio(t *testing.T) {
 	for _, tt := range []struct{ name, method, path string }{

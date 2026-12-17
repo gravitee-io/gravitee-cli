@@ -50,7 +50,7 @@ func dashboardServer() *leaftest.Server {
 }
 
 // TestDashboardCreate: --dry-run plans without a mutating call, the token
-// confirms the same plan, the run reports the read-back (05 §4.2 Read-back).
+// confirms the same plan, the run reports the read-back (Read-back).
 func TestDashboardCreate(t *testing.T) {
 	file := writeFile(t, `{"id":"dash-1","title":"t1"}`)
 
@@ -150,7 +150,7 @@ func TestDashboardCreateRefusals(t *testing.T) {
 }
 
 // TestDashboardDelete: dangerous; without a token only the plan's GET is
-// made; with it the DELETE is verified by a 404 (05 §4.2 Refusal, Read-back).
+// made; with it the DELETE is verified by a 404 (Read-back).
 func TestDashboardDelete(t *testing.T) {
 	gone := leaftest.Route{Method: "GET", Pattern: "dashboards/dash-1$", Status: 0, Bodies: []string{dashboard}}
 
@@ -248,7 +248,7 @@ func TestMetricWrites(t *testing.T) {
 	}
 
 	// The PUT carries only the writable fields (the server refuses name,
-	// rawKey and valueType, SB-OBS-3b), merged: label and exposed.
+	// rawKey and valueType), merged: label and exposed.
 	if b := s.LastBody(t); b["label"] != "Who" || b["exposed"] != true || len(b) != 2 {
 		t.Fatalf("PUT body = %v", b)
 	}

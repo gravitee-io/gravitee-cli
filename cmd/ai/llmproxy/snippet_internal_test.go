@@ -22,8 +22,8 @@ import (
 
 // Every snippet survives the redaction value patterns unchanged: it holds
 // placeholders only (api_key="unused", $GRAVITEE_API_KEY), so neither gctl
-// nor an output scan may take them for a credential (WP9-R2-05 regression,
-// live run of TestL4b5).
+// nor an output scan may take them for a credential (regression, live run
+// of TestL4b5).
 func TestSnippetsCarryNoSecretShapedValue(t *testing.T) {
 	for _, sdk := range []string{"openai", "anthropic", "curl"} {
 		s := snippet(sdk, "https://gw.example.com/llm", "X-Gravitee-Api-Key")

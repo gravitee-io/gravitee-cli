@@ -16,64 +16,64 @@ package gammafake
 
 import "net/http"
 
-// approval routes (owner: wp12-observe): rules and notifications are
-// writable stores (a PUT needs the current version, as on 4.14.3); the
-// approval "ap-pending" can be decided once.
+// approval routes: rules and notifications are writable stores (a PUT
+// needs the current version, as on 4.14.3); the approval "ap-pending"
+// can be decided once.
 func init() {
 	register("approval", func(s *Server) {
-		aim := wp12Gamma + "/modules/aim"
+		aim := observeGamma + "/modules/aim"
 
-		newWP12Store().crud(s, aim+"/approval-rules", "rule", true)
-		newWP12Store().crud(s, aim+"/approval-notifications", "notif", true)
+		newObserveStore().crud(s, aim+"/approval-rules", "rule", true)
+		newObserveStore().crud(s, aim+"/approval-notifications", "notif", true)
 
 		s.Handle(http.MethodGet, aim+"/approval-rules/_capabilities", JSON(`{"canManageBroadRules":true}`))
 		s.Handle(http.MethodGet, aim+"/approval-rules/_catalog-tools", JSON(`{"data":[],"pagination":{"page":1,"perPage":20,"totalCount":0}}`))
 		s.Handle(http.MethodGet, aim+"/approval-rules/_saved-notifications", JSON(`{"data":[],"pagination":{"page":1,"perPage":20,"totalCount":0}}`))
 		s.Handle(http.MethodGet, aim+"/approval-notifications/_capabilities", JSON(`{"emailEnabled":false}`))
 
-		approvals := newWP12Store()
+		approvals := newObserveStore()
 		approvals.create(map[string]any{
 			"id": "ap-pending", "status": "PENDING", "apiId": "api-1", "toolName": "placeholder_tool", "canDecide": true,
 			"caller": map[string]any{"applicationId": "app-1"}, "rule": map[string]any{"id": "rule-0", "name": "placeholder"},
 		}, "ap")
 
-		s.Handle(http.MethodGet, aim+"/approvals", func(*http.Request) Response { return wp12JSON(200, approvals.page()) })
+		s.Handle(http.MethodGet, aim+"/approvals", func(*http.Request) Response { return observeJSON(200, approvals.page()) })
 		s.Handle(http.MethodGet, aim+"/approvals/_export", func(*http.Request) Response {
-			return wp12JSON(200, approvals.page()["data"])
+			return observeJSON(200, approvals.page()["data"])
 		})
 		s.Handle(http.MethodGet, aim+"/approvals/{id}", func(r *http.Request) Response {
-			if m, ok := approvals.get(wp12Seg(r, -1)); ok {
-				return wp12JSON(200, m)
+			if m, ok := approvals.get(observeSeg(r, -1)); ok {
+				return observeJSON(200, m)
 			}
 
-			return wp12NotFound()
+			return observeNotFound()
 		})
 		s.Handle(http.MethodPost, aim+"/approvals/{id}/_decide", func(r *http.Request) Response {
-			id := wp12Seg(r, -2)
+			id := observeSeg(r, -2)
 			m, ok := approvals.get(id)
 
 			if !ok {
-				return wp12NotFound()
+				return observeNotFound()
 			}
 
 			if m["status"] != "PENDING" {
 				return Response{Status: http.StatusConflict, Body: []byte(`{"message":"not pending","http_status":409}`)}
 			}
 
-			body := wp12Body(r)
+			body := observeBody(r)
 			verdict, _ := body["verdict"].(string)
 			m["status"], m["decision"] = map[string]string{"APPROVE": "APPROVED", "REJECT": "REJECTED"}[verdict], body
 
-			return wp12JSON(200, m)
+			return observeJSON(200, m)
 		})
 		s.Handle(http.MethodPost, aim+"/approvals/{id}/_end", func(r *http.Request) Response {
-			if m, ok := approvals.get(wp12Seg(r, -2)); ok {
+			if m, ok := approvals.get(observeSeg(r, -2)); ok {
 				m["grant"] = map[string]any{"ended": true}
 
-				return wp12JSON(200, m)
+				return observeJSON(200, m)
 			}
 
-			return wp12NotFound()
+			return observeNotFound()
 		})
 	})
 }

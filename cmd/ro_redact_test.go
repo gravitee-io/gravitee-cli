@@ -65,7 +65,7 @@ func roCorpus(t *testing.T) (map[string][]byte, *redact.Canaries) {
 }
 
 // fakeAPIMAndAM serves the corpus documents on the apim and am routes that
-// the three SEC-13 commands call (06 §7.10).
+// the three commands call.
 func fakeAPIMAndAM(t *testing.T, docs map[string][]byte) *httptest.Server {
 	t.Helper()
 
@@ -74,7 +74,7 @@ func fakeAPIMAndAM(t *testing.T, docs map[string][]byte) *httptest.Server {
 	tokens := docs["am user tokens (am token list)"]
 
 	if llm == nil || keys == nil || tokens == nil {
-		t.Fatal("ro corpus is missing a case the SEC-13 tests serve")
+		t.Fatal("ro corpus is missing a case the gctl-ro redaction tests serve")
 	}
 
 	routes := map[string][]byte{
@@ -179,12 +179,11 @@ func execRootWith(t *testing.T, ro bool, prep func(*factory.Factory), args ...st
 	return out.String(), errb.String(), code
 }
 
-// TestSEC13CorpusOnGctlRO is the 06 §7.10 acceptance: the SEC-01 corpus runs
-// on gctl-ro apim api get -o json, apim api export, apim api-key list and am
-// token list (JSON is its only output) against mocks. gctl-ro prints no canary in any format;
-// the same command in gctl does (the control, and the pin that gctl is
-// unchanged).
-func TestSEC13CorpusOnGctlRO(t *testing.T) {
+// TestCorpusOnGctlRO is the acceptance: the secret corpus runs on gctl-ro apim api get
+// -o json, apim api export, apim api-key list and am token list (JSON is its only output)
+// against mocks. gctl-ro prints no canary in any format; the same command in gctl does (the
+// control, and the pin that gctl is unchanged).
+func TestCorpusOnGctlRO(t *testing.T) {
 	docs, canaries := roCorpus(t)
 	srv := fakeAPIMAndAM(t, docs)
 	roEnv(t, srv.URL)
@@ -227,7 +226,7 @@ func TestSEC13CorpusOnGctlRO(t *testing.T) {
 		})
 	}
 
-	// 06 §7.10 names "am token list -o json" (the flag exists since FB-33);
+	// the read-only spec names "am token list -o json";
 	// its JSON branch is reached here by setting the format on the factory.
 	asJSON := func(f *factory.Factory) { f.OutputFormat = printer.FormatJSON }
 	tokenList := []string{"am", "token", "list", "--user", "u-1"}
@@ -240,9 +239,9 @@ func TestSEC13CorpusOnGctlRO(t *testing.T) {
 	}
 
 	// Control: in gctl the same commands still print what the server sent
-	// (06 §7.10: "the rw gctl behaviour is unchanged"). apim api-key list
-	// left this list with FB-13: gctl masks the key too (one rule for secrets
-	// in output); TestFB13APIKeyListMasksInBothBinaries pins it.
+	// ("the rw gctl behaviour is unchanged"). apim api-key list
+	// left this list: gctl masks the key too (one rule for secrets
+	// in output); TestAPIKeyListMasksInBothBinaries pins it.
 	for _, args := range [][]string{
 		{"apim", "api", "get", "api-1", "-o", "json"},
 		{"apim", "api", "export", "api-1"},
@@ -253,17 +252,17 @@ func TestSEC13CorpusOnGctlRO(t *testing.T) {
 		}
 	}
 
-	// FB-33/FB-E6: am token list now has -o json and masks the token value
+	// am token list now has -o json and masks the token value
 	// in both binaries (one rule for secrets in output).
 	if stdout, _, code := execRootWith(t, false, asJSON, tokenList...); code != 0 || len(canaries.FindIn(stdout)) != 0 {
 		t.Errorf("gctl am token list (json): exit %d or a canary; the token value must be masked", code)
 	}
 }
 
-// TestSEC13ProviderKeyMaskedButShapeKept: gctl-ro apim api get keeps every
+// TestProviderKeyMaskedButShapeKept: gctl-ro apim api get keeps every
 // non-secret field an agent needs (names, types, targets, token URLs) while
 // the provider key is the mask.
-func TestSEC13ProviderKeyMaskedButShapeKept(t *testing.T) {
+func TestProviderKeyMaskedButShapeKept(t *testing.T) {
 	docs, _ := roCorpus(t)
 	srv := fakeAPIMAndAM(t, docs)
 	roEnv(t, srv.URL)
@@ -294,7 +293,7 @@ func TestSEC13ProviderKeyMaskedButShapeKept(t *testing.T) {
 	}
 }
 
-// TestROTopLevelErrorIsRedacted (review V-01, F1): the "Error: …" line that
+// TestROTopLevelErrorIsRedacted: the "Error: …" line that
 // run() prints for apim and am errors carries the server's body. In gctl-ro
 // it goes through the redacting stream: no canary, the line is still there.
 // gctl (the control) prints the body as before.
@@ -362,9 +361,9 @@ func TestROTopLevelErrorIsRedacted(t *testing.T) {
 	}
 }
 
-// TestFB13APIKeyListMasksInBothBinaries: since FB-13 the write binary masks
+// TestAPIKeyListMasksInBothBinaries: the write binary masks
 // the API key in every format too, and keeps the key id.
-func TestFB13APIKeyListMasksInBothBinaries(t *testing.T) {
+func TestAPIKeyListMasksInBothBinaries(t *testing.T) {
 	docs, canaries := roCorpus(t)
 	srv := fakeAPIMAndAM(t, docs)
 	roEnv(t, srv.URL)
@@ -378,7 +377,7 @@ func TestFB13APIKeyListMasksInBothBinaries(t *testing.T) {
 		}
 	}
 
-	// FB-E6: gctl commands --json marks the field secret (both binaries).
+	// gctl commands --json marks the field secret (both binaries).
 	for _, ro := range []bool{false, true} {
 		stdout, _, code := execRoot(t, ro, "commands", "--json", "--prefix", "apim api-key list")
 

@@ -38,7 +38,7 @@ func TestSecretRenew(t *testing.T) {
 		cmd := NewAppCmd(tc.Factory)
 		err := testutil.Execute(cmd, "--domain", "dom-1", "secret", "--app-id", "app-1", "renew", "sec-1")
 
-		// FB-28: the new value goes to a 0600 file, never to stdout.
+		// the new value goes to a 0600 file, never to stdout.
 		testutil.AssertNoError(t, err)
 		assertSecretSaved(t, tc, "rotatedvalue")
 		testutil.AssertOutputContains(t, tc.Out, "sec-1")

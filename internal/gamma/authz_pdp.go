@@ -24,7 +24,7 @@ type AuthzPDPService interface {
 	AuthzPDPSchemaProblems(id string, opts ListOpts) (Page, error)
 	// AuthzPDPDraftPolicyProblems is GET {AUTHZ}/pdps/{id}/draft-policy-problems.
 	AuthzPDPDraftPolicyProblems(id string) (Page, error)
-	// CreateAuthzPDP is POST {AUTHZ}/pdps (201; PUBLISHED at once, SB-AZ-2).
+	// CreateAuthzPDP is POST {AUTHZ}/pdps (201; PUBLISHED at once).
 	CreateAuthzPDP(body AuthzPDPCreate) ([]byte, error)
 	// DeleteAuthzPDP is DELETE {AUTHZ}/pdps/{id} (204). It removes the PDP's
 	// endpoints; the server refuses (409 PdpSoleTarget) while a policy has

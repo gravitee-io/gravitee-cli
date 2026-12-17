@@ -26,8 +26,7 @@ import (
 	"gravitee.io/gctl/internal/aiop/aioptest"
 )
 
-// plan create, list, publish, close and update against the 05 §4.2 unit
-// classes (wp11 completion r1 s4).
+// plan create, list, publish, close and update against the unit classes.
 
 var (
 	readAPI     = "GET " + apiP
@@ -42,7 +41,7 @@ func TestPlanDoDRoutes(t *testing.T) {
 	desc := writeJSON(t, `{"description":"better"}`)
 
 	// publish also reads the proxy's deploymentState before the publish and
-	// after it (R2-C16).
+	// after it.
 	for name, c := range map[string]struct {
 		args        []string
 		want, rerun []string
@@ -68,8 +67,8 @@ func TestPlanDoDRoutes(t *testing.T) {
 	}
 
 	// close (D): the plan reads twice (refusal, confirmed run), POST, read
-	// back; the re-run finds it CLOSED (the AIM list keeps closed plans,
-	// spikes.md WP11-C4) and sends nothing.
+	// back; the re-run finds it CLOSED (the AIM list keeps closed plans)
+	// and sends nothing.
 	srv := st.server("MCP_PROXY")
 	refusal := aioptest.Run(t, srv, "plan", "close", "--api", api, "p1")
 
@@ -296,8 +295,8 @@ func TestPlanDoDReadBackMismatch(t *testing.T) {
 }
 
 // Idempotency: the server adds defaults to a security configuration
-// (apiKeyHeaderPresentWhenCustomEnabled, spikes.md WP11-C4), so the re-run of
-// a security update sends nothing; a new secret never matches a masked one.
+// (apiKeyHeaderPresentWhenCustomEnabled), so the re-run of a security update
+// sends nothing; a new secret never matches a masked one.
 func TestPlanUpdateReRunToleratesServerDefaults(t *testing.T) {
 	st := newStore()
 	st.plans[0]["security"] = map[string]any{"type": "API_KEY", "configuration": map[string]any{

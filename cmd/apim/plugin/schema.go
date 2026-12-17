@@ -97,7 +97,7 @@ func runSchema(f *factory.Factory, id, pluginType string) error {
 	}
 
 	if f.OutputFormat != printer.FormatTable {
-		// The schema rule, not the generic one (FB-25): gctl-ro keeps the
+		// The schema rule, not the generic one: gctl-ro keeps the
 		// type, title and format of secret-named properties too.
 		return p.PrintSchema(schema)
 	}
@@ -230,7 +230,7 @@ func schemaRows(schema json.RawMessage) ([]any, error) {
 
 			// The row puts the value under "default", so no redactor can
 			// link it to the property name: a secret-named property's
-			// default is masked here, as -o json masks it (wp1
+			// default is masked here, as -o json masks it (discovery
 			// gamma.RedactSchema rule for value keywords).
 			if redact.IsSecretKey(n) {
 				row["default"] = redact.Mask

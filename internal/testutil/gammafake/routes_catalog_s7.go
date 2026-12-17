@@ -24,8 +24,7 @@ import (
 	"strings"
 )
 
-// Sync-run reads of one fake (owner: wp5-agent), with the live 4.14.3 rules
-// of spike WP5-R7:
+// Sync-run reads of one fake, with the live 4.14.3 rules of a live probe:
 //   - the environment list holds the runs of the fake's sources (newest
 //     first, with sourceId, sourceName, sourceProvider) then the recorded
 //     ones; q, status and sourceId combine; trigger is ignored there;
@@ -39,33 +38,33 @@ import (
 //     providerAgentId, reason; status on result; page, perPage up to 200);
 //     an id that is not a UUID is a 400 {http_status, message}; an unknown
 //     run of a known source a 404; a run of a source the fake does not hold
-//     answers the synthetic run WP5SyntheticRunID with two records.
+//     answers the synthetic run AgentSyntheticRunID with two records.
 
-// WP5SyntheticRunID is the run the fake answers for a source it does not hold.
-const WP5SyntheticRunID = "9a1c7e52-0000-4000-8000-0000000000bb"
+// AgentSyntheticRunID is the run the fake answers for a source it does not hold.
+const AgentSyntheticRunID = "9a1c7e52-0000-4000-8000-0000000000bb"
 
 var (
-	wp5UUID        = regexp.MustCompile(`^(?i)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`)
-	wp5RunOutcomes = []string{"RUNNING", "SUCCESS", "PARTIAL", "FAILED", "CANCELED"}
-	wp5RecordKinds = []string{"CREATED", "UPDATED", "UNCHANGED", "SKIPPED", "FAILED"}
-	wp5RunLabels   = map[string]string{
+	agentUUID        = regexp.MustCompile(`^(?i)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`)
+	agentRunOutcomes = []string{"RUNNING", "SUCCESS", "PARTIAL", "FAILED", "CANCELED"}
+	agentRecordKinds = []string{"CREATED", "UPDATED", "UNCHANGED", "SKIPPED", "FAILED"}
+	agentRunLabels   = map[string]string{
 		"RUNNING": "In progress", "SUCCESS": "Success", "PARTIAL": "Partial", "FAILED": "Failed", "CANCELED": "Canceled",
 	}
 )
 
-// wp5Enum checks a status filter; ok is false with the 400 answer.
-func wp5Enum(value string, allowed []string) (string, Response, bool) {
+// agentEnum checks a status filter; ok is false with the 400 answer.
+func agentEnum(value string, allowed []string) (string, Response, bool) {
 	up := strings.ToUpper(strings.TrimSpace(value))
 	if up == "" || slices.Contains(allowed, up) {
 		return up, Response{}, true
 	}
 
-	return "", wp5Error(http.StatusBadRequest, "bad-request",
+	return "", agentError(http.StatusBadRequest, "bad-request",
 		"Unknown status "+value+"; expected one of "+strings.Join(allowed, ", ")), false
 }
 
-// wp5RunKeeps reports whether a run passes the list filters.
-func wp5RunKeeps(run map[string]any, q url.Values, status string, withTrigger bool, sourceName string) bool {
+// agentRunKeeps reports whether a run passes the list filters.
+func agentRunKeeps(run map[string]any, q url.Values, status string, withTrigger bool, sourceName string) bool {
 	outcome, _ := run["outcome"].(string)
 	trigger, _ := run["trigger"].(string)
 
@@ -78,7 +77,7 @@ func wp5RunKeeps(run map[string]any, q url.Values, status string, withTrigger bo
 	}
 
 	if text := strings.ToLower(strings.TrimSpace(q.Get("q"))); text != "" {
-		hay := strings.ToLower(wp5RunLabels[outcome] + "\x00" + trigger + "\x00" + sourceName)
+		hay := strings.ToLower(agentRunLabels[outcome] + "\x00" + trigger + "\x00" + sourceName)
 
 		return strings.Contains(hay, text)
 	}
@@ -86,16 +85,16 @@ func wp5RunKeeps(run map[string]any, q url.Values, status string, withTrigger bo
 	return true
 }
 
-func wp5RunPage(data []any) Response {
-	return wp5JSON(http.StatusOK, map[string]any{"data": data, "pagination": map[string]any{"page": 1, "perPage": max(len(data), 20), "totalCount": len(data)}})
+func agentRunPage(data []any) Response {
+	return agentJSON(http.StatusOK, map[string]any{"data": data, "pagination": map[string]any{"page": 1, "perPage": max(len(data), 20), "totalCount": len(data)}})
 }
 
-func (st *wp5SourceStore) runList(r *http.Request) Response {
+func (st *agentSourceStore) runList(r *http.Request) Response {
 	segs := split(r.URL.EscapedPath())
 	id := segs[len(segs)-2]
 	q := r.URL.Query()
 
-	status, bad, ok := wp5Enum(q.Get("status"), wp5RunOutcomes)
+	status, bad, ok := agentEnum(q.Get("status"), agentRunOutcomes)
 	if !ok {
 		return bad
 	}
@@ -104,26 +103,26 @@ func (st *wp5SourceStore) runList(r *http.Request) Response {
 	defer st.mu.Unlock()
 
 	if st.gone[id] {
-		return wp5Plain(http.StatusNotFound, "Catalog source not found.")
+		return agentPlain(http.StatusNotFound, "Catalog source not found.")
 	}
 
 	data := []any{}
 
 	for i := len(st.runs[id]) - 1; i >= 0; i-- {
-		if wp5RunKeeps(st.runs[id][i], q, status, true, "") {
+		if agentRunKeeps(st.runs[id][i], q, status, true, "") {
 			data = append(data, st.runs[id][i])
 		}
 	}
 
-	return wp5RunPage(data)
+	return agentRunPage(data)
 }
 
 // envRuns lists the runs of every source the fake holds, then the
 // recorded runs.
-func (st *wp5SourceStore) envRuns(r *http.Request) Response {
+func (st *agentSourceStore) envRuns(r *http.Request) Response {
 	q := r.URL.Query()
 
-	status, bad, ok := wp5Enum(q.Get("status"), wp5RunOutcomes)
+	status, bad, ok := agentEnum(q.Get("status"), agentRunOutcomes)
 	if !ok {
 		return bad
 	}
@@ -137,7 +136,7 @@ func (st *wp5SourceStore) envRuns(r *http.Request) Response {
 			return
 		}
 
-		if wp5RunKeeps(run, q, status, false, sourceName) {
+		if agentRunKeeps(run, q, status, false, sourceName) {
 			data = append(data, run)
 		}
 	}
@@ -145,8 +144,8 @@ func (st *wp5SourceStore) envRuns(r *http.Request) Response {
 	for _, s := range st.all() {
 		id, _ := s["id"].(string)
 		for i := len(st.runs[id]) - 1; i >= 0; i-- {
-			run := map[string]any{"sourceId": id, "sourceName": wp5Def(s, "name")}
-			if p := wp5Def(s, "providerId"); p != "" {
+			run := map[string]any{"sourceId": id, "sourceName": agentDef(s, "name")}
+			if p := agentDef(s, "providerId"); p != "" {
 				run["sourceProvider"] = p
 			}
 
@@ -154,21 +153,21 @@ func (st *wp5SourceStore) envRuns(r *http.Request) Response {
 				run[k] = v
 			}
 
-			keep(run, id, wp5Def(s, "name"))
+			keep(run, id, agentDef(s, "name"))
 		}
 	}
 
-	for _, run := range wp5RecordedRuns() {
+	for _, run := range agentRecordedRuns() {
 		id, _ := run["sourceId"].(string)
 		name, _ := run["sourceName"].(string)
 		keep(run, id, name)
 	}
 
-	return wp5RunPage(data)
+	return agentRunPage(data)
 }
 
-// wp5RecordedRuns are the runs of the recorded environment list.
-func wp5RecordedRuns() []map[string]any {
+// agentRecordedRuns are the runs of the recorded environment list.
+func agentRecordedRuns() []map[string]any {
 	resp, err := LoadFixture("aim.catalog.sync-runs")
 	if err != nil {
 		return nil
@@ -183,16 +182,16 @@ func wp5RecordedRuns() []map[string]any {
 	return pg.Data
 }
 
-func (st *wp5SourceStore) run(r *http.Request) Response {
+func (st *agentSourceStore) run(r *http.Request) Response {
 	segs := split(r.URL.EscapedPath())
 	id, runID := segs[len(segs)-3], strings.ToLower(segs[len(segs)-1])
 	q := r.URL.Query()
 
-	if !wp5UUID.MatchString(runID) {
-		return wp5Plain(http.StatusBadRequest, "Path parameter runId does not have a valid format")
+	if !agentUUID.MatchString(runID) {
+		return agentPlain(http.StatusBadRequest, "Path parameter runId does not have a valid format")
 	}
 
-	status, bad, ok := wp5Enum(q.Get("status"), wp5RecordKinds)
+	status, bad, ok := agentEnum(q.Get("status"), agentRecordKinds)
 	if !ok {
 		return bad
 	}
@@ -201,7 +200,7 @@ func (st *wp5SourceStore) run(r *http.Request) Response {
 	defer st.mu.Unlock()
 
 	if st.gone[id] {
-		return wp5Plain(http.StatusNotFound, "Catalog source not found.")
+		return agentPlain(http.StatusNotFound, "Catalog source not found.")
 	}
 
 	var run map[string]any
@@ -220,10 +219,10 @@ func (st *wp5SourceStore) run(r *http.Request) Response {
 	switch _, held := st.find(id); {
 	case run != nil:
 	case held:
-		return wp5Plain(http.StatusNotFound, "Sync run not found.")
+		return agentPlain(http.StatusNotFound, "Sync run not found.")
 	default:
 		run = map[string]any{
-			"id": WP5SyntheticRunID, "outcome": "SUCCESS", "trigger": "Manual", "startedAt": "2026-01-01T00:00:00Z",
+			"id": AgentSyntheticRunID, "outcome": "SUCCESS", "trigger": "Manual", "startedAt": "2026-01-01T00:00:00Z",
 			"progress": map[string]any{"agentsRead": 2, "total": 2}, "position": 1, "total": 1,
 			"counters": map[string]any{"created": 1, "updated": 0, "unchanged": 1, "skipped": 0, "failed": 0},
 		}
@@ -233,13 +232,13 @@ func (st *wp5SourceStore) run(r *http.Request) Response {
 		}
 	}
 
-	run["records"] = wp5Records(records, q, status)
+	run["records"] = agentRecords(records, q, status)
 
-	return wp5JSON(http.StatusOK, run)
+	return agentJSON(http.StatusOK, run)
 }
 
-// wp5Records filters and pages a run's agent records.
-func wp5Records(records []map[string]any, q url.Values, status string) map[string]any {
+// agentRecords filters and pages a run's agent records.
+func agentRecords(records []map[string]any, q url.Values, status string) map[string]any {
 	kept := []any{}
 	text := strings.ToLower(strings.TrimSpace(q.Get("q")))
 

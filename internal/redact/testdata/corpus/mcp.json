@@ -1,6 +1,6 @@
 {
   "area": "mcp",
-  "owner": "wp3-mcp",
+  "owner": " ",
   "description": "MCP proxy shapes seen on 4.14.3 (04 \u00a72.1, paths only; values synthetic).",
   "cases": [
     {
@@ -79,7 +79,7 @@
       ]
     },
     {
-      "name": "AIM mcp-proxies/{id}/_export: gamma.upstreamAuth and endpoint upstreamAuth in clear (spike SB-MCP set-connection)",
+      "name": "AIM mcp-proxies/{id}/_export: gamma.upstreamAuth and endpoint upstreamAuth in clear (a live probe set-connection)",
       "input": {
         "export": {
           "source": "gamma"
@@ -442,7 +442,7 @@
       ]
     },
     {
-      "name": "POST catalog/sources/_discover request echo: an OAuth client with its secret (completion r2s1)",
+      "name": "POST catalog/sources/_discover request echo: an OAuth client with its secret (completion more1)",
       "input": {
         "endpoint": "https://mcp.example.com/mcp",
         "transport": "http",
@@ -462,7 +462,7 @@
       ]
     },
     {
-      "name": "POST catalog/sources/{id}/imports/mcp-server request echo: authType oauth2 with the client secret (completion r2s1)",
+      "name": "POST catalog/sources/{id}/imports/mcp-server request echo: authType oauth2 with the client secret (completion more1)",
       "input": {
         "endpoint": "http://host.docker.internal:9000/mcp",
         "transport": "http",

@@ -91,7 +91,7 @@ func dangerous(cmd *cobra.Command, opts *aicmd.ConfirmOpts) *cobra.Command {
 }
 
 // unitOnly marks a leaf whose confirmed write is never sent by the live e2e
-// suite (an environment-wide singleton, 07 P1b-8): its verified-on stays
+// suite (an environment-wide singleton): its verified-on stays
 // unit-only until a scratch stack proves it.
 func unitOnly(cmd *cobra.Command) *cobra.Command {
 	if cmd.Annotations == nil {
@@ -281,7 +281,7 @@ var errNotRegular = errors.New("not a regular file")
 
 // readRegularFile reads at most maxInputBytes+1 bytes of a regular file. A
 // FIFO or device (/dev/zero) is refused before it is opened, so it can
-// neither block nor exhaust memory (review SR-WP2-09).
+// neither block nor exhaust memory.
 func readRegularFile(path string) ([]byte, error) {
 	if st, err := os.Stat(path); err != nil {
 		return nil, err
@@ -304,7 +304,7 @@ func readRegularFile(path string) ([]byte, error) {
 }
 
 // readJSON reads a -f file as JSON and registers every value under a secret
-// key as a known secret, so an echo of it is scrubbed (SEC-03).
+// key as a known secret, so an echo of it is scrubbed.
 func readJSON(f *factory.Factory, path string) (json.RawMessage, error) {
 	data, err := readInput(f, path, "-f")
 	if err != nil {
@@ -327,8 +327,8 @@ func readJSON(f *factory.Factory, path string) (json.RawMessage, error) {
 
 // rejectMasked refuses input that still holds the redaction mask anywhere:
 // gctl output is redacted, so a body built from `get -o json` would write
-// "********" over the stored secret (review SR-WP2-01). Only the JSON
-// paths are named, never the values.
+// "********" over the stored secret. Only the JSON paths are named, never
+// the values.
 func rejectMasked(v any, what string) error {
 	var paths []string
 
@@ -413,7 +413,7 @@ func registerSecrets(v any, underSecret bool) {
 }
 
 // serverText cleans untrusted server text for stdout the way clierr cleans
-// error.serverMessage (SEC-03): value-pattern redaction and the known-secrets
+// error.serverMessage: value-pattern redaction and the known-secrets
 // scrub around sanitising, then the MaxServerMessage cap with a cut secret
 // prefix masked.
 func serverText(s string) string {
@@ -425,7 +425,7 @@ func serverText(s string) string {
 
 // hintID returns id for a suggested command line when it is safe to paste
 // raw (client.ValidatePrintableID: no quotes, spaces or shell characters),
-// else the placeholder (SEC-03/SEC-10: hints never carry arbitrary text).
+// else the placeholder (hints never carry arbitrary text).
 func hintID(id, placeholder string) string {
 	if client.ValidatePrintableID(id) == nil {
 		return id
@@ -449,7 +449,7 @@ func isNotFound(err error) bool {
 }
 
 // readBackMismatch is the exit-6 error of a read-back that differs from the
-// intended state (05 §4.2).
+// intended state.
 func readBackMismatch(what, want, got string) error {
 	return clierr.Conflict("read-back mismatch: %s is %q after the call, want %q", what, clierr.Sanitize(got), want).
 		WithHint("another change may have raced this one; re-read the object and retry")

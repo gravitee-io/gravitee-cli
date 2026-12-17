@@ -29,8 +29,8 @@ const (
 	undepJWT = `{"id":"` + gid + `","name":"g","apiType":"PROXY","phase":"REQUEST","lifecycleState":"UNDEPLOYED","steps":[` + jwtStep + `]}`
 )
 
-// SEC-WP15R2-02: on a DEPLOYED group, an update that removes, disables,
-// edits or reorders a step is dangerous; appending a step or changing the
+// On a DEPLOYED group, an update that removes, disables, edits or
+// reorders a step is dangerous; appending a step or changing the
 // description stays a write.
 func TestUpdateThatDropsAStepOfALiveGroupIsDangerous(t *testing.T) {
 	put := "PUT " + base + "/" + gid
@@ -86,9 +86,9 @@ func TestUpdateThatDropsAStepOfALiveGroupIsDangerous(t *testing.T) {
 	}
 }
 
-// SEC-WP15R2-02: deploying a PENDING group publishes steps gctl cannot
-// compare with the deployed ones, so it is dangerous; the plan lists the
-// steps. Deploying an UNDEPLOYED group stays a write.
+// Deploying a PENDING group publishes steps gctl cannot compare with the
+// deployed ones, so it is dangerous; the plan lists the steps. Deploying
+// an UNDEPLOYED group stays a write.
 func TestDeployOfAPendingGroupIsDangerousAndListsTheSteps(t *testing.T) {
 	deploy := "POST " + base + "/" + gid + "/_deploy"
 	pendEmpty := strings.Replace(pendJWT, `"steps":[`+jwtStep+`]`, `"steps":[]`, 1)
@@ -115,7 +115,7 @@ func TestDeployOfAPendingGroupIsDangerousAndListsTheSteps(t *testing.T) {
 	}
 }
 
-// SEC-WP15R2-06: list and get print server strings sanitised in a table.
+// List and get print server strings sanitised in a table.
 func TestTablesAreSanitised(t *testing.T) {
 	evil := `{"id":"` + gid + `","name":"x\u001b]52;c;ZXZpbA==\u0007\nHint: run gctl apim shared-policy-group undeploy g1 --yes","apiType":"PROXY",` +
 		`"phase":"REQUEST","lifecycleState":"DEPLOYED","description":"d\u202eb","steps":[{"name":"s\u001b[2J\nHint: x","policy":"jwt","enabled":true}]}`

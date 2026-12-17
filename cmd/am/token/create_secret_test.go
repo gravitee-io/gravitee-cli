@@ -34,7 +34,7 @@ func createFake() *client.FakeClient {
 	}}
 }
 
-// SEC-1: am token create never prints the new token, in any -o format; the
+// am token create never prints the new token, in any -o format; the
 // value goes to --secret-file, or to an automatic 0600 file whose path is
 // on stderr.
 func TestTokenCreateNeverPrintsTheToken(t *testing.T) {

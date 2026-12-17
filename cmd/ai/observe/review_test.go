@@ -24,10 +24,10 @@ import (
 	"gravitee.io/gctl/internal/factory"
 )
 
-// TestWP12CatalogueAnnotations: the annotations `gctl commands` reports for
-// the leaves the review touched (F1 idempotent, SEC-WP12-01 max tier and
-// security marker, SEC-WP12-04 security marker).
-func TestWP12CatalogueAnnotations(t *testing.T) {
+// TestObserveCatalogueAnnotations: the annotations `gctl commands` reports for
+// the leaves the review touched (F1 idempotent, max tier and security
+// marker, security marker).
+func TestObserveCatalogueAnnotations(t *testing.T) {
 	root := aicmdroot.NewAICmd(&factory.Factory{})
 
 	cases := []struct {
@@ -65,7 +65,7 @@ func TestWP12CatalogueAnnotations(t *testing.T) {
 
 // TestDashboardCreateFindsTheExistingID: a second create of a client-chosen
 // id makes no POST: the same title and module is "exists" (exit 0), another
-// one exit 6, not the server's 500 (exit 9, retryable; review F2).
+// one exit 6, not the server's 500 (exit 9, retryable).
 func TestDashboardCreateFindsTheExistingID(t *testing.T) {
 	file := writeFile(t, `{"id":"dash-1","title":"t1"}`)
 

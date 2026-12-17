@@ -73,7 +73,7 @@ func readAlert(cmd *cobra.Command, file string) (map[string]any, error) {
 	return body, nil
 }
 
-// requireAlertEngine exits 8 when the alert engine is not licensed (07 §12.1).
+// requireAlertEngine exits 8 when the alert engine is not licensed.
 func requireAlertEngine(f *factory.Factory, id string) error {
 	st, err := read(f.AI().DeployableAlertInfo(id, "status", ""))
 	if err != nil {
@@ -166,7 +166,7 @@ func runAlertCreate(f *factory.Factory, cmd *cobra.Command, id string, body map[
 		}
 
 		// Every field sent is read back, not only the name (the notification
-		// and guardrail rule, wp11 completion r1 s3).
+		// and guardrail rule, platform completion r1 s3).
 		if !aiop.Subset(body, got.m) {
 			return aicmd.Action{}, aiop.Mismatch("alert "+aid, "the fields sent", "different values")
 		}

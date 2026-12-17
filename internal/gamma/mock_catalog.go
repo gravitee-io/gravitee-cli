@@ -16,8 +16,8 @@ package gamma
 
 import "net/url"
 
-// MockCatalog is the test double for CatalogService (owner: wp5-agent). An unset func field
-// makes the method fail with errNotMocked.
+// MockCatalog is the test double for CatalogService. An unset func field makes the method
+// fail with errNotMocked.
 type MockCatalog struct {
 	ListCatalogItemsFunc           func(opts ListOpts, filter url.Values) (Page, error)
 	GetCatalogItemFunc             func(id string) ([]byte, error)

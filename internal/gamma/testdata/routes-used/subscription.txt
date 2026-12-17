@@ -1,5 +1,5 @@
-# Routes used by the subscription area (owner: wp11-platform), one "METHOD template"
-# per line. The route probe is in routes_subscription_test.go (wp11-platform).
+# Routes used by the subscription area, one "METHOD template"
+# per line. The route probe is in routes_subscription_test.go.
 GET /gamma/organizations/{org}/environments/{env}/modules/aim/a2a-proxies/{id}/subscriptions/_export
 GET /gamma/organizations/{org}/environments/{env}/modules/aim/a2a-proxies/{id}/subscriptions/_export?status
 GET /gamma/organizations/{org}/environments/{env}/modules/aim/a2a-proxies/{id}/subscriptions/{id}

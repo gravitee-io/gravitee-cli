@@ -19,7 +19,7 @@ import (
 	"net/url"
 )
 
-// Phase-1b page adapters (07 §3.2, wp11-platform P0).
+// page adapters.
 
 // ItemsPage: AIM identity lists {items,page,perPage,total} and the edge API
 // search {items,matchingApis,truncated}. 1-based request. The total is
@@ -57,7 +57,7 @@ func (ItemsPage) Decode(body []byte) ([]json.RawMessage, int, int, error) {
 
 // AuditPage: AIM deployable audit, metadata and alert events
 // {data,page,perPage,totalCount,pageCount}. 1-based request (VERIFIED live:
-// page=0 is served as page 1, WP11 spikes).
+// page=0 is served as page 1).
 type AuditPage struct{}
 
 // Query implements Adapter.

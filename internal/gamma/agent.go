@@ -40,7 +40,7 @@ var AgentRequestFields = []string{
 
 // AgentService covers catalog agents: CRUD, the catalog lifecycle, A2A
 // cards, the kill switch, lineage, gateway subscriptions and the identity
-// binding (owner: wp5-agent). Every method returns redacted JSON.
+// binding. Every method returns redacted JSON.
 type AgentService interface {
 	ListAgents(opts ListOpts, filter url.Values) (Page, error)
 	GetAgent(id string) ([]byte, error)
@@ -113,7 +113,7 @@ func (s *service) PrepareAgentUpdate(id string, patch []byte) (*PreparedWrite, e
 
 // DeleteAgent implements AgentService.
 func (s *service) DeleteAgent(id string) error {
-	return s.wp5Delete(s.agents().ID(id).Build())
+	return s.agentDelete(s.agents().ID(id).Build())
 }
 
 // PublishAgent implements AgentService.
@@ -158,12 +158,12 @@ func (s *service) StartAgent(id string) ([]byte, error) {
 
 // SetAgentCard implements AgentService.
 func (s *service) SetAgentCard(id string, body any) ([]byte, error) {
-	return s.wp5Put(s.agents().ID(id).Lit("a2aCard").Build())(body)
+	return s.agentPut(s.agents().ID(id).Lit("a2aCard").Build())(body)
 }
 
 // RemoveAgentCard implements AgentService. The server answers the agent.
 func (s *service) RemoveAgentCard(id string) ([]byte, error) {
-	if err := s.wp5Delete(s.agents().ID(id).Lit("a2aCard").Build()); err != nil {
+	if err := s.agentDelete(s.agents().ID(id).Lit("a2aCard").Build()); err != nil {
 		return nil, err
 	}
 
@@ -222,7 +222,7 @@ func (s *service) LinkAgentIdentity(id string, body any) ([]byte, error) {
 
 // UnlinkAgentIdentity implements AgentService.
 func (s *service) UnlinkAgentIdentity(id string) error {
-	return s.wp5Delete(s.agents().ID(id).Lit("identity").Build())
+	return s.agentDelete(s.agents().ID(id).Lit("identity").Build())
 }
 
 // LinkAgentIdentityAM implements AgentService.
@@ -266,13 +266,13 @@ func (s *service) AgentAMClients(id string) (Page, error) {
 	return s.list(s.agents().ID(id).Lit("identity", "access-management", "clients"), BareArray{}, ListOpts{All: true}, nil)
 }
 
-// --- writes shared by the wp5 areas (agent, catalog, a2a) ---
+// --- writes shared by the agent areas (agent, catalog, a2a) ---
 //
-// The names carry the wp5 prefix so that another area's helpers of the same
-// purpose never collide with these on the shared service type.
+// The names carry the agent prefix so that another area's helpers of the
+// same purpose never collide with these on the shared service type.
 
-// wp5Put returns a PUT of body to path whose response is redacted.
-func (s *service) wp5Put(path string, err error) func(body any) ([]byte, error) {
+// agentPut returns a PUT of body to path whose response is redacted.
+func (s *service) agentPut(path string, err error) func(body any) ([]byte, error) {
 	return func(body any) ([]byte, error) {
 		if err != nil {
 			return nil, err
@@ -287,8 +287,8 @@ func (s *service) wp5Put(path string, err error) func(body any) ([]byte, error) 
 	}
 }
 
-// wp5Delete performs a DELETE.
-func (s *service) wp5Delete(path string, err error) error {
+// agentDelete performs a DELETE.
+func (s *service) agentDelete(path string, err error) error {
 	if err != nil {
 		return err
 	}
@@ -340,7 +340,7 @@ func (s *service) CommitWrite(p *PreparedWrite) ([]byte, error) {
 		return nil, nil
 	}
 
-	return s.wp5Put(p.path, nil)(json.RawMessage(p.body))
+	return s.agentPut(p.path, nil)(json.RawMessage(p.body))
 }
 
 // prepareMergeUpdate reads path raw, keeps the request fields of the current
@@ -404,8 +404,8 @@ func (s *service) prepareMergeUpdate(path string, patch []byte, fields []string)
 	}
 
 	// A patch that sets a secret is always a change: comparing it with the
-	// stored secret would make "unchanged" an equality oracle on that secret
-	// (SR-WP5-07).
+	// stored secret would make "unchanged" an equality oracle on that
+	// secret.
 	changed := setsSecret(p) || !reflect.DeepEqual(request, merged)
 
 	return &PreparedWrite{path: path, body: body, Before: before, Changed: changed}, nil

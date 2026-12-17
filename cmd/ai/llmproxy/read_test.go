@@ -65,8 +65,8 @@ func TestListPageBaseAndRoute(t *testing.T) {
 	kittest.AssertNoCalls(t, fk)
 }
 
-// 06 §7.4: 400 pagination.invalid past the end is the end of data: an
-// explicit --page past the end is an empty page with exit 0, and --all stops.
+// 400 pagination.invalid past the end is the end of data: an explicit
+// --page past the end is an empty page with exit 0, and --all stops.
 func TestListPastTheEnd(t *testing.T) {
 	fk := kittest.New().
 		Handle("GET", lp, func(c kittest.Call) (int, string) {
@@ -162,7 +162,7 @@ func TestGetSectionsAndRefusals(t *testing.T) {
 
 // Redaction: provider keys of a proxy never reach the output.
 func TestGetRedactsProviderSecrets(t *testing.T) {
-	const canary = "CANARY-wp4-provider-key-0001"
+	const canary = "CANARY-llm-provider-key-0001"
 
 	fk := kittest.New().On("GET", pxy, 200, `{"id":"`+id+`","providers":[{"name":"p","authentication":{"type":"API_KEY","apiKey":"`+canary+`"},`+
 		`"credentials":{"apiKey":"`+canary+`"}}]}`)
@@ -189,7 +189,7 @@ func TestSchemaStatsExportSnippet(t *testing.T) {
 		On("GET", lp+"/catalog-schema", 200, `{"provider":{},"modelOverride":{}}`).
 		On("GET", v2+"/"+id+"/analytics/requests-count", 200, `{"total":7}`).
 		On("GET", v2+"/"+id+"/analytics/response-status-ranges", 200, `{"ranges":{"200.0-300.0":7}}`).
-		On("GET", pxy+"/_export", 200, `{"api":{"name":"p","endpointGroups":[{"endpoints":[{"configuration":{"authentication":{"apiKey":"CANARY-wp4-export-0001"}}}]}]}}`).
+		On("GET", pxy+"/_export", 200, `{"api":{"name":"p","endpointGroups":[{"endpoints":[{"configuration":{"authentication":{"apiKey":"CANARY-llm-export-0001"}}}]}]}}`).
 		On("GET", pxy+"/entrypoints", 200, `{"exposedUrls":["http://localhost:8082/p1"]}`).
 		On("GET", kittest.V1Env+"/settings", 200, `{"portal":{"apikeyHeader":"X-Gravitee-Api-Key"}}`)
 
@@ -205,13 +205,13 @@ func TestSchemaStatsExportSnippet(t *testing.T) {
 		t.Fatalf("stats window = %v..%v", st["from"], st["to"])
 	}
 
-	// WP8R1-F8: the mcp-proxy stats shape, not the raw analytics answers.
+	// The mcp-proxy stats shape, not the raw analytics answers.
 	if ranges, _ := st["statusRanges"].(map[string]any); st["requests"] != float64(7) || ranges["2xx"] != float64(7) || st["requestsCount"] != nil {
 		t.Fatalf("stats document = %v", st)
 	}
 
 	ex := kittest.Run(t, fk, "llm-proxy", "export", id).WantCode(t, 0)
-	if strings.Contains(ex.Stdout, "CANARY-wp4-export-0001") {
+	if strings.Contains(ex.Stdout, "CANARY-llm-export-0001") {
 		t.Fatal("export leaked an endpoint key")
 	}
 
@@ -299,7 +299,7 @@ func TestDeployIsIdempotentAndNamesAStoppedAPI(t *testing.T) {
 	}
 }
 
-// F8 / SEC-06: the confirm token binds the stored definition, so a change
+// the confirm token binds the stored definition, so a change
 // made by someone else after the dry run is not deployed with an old token.
 func TestDeployTokenBindsThePendingDefinition(t *testing.T) {
 	state, def := "NEED_REDEPLOY", `{"id":"`+id+`","state":"STARTED","flows":[{"name":"a"}]}`

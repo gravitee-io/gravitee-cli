@@ -76,13 +76,11 @@ func groups(root *cobra.Command) []*cobra.Command {
 	return out
 }
 
-// Phase-1 tree size (07 §17, measured at WP0 close): the 61 WP0 leaves plus
-// 391 Phase-1b leaves (07 counts 392; its `export --from-console` row is a
-// flag on the existing export leaf). The tolerance lets owners merge or split
-// a few leaves without editing this file; the planner re-pins at I3.
+// tree size: the 61 base leaves plus 391 area leaves. The tolerance lets owners merge or split a few
+// leaves without editing this file.
 const (
-	phase1Leaves    = 452
-	phase1Tolerance = 5
+	treeLeaves    = 452
+	treeTolerance = 5
 )
 
 func TestEveryLeafHasTierAndMaxTier(t *testing.T) {
@@ -97,16 +95,16 @@ func TestEveryLeafHasTierAndMaxTier(t *testing.T) {
 		}
 	}
 
-	if n := len(cmdmeta.Leaves(rw)); n < phase1Leaves-phase1Tolerance || n > phase1Leaves+phase1Tolerance {
-		t.Errorf("ai has %d leaves, want %d±%d (07 §17)", n, phase1Leaves, phase1Tolerance)
+	if n := len(cmdmeta.Leaves(rw)); n < treeLeaves-treeTolerance || n > treeLeaves+treeTolerance {
+		t.Errorf("ai has %d leaves, want %d±%d", n, treeLeaves, treeTolerance)
 	}
 }
 
-// TestPhase1TierCounts checks the tier split of the Phase-1 tree (07 §17 and
-// §2, measured at WP0 close: base 205 R / 151 W / 96 D, max 205 R / 134 W /
-// 113 D) within the same tolerance, so a mass mis-tiering fails while an
-// owner's small, reviewed change does not. Per-group goldens pin each leaf.
-func TestPhase1TierCounts(t *testing.T) {
+// TestTierCounts checks the tier split of the tree (measured on the
+// first full tree: base 205 R / 151 W / 96 D, max 205 R / 134 W / 113 D)
+// within the same tolerance, so a mass mis-tiering fails while an owner's
+// small, reviewed change does not. Per-group goldens pin each leaf.
+func TestTierCounts(t *testing.T) {
 	rw, _ := trees()
 
 	base, maxTiers := map[string]int{}, map[string]int{}
@@ -115,24 +113,23 @@ func TestPhase1TierCounts(t *testing.T) {
 		maxTiers[cmdmeta.MaxTierOf(leaf)]++
 	}
 
-	within := func(got, want int) bool { return got >= want-phase1Tolerance && got <= want+phase1Tolerance }
+	within := func(got, want int) bool { return got >= want-treeTolerance && got <= want+treeTolerance }
 
 	if !within(base[cmdmeta.TierRead], 205) || !within(base[cmdmeta.TierWrite], 151) || !within(base[cmdmeta.TierDangerous], 96) {
 		t.Errorf("base tier counts = %v, want about read 205, write 151, dangerous 96", base)
 	}
 
-	// The max split is re-measured at integration: the area review fixes
-	// moved reviewed W leaves to max D (SEC-06 escalations; amendments
-	// 2026-12-15), which shifts W to D without changing the leaf count. Re-pinned at the
-	// completion round 1 merge (W 113->105, D 134->142).
+	// The max split moved when review fixes moved some reviewed
+	// W leaves to max D (deploy escalations), which shifts W to D without changing the
+	// leaf count. Re-pinned when escalations moved (W 113->105, D 134->142).
 	const maxW, maxD = 105, 142
 	if !within(maxTiers[cmdmeta.TierRead], 205) || !within(maxTiers[cmdmeta.TierWrite], maxW) || !within(maxTiers[cmdmeta.TierDangerous], maxD) {
 		t.Errorf("max tier counts = %v, want about read 205, write %d, dangerous %d", maxTiers, maxW, maxD)
 	}
 }
 
-// Every Phase-1b group is registered, so owners never edit ai.go (07 §3.2).
-func TestPhase1bGroupsAreRegistered(t *testing.T) {
+// Every group is registered, so owners never edit ai.go.
+func TestGroupsAreRegistered(t *testing.T) {
 	rw, _ := trees()
 
 	for _, g := range []string{
@@ -147,22 +144,22 @@ func TestPhase1bGroupsAreRegistered(t *testing.T) {
 	}
 }
 
-// 07 P1b-10: these read leaves bulk-export personal data and stay out of
-// gctl-ro. The AIM object exports (07 §11 aim-export deny rule) stay out
-// too: their output can carry upstream credentials (amendments, wp3 fixer).
+// These read leaves bulk-export personal data and stay out of gctl-ro.
+// The AIM object exports (aim-export deny rule) stay out too: their output
+// can carry upstream credentials.
 func TestExcludeFromROLeaves(t *testing.T) {
 	rw, ro := trees()
 
 	want := map[string]bool{
 		"ai subscription export": true, "ai approval export": true, "ai workspace spend-export": true, "ai esm message browse": true,
-		"ai llm-proxy export": true, // a proxy export carries upstream credentials (wp10 F7)
+		"ai llm-proxy export": true, // a proxy export carries upstream credentials
 		"ai mcp-proxy export": true, "ai mcp-server export": true, "ai a2a-proxy export": true,
-		// A POST read off the gctl-ro POST allow-list (N-6): it answers a
+		// A POST read off the gctl-ro POST allow-list: it answers a
 		// decision for any principal. policy/schema validate, schema impact
 		// and agent card parse are admitted and stay in gctl-ro.
 		"ai authz check": true,
 		// POST reads off the allow-list that gctl-ro would always refuse
-		// (WP8R1-F4, pinned by TestRO6EveryGctlROLeafPassesItsOwnGuard).
+		// (pinned by TestRO6EveryGctlROLeafPassesItsOwnGuard).
 		"ai esm broker describe": true, "ai esm cluster describe": true, "ai esm consumer-group describe": true,
 		"ai esm consumer-group list": true, "ai esm topic describe": true, "ai esm topic list": true,
 		"ai observe analytics query": true, "ai observe decisions": true, "ai observe filter resolve": true,
@@ -171,8 +168,7 @@ func TestExcludeFromROLeaves(t *testing.T) {
 	}
 
 	for _, leaf := range cmdmeta.Leaves(rw) {
-		// The parked workspace group (amendments 2026-12-15) is out of
-		// gctl-ro as a whole.
+		// The parked workspace group is out of gctl-ro as a whole.
 		if strings.HasPrefix(cmdmeta.RelPath(leaf), "ai workspace ") {
 			want[cmdmeta.RelPath(leaf)] = true
 		}
@@ -189,7 +185,7 @@ func TestExcludeFromROLeaves(t *testing.T) {
 	}
 }
 
-// RO-1: every leaf in gctl-ro is read at its MAX tier.
+// every leaf in gctl-ro is read at its MAX tier.
 func TestRO1ReadOnlyTreeIsReadOnly(t *testing.T) {
 	_, ro := trees()
 
@@ -202,7 +198,7 @@ func TestRO1ReadOnlyTreeIsReadOnly(t *testing.T) {
 
 var writeVerbRE = regexp.MustCompile(`^(create|update|delete|remove|deploy|undeploy|enable|disable|start|stop|apply|import|publish|unpublish|retire|sync|price|set|rotate|reset|add|move|decide|end|rollback|promote|execute)$`)
 
-// RO-2: a verb deny-list independent of annotations.
+// a verb deny-list independent of annotations.
 func TestRO2NoWriteVerbInReadOnly(t *testing.T) {
 	_, ro := trees()
 
@@ -213,7 +209,7 @@ func TestRO2NoWriteVerbInReadOnly(t *testing.T) {
 	}
 }
 
-// RO-3: {RO ai leaves} = {rw ai leaves with max tier read and not marked
+// {RO ai leaves} = {rw ai leaves with max tier read and not marked
 // ExcludeFromRO}.
 func TestRO3Parity(t *testing.T) {
 	rw, ro := trees()
@@ -239,7 +235,7 @@ func TestRO3Parity(t *testing.T) {
 	}
 }
 
-// RO-4: no dangerous flag on any RO leaf; SEC-04: no --show-secrets anywhere.
+// no dangerous flag on any RO leaf; no --show-secrets anywhere.
 func TestRO4AndNoShowSecrets(t *testing.T) {
 	rw, ro := trees()
 
@@ -255,7 +251,7 @@ func TestRO4AndNoShowSecrets(t *testing.T) {
 
 	for _, leaf := range cmdmeta.Leaves(rw) {
 		if leaf.Flags().Lookup("show-secrets") != nil {
-			t.Errorf("%s has --show-secrets (SEC-04)", leaf.CommandPath())
+			t.Errorf("%s has --show-secrets", leaf.CommandPath())
 		}
 	}
 }
@@ -275,7 +271,7 @@ func TestUnknownSubcommandAtEveryGroup(t *testing.T) {
 				t.Errorf("%v: err = %v, want usage", args, err)
 			}
 
-			// The same with a help flag: exit 2, not the group's help (RO-7).
+			// The same with a help flag: exit 2, not the group's help.
 			for _, help := range []string{"--help", "-h"} {
 				tree.Root().SetArgs(append(args, help))
 
@@ -288,7 +284,7 @@ func TestUnknownSubcommandAtEveryGroup(t *testing.T) {
 	}
 }
 
-// RO-7: in gctl-ro, "<W/D leaf path> --help" is a usage error for every leaf
+// in gctl-ro, "<W/D leaf path> --help" is a usage error for every leaf
 // pruned from the read-only tree.
 func TestRO7HelpOnPrunedLeaf(t *testing.T) {
 	rw, ro := trees()
@@ -348,7 +344,7 @@ func TestHookAlwaysBuildsTheClientWithoutTheTestFlag(t *testing.T) {
 	}
 }
 
-// SEC-03 (review F4): the hook scrubs stderr too, so a warning or --debug
+// the hook scrubs stderr too, so a warning or --debug
 // line that carries a registered secret is masked.
 func TestHookScrubsStderr(t *testing.T) {
 	t.Cleanup(aicmd.ResetSecrets)
@@ -406,7 +402,7 @@ func runLeaf(t *testing.T, f *factory.Factory, ro bool, args ...string) error {
 	return err
 }
 
-// RO-9: under gctl-ro the hook wraps the client in the read-only guard.
+// under gctl-ro the hook wraps the client in the read-only guard.
 func TestRO9GuardIsInstalled(t *testing.T) {
 	rec := client.NewRecordingClient(nil)
 
@@ -465,7 +461,7 @@ func TestHookAllowInsecureHTTPAndProtection(t *testing.T) {
 	}
 }
 
-// --- grep tests (06 §6.1 ai_test.go) ---
+// --- grep tests (ai_test.go) ---
 
 func repoRoot(t *testing.T) string {
 	t.Helper()
@@ -527,24 +523,24 @@ func TestGrepNoDirectClientUseInCommands(t *testing.T) {
 func TestGrepNoAdHocHTTPClients(t *testing.T) {
 	re := regexp.MustCompile(`http\.Client\{|http\.NewRequest|http\.DefaultClient`)
 	if hits := grep(t, re, true, aiPackages...); len(hits) > 0 {
-		t.Fatalf("ai packages must use the shared hardened client (SEC-09): %v", hits)
+		t.Fatalf("ai packages must use the shared hardened client: %v", hits)
 	}
 }
 
 func TestGrepNoInsecureSkipVerify(t *testing.T) {
 	if hits := grep(t, regexp.MustCompile(`Insecure`+`SkipVerify`), false, "."); len(hits) > 0 {
-		t.Fatalf("InsecureSkipVerify is forbidden (SEC-08): %v", hits)
+		t.Fatalf("InsecureSkipVerify is forbidden: %v", hits)
 	}
 }
 
 func TestGrepNoServerBackedCompletion(t *testing.T) {
 	if hits := grep(t, regexp.MustCompile(`ValidArgsFunction|RegisterFlagCompletionFunc`), false, "cmd/ai"); len(hits) > 0 {
-		t.Fatalf("no server-backed completion in Phase 1 (SEC-12): %v", hits)
+		t.Fatalf("no server-backed completion: %v", hits)
 	}
 }
 
 // Unredacted methods are defined in internal/gamma (and automation) and may
-// be called only from internal/doctor and internal/apply (SEC-01).
+// be called only from internal/doctor and internal/apply.
 func TestGrepUnredactedOnlyInDoctorAndApply(t *testing.T) {
 	re := regexp.MustCompile(`Unredacted\w*\(`)
 	allowed := []string{"internal/gamma/", "internal/automation/", "internal/doctor/", "internal/apply/"}
@@ -571,13 +567,13 @@ func TestGrepNoTelemetryHosts(t *testing.T) {
 		data, _ := os.ReadFile(filepath.Join(repoRoot(t), hit)) //nolint:gosec // repo source
 		for _, m := range re.FindAllString(string(data), -1) {
 			if !strings.Contains(m, "example.com") && !strings.Contains(m, "gravitee.io") && !strings.Contains(m, "apache.org") {
-				t.Errorf("%s references outbound host %s (SEC-12)", hit, m)
+				t.Errorf("%s references outbound host %s", hit, m)
 			}
 		}
 	}
 }
 
-// F8: gctl-ro help never advertises a write capability: every group left in
+// gctl-ro help never advertises a write capability: every group left in
 // the RO tree has read-only Short and Long text.
 func TestROHelpAdvertisesNoWrites(t *testing.T) {
 	_, ro := trees()
@@ -592,10 +588,10 @@ func TestROHelpAdvertisesNoWrites(t *testing.T) {
 	}
 }
 
-// SR2-09(a): ReadOnlyGuard.Unwrap exists for tests (RO-9); production ai
+// ReadOnlyGuard.Unwrap exists for tests; production ai
 // code must never call it, or gctl-ro code could reach the unguarded client.
 func TestGrepNoUnwrapOfClientsInAIPackages(t *testing.T) {
 	if hits := grep(t, regexp.MustCompile(`\.Unwrap\(\)`), true, aiPackages...); len(hits) > 0 {
-		t.Fatalf("ai packages must not unwrap a client (SEC-09): %v", hits)
+		t.Fatalf("ai packages must not unwrap a client: %v", hits)
 	}
 }

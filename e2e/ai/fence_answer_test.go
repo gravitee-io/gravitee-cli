@@ -20,7 +20,7 @@ import "testing"
 
 // A create that answers 200 (a user) is this run's when one of the
 // collection's own identity pointers holds the run prefix; a 200 that echoes
-// a pre-existing object is not (integration round 1: P11.5/P11.7 users).
+// a pre-existing object is not (P11.5/P11.7 users).
 func TestAnswerNamesThisRunUsesTheCollectionPointers(t *testing.T) {
 	user := []byte(`{"id":"u1","firstname":"dr-e2e-abcd1234-u","email":"dr-e2e-abcd1234-u@example.com"}`)
 	foreign := []byte(`{"id":"u2","firstname":"someone","email":"someone@example.com"}`)

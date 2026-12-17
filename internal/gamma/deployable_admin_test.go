@@ -109,9 +109,9 @@ func TestAlertNotifierConfigurationIsRedacted(t *testing.T) {
 	}
 }
 
-// WP11-SEC-05: a JSON Patch op whose path names a secret field has its
-// value masked, at any depth and also when the op is not stringified; an op
-// on a public field keeps its value.
+// A JSON Patch op whose path names a secret field has its value masked, at
+// any depth and also when the op is not stringified; an op on a public
+// field keeps its value.
 func TestAuditPatchOpOnASecretPathIsMasked(t *testing.T) {
 	patch := `[{"op":"replace","path":"/apiKey","value":"pk-canary-0001"},` +
 		`{"op":"add","path":"/resources/0/configuration/clientSecret","value":"pk-canary-0002"},` +
@@ -141,7 +141,7 @@ func TestAuditPatchOpOnASecretPathIsMasked(t *testing.T) {
 
 // The events of an API carry the whole definition as a string (payload),
 // which the document redaction does not look into: DeployableEvent and
-// DeployablePublishEvents drop it and keep the rest (wp11 r1s3).
+// DeployablePublishEvents drop it and keep the rest.
 func TestEventPayloadsAreDropped(t *testing.T) {
 	event := `{"id":"ev1","type":"PUBLISH_API","properties":{"DEPLOYMENT_NUMBER":"1"},"payload":"{\"resources\":[{\"x\":\"cs-canary-0005\"}]}"}`
 

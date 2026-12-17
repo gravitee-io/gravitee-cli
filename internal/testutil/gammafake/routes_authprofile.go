@@ -16,8 +16,8 @@ package gammafake
 
 import "net/http"
 
-// authprofile routes (owner: wp4-llm). Bodies are synthetic in the shapes
-// spike SB-LLM-4 recorded; no response ever carries a credential.
+// authprofile routes. Bodies are synthetic in the shapes a live probe
+// recorded; no response ever carries a credential.
 func init() {
 	register("authprofile", func(s *Server) {
 		ap := aimBase + "/auth-profiles"

@@ -24,13 +24,13 @@ import (
 	"testing"
 )
 
-// P11.12 (wp11 completion r2 s1, R2-C16): `plan publish` and the proxy's
-// deployment. 4.14.3 leaves a DEPLOYED proxy NEED_REDEPLOY after a plan
-// publish (spikes.md WP11-R2S1). Without --deploy the result carries
-// NEED_REDEPLOY and stderr names the deploy leaf; --deploy on a DEPLOYED
-// proxy deploys it (raw state DEPLOYED, raw newest deployment labelled by
-// gctl); --deploy on a proxy with an earlier pending change sends only the
-// publish. Re-runs send nothing.
+// P11.12: `plan publish` and the
+// proxy's deployment. 4.14.3 leaves a DEPLOYED proxy NEED_REDEPLOY after a
+// plan publish. Without --deploy the result carries NEED_REDEPLOY and
+// stderr names the deploy leaf; --deploy on a DEPLOYED proxy deploys it
+// (raw state DEPLOYED, raw newest deployment labelled by gctl); --deploy
+// on a proxy with an earlier pending change sends only the publish.
+// Re-runs send nothing.
 func TestP1112_PlanPublishRedeploy(t *testing.T) {
 	requireWrite(t)
 
@@ -55,12 +55,12 @@ func p1112NoDeploy(t *testing.T, id, plans, hint string) {
 	r := ai(t, p1112, "plan", "publish", "--api", id, a)
 	doc := okDoc(t, r, []string{"plan", "publish"})
 
-	if wp11Str(doc, "state") != "PUBLISHED" || wp11Str(doc, "deploymentState") != "NEED_REDEPLOY" ||
+	if platformStr(doc, "state") != "PUBLISHED" || platformStr(doc, "deploymentState") != "NEED_REDEPLOY" ||
 		!strings.Contains(r.Stderr, hint) {
-		t.Fatalf("publish: state %s deploymentState %s", wp11Str(doc, "state"), wp11Str(doc, "deploymentState"))
+		t.Fatalf("publish: state %s deploymentState %s", platformStr(doc, "state"), platformStr(doc, "deploymentState"))
 	}
 
-	if s := wp11Str(p119RawPlan(t, plans, a), "status"); s != "PUBLISHED" || p1112State(t, id) != "NEED_REDEPLOY" {
+	if s := platformStr(p119RawPlan(t, plans, a), "status"); s != "PUBLISHED" || p1112State(t, id) != "NEED_REDEPLOY" {
 		t.Fatalf("raw after publish: plan %s proxy %s", s, p1112State(t, id))
 	}
 
@@ -71,9 +71,9 @@ func p1112NoDeploy(t *testing.T, id, plans, hint string) {
 		r = ai(t, p1112, append([]string{"plan", "publish", "--api", id, a}, extra...)...)
 		doc = okDoc(t, r, []string{"plan", "publish"})
 
-		if n := len(mutating(t)) - before; n != 0 || wp11Str(doc, "status") != "unchanged" ||
-			wp11Str(doc, "deploymentState") != "NEED_REDEPLOY" || !strings.Contains(r.Stderr, hint) {
-			t.Fatalf("re-run %v: %d writes, status %s", extra, n, wp11Str(doc, "status"))
+		if n := len(mutating(t)) - before; n != 0 || platformStr(doc, "status") != "unchanged" ||
+			platformStr(doc, "deploymentState") != "NEED_REDEPLOY" || !strings.Contains(r.Stderr, hint) {
+			t.Fatalf("re-run %v: %d writes, status %s", extra, n, platformStr(doc, "status"))
 		}
 	}
 }
@@ -90,8 +90,8 @@ func p1112PendingKept(t *testing.T, id string) {
 	doc := okDoc(t, r, []string{"plan", "publish"})
 
 	if w := mutating(t)[before:]; len(w) != 1 || !strings.HasSuffix(w[0].Path, "/"+b+"/_publish") ||
-		wp11Str(doc, "deploymentState") != "NEED_REDEPLOY" || p1112State(t, id) != "NEED_REDEPLOY" {
-		t.Fatalf("--deploy with a pending change: %d writes, deploymentState %s", len(w), wp11Str(doc, "deploymentState"))
+		platformStr(doc, "deploymentState") != "NEED_REDEPLOY" || p1112State(t, id) != "NEED_REDEPLOY" {
+		t.Fatalf("--deploy with a pending change: %d writes, deploymentState %s", len(w), platformStr(doc, "deploymentState"))
 	}
 }
 
@@ -111,18 +111,18 @@ func p1112Deploys(t *testing.T, id, plans string) {
 		t.Fatalf("--deploy: %d writes", len(w))
 	}
 
-	if wp11Str(doc, "deploymentState") != "DEPLOYED" || strings.Contains(r.Stderr, "Warning") {
-		t.Fatalf("--deploy result: %s", wp11Str(doc, "deploymentState"))
+	if platformStr(doc, "deploymentState") != "DEPLOYED" || strings.Contains(r.Stderr, "Warning") {
+		t.Fatalf("--deploy result: %s", platformStr(doc, "deploymentState"))
 	}
 
-	if s := wp11Str(p119RawPlan(t, plans, c), "status"); s != "PUBLISHED" || p1112State(t, id) != "DEPLOYED" ||
+	if s := platformStr(p119RawPlan(t, plans, c), "status"); s != "PUBLISHED" || p1112State(t, id) != "DEPLOYED" ||
 		p1112Label(t, id) != "gctl ai plan publish" {
 		t.Fatalf("raw after --deploy: plan %s proxy %s label %q", s, p1112State(t, id), p1112Label(t, id))
 	}
 
-	if again := noMutation(t, p1112, "plan", "publish", "--api", id, c, "--deploy"); wp11Str(again, "status") != "unchanged" ||
-		wp11Str(again, "deploymentState") != "DEPLOYED" {
-		t.Fatalf("--deploy re-run: %s %s", wp11Str(again, "status"), wp11Str(again, "deploymentState"))
+	if again := noMutation(t, p1112, "plan", "publish", "--api", id, c, "--deploy"); platformStr(again, "status") != "unchanged" ||
+		platformStr(again, "deploymentState") != "DEPLOYED" {
+		t.Fatalf("--deploy re-run: %s %s", platformStr(again, "status"), platformStr(again, "deploymentState"))
 	}
 }
 
@@ -138,14 +138,14 @@ func p1112CrossLink(t *testing.T, id string) {
 
 	out := apimOK(t, p1112, "gctl", "api", "deployments", id, "-o", "json")
 	if err := json.Unmarshal([]byte(out.Stdout), &listed); err != nil || len(listed.Data) == 0 ||
-		wp11Str(listed.Data[0], "id") != p1112Newest(t, id) {
+		platformStr(listed.Data[0], "id") != p1112Newest(t, id) {
 		t.Fatalf("apim api deployments: %v, %d items", err, len(listed.Data))
 	}
 
 	before := len(mutating(t))
-	if plan := aiOK(t, p1112, "deployable", "rollback", id, "--to", wp11Str(listed.Data[0], "id"), "--dry-run"); len(mutating(t)) != before ||
-		wp11Str(plan, "tier") != "dangerous" {
-		t.Fatalf("rollback --to <apim deployments id> --dry-run: tier %s", wp11Str(plan, "tier"))
+	if plan := aiOK(t, p1112, "deployable", "rollback", id, "--to", platformStr(listed.Data[0], "id"), "--dry-run"); len(mutating(t)) != before ||
+		platformStr(plan, "tier") != "dangerous" {
+		t.Fatalf("rollback --to <apim deployments id> --dry-run: tier %s", platformStr(plan, "tier"))
 	}
 }
 
@@ -158,7 +158,7 @@ func p1112Plan(t *testing.T, apiID, suffix string) string {
 	created := aiOK(t, p1112, "plan", "create", "--api", apiID, "--name", runPrefix()+"p1112-"+suffix,
 		"--security", "api-key", "--validation", "auto")
 
-	return wp11Str(created, "id")
+	return platformStr(created, "id")
 }
 
 // p1112Deploy deploys the run's proxy raw (fixture setup, not under test).
@@ -182,9 +182,9 @@ func p1112State(t *testing.T, apiID string) string {
 
 	var g map[string]any
 
-	wp11RawJSON(t, gammaBase+"/modules/aim/deployable/"+url.PathEscape(apiID)+"/general", &g)
+	platformRawJSON(t, gammaBase+"/modules/aim/deployable/"+url.PathEscape(apiID)+"/general", &g)
 
-	return wp11Str(g, "deploymentState")
+	return platformStr(g, "deploymentState")
 }
 
 // p1112Event is the proxy's newest deployment (raw v2 PUBLISH_API event).
@@ -195,7 +195,7 @@ func p1112Event(t *testing.T, apiID string) map[string]any {
 		Data []map[string]any `json:"data"`
 	}
 
-	wp11RawJSON(t, v2Base+"/apis/"+url.PathEscape(apiID)+"/events?types=PUBLISH_API&page=1&perPage=1", &events)
+	platformRawJSON(t, v2Base+"/apis/"+url.PathEscape(apiID)+"/events?types=PUBLISH_API&page=1&perPage=1", &events)
 
 	if len(events.Data) == 0 {
 		return nil
@@ -217,5 +217,5 @@ func p1112Label(t *testing.T, apiID string) string {
 func p1112Newest(t *testing.T, apiID string) string {
 	t.Helper()
 
-	return wp11Str(p1112Event(t, apiID), "id")
+	return platformStr(p1112Event(t, apiID), "id")
 }

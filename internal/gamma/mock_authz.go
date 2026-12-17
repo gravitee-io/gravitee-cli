@@ -16,8 +16,8 @@ package gamma
 
 import "encoding/json"
 
-// MockAuthz is the test double for AuthzService (WP2). An unset func field
-// makes the method fail with errNotMocked.
+// MockAuthz is the test double for AuthzService. An unset func field makes
+// the method fail with errNotMocked.
 type MockAuthz struct {
 	ListAuthzPoliciesFunc           func(opts ListOpts, status string) (Page, error)
 	GetAuthzPolicyFunc              func(id string) ([]byte, error)

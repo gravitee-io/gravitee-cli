@@ -106,8 +106,8 @@ func TestEntityGetRedactsAttributes(t *testing.T) {
 	}
 }
 
-// SB-AZ-1: the server overwrites on re-POST, so add refuses an existing
-// entity (exit 6, zero POSTs).
+// The server overwrites on re-POST, so add refuses an existing entity
+// (exit 6, zero POSTs).
 func TestEntityAddRefusesToOverwrite(t *testing.T) {
 	fk := newFake(t, map[string][]reply{"GET /entities/e1": ok(entityJSON("e1", "", true))})
 
@@ -128,7 +128,7 @@ func addFake(t *testing.T, readBack string) *fakeAuthz {
 	})
 }
 
-// add is W without a parent and D with one (07 T7).
+// add is W without a parent and D with one.
 func TestEntityAddTiers(t *testing.T) {
 	fk := addFake(t, entityJSON("e1", "", true))
 
@@ -186,7 +186,7 @@ func TestEntityAddSecrets(t *testing.T) {
 	}
 
 	// What reaches the user is the rendered envelope (json and text): the
-	// server echo of the -f secret is scrubbed (SEC-03).
+	// server echo of the -f secret is scrubbed.
 	for _, format := range []string{"json", "table"} {
 		var buf bytes.Buffer
 
@@ -505,7 +505,7 @@ func TestEntityImportRerunIsUnchanged(t *testing.T) {
 	}
 }
 
-// Review F3/F6: a key the file sets beyond the six compared fields (source)
+// a key the file sets beyond the six compared fields (source)
 // must match the stored value, or the row is not unchanged; displayName is
 // not an input field of the server, so it never makes a row changed.
 func TestSameEntityComparesEveryWrittenKey(t *testing.T) {

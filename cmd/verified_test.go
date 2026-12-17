@@ -21,8 +21,8 @@ import (
 	"gravitee.io/gctl/internal/cmdmeta"
 )
 
-// WP8R1-F3: the generated verification table names only real leaves, and
-// `commands --json` reports verifiedOn for the leaves it lists.
+// The generated verification table names only real leaves, and `commands
+// --json` reports verifiedOn for the leaves it lists.
 func TestVerifiedTableNamesRealLeavesAndIsReported(t *testing.T) {
 	isolate(t)
 

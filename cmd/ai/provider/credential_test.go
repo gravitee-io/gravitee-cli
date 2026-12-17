@@ -35,9 +35,9 @@ func plan(t *testing.T, fk *kittest.Fake, args ...string) (string, string) {
 	return tier, strings.Join(notes, "|")
 }
 
-// F2(b): a provider update that attaches, replaces or detaches the
+// a provider update that attaches, replaces or detaches the
 // credential, replaces the headers, or moves a credentialed provider to
-// another host is dangerous (T4) and refused without a token.
+// another host is dangerous and refused without a token.
 func TestUpdateCredentialChangesAreDangerous(t *testing.T) {
 	withAP := kittest.New().On("GET", prov, 200, plain(`,"authProfileId":"`+apid+`"`))
 	bare := kittest.New().On("GET", prov, 200, plain(""))
@@ -51,7 +51,7 @@ func TestUpdateCredentialChangesAreDangerous(t *testing.T) {
 		"credential detached":            {withAP, []string{"--no-auth-profile"}, "auth profile"},
 		"credential replaced":            {withAP, []string{"--auth-profile", "33333333-aaaa-4bbb-8ccc-000000000004"}, "auth profile"},
 		"credential attached":            {bare, []string{"--auth-profile", apid}, "auth profile"},
-		"headers replaced":               {bare, []string{"--headers-file", file(t, `{"X-Team":"h-wp4-not-real-0001"}`)}, "headers"},
+		"headers replaced":               {bare, []string{"--headers-file", file(t, `{"X-Team":"h-llm-not-real-0001"}`)}, "headers"},
 	} {
 		args := append([]string{"provider", "update", pid}, c.args...)
 
@@ -102,7 +102,7 @@ func TestUpdateFromFile(t *testing.T) {
 	kittest.Run(t, fk, "provider", "update", pid, "--headers-file", file(t, `[1]`)).WantCode(t, 2)
 }
 
-// F2(c): a connection test that sends a stored credential to a host other
+// a connection test that sends a stored credential to a host other
 // than the stored provider's is dangerous, names the host, and makes no
 // call without a token; the stored provider as it is stays a write.
 func TestTestSendingACredentialElsewhereIsDangerous(t *testing.T) {

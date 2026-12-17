@@ -12,17 +12,16 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-// Package leafkit builds the leaves of `gctl ai agent`, `ai catalog` and
-// `ai a2a-proxy` (owner: wp5-agent). Most of those leaves wrap one AIM route;
-// leafkit gives each kind of leaf one implementation of the agent contract:
+// Package leafkit builds the leaves of `gctl ai agent`, `ai catalog` and `ai
+// a2a-proxy`. Most of those leaves wrap one AIM route; leafkit gives each
+// kind of leaf one implementation of the agent contract:
 //
-//   - Get and List print redacted server data (01 §5.4);
-//   - Mutate plans a write, asks for confirmation (SEC-05: --dry-run plan
+//   - Get and List print redacted server data;
+//   - Mutate plans a write, asks for confirmation (--dry-run plan
 //     and token, --confirm, --yes on a TTY only), makes the calls, reads the
-//     result back and prints an action with the OBSERVED state (01 §4.5);
+//     result back and prints an action with the OBSERVED state;
 //   - ReadDoc reads a -f document (JSON or YAML), refuses masked secrets and
-//     registers every secret value with the scrubber before any call
-//     (07 P1b-5, SEC-03).
+//     registers every secret value with the scrubber before any call.
 package leafkit
 
 import (

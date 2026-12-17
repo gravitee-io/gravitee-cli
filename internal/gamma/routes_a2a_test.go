@@ -13,7 +13,7 @@
 // limitations under the License.
 package gamma
 
-// Route probe of the a2a area (owner: wp5-agent).
+// Route probe of the a2a area.
 func init() {
 	registerRouteProbe("a2a", func(s Service) {
 		_, _ = s.ListA2AProxies(ListOpts{Page: 1, PerPage: 10})

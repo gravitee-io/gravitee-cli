@@ -22,7 +22,7 @@ import (
 	"gravitee.io/gctl/internal/clierr"
 )
 
-// 07 §19 DoD for scim connection list|test|update, scim sync start|
+// DoD for scim connection list|test|update, scim sync start|
 // status|cancel|purge and scim run list|get.
 
 const scimRunID = "77777777-7777-4777-8777-777777777777"
@@ -69,13 +69,13 @@ func scimSyncFake(t *testing.T, enabled bool, status string) *fakeAuthz {
 
 var scimProbeArgs = []string{"scim", "connection", "test", "--base-url", "https://directory.example.com/scim", "--token-stdin"}
 
-// Escalation fixtures (07 §2): purge is D; a connection update escalates
-// W->D when the stored token would follow a new base URL or auth type,
-// enabled or deactivateAbsent turns off, or the identity mapping changes.
-// Negative fixtures stay W: sync start and cancel, test (draft and stored),
-// update of the name, of the sync limit and of the base URL with a new
-// token. Every dry run sends nothing; every D plan is refused without a
-// token and with --yes but no TTY, with zero writes.
+// Escalation fixtures: purge is D; a connection update escalates W->D when
+// the stored token would follow a new base URL or auth type, enabled or
+// deactivateAbsent turns off, or the identity mapping changes. Negative
+// fixtures stay W: sync start and cancel, test (draft and stored), update
+// of the name, of the sync limit and of the base URL with a new token.
+// Every dry run sends nothing; every D plan is refused without a token and
+// with --yes but no TTY, with zero writes.
 func TestScimSyncEscalationFixtures(t *testing.T) {
 	for _, c := range []struct {
 		name    string

@@ -28,10 +28,10 @@ import (
 	"gravitee.io/gctl/internal/gamma"
 )
 
-// The kill switch (SEC-06): stop and start are both dangerous. Starting
+// The kill switch: stop and start are both dangerous. Starting
 // reverses a containment, so it needs the same confirmation as stopping.
 // Both report the switch state READ BACK after the call, never the intended
-// one (06 §7.5, mutant "report the intended state").
+// one (mutant "report the intended state").
 
 // switchView is the switch summary an action reports.
 func switchView(sw map[string]any) map[string]any {

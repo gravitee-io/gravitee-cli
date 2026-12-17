@@ -14,7 +14,7 @@
 
 package ai
 
-// L3 canary cases of the edge group (wp1-discovery, 07 §3.2 item 8).
+// L3 canary cases of the edge group (item 8).
 func init() {
 	const edge = `^/gamma/organizations/[^/]+/environments/[^/]+/modules/edge`
 

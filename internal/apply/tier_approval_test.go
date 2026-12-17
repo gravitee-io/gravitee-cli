@@ -60,10 +60,10 @@ func skipsApproval(it *Item) bool {
 	return strings.Contains(strings.Join(it.TierReasons, "\n"), "this plan's approval is skipped")
 }
 
-// Spike WP6R2-1: an Automation subscription on a MANUAL plan is ACCEPTED at
-// once, so its create is dangerous unless the target plan is known AUTO
-// (WP11-SEC-R1-01 for apply). The plan comes from the set when declared
-// there, else from one read of the API.
+// An Automation subscription on a MANUAL plan is ACCEPTED at once, so its
+// create is dangerous unless the target plan is known AUTO (for apply). The
+// plan comes from the set when declared there, else from one read of the
+// API.
 func TestSubscriptionOnAPlanThatIsNotAutoIsDangerous(t *testing.T) {
 	cases := []struct {
 		name     string
@@ -98,7 +98,7 @@ func TestSubscriptionOnAPlanThatIsNotAutoIsDangerous(t *testing.T) {
 			it := itemOf(t, res, "Subscription")
 
 			// The result is at least the item's tier (a declared AUTO over a
-			// stored MANUAL makes the API item dangerous, T2).
+			// stored MANUAL makes the API item dangerous).
 			if it.Action != ActionCreate || it.Tier != tc.wantTier || (tc.wantTier == cmdmeta.TierDangerous && res.Tier != tc.wantTier) {
 				t.Fatalf("action %s tier %s (result %s), want create %s; reasons %v", it.Action, it.Tier, res.Tier, tc.wantTier, it.TierReasons)
 			}
@@ -213,7 +213,7 @@ func TestSubscriptionOnAPendingPlanRefIsDangerous(t *testing.T) {
 	}
 }
 
-// T2 (the `plan update` rule): a stored MANUAL plan that the manifest makes
+// a stored MANUAL plan that the manifest makes
 // AUTO, declared or (ApiV4Definition, Automation default) omitted.
 func TestPlanValidationManualToAutoIsDangerous(t *testing.T) {
 	cases := []struct {
@@ -224,7 +224,7 @@ func TestPlanValidationManualToAutoIsDangerous(t *testing.T) {
 		{"omitted", apiYAML, cmdmeta.TierDangerous},
 		{"kept MANUAL", apiWithPlan("MANUAL"), cmdmeta.TierWrite},
 		{"kept manual, any case", apiWithPlan("manual"), cmdmeta.TierWrite},
-		// WP6R2-SEC-01: fail closed, anything but MANUAL counts as AUTO.
+		// Fail closed, anything but MANUAL counts as AUTO.
 		{"null", apiWithPlan("null"), cmdmeta.TierDangerous},
 		{"tilde", apiWithPlan("~"), cmdmeta.TierDangerous},
 		{"empty string", apiWithPlan(`""`), cmdmeta.TierDangerous},
@@ -241,9 +241,9 @@ func TestPlanValidationManualToAutoIsDangerous(t *testing.T) {
 			res := planOf(t, e, loadYAML(t, map[string]string{"a.yaml": tc.api}))
 
 			it := itemOf(t, res, "ApiV4Definition")
-			reason := strings.Contains(strings.Join(it.TierReasons, "\n"), "validation MANUAL to AUTO (T2)")
+			reason := strings.Contains(strings.Join(it.TierReasons, "\n"), "validation MANUAL to AUTO")
 
-			// FB-22: the stored fixture lacks the manifest's endpoints, a
+			// the stored fixture lacks the manifest's endpoints, a
 			// change that is dangerous on its own, so a kept validation is
 			// checked by the absence of the T2 reason, not by the tier.
 			if (tc.want == cmdmeta.TierDangerous && it.Tier != tc.want) || reason != (tc.want == cmdmeta.TierDangerous) {
@@ -264,7 +264,7 @@ func TestPlanValidationManualToAutoIsDangerous(t *testing.T) {
 		t.Fatalf("McpProxy declared AUTO: %v", r)
 	}
 
-	// A declared key with any value but MANUAL escalates (WP6R2-SEC-01).
+	// A declared key with any value but MANUAL escalates.
 	for _, v := range []any{nil, "", "PENDING", 1} {
 		if r := validationEscalations(d, current, map[string]any{"plans": []any{map[string]any{"name": "p", "validation": v}}}); len(r) != 1 {
 			t.Fatalf("McpProxy declared %#v: %v", v, r)
@@ -276,9 +276,9 @@ func TestPlanValidationManualToAutoIsDangerous(t *testing.T) {
 	}
 }
 
-// WP6R2-SEC-02: an API that references a document of a higher rank than
-// Subscription is planned after the Subscription. The Subscription item
-// still reads the stored MANUAL plan (not "new plan, so AUTO").
+// An API that references a document of a higher rank than Subscription
+// is planned after the Subscription. The Subscription item still reads
+// the stored MANUAL plan (not "new plan, so AUTO").
 func TestSubscriptionBeforeItsAPIReadsTheStoredPlan(t *testing.T) {
 	theme := "kind: PortalTheme\nhrid: theme-1\nname: theme-1\ndefinition: {}\n"
 	api := strings.Replace(apiYAML, "name: llm-1\n", "name: llm-1\ndescription: {valueFrom: {ref: {kind: PortalTheme, name: theme-1, field: name}}}\n", 1)

@@ -31,8 +31,8 @@ var roOnlyCases = map[string]bool{
 
 // TestROShapesAreMaskedAtIngress: every RO corpus shape except the API key
 // is masked by internal/redact alone, so the write binary masks it at
-// ingress too (WP9-R3-02); the gctl-ro printer rule is a second layer.
-// Every keep pointer survives the ingress rules unchanged.
+// ingress too; the gctl-ro printer rule is a second layer. Every keep
+// pointer survives the ingress rules unchanged.
 func TestROShapesAreMaskedAtIngress(t *testing.T) {
 	for _, c := range loadROCorpus(t) {
 		t.Run(c.Name, func(t *testing.T) {

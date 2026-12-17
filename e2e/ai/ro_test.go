@@ -29,8 +29,8 @@ import (
 	"gravitee.io/gctl/internal/redact"
 )
 
-// wp10-ro live tests (R10.1, G0-pat, readonly): gctl-ro over every read leaf
-// of the ai groups and over the apim reads that return secrets, with the
+// live tests (R10.1, G0-pat, readonly): gctl-ro over every read leaf of the
+// ai groups and over the apim reads that return secrets, with the
 // path-and-length scan (assertNoSecrets) and a raw-value check. Every request
 // is a GET; the raw side is the control that proves the secrets exist.
 
@@ -38,7 +38,7 @@ import (
 // counts as a raw secret when it has at least this many bytes, is not the
 // mask and is not one EL expression or secret:// reference. Shorter values
 // and references are counted apart (anySecretString), so the two counts in a
-// report are never mixed up (review V-06).
+// report are never mixed up.
 const rawSecretMinLen = 8
 
 // rawSecrets returns the secret-keyed strings of a raw JSON body that pass
@@ -284,7 +284,7 @@ func assertOnlyGETs(t *testing.T) {
 
 	for _, r := range requestsOf(t) {
 		if r.Method != http.MethodGet {
-			t.Errorf("gctl-ro sent %s (RO-8)", r.Method)
+			t.Errorf("gctl-ro sent %s", r.Method)
 		}
 	}
 }
@@ -325,7 +325,7 @@ func TestR10_1_GctlROAPIMGetShowsNoProviderKey(t *testing.T) {
 	for _, api := range apis {
 		status, body := rawGet(t, v2Base+"/apis/"+api.ID)
 		if status == http.StatusNotFound && strings.HasPrefix(api.Name, "dr-e2e-") {
-			// Another work package's live run deleted its own object
+			// Another area's live run deleted its own object
 			// between the list and this read.
 			t.Logf("raw GET api detail (%s): 404, deleted by a concurrent e2e run", api.Type)
 
@@ -367,7 +367,7 @@ func TestR10_1_GctlROAPIMGetShowsNoProviderKey(t *testing.T) {
 		}
 
 		// -o yaml carries the same data as -o json: the text rule must not
-		// mask what the printer kept, such as token counts (review F3).
+		// mask what the printer kept, such as token counts.
 		y := runCLI(t, "R10.1", CLIOpts{}, "gctl-ro", "apim", "api", "get", api.ID, "-o", "yaml")
 		if y.Code != 0 {
 			t.Errorf("gctl-ro apim api get -o yaml (%s): exit %d", api.Type, y.Code)
@@ -511,7 +511,7 @@ func TestR10_1_GctlROAPIMListsPassTheScan(t *testing.T) {
 
 	// Not here: gctl-ro apim api list, which searches with POST {V2}/apis/_search
 	// (house behaviour; the apim subtree is not behind the RO guard). The
-	// readonly fence refuses that POST, and no SEC-S2 evidence covers it.
+	// readonly fence refuses that POST, and no evidence that it stores nothing covers it.
 	for _, args := range [][]string{
 		{"apim", "application", "list", "-o", "json"},
 		{"apim", "subscription", "list", "--api", apis[0].ID, "-o", "json"},
@@ -542,7 +542,7 @@ type roLeaf struct {
 // against the live stack. A leaf without positional arguments runs as is; a
 // leaf that takes one id gets the first id its sibling "list" returns. Each
 // output passes the path-and-length scan, and only GETs are sent (a POST
-// read exits 4 until SEC-S2, which the RO tree audit covers).
+// read exits 4 until it has evidence that it stores nothing, which the RO tree audit covers).
 func TestR10_1_GctlROAIReadLeaves(t *testing.T) {
 	requireLive(t)
 

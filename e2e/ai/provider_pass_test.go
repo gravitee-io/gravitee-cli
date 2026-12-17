@@ -40,7 +40,7 @@ func TestL4b6_ProviderTestPasses(t *testing.T) {
 
 	target := os.Getenv(modelsTargetEnv)
 	if target == "" {
-		t.Skip("pending S-WP4-PT1: set " + modelsTargetEnv + " to a model listing the stack can reach (a local model server)")
+		t.Skip("pending: set " + modelsTargetEnv + " to a model listing the stack can reach (a local model server)")
 	}
 
 	secret := secretValue(t)

@@ -13,7 +13,7 @@
 // limitations under the License.
 package gamma
 
-// Route probe of the catalog area (owner: wp5-agent).
+// Route probe of the catalog area.
 func init() {
 	registerRouteProbe("catalog", func(s Service) {
 		page := ListOpts{Page: 1, PerPage: 10}

@@ -29,7 +29,7 @@ import (
 // A2b.11: schema update|delete|impact|delete-impact and scim connection
 // create|get|delete|limits|capabilities|discover end to end on objects of
 // this run, plus the agent path of the base schema singleton up to the
-// write (07 P1b-8: schema base set|delete are never confirmed live).
+// write (schema base set|delete are never confirmed live).
 func TestA2b_11_SchemaAndScimLeaves(t *testing.T) {
 	requireWrite(t)
 
@@ -227,7 +227,7 @@ func a211RawSchema(t *testing.T, id string) map[string]any {
 // a211BaseSchema: the agent path of the base schema singleton up to the
 // write. set and delete plan as dangerous with a token, are refused
 // without one, an invalid text exits 10; only the validate preview is
-// sent and the base schema is unchanged (P1b-8: never confirmed live).
+// sent and the base schema is unchanged (never confirmed live).
 func a211BaseSchema(t *testing.T) {
 	before := rawBaseSchema(t)
 	stored, _ := field(authzRawJSON(t, authzBase()+"/schema"), "schema").(string)

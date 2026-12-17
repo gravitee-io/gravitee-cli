@@ -22,7 +22,7 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-// TestSanitizeSEC10 runs the four SEC-10 fixtures.
+// TestSanitizeSEC10 runs the four hostile-text fixtures.
 func TestSanitizeSEC10(t *testing.T) {
 	tests := []struct {
 		in, want string
@@ -62,7 +62,7 @@ func TestTruncate(t *testing.T) {
 }
 
 // TestTruncateNeverExceedsCap: the result, ellipsis included, is at most
-// maxRunes runes (SEC-03 "at most 500 chars", F7).
+// maxRunes runes ("at most 500 chars").
 func TestTruncateNeverExceedsCap(t *testing.T) {
 	got := Truncate(strings.Repeat("A", 5000), 500)
 	if n := len([]rune(got)); n != 500 || !strings.HasSuffix(got, "…") {
@@ -76,7 +76,7 @@ func TestSanitizeDropsZeroWidth(t *testing.T) {
 	}
 }
 
-// SR2-06: U+2028/U+2029 are line breaks (a fake "Hint:" line must not ride
+// U+2028/U+2029 are line breaks (a fake "Hint:" line must not ride
 // on them), and tag characters, the soft hyphen and invisible operators are
 // stripped.
 func TestSanitizeLineSeparatorsAndTagCharacters(t *testing.T) {

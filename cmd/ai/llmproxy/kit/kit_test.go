@@ -128,7 +128,7 @@ func TestReadBodyRefusesMasksAndRegistersSecrets(t *testing.T) {
 		t.Fatalf("masked body: %v", err)
 	}
 
-	const s1, s2 = "body-secret-wp4-not-real-01", "header-value-wp4-not-real-02"
+	const s1, s2 = "body-secret-llm-not-real-01", "header-value-llm-not-real-02"
 
 	f = factoryWith(fmt.Sprintf("name: x\ncredentials:\n  value: %s\nconnection:\n  headers:\n    X-Team: %s\n", s1, s2))
 
@@ -159,8 +159,8 @@ func TestReadBodyRefusesMasksAndRegistersSecrets(t *testing.T) {
 func TestReadSecret(t *testing.T) {
 	t.Cleanup(aicmd.ResetSecrets)
 
-	s, err := kit.ReadSecret(factoryWith("stdin-secret-wp4-not-real\r\n"), "--x")
-	if err != nil || s != "stdin-secret-wp4-not-real" {
+	s, err := kit.ReadSecret(factoryWith("stdin-secret-llm-not-real\r\n"), "--x")
+	if err != nil || s != "stdin-secret-llm-not-real" {
 		t.Fatalf("ReadSecret = %q, %v", s, err)
 	}
 
@@ -189,11 +189,11 @@ func TestSameAs(t *testing.T) {
 	}
 }
 
-// F4: a masked read-back matches any non-empty wanted value in
+// a masked read-back matches any non-empty wanted value in
 // ReadBackHolds, never in Subset (an idempotence check must not take a new
 // secret for the stored one).
 func TestReadBackHoldsMaskedSecrets(t *testing.T) {
-	want := decode(t, `{"auth":{"type":"API_KEY","apiKey":"new-wp4-not-real"},"headers":[{"name":"Authorization","value":"Bearer x"}]}`)
+	want := decode(t, `{"auth":{"type":"API_KEY","apiKey":"new-llm-not-real"},"headers":[{"name":"Authorization","value":"Bearer x"}]}`)
 	got := decode(t, `{"auth":{"type":"API_KEY","apiKey":"********"},"headers":[{"name":"Authorization","value":"********"}],"id":"1"}`)
 
 	if !kit.ReadBackHolds(want, got) {
@@ -213,7 +213,7 @@ func TestReadBackHoldsMaskedSecrets(t *testing.T) {
 	}
 }
 
-// F1: a step's identity holds the scope of its flow, with empty server
+// a step's identity holds the scope of its flow, with empty server
 // defaults pruned.
 func TestStepsCarryTheFlowScope(t *testing.T) {
 	step := `"request":[{"policy":"authz-pep","enabled":true,"configuration":{"a":1}}]`

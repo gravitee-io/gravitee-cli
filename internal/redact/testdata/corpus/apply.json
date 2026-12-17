@@ -1,6 +1,6 @@
 {
   "area": "apply",
-  "owner": "wp6-declarative",
+  "owner": " ",
   "description": "Manifest and Automation state shapes: literal secrets are masked, secret:// references pass through.",
   "cases": [
     {

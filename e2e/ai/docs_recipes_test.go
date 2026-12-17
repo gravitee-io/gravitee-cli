@@ -39,17 +39,17 @@ import (
 	"time"
 )
 
-// Docs recipes (05 §9 DOC-4, owner WP7): every fenced shell block of the
-// docs that follows a `<!-- verify ... -->` comment runs here, in document
-// order, against the live stack through the safety proxy.
+// Docs recipes (DOC-4): every fenced shell block of the docs that follows
+// a `<!-- verify ... -->` comment runs here, in document order, against
+// the live stack through the safety proxy.
 //
 // Attributes of the comment:
 //   - exit=N       the block's expected exit code (default 0);
 //   - mode=write   the block changes the stack (needs write mode);
 //   - fixture=a,b  test fixtures the block needs: mcp (an MCP upstream the
 //     stack can reach, $MCP_URL), user (a console user of this run,
-//     $AGENT_USER_ID), secret (a synthetic provider key in
-//     ./provider-key.txt), pat (the PAT in ./pat.txt, mode 0600);
+//     $AGENT_USER_ID), secret (a synthetic provider key in.
+// /provider-key.txt), pat (the PAT in ./pat.txt, mode 0600);
 //   - cleanup      the block tears down what earlier blocks made; it runs
 //     even when an earlier block failed.
 //
@@ -440,7 +440,7 @@ func recipeFixtures(t *testing.T, env *recipeEnv, fixtures map[string]bool) {
 }
 
 // recipeGateway starts a forwarder to the APIM gateway that admits only
-// this run's context paths in write mode (N3) and records every call in
+// this run's context paths in write mode and records every call in
 // the run's request log under the "gateway:" prefix.
 func recipeGateway(t *testing.T) string {
 	t.Helper()

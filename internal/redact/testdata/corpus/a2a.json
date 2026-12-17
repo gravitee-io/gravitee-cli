@@ -1,7 +1,7 @@
 {
   "area": "a2a",
-  "owner": "wp5-agent",
-  "description": "Secret-bearing shapes of the A2A proxy routes (spike SB-A2A-1: GET a2a-proxies/{id}, its _export and GET {V2}/apis/{id} return upstreamAuth in plaintext). Values are placeholders expanded at test time.",
+  "owner": " ",
+  "description": "Secret-bearing shapes of the A2A proxy routes (a live probe: GET a2a-proxies/{id}, its _export and GET {V2}/apis/{id} return upstreamAuth in plaintext). Values are placeholders expanded at test time.",
   "cases": [
     {
       "name": "AIM a2a-proxies/{id}: upstreamAuth shapes and a connection URL with userinfo",

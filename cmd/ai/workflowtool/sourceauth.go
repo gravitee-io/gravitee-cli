@@ -28,11 +28,11 @@ import (
 	"gravitee.io/gctl/internal/redact"
 )
 
-// Completion r2s5 (spike WP3-R2S5-1): AIM stores a sourceAuth entry whose
-// sourceRef no Arazzo source has, or whose auth profile does not exist, and
-// refuses it only at publish; it derives the stored entityId from ANY given
-// entityId as it does from a name (workflow-tool.<slug>), so the value a get
-// shows, sent back, becomes workflow-tool.workflow-tool-<slug>.
+// AIM stores a sourceAuth entry whose sourceRef no Arazzo
+// source has, or whose auth profile does not exist, and refuses it only at
+// publish; it derives the stored entityId from ANY given entityId as it does
+// from a name (workflow-tool.<slug>), so the value a get shows, sent back,
+// becomes workflow-tool.workflow-tool-<slug>.
 
 // apimAPIPrefix is the Arazzo source URL of an API proxy.
 const apimAPIPrefix = "apim://api/"
@@ -209,9 +209,8 @@ func checkSourceAuth(f *factory.Factory, v any, draft string, profiles bool) ([]
 	return notes, nil
 }
 
-// readBackKeys requires every key of want to read back as sent (strings
-// up to surrounding white space); a string the server returns masked (a credential in free text, SEC-WP3-02) cannot
-// be compared and is skipped.
+// readBackKeys requires every key of want to read back as sent (strings up to surrounding white space); a string
+// the server returns masked (a credential in free text) cannot be compared and is skipped.
 func readBackKeys(after, want map[string]any) error {
 	keys := make([]string, 0, len(want))
 	for k := range want {

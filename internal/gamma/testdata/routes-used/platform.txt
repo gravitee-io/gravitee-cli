@@ -1,4 +1,4 @@
-# Routes used by the platform area (owner: wp1-discovery), one "METHOD template" per line.
+# Routes used by the platform area, one "METHOD template" per line.
 # Derived from the recorder (routes_platform_test.go); compared by TestRoutesUsedMatchTheService.
 GET /gamma/organizations/{org}/environments/{env}/modules/platform/am/am-config
 GET /gamma/organizations/{org}/environments/{env}/modules/platform/am/environments

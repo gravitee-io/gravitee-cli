@@ -87,7 +87,7 @@ func TestLoadStdinAndDirectoryOrder(t *testing.T) {
 	}
 }
 
-// 05 §10.2 WP6 (c): manifest secret rejection exits 2 before any call.
+// Manifest secret rejection exits 2 before any call.
 func TestLoadRefusals(t *testing.T) {
 	for name, tc := range map[string]struct {
 		doc  string

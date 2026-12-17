@@ -19,10 +19,10 @@ import (
 	"strings"
 )
 
-// authz routes (owner: WP2). Reads serve the recorded 4.14.3 fixtures where
-// one exists, otherwise a canned body in the shape the WP2 spikes recorded
-// (SB-AZ-1…5, S5). Writes answer like the server does, without state: a
-// create returns a fixed id, a delete 204.
+// authz routes. Reads serve the recorded 4.14.3 fixtures where one exists,
+// otherwise a canned body in the shape recorded live.
+// Writes answer like the server does, without state: a create returns a
+// fixed id, a delete 204.
 func init() {
 	register("authz", func(s *Server) {
 		const a = "/gamma/organizations/{org}/environments/{env}/modules/authz"

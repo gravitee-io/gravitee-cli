@@ -27,14 +27,14 @@ import (
 
 func clientValidPrintable(id string) error { return client.ValidatePrintableID(id) }
 
-// Write is one planned write or dangerous operation (SEC-05). Build it with
+// Write is one planned write or dangerous operation. Build it with
 // the before-state already read, then call Run.
 type Write struct {
 	F    *factory.Factory
 	Cmd  *cobra.Command
 	Opts aicmd.ConfirmOpts
 	// Tier is the plan tier: the leaf's base tier, or the escalated tier
-	// a runtime check computed (T7). Confirm never lets it fall below the
+	// a runtime check computed. Confirm never lets it fall below the
 	// leaf's base tier.
 	Tier  string
 	Items []aicmd.PlanItem
@@ -45,7 +45,7 @@ type Write struct {
 	// Target overrides the plan and result target when the write goes to
 	// another install or environment than the command's context (a
 	// promotion): the plan, the confirm token and the protected check then
-	// name the install that receives the write (SEC-07). Nil means the
+	// name the install that receives the write. Nil means the
 	// command's context.
 	Target *aicmd.Target
 }
@@ -100,7 +100,7 @@ func AddFlags(cmd *cobra.Command, opts *aicmd.ConfirmOpts) {
 }
 
 // Mismatch is the exit-6 read-back failure: the observed state after the
-// write differs from the intended state (05 §4.2 Read-back).
+// write differs from the intended state (Read-back).
 func Mismatch(what string, want, got any) error {
 	return clierr.Conflict("read-back mismatch: %s is %q after the write, expected %q",
 		what, clierr.Sanitize(fmt.Sprint(got)), clierr.Sanitize(fmt.Sprint(want))).

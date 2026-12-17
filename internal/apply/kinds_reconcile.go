@@ -22,10 +22,10 @@ import (
 )
 
 // ReconcileKind is a gctl client-reconcile kind (apiVersion
-// gctl.gravitee.io/v1alpha1, 07 §10.1): the Automation API cannot declare it,
-// so apply reads it by its natural key, compares, and calls the module's
-// imperative POST/PUT. It is weaker than a server upsert: not atomic, and no
-// server dry run (EdgeConfiguration excepted: _validate).
+// gctl.gravitee.io/v1alpha1): the Automation API cannot declare it, so apply
+// reads it by its natural key, compares, and calls the module's imperative
+// POST/PUT. It is weaker than a server upsert: not atomic, and no server dry
+// run (EdgeConfiguration excepted: _validate).
 type ReconcileKind struct {
 	Name        string
 	KeyField    string // natural key field in the body ("" for a singleton)
@@ -33,7 +33,7 @@ type ReconcileKind struct {
 	DeleteLeaf  string
 	Description string
 	// Shape is the evidence for the request bodies: "spec" (bundled 4.14.3
-	// OpenAPI), "spike" (a recorded spike) or "unverified" (UNVERIFIED-SHAPE).
+	// OpenAPI), "live" (recorded from a live server) or "unverified" (UNVERIFIED-SHAPE).
 	Shape string
 	Tier  string // tier of a create or update before escalation
 	// WriteOnly are top-level fields the server never returns
@@ -47,17 +47,17 @@ type ReconcileKind struct {
 }
 
 var reconcileKinds = []*ReconcileKind{
-	{Name: "AuthProfile", KeyField: "name", Rank: 3, Tier: automation.TierWrite, Shape: "spike",
+	{Name: "AuthProfile", KeyField: "name", Rank: 3, Tier: automation.TierWrite, Shape: "live",
 		Leaf: "auth-profile create|update", DeleteLeaf: "auth-profile delete",
 		WriteOnly: []string{"credentials"}, SecretFields: []string{"credentials"},
 		Description: "A stored upstream credential (AIM auth profile); credentials come from valueFrom only"},
-	{Name: "Provider", KeyField: "slug", Rank: 4, Tier: automation.TierWrite, Shape: "spike",
+	{Name: "Provider", KeyField: "slug", Rank: 4, Tier: automation.TierWrite, Shape: "live",
 		Leaf: "provider create|update, model price", DeleteLeaf: "provider delete",
 		Description: "An LLM provider with nested models[] and their pricingOverride"},
-	{Name: "Guardrail", KeyField: "name", Rank: 68, Tier: automation.TierWrite, Shape: "spike",
+	{Name: "Guardrail", KeyField: "name", Rank: 68, Tier: automation.TierWrite, Shape: "live",
 		Leaf: "guardrail create|update", DeleteLeaf: "guardrail delete",
 		Description: "A guardrail (policies and resources)"},
-	{Name: "WorkflowTool", KeyField: "name", Rank: 75, Tier: automation.TierWrite, Shape: "spike",
+	{Name: "WorkflowTool", KeyField: "name", Rank: 75, Tier: automation.TierWrite, Shape: "live",
 		Leaf: "workflow-tool create|update", DeleteLeaf: "workflow-tool delete",
 		Description: "An Arazzo workflow tool"},
 	{Name: "EdgeConfiguration", Singleton: true, Rank: 99, Tier: automation.TierDangerous, Shape: "spec",

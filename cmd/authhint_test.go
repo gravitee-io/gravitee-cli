@@ -23,7 +23,7 @@ import (
 	"testing"
 )
 
-// F-C1: a 401 names the context, its URL and the exact login command;
+// a 401 names the context, its URL and the exact login command;
 // `context list` marks the context until a call of it succeeds. The token
 // never appears.
 func TestAuthFailureNamesTheContextAndIsListed(t *testing.T) {
@@ -94,7 +94,7 @@ func TestAuthFailureNamesTheContextAndIsListed(t *testing.T) {
 	}
 }
 
-// F-C2: a bare 404 from a context URL with no path names the reverse-proxy
+// a bare 404 from a context URL with no path names the reverse-proxy
 // prefix fix; a 404 with an API error body does not.
 func TestBare404NamesThePathPrefix(t *testing.T) {
 	var jsonBody atomic.Bool
@@ -126,7 +126,7 @@ func TestBare404NamesThePathPrefix(t *testing.T) {
 	}
 }
 
-// F-D1: login --help shows the redirect and pipe forms of --token-stdin and
+// login --help shows the redirect and pipe forms of --token-stdin and
 // warns that an existing context may hold a rejected token.
 func TestLoginHelpShowsTokenStdinForms(t *testing.T) {
 	isolate(t)

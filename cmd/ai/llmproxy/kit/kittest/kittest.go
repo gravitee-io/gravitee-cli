@@ -12,10 +12,10 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-// Package kittest is the command-test harness of the wp4-llm groups. It runs
-// a leaf through the real ai tree (hook, scrubbing, service, printers)
-// against a route-table fake client that records every call with its body.
-// Only test files import it (it imports cmd/ai).
+// Package kittest is the command-test harness of the groups. It runs a leaf
+// through the real ai tree (hook, scrubbing, service, printers) against a
+// route-table fake client that records every call with its body. Only test
+// files import it (it imports cmd/ai).
 package kittest
 
 import (
@@ -410,7 +410,7 @@ func (r Result) Plan(t *testing.T) (tier string, methods []string, notes []strin
 	return tier, methods, notes
 }
 
-// Refused requires the exit-2 confirmation refusal (SEC-05).
+// Refused requires the exit-2 confirmation refusal.
 func (r Result) Refused(t *testing.T) {
 	t.Helper()
 

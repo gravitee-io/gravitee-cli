@@ -150,8 +150,8 @@ func runDeploy(f *factory.Factory, cmd *cobra.Command, id, label string, confirm
 			return aicmd.Action{}, aiop.Mismatch("lifecycleState", stateDeployed, after.state())
 		}
 
-		// Every deployment is a new revision (spikes.md WP11-C4): the same
-		// revision id as before means the deploy did not happen.
+		// Every deployment is a new revision: the same revision id as
+		// before means the deploy did not happen.
 		rev := aiop.Str(after.m, "deployedRevisionId")
 		if before := aiop.Str(g.m, "deployedRevisionId"); rev == "" || rev == before {
 			return aicmd.Action{}, aiop.Mismatch("deployedRevisionId", "a new revision", rev)
@@ -260,15 +260,14 @@ func newRollbackCmd(f *factory.Factory) *cobra.Command {
 	return cmd
 }
 
-// contentFields are what a rollback restores (spikes.md WP11-C4).
+// contentFields are what a rollback restores.
 var contentFields = []string{"phase", "apiTypes", "policies", "resources"}
 
 // sameContent compares the restorable fields of two guardrail documents; a
-// missing list and an empty one are equal (the server omits empty lists).
-// A leaf holding the redaction mask on either side was redacted on the way
+// missing list and an empty one are equal (the server omits empty lists). A
+// leaf holding the redaction mask on either side was redacted on the way
 // in, so it cannot be compared: it is skipped, and masked reports that one
-// was (WP11-SEC-R1-03: a rollback that only restores a secret must not look
-// "unchanged").
+// was (a rollback that only restores a secret must not look "unchanged").
 func sameContent(a, b map[string]any) (same, masked bool) {
 	same = true
 

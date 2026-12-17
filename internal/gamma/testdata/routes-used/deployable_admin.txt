@@ -1,5 +1,5 @@
-# Routes used by the deployable_admin area (owner: wp11-platform), one "METHOD template"
-# per line. The route probe is in routes_deployable_admin_test.go (wp11-platform).
+# Routes used by the deployable_admin area, one "METHOD template"
+# per line. The route probe is in routes_deployable_admin_test.go.
 DELETE /gamma/organizations/{org}/environments/{env}/modules/aim/deployable/{id}/alerts/{id}
 DELETE /gamma/organizations/{org}/environments/{env}/modules/aim/deployable/{id}/members/{id}
 DELETE /gamma/organizations/{org}/environments/{env}/modules/aim/deployable/{id}/metadata/{id}

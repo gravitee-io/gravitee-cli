@@ -33,7 +33,7 @@ func TestListAPIKeys(t *testing.T) {
 
 		err := testutil.Execute(newListCmd(tc.Factory), "--api", "api-1", "--subscription", "sub-1")
 
-		// FB-13: the key itself is masked (it was printed before).
+		// the key itself is masked (it was printed before).
 		testutil.AssertNoError(t, err)
 		testutil.AssertOutputContains(t, tc.Out, "********")
 		assertOutputLacks(t, tc.Out.String(), "key-1", "key-2")
@@ -59,7 +59,7 @@ func TestRenewAPIKey(t *testing.T) {
 
 		err := testutil.Execute(newRenewCmd(tc.Factory), "--api", "api-1", "--subscription", "sub-1")
 
-		// FB-13: the new key goes to a 0600 file, never to the output.
+		// the new key goes to a 0600 file, never to the output.
 		testutil.AssertNoError(t, err)
 		testutil.AssertOutputContains(t, tc.Out, "sub-1")
 		assertOutputLacks(t, tc.Out.String(), "new-key-1")
@@ -101,7 +101,7 @@ func TestReactivateAPIKey(t *testing.T) {
 
 		err := testutil.Execute(newReactivateCmd(tc.Factory), "key-1", "--api", "api-1", "--subscription", "sub-1")
 
-		// FB-13: the key value ("key-1" in this fixture) is masked.
+		// the key value ("key-1" in this fixture) is masked.
 		testutil.AssertNoError(t, err)
 		testutil.AssertOutputContains(t, tc.Out, "sub-1")
 		assertOutputLacks(t, tc.Out.String(), "key-1")

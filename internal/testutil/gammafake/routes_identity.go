@@ -24,7 +24,7 @@ import (
 // agent create; a test asserts it reaches the --secret-file only.
 const FakeAMClientSecret = "fake-am-client-secret-0123456789abcdef" //nolint:gosec // a synthetic test value, never a credential
 
-// identity routes (owner: wp1-discovery): synthetic agent identity reads.
+// identity routes: synthetic agent identity reads.
 func init() {
 	register("identity", func(s *Server) {
 		const idps = "/gamma/organizations/{org}/environments/{env}/modules/aim/catalog/agent-identity-providers"
@@ -40,17 +40,17 @@ func init() {
 		s.Handle(http.MethodGet, dom+"/identity-providers", JSON(`[{"id":"default-idp","name":"Default","type":"mongo-am-idp"}]`))
 		s.Handle(http.MethodGet, dom+"/cimd-status", JSON(`{"enabled":false}`))
 
-		// Writes and outbound checks, with the 4.14.3 answer shapes (spikes.md
-		// WP1-C2/C3). A credential PUT answers the agent (AgentResponse).
+		// Writes and outbound checks, with the 4.14.3 answer shapes (a live
+		// probe/C3). A credential PUT answers the agent (AgentResponse).
 		for _, kind := range []string{"identity", "jwks", "spiffe"} {
 			s.Handle(http.MethodPut, dom+"/agents/{id}/"+kind, JSON(`{"id":"agent-1","name":"agent","clientId":"client-1","enabled":true,"identityProviders":[],"settings":{"agent":{"agentType":"AUTONOMOUS"},"oauth":{"clientId":"client-1","tokenEndpointAuthMethod":"client_secret_basic"}}}`))
 		}
 
-		// Provider and AM agent writes (spikes.md WP1 identity provider,
-		// SB-ID-1, WP1-C7): create answers 201 with the object (an AM agent
-		// create carries the one-time clientSecret, a synthetic value here),
-		// update 200, delete 204. The replay is stateless: a read after a
-		// write still answers the object above.
+		// Provider and AM agent writes (a live probe identity
+		// provider): create answers 201 with the object (an AM agent create
+		// carries the one-time clientSecret, a synthetic value here), update
+		// 200, delete 204. The replay is stateless: a read after a write
+		// still answers the object above.
 		s.Handle(http.MethodPost, idps, w1Status(http.StatusCreated, `{"id":"idp-1","name":"issuer","issuerUrl":"https://idp.example.com","agentCount":0,"createdAt":"2026-01-01T00:00:00Z","updatedAt":"2026-01-01T00:00:00Z"}`))
 		s.Handle(http.MethodPut, idps+"/{id}", JSON(`{"id":"idp-1","name":"issuer","issuerUrl":"https://idp.example.com","agentCount":0,"createdAt":"2026-01-01T00:00:00Z","updatedAt":"2026-01-01T00:00:00Z"}`))
 		s.Handle(http.MethodDelete, idps+"/{id}", w1Status(http.StatusNoContent, ""))
@@ -73,10 +73,10 @@ func w1Status(code int, body string) Handler {
 	}
 }
 
-// w1AgentPatch is the aim 6.0.0 agent PATCH (spikes.md WP1-FIX, WP1-R2S3):
-// its DTO holds name and description only; every other key is dropped, and a
-// body with neither answers 400. The answer is the agent with the applied
-// fields (stateless: a later GET still answers the agent above).
+// w1AgentPatch is the aim 6.0.0 agent PATCH: its DTO holds name and
+// description only; every other key is dropped, and a body with neither
+// answers 400. The answer is the agent with the applied fields (stateless: a
+// later GET still answers the agent above).
 func w1AgentPatch(r *http.Request) Response {
 	data, _ := io.ReadAll(io.LimitReader(r.Body, 1<<20))
 

@@ -24,7 +24,7 @@ import (
 
 const changeTypeCanary = "change-type-secret-canary-0123456789"
 
-// SEC-2: am app change-type returns the whole application; its client
+// am app change-type returns the whole application; its client
 // secrets are masked in every format and a stderr note says how to rotate.
 func TestChangeTypeMasksClientSecrets(t *testing.T) {
 	fake := &client.FakeClient{PutFunc: func(string, any) ([]byte, error) {

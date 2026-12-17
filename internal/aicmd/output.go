@@ -48,7 +48,7 @@ func DefaultOutput() string {
 
 // AddOutputFlags registers -o/--output (default $GCTL_OUTPUT, else table),
 // -q/--quiet and --no-headers as persistent flags. Cobra prints the effective
-// default itself, so the usage text names only the variable (review F9).
+// default itself, so the usage text names only the variable.
 func AddOutputFlags(cmd *cobra.Command, f *factory.Factory) {
 	cmd.PersistentFlags().StringVarP(&f.OutputFormat, "output", "o", DefaultOutput(),
 		"Output format: table, json, yaml, id; "+EnvOutput+" sets the default")
@@ -114,8 +114,7 @@ func (p *Printer) Value(v any) error {
 	if p.format == printer.FormatYAML {
 		// The gctl-ro writer redacts a whole JSON document structurally
 		// (with its shape rules, such as an API key's "key") but YAML
-		// only line by line: redact the value before it is encoded
-		// (security review SEC-9).
+		// only line by line: redact the value before it is encoded.
 		if printer.WritesToRO(p.out) {
 			v, _ = printer.RedactForRO(v)
 		}
@@ -136,8 +135,7 @@ func (p *Printer) Value(v any) error {
 
 // Schema prints a schema document like Value. v must already have gone
 // through the schema rule (printer.SchemaDocument): on gctl-ro the generic
-// second layer is skipped, because it would mask the schema's vocabulary
-// (FB-25).
+// second layer is skipped, because it would mask the schema's vocabulary.
 func (p *Printer) Schema(v any) error {
 	if p.quiet {
 		return nil
@@ -178,7 +176,7 @@ func (p *Printer) Warn(format string, args ...any) {
 // EncodeJSON encodes v with two-space indentation and without HTML escaping
 // ("<", ">" and "&" are emitted literally; pinned by a golden). Bidi and
 // zero-width characters, DEL and C1 controls (redact.IsEscaped) are written
-// as \uXXXX escapes (SEC-10).
+// as \uXXXX escapes.
 func EncodeJSON(v any) ([]byte, error) {
 	var buf bytes.Buffer
 
@@ -196,8 +194,8 @@ func EncodeJSON(v any) ([]byte, error) {
 // EncodeYAML encodes v as YAML through JSON, so field names match the JSON
 // output and integers stay integers. A string that holds a bidi or
 // zero-width character, DEL or a C1 control is written double-quoted with
-// \uXXXX escapes (SEC-10). The JSON is escaped before the YAML parser reads
-// it, because that parser refuses raw DEL and C1 (review SEC3-R3-03).
+// \uXXXX escapes. The JSON is escaped before the YAML parser reads
+// it, because that parser refuses raw DEL and C1.
 func EncodeYAML(v any) ([]byte, error) {
 	j, err := json.Marshal(v)
 	if err != nil {

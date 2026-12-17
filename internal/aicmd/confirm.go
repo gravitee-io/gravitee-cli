@@ -33,7 +33,7 @@ import (
 	"gravitee.io/gctl/internal/factory"
 )
 
-// Confirmation (SEC-05). A dangerous op, or a write op on a protected
+// Confirmation. A dangerous op, or a write op on a protected
 // context, makes zero mutating calls until it is confirmed with a
 // plan-bound token:
 //
@@ -46,9 +46,9 @@ import (
 // The token needs no server state and no secret: it proves the caller saw
 // this exact plan, for this exact target, less than TokenTTL ago.
 //
-// Known limits, by design of SEC-05 (record them in docs/ai/security.md and
-// AGENTS.md when WP7/WP8 write them). The token is a guard against acting on
-// an unread or stale plan; it is NOT an authorisation control:
+// Known limits, by design of the confirmation model (record them in docs/ai/security.md and
+// AGENTS.md when docs/verify write them). The token is a guard against
+// acting on an unread or stale plan; it is NOT an authorisation control:
 //   - Tokens are forgeable. The digest is unkeyed and its inputs are public
 //     (CLI version, target, plan, time), so anyone who can build the plan
 //     can mint a valid token offline without running --dry-run. Only the
@@ -59,7 +59,7 @@ import (
 //   - Tokens are not single-use. Within TokenTTL the same token confirms the
 //     same plan again; for a plan with no before-state (a create) nothing
 //     else changes, so a replay re-runs it. Keeping a used-token record
-//     would need state on disk, which SEC-05 rules out.
+//     would need state on disk, which the confirmation model rules out.
 //   - BeforeDigest hashes the redacted before-state, so a change to a secret
 //     value alone (a rotation) does not invalidate a pending token. A keyed
 //     digest over the raw state would need a key shared by the planning and
@@ -164,7 +164,7 @@ func raiseTier(leafTier, planTier string) bool {
 
 // confirmationError is the exit-2 refusal. The plan travels in
 // error.details.plan for json and yaml, and is printed above the hint in
-// text mode, so the token is never shown without the plan (SEC-05 rule 1).
+// text mode, so the token is never shown without the plan.
 func confirmationError(f *factory.Factory, plan *Plan, message string) *clierr.Error {
 	where := "the plan above"
 	if IsStructured(NewPrinter(f).Format()) {

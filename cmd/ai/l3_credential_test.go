@@ -14,8 +14,8 @@
 
 package ai
 
-// L3 canary cases of the credential group (wp1-discovery). A reference
-// under secretReferences is masked whole by the credential service.
+// L3 canary cases of the credential group. A reference under
+// secretReferences is masked whole by the credential service.
 func init() {
 	const creds = `^/gamma/organizations/[^/]+/environments/[^/]+/credentials`
 

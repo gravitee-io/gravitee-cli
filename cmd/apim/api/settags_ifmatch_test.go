@@ -26,9 +26,9 @@ import (
 	"gravitee.io/gctl/internal/testutil"
 )
 
-// Regression (review V15-4 / SEC-WP15-05): set-tags read the API, edited it
-// and PUT it back without If-Match, so a concurrent edit between the read
-// and the write was silently overwritten; numbers also went through float64.
+// Regression: set-tags read the API, edited it and PUT it
+// back without If-Match, so a concurrent edit between the read and the write
+// was silently overwritten; numbers also went through float64.
 
 type apimEtagServer struct {
 	mu      sync.Mutex

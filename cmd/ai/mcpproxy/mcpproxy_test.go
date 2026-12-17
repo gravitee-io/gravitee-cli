@@ -30,7 +30,7 @@ const (
 	aimP = mcpclitest.AIM
 	v2P  = mcpclitest.V2
 	// canary is a fake upstream credential: it must never reach a stream.
-	canary = "CANARY-UPSTREAM-0000-wp3"
+	canary = "CANARY-UPSTREAM-0000-mcp"
 )
 
 func proxyJSON(id, mode string, fga bool) string {

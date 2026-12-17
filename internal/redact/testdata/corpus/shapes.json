@@ -1,7 +1,7 @@
 {
   "area": "shapes",
-  "owner": "wp9-security",
-  "description": "Shape rule (WP9-R3-02): secrets whose key name is not secret by itself, masked at ingress for every response (first masked by the gctl-ro printer only). Values are placeholders expanded at test time.",
+  "owner": " ",
+  "description": "Shape rule: secrets whose key name is not secret by itself, masked at ingress for every response (first masked by the gctl-ro printer only). Values are placeholders expanded at test time.",
   "cases": [
     {
       "name": "JWT plan with an HMAC signature: resolverParameter is the shared secret",

@@ -38,7 +38,7 @@ func authRefused(err error) bool {
 }
 
 // authHint names the context and URL the server refused and the exact login
-// command that fixes it (acceptance gap F-C1). It never names the token.
+// command that fixes it. It never names the token.
 func authHint(f *factory.Factory) string {
 	r := f.Resolved
 	if r == nil {
@@ -89,7 +89,7 @@ func noteAuthOutcome(f *factory.Factory, err error) {
 	}
 }
 
-// withAuthHint returns err with the F-C1 hint when the server refused the
+// withAuthHint returns err with the auth hint when the server refused the
 // context's token.
 func withAuthHint(f *factory.Factory, err error) error {
 	if !authRefused(err) {
@@ -106,7 +106,7 @@ func withAuthHint(f *factory.Factory, err error) error {
 
 // prefixHint explains a bare 404 (no JSON body) from a context URL with no
 // path: the control plane is likely behind a reverse proxy under a prefix
-// that the URL lacks (acceptance gap F-C2, R2-C1). It returns "" otherwise.
+// that the URL lacks. It returns "" otherwise.
 func prefixHint(f *factory.Factory, err error) string {
 	var apiErr *client.APIError
 	if !errors.As(err, &apiErr) || apiErr.Status != 404 || json.Valid(apiErr.Body) || f.Resolved == nil {

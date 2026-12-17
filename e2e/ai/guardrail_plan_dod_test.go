@@ -26,12 +26,12 @@ import (
 	"testing"
 )
 
-// P11.9 (wp11 completion r1 s4): the guardrail deploy/get/list/deployments/
-// undeploy/update/rollback leaves and the plan create/list/publish/close/
-// update leaves to the full DoD: every write read back from the raw API,
-// every W re-run and every D re-run sends nothing, reads equal the raw API
-// (sandwich), errors before any write. The plan leaves run on a run-owned
-// MCP, LLM and A2A proxy each.
+// P11.9: the guardrail
+// deploy/get/list/deployments/ undeploy/update/rollback leaves and the plan
+// create/list/publish/close/ update leaves to the full DoD: every write
+// read back from the raw API, every W re-run and every D re-run sends
+// nothing, reads equal the raw API (sandwich), errors before any write. The
+// plan leaves run on a run-owned MCP, LLM and A2A proxy each.
 func TestP119_GuardrailAndPlanLeaves(t *testing.T) {
 	requireWrite(t)
 
@@ -68,7 +68,7 @@ func p119Exit(t *testing.T, code int, args ...string) {
 func p119Unchanged(t *testing.T, args ...string) {
 	t.Helper()
 
-	if s := wp11Str(noMutation(t, "P11.9", args...), "status"); s != "unchanged" && s != "exists" {
+	if s := platformStr(noMutation(t, "P11.9", args...), "status"); s != "unchanged" && s != "exists" {
 		t.Fatalf("re-run of %s: status %s", strings.Join(args[:min(3, len(args))], " "), s)
 	}
 }
@@ -79,7 +79,7 @@ func p119Raw(t *testing.T, gr string) map[string]any {
 
 	var m map[string]any
 
-	wp11RawJSON(t, gr, &m)
+	platformRawJSON(t, gr, &m)
 
 	return m
 }
@@ -110,7 +110,7 @@ func p119Guardrail(t *testing.T) {
 
 	created := aiOK(t, "P11.9", "guardrail", "create", "--name", name, "--phase", "REQUEST", "--api-type", "llm-proxy",
 		"--policy-file", writeTemp(t, "p119-pol.json", p119Policies(first)))
-	id := wp11Str(created, "id")
+	id := platformStr(created, "id")
 	gr := gammaBase + "/guardrails/" + url.PathEscape(id)
 
 	t.Cleanup(func() {
@@ -123,18 +123,18 @@ func p119Guardrail(t *testing.T) {
 
 	p119GuardrailReads(t, id, gr, name)
 
-	// SB-GR-1: deploy only a guardrail that reaches no API of another run.
-	if apis, _ := wp11List(t, "P11.9", "guardrail", "apis", id); len(apis) != 0 {
+	// Deploy only a guardrail that reaches no API of another run.
+	if apis, _ := platformList(t, "P11.9", "guardrail", "apis", id); len(apis) != 0 {
 		t.Skip("SKIP guardrail-reach: the new guardrail reaches an API")
 	}
 
 	// deploy (W): raw DEPLOYED with the revision the CLI reports; re-run 0.
 	d := aiOK(t, "P11.9", "guardrail", "deploy", id)
 	raw := p119Raw(t, gr)
-	rev1 := wp11Str(raw, "deployedRevisionId")
+	rev1 := platformStr(raw, "deployedRevisionId")
 
-	if wp11Str(d, "state") != "DEPLOYED" || wp11Str(raw, "lifecycleState") != "DEPLOYED" || rev1 == "" || wp11Str(d, "deployedRevisionId") != rev1 {
-		t.Fatalf("deploy: cli %s/%s, raw %s", wp11Str(d, "state"), wp11Str(d, "deployedRevisionId"), wp11Str(raw, "lifecycleState"))
+	if platformStr(d, "state") != "DEPLOYED" || platformStr(raw, "lifecycleState") != "DEPLOYED" || rev1 == "" || platformStr(d, "deployedRevisionId") != rev1 {
+		t.Fatalf("deploy: cli %s/%s, raw %s", platformStr(d, "state"), platformStr(d, "deployedRevisionId"), platformStr(raw, "lifecycleState"))
 	}
 
 	proxy.Register(rev1)
@@ -145,16 +145,16 @@ func p119Guardrail(t *testing.T) {
 	desc := writeTemp(t, "p119-desc.json", map[string]any{"description": "gctl ai e2e p119"})
 	aiOK(t, "P11.9", "guardrail", "update", id, "-f", desc)
 
-	if raw = p119Raw(t, gr); wp11Str(raw, "description") != "gctl ai e2e p119" {
+	if raw = p119Raw(t, gr); platformStr(raw, "description") != "gctl ai e2e p119" {
 		t.Fatal("raw description after update")
 	}
 
 	p119Unchanged(t, "guardrail", "update", id, "-f", desc)
 
-	// update of the policy configuration of a live guardrail: dangerous
-	// (WP11-SEC-03), raw read-back, re-run 0.
+	// update of the policy configuration of a live guardrail:
+	// dangerous, raw read-back, re-run 0.
 	v2 := writeTemp(t, "p119-v2.json", map[string]any{"policies": p119Policies(second)})
-	wp11Confirmed(t, "P11.9", "guardrail", "update", id, "-f", v2)
+	platformConfirmed(t, "P11.9", "guardrail", "update", id, "-f", v2)
 
 	if raw = p119Raw(t, gr); p119Pattern(raw) != second {
 		t.Fatal("raw pattern after the dangerous update")
@@ -163,10 +163,10 @@ func p119Guardrail(t *testing.T) {
 	p119Unchanged(t, "guardrail", "update", id, "-f", v2)
 
 	// deploy of the changed policy: dangerous; a new revision.
-	d = wp11Confirmed(t, "P11.9", "guardrail", "deploy", id)
-	rev2 := wp11Str(p119Raw(t, gr), "deployedRevisionId")
+	d = platformConfirmed(t, "P11.9", "guardrail", "deploy", id)
+	rev2 := platformStr(p119Raw(t, gr), "deployedRevisionId")
 
-	if rev2 == "" || rev2 == rev1 || wp11Str(d, "deployedRevisionId") != rev2 {
+	if rev2 == "" || rev2 == rev1 || platformStr(d, "deployedRevisionId") != rev2 {
 		t.Fatal("the second deploy did not make a new revision")
 	}
 
@@ -175,12 +175,12 @@ func p119Guardrail(t *testing.T) {
 	// rollback (D) to the first deployment: raw policy back to the first
 	// pattern, a draft (PENDING); the re-run sends nothing.
 	before := p119Raw(t, gr)
-	rb := wp11Confirmed(t, "P11.9", "guardrail", "rollback", id, rev1)
+	rb := platformConfirmed(t, "P11.9", "guardrail", "rollback", id, rev1)
 	raw = p119Raw(t, gr)
 
-	if p119Pattern(raw) != first || wp11Str(raw, "lifecycleState") != "PENDING" || wp11Str(rb, "restoredFrom") != rev1 ||
-		fmt.Sprint(raw["version"]) == fmt.Sprint(before["version"]) || wp11Str(raw, "deployedRevisionId") != rev2 {
-		t.Fatalf("rollback: raw pattern restored %v, state %s", p119Pattern(raw) == first, wp11Str(raw, "lifecycleState"))
+	if p119Pattern(raw) != first || platformStr(raw, "lifecycleState") != "PENDING" || platformStr(rb, "restoredFrom") != rev1 ||
+		fmt.Sprint(raw["version"]) == fmt.Sprint(before["version"]) || platformStr(raw, "deployedRevisionId") != rev2 {
+		t.Fatalf("rollback: raw pattern restored %v, state %s", p119Pattern(raw) == first, platformStr(raw, "lifecycleState"))
 	}
 
 	p119Unchanged(t, "guardrail", "rollback", id, rev1)
@@ -191,16 +191,16 @@ func p119Guardrail(t *testing.T) {
 	p119Exit(t, 2, "guardrail", "deploy", id, "--label", strings.Repeat("x", 257))
 
 	// undeploy (D): raw UNDEPLOYED; the re-run sends nothing.
-	if u := wp11Confirmed(t, "P11.9", "guardrail", "undeploy", id); wp11Str(u, "state") != "UNDEPLOYED" {
-		t.Fatalf("undeploy: %s", wp11Str(u, "state"))
+	if u := platformConfirmed(t, "P11.9", "guardrail", "undeploy", id); platformStr(u, "state") != "UNDEPLOYED" {
+		t.Fatalf("undeploy: %s", platformStr(u, "state"))
 	}
 
-	if s := wp11Str(p119Raw(t, gr), "lifecycleState"); s != "UNDEPLOYED" {
+	if s := platformStr(p119Raw(t, gr), "lifecycleState"); s != "UNDEPLOYED" {
 		t.Fatalf("raw state after undeploy: %s", s)
 	}
 
 	p119Unchanged(t, "guardrail", "undeploy", id)
-	wp11Confirmed(t, "P11.9", "guardrail", "delete", id)
+	platformConfirmed(t, "P11.9", "guardrail", "delete", id)
 	p119Exit(t, 5, "guardrail", "get", id)
 }
 
@@ -230,16 +230,16 @@ func p119GuardrailReads(t *testing.T, id, gr, name string) {
 			} `json:"pagination"`
 		}
 
-		wp11RawJSON(t, gammaBase+"/guardrails?page=1&perPage=100", &env)
+		platformRawJSON(t, gammaBase+"/guardrails?page=1&perPage=100", &env)
 
 		return p119Names(env.Data, env.Pagination.TotalCount)
 	}, func() string {
-		data, total := wp11List(t, "P11.9", "guardrail", "list", "--all")
+		data, total := platformList(t, "P11.9", "guardrail", "list", "--all")
 
 		return p119Names(data, total)
 	})
 
-	if data, _ := wp11List(t, "P11.9", "guardrail", "list", "--all"); !p118Named(data, name) {
+	if data, _ := platformList(t, "P11.9", "guardrail", "list", "--all"); !p118Named(data, name) {
 		t.Fatal("guardrail list --all does not hold the run's guardrail")
 	}
 }
@@ -248,7 +248,7 @@ func p119GuardrailReads(t *testing.T, id, gr, name string) {
 func p119Names(data []map[string]any, total int) string {
 	ids := make([]string, 0, len(data))
 	for _, d := range data {
-		ids = append(ids, wp11Str(d, "id"))
+		ids = append(ids, platformStr(d, "id"))
 	}
 
 	sort.Strings(ids)
@@ -269,11 +269,11 @@ func p119Deployments(t *testing.T, id, gr, rev string) {
 			} `json:"pagination"`
 		}
 
-		wp11RawJSON(t, gr+"/deployments?page=1&perPage=100", &env)
+		platformRawJSON(t, gr+"/deployments?page=1&perPage=100", &env)
 
 		return p119Names(env.Data, env.Pagination.TotalCount)
 	}, func() string {
-		data, total := wp11List(t, "P11.9", "guardrail", "deployments", id, "--all")
+		data, total := platformList(t, "P11.9", "guardrail", "deployments", id, "--all")
 
 		return p119Names(data, total)
 	})
@@ -282,10 +282,10 @@ func p119Deployments(t *testing.T, id, gr, rev string) {
 
 	var raw map[string]any
 
-	wp11RawJSON(t, gr+"/deployments/"+url.PathEscape(rev), &raw)
+	platformRawJSON(t, gr+"/deployments/"+url.PathEscape(rev), &raw)
 
-	if wp11Str(one, "id") != rev || wp11Str(one, "label") != wp11Str(raw, "label") || wp11Str(raw, "label") != "gctl ai guardrail deploy" {
-		t.Fatalf("deployment %s: label cli %q raw %q", rev, wp11Str(one, "label"), wp11Str(raw, "label"))
+	if platformStr(one, "id") != rev || platformStr(one, "label") != platformStr(raw, "label") || platformStr(raw, "label") != "gctl ai guardrail deploy" {
+		t.Fatalf("deployment %s: label cli %q raw %q", rev, platformStr(one, "label"), platformStr(raw, "label"))
 	}
 }
 
@@ -296,7 +296,7 @@ func p119LLM(t *testing.T) string {
 
 	created := aiOK(t, "P11.9", "llm-proxy", "create", "--name", runPrefix()+"p119-llm", "--target", "https://example.com/v1",
 		"--model", runPrefix()+"p119-m")
-	id := wp11Str(created, "id")
+	id := platformStr(created, "id")
 
 	t.Cleanup(func() {
 		if st, _ := rawGet(t, gammaBase+"/modules/aim/llm-proxies/"+url.PathEscape(id)); st == http.StatusOK {
@@ -316,9 +316,9 @@ func p119A2A(t *testing.T) string {
 	name := runPrefix() + "p119-a2a"
 	created := aiOK(t, "P11.9", "a2a-proxy", "create", "--name", name, "--context-path", "/"+name,
 		"--target-url", "https://example.com/.well-known/agent-card.json")
-	id := wp11Str(created, "id")
+	id := platformStr(created, "id")
 
-	t.Cleanup(func() { wp5DeleteProxy(t, id) })
+	t.Cleanup(func() { agentDeleteProxy(t, id) })
 
 	return id
 }
@@ -329,10 +329,10 @@ func p119RawPlan(t *testing.T, plans, id string) map[string]any {
 
 	var list []map[string]any
 
-	wp11RawJSON(t, plans, &list)
+	platformRawJSON(t, plans, &list)
 
 	for _, p := range list {
-		if wp11Str(p, "id") == id {
+		if platformStr(p, "id") == id {
 			return p
 		}
 	}
@@ -358,12 +358,12 @@ func p119Plans(t *testing.T, apiID, coll string) {
 		sandwich(t, func() string {
 			var list []map[string]any
 
-			wp11RawJSON(t, plans, &list)
+			platformRawJSON(t, plans, &list)
 
 			kept := list[:0]
 
 			for _, p := range list {
-				if status == "" || wp11Str(p, "status") == status {
+				if status == "" || platformStr(p, "status") == status {
 					kept = append(kept, p)
 				}
 			}
@@ -375,7 +375,7 @@ func p119Plans(t *testing.T, apiID, coll string) {
 				args = append(args, "--status", status)
 			}
 
-			data, _ := wp11List(t, "P11.9", args...)
+			data, _ := platformList(t, "P11.9", args...)
 
 			return planIDs(data)
 		})
@@ -387,16 +387,16 @@ func p119Plans(t *testing.T, apiID, coll string) {
 		"--header", "X-Dr-E2e-Key", "--description", "gctl ai e2e p119"}
 
 	created := aiOK(t, "P11.9", args...)
-	id := wp11Str(created, "id")
+	id := platformStr(created, "id")
 	raw := p119RawPlan(t, plans, id)
 
-	if wp11Str(raw, "name") != name || wp11Str(raw, "status") != "STAGING" || wp11Str(raw, "validation") != "AUTO" ||
-		wp11Str(raw, "description") != "gctl ai e2e p119" || p119Header(raw) != "X-Dr-E2e-Key" {
-		t.Fatalf("raw plan after create: status %s validation %s header %q", wp11Str(raw, "status"), wp11Str(raw, "validation"), p119Header(raw))
+	if platformStr(raw, "name") != name || platformStr(raw, "status") != "STAGING" || platformStr(raw, "validation") != "AUTO" ||
+		platformStr(raw, "description") != "gctl ai e2e p119" || p119Header(raw) != "X-Dr-E2e-Key" {
+		t.Fatalf("raw plan after create: status %s validation %s header %q", platformStr(raw, "status"), platformStr(raw, "validation"), p119Header(raw))
 	}
 
-	if again := noMutation(t, "P11.9", args...); wp11Str(again, "id") != id || wp11Str(again, "status") != "exists" {
-		t.Fatalf("create re-run: %s", wp11Str(again, "status"))
+	if again := noMutation(t, "P11.9", args...); platformStr(again, "id") != id || platformStr(again, "status") != "exists" {
+		t.Fatalf("create re-run: %s", platformStr(again, "status"))
 	}
 
 	// update (W): characteristics; raw read-back; re-run 0.
@@ -413,7 +413,7 @@ func p119Plans(t *testing.T, apiID, coll string) {
 	// read-back; re-run 0.
 	sec := writeTemp(t, "p119-sec-"+coll+".json", map[string]any{"security": map[string]any{"type": "API_KEY",
 		"configuration": map[string]any{"source": "HEADER", "enableCustomApiKeyHeader": true, "apiKeyHeader": "X-Dr-E2e-Key2"}}})
-	wp11Confirmed(t, "P11.9", "plan", "update", "--api", apiID, id, "-f", sec)
+	platformConfirmed(t, "P11.9", "plan", "update", "--api", apiID, id, "-f", sec)
 
 	if h := p119Header(p119RawPlan(t, plans, id)); h != "X-Dr-E2e-Key2" {
 		t.Fatalf("raw header after the security update: %q", h)
@@ -422,11 +422,11 @@ func p119Plans(t *testing.T, apiID, coll string) {
 	p119Unchanged(t, "plan", "update", "--api", apiID, id, "-f", sec)
 
 	// publish (W): raw PUBLISHED; re-run 0.
-	if p := aiOK(t, "P11.9", "plan", "publish", "--api", apiID, id); wp11Str(p, "state") != "PUBLISHED" {
-		t.Fatalf("publish: %s", wp11Str(p, "state"))
+	if p := aiOK(t, "P11.9", "plan", "publish", "--api", apiID, id); platformStr(p, "state") != "PUBLISHED" {
+		t.Fatalf("publish: %s", platformStr(p, "state"))
 	}
 
-	if s := wp11Str(p119RawPlan(t, plans, id), "status"); s != "PUBLISHED" {
+	if s := platformStr(p119RawPlan(t, plans, id), "status"); s != "PUBLISHED" {
 		t.Fatalf("raw status after publish: %s", s)
 	}
 
@@ -434,11 +434,11 @@ func p119Plans(t *testing.T, apiID, coll string) {
 
 	// close (D): raw CLOSED; the re-run sends nothing (the AIM list keeps
 	// closed plans); publishing a closed plan is a conflict before any write.
-	if c := wp11Confirmed(t, "P11.9", "plan", "close", "--api", apiID, id); wp11Str(c, "state") != "CLOSED" {
-		t.Fatalf("close: %s", wp11Str(c, "state"))
+	if c := platformConfirmed(t, "P11.9", "plan", "close", "--api", apiID, id); platformStr(c, "state") != "CLOSED" {
+		t.Fatalf("close: %s", platformStr(c, "state"))
 	}
 
-	if s := wp11Str(p119RawPlan(t, plans, id), "status"); s != "CLOSED" {
+	if s := platformStr(p119RawPlan(t, plans, id), "status"); s != "CLOSED" {
 		t.Fatalf("raw status after close: %s", s)
 	}
 
@@ -447,34 +447,34 @@ func p119Plans(t *testing.T, apiID, coll string) {
 	p119Exit(t, 5, "plan", "close", "--api", apiID, "00000000-0000-4000-8000-000000000119")
 }
 
-// p119Keyless (wp11 r2 s4): a keyless plan on an LLM or A2A proxy, which
-// spell the type KEY_LESS (MCP: KEYLESS, P11.1). create (D) is refused
-// without a token and stored KEY_LESS in STAGING; the re-run sends nothing;
-// publish (D) stores PUBLISHED while the proxy is not DEPLOYED with it (the
-// publish needs a deploy to reach the gateway, spikes.md WP11-R2S1, and this
-// test never deploys), so no unauthenticated route is opened; close (D).
+// p119Keyless (s4): a keyless plan on an LLM or A2A proxy, which spell the
+// type KEY_LESS (MCP: KEYLESS, P11.1). create (D) is refused without a token
+// and stored KEY_LESS in STAGING; the re-run sends nothing; publish (D)
+// stores PUBLISHED while the proxy is not DEPLOYED with it (the publish
+// needs a deploy to reach the gateway, and this test never deploys), so no
+// unauthenticated route is opened; close (D).
 func p119Keyless(t *testing.T, apiID, coll string) {
 	plans := gammaBase + "/modules/aim/" + coll + "/" + url.PathEscape(apiID) + "/plans"
 	name := runPrefix() + "p119-kl-" + strings.SplitN(coll, "-", 2)[0]
 	args := []string{"plan", "create", "--api", apiID, "--name", name, "--security", "keyless"}
 
-	created := wp11Confirmed(t, "P11.9", args...)
-	id := wp11Str(created, "id")
+	created := platformConfirmed(t, "P11.9", args...)
+	id := platformStr(created, "id")
 	raw := p119RawPlan(t, plans, id)
 	sec, _ := raw["security"].(map[string]any)
 
-	if wp11Str(sec, "type") != "KEY_LESS" || wp11Str(raw, "status") != "STAGING" || wp11Str(created, "security") != "KEY_LESS" {
-		t.Fatalf("keyless create: cli security %s, raw security %s status %s", wp11Str(created, "security"),
-			wp11Str(sec, "type"), wp11Str(raw, "status"))
+	if platformStr(sec, "type") != "KEY_LESS" || platformStr(raw, "status") != "STAGING" || platformStr(created, "security") != "KEY_LESS" {
+		t.Fatalf("keyless create: cli security %s, raw security %s status %s", platformStr(created, "security"),
+			platformStr(sec, "type"), platformStr(raw, "status"))
 	}
 
 	p119Unchanged(t, args...)
 
-	if p := wp11Confirmed(t, "P11.9", "plan", "publish", "--api", apiID, id); wp11Str(p, "state") != "PUBLISHED" {
-		t.Fatalf("keyless publish: %s", wp11Str(p, "state"))
+	if p := platformConfirmed(t, "P11.9", "plan", "publish", "--api", apiID, id); platformStr(p, "state") != "PUBLISHED" {
+		t.Fatalf("keyless publish: %s", platformStr(p, "state"))
 	}
 
-	if s := wp11Str(p119RawPlan(t, plans, id), "status"); s != "PUBLISHED" {
+	if s := platformStr(p119RawPlan(t, plans, id), "status"); s != "PUBLISHED" {
 		t.Fatalf("raw status after the keyless publish: %s", s)
 	}
 
@@ -486,11 +486,11 @@ func p119Keyless(t *testing.T, apiID, coll string) {
 
 	p119Unchanged(t, "plan", "publish", "--api", apiID, id)
 
-	if c := wp11Confirmed(t, "P11.9", "plan", "close", "--api", apiID, id); wp11Str(c, "state") != "CLOSED" {
-		t.Fatalf("keyless close: %s", wp11Str(c, "state"))
+	if c := platformConfirmed(t, "P11.9", "plan", "close", "--api", apiID, id); platformStr(c, "state") != "CLOSED" {
+		t.Fatalf("keyless close: %s", platformStr(c, "state"))
 	}
 
-	if s := wp11Str(p119RawPlan(t, plans, id), "status"); s != "CLOSED" {
+	if s := platformStr(p119RawPlan(t, plans, id), "status"); s != "CLOSED" {
 		t.Fatalf("raw status after the keyless close: %s", s)
 	}
 }

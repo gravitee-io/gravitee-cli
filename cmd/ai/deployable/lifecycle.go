@@ -37,7 +37,7 @@ func newStopCmd(f *factory.Factory) *cobra.Command {
 	return newStartedCmd(f, false)
 }
 
-// newStartedCmd builds start and stop: both dangerous (T3: start can undo a
+// newStartedCmd builds start and stop: both dangerous (start can undo a
 // containment; stop takes the API off the gateway).
 func newStartedCmd(f *factory.Factory, started bool) *cobra.Command {
 	var confirm aicmd.ConfirmOpts
@@ -145,7 +145,7 @@ func runDelete(f *factory.Factory, cmd *cobra.Command, id string, confirm aicmd.
 		w.Notes = append(w.Notes, "plan "+aiop.Str(p, "id")+" ("+aiop.Str(p, "name")+", "+aiop.Str(p, "status")+")")
 	}
 
-	// The server refuses to delete a running API (400 api.running, V11-01):
+	// The server refuses to delete a running API (400 api.running):
 	// a started proxy is stopped first, as a step of the same plan.
 	started := aiop.Str(g.m, "started") == "true"
 	if started {
@@ -241,8 +241,8 @@ func runRollback(f *factory.Factory, cmd *cobra.Command, id, eventID string, con
 		return err
 	}
 
-	// The event must be one of this API's deployments: the server answers
-	// 400 data.invalid for an unknown or foreign event (spikes.md WP11 r1s3).
+	// The event must be one of this API's deployments: the server answers 400
+	// data.invalid for an unknown or foreign event .
 	ev, err := read(f.AI().DeployableEvent(id, eventID))
 	if err != nil {
 		if clierr.Classify(err).Code == clierr.CodeNotFound {
@@ -285,9 +285,9 @@ func runRollback(f *factory.Factory, cmd *cobra.Command, id, eventID string, con
 			return aicmd.Action{}, err
 		}
 
-		// Read-back: the server updated the API (general.updatedAt moved).
-		// A new PUBLISH_API event is not a reliable sign: 4.14.3 records one
-		// only for an API that was never started (spikes.md WP11 r1s3).
+		// Read-back: the server updated the API (general.updatedAt moved). A
+		// new PUBLISH_API event is not a reliable sign: 4.14.3 records one
+		// only for an API that was never started .
 		after, err := general(f, id)
 		if err != nil {
 			return aicmd.Action{}, err
@@ -378,7 +378,7 @@ func runTransfer(f *factory.Factory, cmd *cobra.Command, id, user, group, role s
 		if _, err := f.AI().TransferDeployableOwnership(id, body); err != nil {
 			// A group can own an API only when one of its members holds the
 			// API PRIMARY_OWNER role (400 api.transferNotAllowed otherwise,
-			// spikes.md WP11 r1s3).
+			// a live probe).
 			if ce := clierr.Classify(err); group != "" && ce.TechnicalCode == "api.transferNotAllowed" {
 				return aicmd.Action{}, ce.WithHint("a group can be primary owner only when one of its members holds " +
 					"the API role PRIMARY_OWNER (and the environment allows GROUP or HYBRID primary owners)")

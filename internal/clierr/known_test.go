@@ -22,7 +22,7 @@ import (
 	"gravitee.io/gctl/internal/redact"
 )
 
-// SEC3-R3-01: a registered secret placed across the 500-rune serverMessage
+// a registered secret placed across the 500-rune serverMessage
 // cap leaks no prefix of itself: the known-secrets scrub runs before the cut.
 func TestServerMessageScrubsKnownSecretAcrossTheCap(t *testing.T) {
 	t.Cleanup(redact.ResetKnown)
@@ -75,7 +75,7 @@ func TestServerMessageMasksATrailingPrefixOfAKnownSecret(t *testing.T) {
 	}
 }
 
-// Review V-06: a prefix of a known secret followed by more server text (the
+// a prefix of a known secret followed by more server text (the
 // server cut the token and went on) is masked when it has 8 or more
 // characters, wherever it sits.
 func TestServerMessageMasksAKnownPrefixMidText(t *testing.T) {

@@ -25,13 +25,13 @@ import (
 	"gravitee.io/gctl/internal/testutil/gammafake"
 )
 
-// dashV3 is a dashboard as the server returns it (SB-OBS-2 keys).
+// dashV3 is a dashboard as the server returns it (keys).
 const dashV3 = `{"id":"dash-1","module":"aim","title":"t1","description":"d1","filters":[],` +
 	`"timeRange":{"type":"relative","period":"24h"},"widgets":[],"version":3,"createdAt":1,"updatedAt":2}`
 
 // TestDashboardUpdateAgainstTheFake drives the leaf over HTTP against
 // gammafake, whose dashboards PUT needs If-Match (428 without it, 412 when
-// stale, as SB-OBS-2 saw live): create → update → the same update again is
+// stale, as saw live): create → update → the same update again is
 // "unchanged" with no PUT → get shows the new title.
 func TestDashboardUpdateAgainstTheFake(t *testing.T) {
 	fake := gammafake.New(t)

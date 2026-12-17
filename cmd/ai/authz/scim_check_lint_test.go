@@ -183,7 +183,7 @@ func TestScimConnectionTestAndDiscover(t *testing.T) {
 		t.Fatalf("discover with nothing: %v", r.code())
 	}
 
-	// T8: an outbound call is never read-only.
+	// an outbound call is never read-only.
 	if r = runWith(t, fk, runOpts{ro: true}, "authz", "scim", "connection", "test", "--base-url", "https://x.example.com"); r.code() != clierr.CodeUsage {
 		t.Fatalf("gctl-ro has no test leaf: %v", r.code())
 	}

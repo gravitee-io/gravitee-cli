@@ -1,7 +1,7 @@
 {
   "area": "proxyplan",
-  "owner": "wp11-platform",
-  "description": "Secret-bearing shapes of this area. The owning work package adds a case for every secret-bearing field it finds (values are placeholders expanded at test time).",
+  "owner": " ",
+  "description": "Secret-bearing shapes of this area. The owning area adds a case for every secret-bearing field it finds (values are placeholders expanded at test time).",
   "cases": [
     {
       "name": "plan security configuration (JWT, OAuth2) keeps the public settings",

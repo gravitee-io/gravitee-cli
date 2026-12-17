@@ -111,7 +111,7 @@ func newPolicyListCmd(f *factory.Factory) *cobra.Command {
 }
 
 // listPolicies pages on the server, or, with a type, reads every page and
-// pages the matching policies on the client (05 F3).
+// pages the matching policies on the client.
 func listPolicies(f *factory.Factory, opts gamma.ListOpts, status, typ string) (gamma.Page, error) {
 	if typ == "" {
 		return f.AI().ListAuthzPolicies(opts, status)
@@ -405,15 +405,15 @@ func validationOutcome(f *factory.Factory, err error) error {
 }
 
 // roPost marks a read leaf whose call is a non-persisting POST that the
-// gctl-ro POST allow-list admits (client.ROPostAllowList, N-6): it checks a
-// text the caller sends and stores nothing (SEC-S2 evidence in the spikes).
+// gctl-ro POST allow-list admits (client.ROPostAllowList): it checks a
+// text the caller sends and stores nothing (proved live).
 func roPost(cmd *cobra.Command) *cobra.Command {
 	cmd.Long += " This read is a POST that stores nothing; gctl-ro allows it."
 
 	return cmd
 }
 
-// roExcludedPost marks a read POST that stays out of gctl-ro (N-6): it is
+// roExcludedPost marks a read POST that stays out of gctl-ro: it is
 // not on the gctl-ro POST allow-list, so the leaf is left out of the RO tree
 // and `commands --json` reports availableInReadOnly: false.
 func roExcludedPost(cmd *cobra.Command, why string) *cobra.Command {
@@ -536,7 +536,7 @@ func runPolicyCreate(f *factory.Factory, cmd *cobra.Command, in policyInput, dep
 }
 
 // planCreateDeploy adds the deploy of create --deploy to the plan and
-// returns the targets no PDP serves (FB-35).
+// returns the targets no PDP serves.
 func planCreateDeploy(f *factory.Factory, plan *aicmd.Plan, req gamma.AuthzPolicyCreate) []string {
 	plan.Tier = cmdmeta.TierDangerous
 	plan.Add(aicmd.PlanItem{Action: "deploy", Method: http.MethodPost, Path: planPath("policies", "<new id>", "deploy"), Kind: "AuthzPolicy", ID: req.Name})
@@ -816,8 +816,8 @@ func newPolicyDisableCmd(f *factory.Factory) *cobra.Command {
 			return []string{"disabling a policy changes enforcement once the PDP commits"}
 		},
 		refuse: func(id string, cur map[string]any) error {
-			// The server answers 409 InvalidStatusTransition for a DRAFT
-			// (spike WP2-R1 session 3): refuse before the plan.
+			// The server answers 409 InvalidStatusTransition for a DRAFT:
+			// refuse before the plan.
 			if str(cur, "status") != statusDraft {
 				return nil
 			}

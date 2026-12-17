@@ -89,7 +89,7 @@ func TestConfigGetRoute(t *testing.T) {
 	}
 }
 
-// F9: FAIL+NOT_APPLICABLE and WARNING+NOT_MET are not failures.
+// FAIL+NOT_APPLICABLE and WARNING+NOT_MET are not failures.
 func TestConfigValidateNotApplicableIsNotAFailure(t *testing.T) {
 	e, root := newEnv(kit.NewServer().On("GET", valPath, kit.OK(passingValidation)))
 
@@ -365,8 +365,8 @@ func TestApplyYesWithoutATerminalIsRefused(t *testing.T) {
 	}
 }
 
-// SR-WP1-02: 'edge config get' masks in place, so a get → edit → apply round
-// trip carries partly masked strings (userinfo, "Bearer ********",
+// 'edge config get' masks in place, so a get → edit → apply round trip
+// carries partly masked strings (userinfo, "Bearer ********",
 // "?token=********"). Each one, at any depth, and a masked map key, is
 // refused before anything is sent.
 func TestApplyRefusesPartlyMaskedValues(t *testing.T) {
@@ -388,9 +388,9 @@ func TestApplyRefusesPartlyMaskedValues(t *testing.T) {
 	}
 }
 
-// SR-WP1-02: a locked URL the file omits is filled in from the (redacted)
-// current configuration; if it reads back masked, the merged body is refused
-// before the draft validation or any PUT.
+// A locked URL the file omits is filled in from the (redacted) current
+// configuration; if it reads back masked, the merged body is refused before
+// the draft validation or any PUT.
 func TestApplyRefusesAMaskedValueMergedFromTheCurrentConfiguration(t *testing.T) {
 	cur := strings.Replace(currentCfg, "https://gw.example.com", "https://svc:synthetic-pw-0123456789@gw.example.com", 1)
 	srv := kit.NewServer().

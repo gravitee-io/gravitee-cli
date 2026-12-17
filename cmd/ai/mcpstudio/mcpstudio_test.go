@@ -65,7 +65,7 @@ func created(fga bool, name, ctx string, tools ...string) string {
 const deployed = `{"deploymentState":"DEPLOYED"}`
 
 // newFake answers every catalog item read as an MCP tool (the tool check of
-// create and compose, spike WP3-COMPL-14b).
+// create and compose).
 func newFake() *mcpclitest.Server {
 	return mcpclitest.New().On("GET", aimP+"/catalog/items/[^/]+", `{"kind":"mcp-tool"}`)
 }
@@ -150,7 +150,7 @@ func composeServer(fga bool, before, after []string) *mcpclitest.Server {
 		On("GET", aimP+"/deployable/st1/general", deployed)
 }
 
-// Adding a tool while FGA is off escalates to dangerous (T7): exit 2 without
+// Adding a tool while FGA is off escalates to dangerous: exit 2 without
 // a token, then the confirmed run PUTs, redeploys and reads back.
 func TestComposeAddEscalatesWhenFGAIsOff(t *testing.T) {
 	s := composeServer(false, []string{"t1"}, []string{"t1", "t2"})
@@ -271,7 +271,7 @@ func TestSetUpstreamAuthIsDangerousKeepsToolsAndReadsBack(t *testing.T) {
 }
 
 // TestSetUpstreamAuthNoneReadsBackAnAbsentAuth: AIM 4.14.3 stores no
-// upstreamAuth object for {type: none} (spike 9013794b), so the read-back
+// upstreamAuth object for {type: none} (live probe), so the read-back
 // must take an absent one as none (it was exit 6 after a successful write);
 // an absent one is still a mismatch for any other type.
 func TestSetUpstreamAuthNoneReadsBackAnAbsentAuth(t *testing.T) {
@@ -315,9 +315,9 @@ func upstreamAuthServer() *mcpclitest.Server {
 		On("GET", aimP+"/catalog/mcp-servers/not-an-id", "!400")
 }
 
-// Review SEC-WP3-01: --server must name a catalog server whose tools the
-// studio serves, and the plan names its endpoint host (no userinfo, no
-// query) and the current deployment state.
+// Review: --server must name a catalog server whose tools the studio
+// serves, and the plan names its endpoint host (no userinfo, no query)
+// and the current deployment state.
 func TestSetUpstreamAuthChecksTheServerAndShowsTheDestination(t *testing.T) {
 	auth := writeFile(t, "auth.json", `{"type":"bearer","token":"new-upstream-token-0123456789"}`)
 	t.Cleanup(aicmd.ResetSecrets)
@@ -348,8 +348,8 @@ func TestSetUpstreamAuthChecksTheServerAndShowsTheDestination(t *testing.T) {
 	}
 }
 
-// Review SEC-WP3-01: another endpoint with the same auth type is not a
-// read-back of this server's endpoint.
+// Review: another endpoint with the same auth type is not a read-back
+// of this server's endpoint.
 func TestSetUpstreamAuthReadBackLooksAtTheServersEndpoint(t *testing.T) {
 	auth := writeFile(t, "auth.json", `{"type":"bearer","token":"new-upstream-token-0123456789"}`)
 	t.Cleanup(aicmd.ResetSecrets)
@@ -377,7 +377,7 @@ func TestSetUpstreamAuthReadBackLooksAtTheServersEndpoint(t *testing.T) {
 	}
 }
 
-// Review SEC-WP3-04: a keyless studio create is dangerous.
+// Review: a keyless studio create is dangerous.
 func TestCreateKeylessStudioIsDangerous(t *testing.T) {
 	s := newFake().On("POST", aimP+"/mcp-proxies/_verify/paths", `{"ok":true}`)
 

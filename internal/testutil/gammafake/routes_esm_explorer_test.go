@@ -22,8 +22,7 @@ import (
 )
 
 // The explorer lists page, filter and refuse a page size above 100; a
-// group id the cluster does not have is described DEAD and empty (spike
-// WP12-R2S3).
+// group id the cluster does not have is described DEAD and empty.
 func TestESMExplorerListsAndGroups(t *testing.T) {
 	s := New(t)
 	base := s.URL + "/gamma/organizations/DEFAULT/environments/DEFAULT/modules/esm/kafka-explorer"
@@ -70,9 +69,9 @@ func TestESMExplorerListsAndGroups(t *testing.T) {
 		items      int
 		total      float64
 	}{
-		{"/list-consumer-groups", `{` + conn + `}`, 200, 25, WP12ConsumerGroups},
-		{"/list-consumer-groups?page=2", `{` + conn + `}`, 200, 5, WP12ConsumerGroups},
-		{"/list-consumer-groups?page=1&perPage=100", `{` + conn + `}`, 200, WP12ConsumerGroups, WP12ConsumerGroups},
+		{"/list-consumer-groups", `{` + conn + `}`, 200, 25, ObserveConsumerGroups},
+		{"/list-consumer-groups?page=2", `{` + conn + `}`, 200, 5, ObserveConsumerGroups},
+		{"/list-consumer-groups?page=1&perPage=100", `{` + conn + `}`, 200, ObserveConsumerGroups, ObserveConsumerGroups},
 		{"/list-consumer-groups?perPage=101", `{` + conn + `}`, 400, 0, 0},
 		{"/list-consumer-groups", `{` + conn + `,"nameFilter":"BILL"}`, 200, 1, 1},
 		{"/list-consumer-groups", `{` + conn + `,"topicFilter":"ord"}`, 200, 1, 1},

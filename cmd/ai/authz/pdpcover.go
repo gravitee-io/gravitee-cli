@@ -25,7 +25,7 @@ import (
 )
 
 // commitNote says what gctl cannot see after a deploy: the management API
-// does not expose the generation a gateway's PDP has committed (FB-35).
+// does not expose the generation a gateway's PDP has committed.
 const commitNote = "gctl cannot see when a gateway's PDP commits the new generation (the management API does not " +
 	"expose it): confirm enforcement with 'gctl ai authz check' and 'gctl ai doctor --check AI-AUTHZ-001'; a gateway " +
 	"needs Gamma enabled (gravitee_gamma_enabled=true) to run the PDP"

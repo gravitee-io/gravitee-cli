@@ -42,13 +42,13 @@ type deployedPolicy struct {
 	PolicyText string `json:"policyText"`
 }
 
-// checkAuthzLint is I1 (06 §7.7): the same sources and the same rule filter
-// as `authz lint --all-deployed`, so on a live stack both report the same
-// policies, rules and positions. GAPL-007 (a group-wide permit) only matters
-// when an AGENT policy is deployed, and is dropped otherwise, as lint does.
-// The finding message names the rule and its position, never policy text
-// (a lint message can quote entity ids from the policy); the evidence keys
-// carry the rule id, their values the position (counts only).
+// checkAuthzLint is I1: the same sources and the same rule filter as `authz
+// lint --all-deployed`, so on a live stack both report the same policies,
+// rules and positions. GAPL-007 (a group-wide permit) only matters when an
+// AGENT policy is deployed, and is dropped otherwise, as lint does. The
+// finding message names the rule and its position, never policy text (a lint
+// message can quote entity ids from the policy); the evidence keys carry the
+// rule id, their values the position (counts only).
 func checkAuthzLint(e *Env) []Finding {
 	c, _ := Lookup("AI-AUTHZ-003")
 

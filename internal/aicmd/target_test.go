@@ -39,7 +39,7 @@ func targetCmd(t *testing.T, args ...string) *cobra.Command {
 	return leaf
 }
 
-// TestTargetConflictMatrix is the SEC-07 env x flag matrix.
+// TestTargetConflictMatrix is the env x flag matrix.
 func TestTargetConflictMatrix(t *testing.T) {
 	tests := []struct {
 		env      map[string]string

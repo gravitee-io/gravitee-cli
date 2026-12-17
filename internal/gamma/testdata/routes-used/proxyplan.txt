@@ -1,5 +1,5 @@
-# Routes used by the proxyplan area (owner: wp11-platform), one "METHOD template"
-# per line. The route probe is in routes_proxyplan_test.go (wp11-platform).
+# Routes used by the proxyplan area, one "METHOD template"
+# per line. The route probe is in routes_proxyplan_test.go.
 GET /gamma/organizations/{org}/environments/{env}/modules/aim/a2a-proxies/{id}/plans
 GET /gamma/organizations/{org}/environments/{env}/modules/aim/llm-proxies/{id}/plans
 GET /gamma/organizations/{org}/environments/{env}/modules/aim/mcp-proxies/{id}/plans

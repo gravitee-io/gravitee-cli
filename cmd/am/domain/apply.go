@@ -619,7 +619,7 @@ func (a *applier) applyApplications(items []map[string]any) error {
 
 // saveClientSecret writes the client secret AM returns once for a new
 // application to a new 0600 file under ~/.gctl/secrets and notes the path:
-// it is never printed (FB-28). A secret that cannot be saved is noted with
+// it is never printed. A secret that cannot be saved is noted with
 // the way to rotate it.
 func (a *applier) saveClientSecret(name string, created map[string]any) {
 	_, found := secretout.MaskValue(created, "settings.oauth.clientSecret", "secrets[].secret")

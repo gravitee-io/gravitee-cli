@@ -20,9 +20,9 @@ import (
 	"sync"
 )
 
-// ai explain routes (B1): the management v2 environment log search and the
+// ai explain routes: the management v2 environment log search and the
 // request-id decision search of {GAMMA}/observability/logs/search. The
-// shapes are those of 4.14.3 (spikes B1-1); every id and name is a
+// shapes are those of 4.14.3 (observed live); every id and name is a
 // placeholder. The search answers follow the filters the CLI sends:
 // TRANSACTION_ID, REQUEST_ID and API (EQ) on the v2 search; RECORD_TYPE,
 // REQUEST_ID, API (EQ) and AUTHZ_DECISION (IN) on the decision search.
@@ -151,7 +151,7 @@ func explainPage(items []map[string]any, perPage int) Response {
 		shown = shown[:perPage]
 	}
 
-	return wp12JSON(http.StatusOK, map[string]any{"data": shown, "pagination": map[string]any{"page": 1,
+	return observeJSON(http.StatusOK, map[string]any{"data": shown, "pagination": map[string]any{"page": 1,
 		"perPage": perPage, "pageCount": 1, "pageItemsCount": len(shown), "totalCount": len(items)}})
 }
 
@@ -197,7 +197,7 @@ func explainDecisionGet(eventID string) (Response, bool) {
 	for _, raw := range explainDecisions {
 		d := explainDecode(raw)
 		if authz, _ := d["authz"].(map[string]any); authz["eventId"] == eventID {
-			return wp12JSON(http.StatusOK, d), true
+			return observeJSON(http.StatusOK, d), true
 		}
 	}
 
@@ -241,7 +241,7 @@ func (l *explainLag) indexed() bool {
 // search answers POST {V2}/logs/search: timeRange is required (400), the
 // EQ filters TRANSACTION_ID, REQUEST_ID and API narrow the fixtures.
 func (l *explainLag) search(r *http.Request) Response {
-	body := wp12Body(r)
+	body := observeBody(r)
 	if _, ok := body["timeRange"].(map[string]any); !ok {
 		return Response{Status: http.StatusBadRequest, Body: []byte(`{"httpStatus":400,"message":"timeRange is required"}`)}
 	}

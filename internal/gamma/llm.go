@@ -22,9 +22,8 @@ import (
 	"gravitee.io/gctl/internal/redact"
 )
 
-// LLMService covers LLM proxies (wp4-llm). The create, section and import
-// bodies have no OpenAPI spec; their shapes come from spikes SB-LLM-1, -2
-// and -5 (design/spikes.md).
+// LLMService covers LLM proxies. The create, section and import bodies
+// have no OpenAPI spec; their shapes come from live probes.
 type LLMService interface {
 	// ListLLMProxies is GET {AIM}/llm-proxies (Spring page, 0-based).
 	ListLLMProxies(opts ListOpts) (Page, error)
@@ -55,7 +54,7 @@ type LLMService interface {
 	// StopLLMProxy is PATCH {AIM}/deployable/{id}?kind=LLM {started:false}.
 	StopLLMProxy(id string) ([]byte, error)
 	// DeleteLLMProxy is DELETE {AIM}/deployable/{id}?kind=LLM: the LLM
-	// resource has no DELETE of its own (SB-LLM-1).
+	// resource has no DELETE of its own.
 	DeleteLLMProxy(id string) error
 	// EnvironmentSettings is GET {V1}/environments/{env}/settings (the portal
 	// API-key header name for snippets).
@@ -116,7 +115,7 @@ func (s *service) LLMProxySchema(sourceID string) ([]byte, error) {
 }
 
 // llmProxySchemaUnredacted is the raw schema GET. Only LLMProxySchema calls
-// it, and it redacts the body with the schema rule (FB-25) before returning.
+// it, and it redacts the body with the schema rule before returning.
 func (s *service) llmProxySchemaUnredacted(sourceID string) ([]byte, error) {
 	if sourceID == "" {
 		return s.getUnredacted(s.llm().Lit("_schema").Build())
@@ -149,7 +148,7 @@ func (s *service) ImportLLMProxy(id string, body any) ([]byte, error) {
 		return s.postTo(s.llm().Lit("_import", "definition").Build())(body)
 	}
 
-	return s.wp4Put(s.llm().ID(id).Lit("_import", "definition").Build())(body)
+	return s.llmPut(s.llm().ID(id).Lit("_import", "definition").Build())(body)
 }
 
 // ExportLLMProxy implements LLMService.
@@ -173,17 +172,17 @@ func (s *service) UpdateLLMProxySection(id, section, group string, body any) ([]
 		p = p.ID(group)
 	}
 
-	return s.wp4Put(p.Build())(body)
+	return s.llmPut(p.Build())(body)
 }
 
 // StopLLMProxy implements LLMService.
 func (s *service) StopLLMProxy(id string) ([]byte, error) {
-	return s.wp4Patch(s.aim().Lit("deployable").ID(id).Query("kind", "LLM").Build())(map[string]bool{"started": false})
+	return s.llmPatch(s.aim().Lit("deployable").ID(id).Query("kind", "LLM").Build())(map[string]bool{"started": false})
 }
 
 // DeleteLLMProxy implements LLMService.
 func (s *service) DeleteLLMProxy(id string) error {
-	return s.wp4Delete(s.aim().Lit("deployable").ID(id).Query("kind", "LLM").Build())
+	return s.llmDelete(s.aim().Lit("deployable").ID(id).Query("kind", "LLM").Build())
 }
 
 // EnvironmentSettings implements LLMService.
@@ -191,10 +190,10 @@ func (s *service) EnvironmentSettings() ([]byte, error) {
 	return s.get(s.v1org().Lit("environments").ID(s.resolved.Env).Lit("settings").Build())
 }
 
-// --- write helpers shared by the wp4-llm areas ---
+// --- write helpers shared by the areas ---
 //
-// service.go (WP0) has get and post only. These live here, named for the
-// work package, so they cannot clash with a helper another area adds in
+// service.go has get and post only. These live here, named for the work
+// package, so they cannot clash with a helper another area adds in
 // parallel; I3 may fold them into service.go.
 
 // bodyFunc sends one request body and returns the redacted response.
@@ -213,8 +212,8 @@ func (s *service) postTo(path string, err error) bodyFunc {
 	return func(body any) ([]byte, error) { return s.post(path, nil, body) }
 }
 
-// wp4Put performs a PUT and redacts the response.
-func (s *service) wp4Put(path string, err error) bodyFunc {
+// llmPut performs a PUT and redacts the response.
+func (s *service) llmPut(path string, err error) bodyFunc {
 	if err != nil {
 		return failing(err)
 	}
@@ -229,8 +228,8 @@ func (s *service) wp4Put(path string, err error) bodyFunc {
 	}
 }
 
-// wp4Patch performs a PATCH and redacts the response.
-func (s *service) wp4Patch(path string, err error) bodyFunc {
+// llmPatch performs a PATCH and redacts the response.
+func (s *service) llmPatch(path string, err error) bodyFunc {
 	if err != nil {
 		return failing(err)
 	}
@@ -245,8 +244,8 @@ func (s *service) wp4Patch(path string, err error) bodyFunc {
 	}
 }
 
-// wp4Delete performs a DELETE.
-func (s *service) wp4Delete(path string, err error) error {
+// llmDelete performs a DELETE.
+func (s *service) llmDelete(path string, err error) error {
 	if err != nil {
 		return err
 	}

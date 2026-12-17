@@ -48,7 +48,7 @@ func TestLoginKeepsURLPathPrefix(t *testing.T) {
 				t.Errorf("stored URL = %q, want the prefix kept", got)
 			}
 
-			// Nothing is dropped; the kept prefix is named (review V15-1).
+			// Nothing is dropped; the kept prefix is named.
 			if strings.Contains(stderr, "Warning") || !strings.Contains(stderr, `Note: --url: keeping the path prefix "/`+product+`"`) {
 				t.Errorf("stderr = %q, want only the prefix note", stderr)
 			}
@@ -86,7 +86,7 @@ func TestLoginWarnsWhenAPathIsDropped(t *testing.T) {
 	}
 }
 
-// Regression (review V15-1): a pasted console or UI URL used to store the
+// Regression: a pasted console or UI URL used to store the
 // host root; keeping its path sent every request to /console/management/...
 // and got a 404. Its path is dropped again, with a warning.
 func TestLoginConsoleOrUIURLStoresTheHostRoot(t *testing.T) {
@@ -117,9 +117,9 @@ func TestLoginConsoleOrUIURLStoresTheHostRoot(t *testing.T) {
 	}
 }
 
-// Regression (review SEC-WP15-01): a secret in the query or fragment of the
-// URL never reaches stderr, from --url, the interactive URL, a pasted curl
-// URL or GCTL_APIM_URL.
+// Regression: a secret in the query or fragment of the URL never reaches
+// stderr, from --url, the interactive URL, a pasted curl URL or
+// GCTL_APIM_URL.
 func TestLoginURLQuerySecretNeverPrinted(t *testing.T) {
 	const (
 		qSecret = "PROBEQSECRET"
@@ -334,8 +334,8 @@ func TestAMDoctorHintsAtMissingPrefixOn404(t *testing.T) {
 	}
 }
 
-// Regression (review SEC-WP15-02): am doctor never shows the userinfo of
-// GCTL_AM_URL, on the OK path and on the 404 path.
+// Regression: am doctor never shows the userinfo of GCTL_AM_URL, on the
+// OK path and on the 404 path.
 func TestAMDoctorHidesUserinfo(t *testing.T) {
 	for name, status := range map[string]int{"ok": http.StatusOK, "404": http.StatusNotFound} {
 		t.Run(name, func(t *testing.T) {
@@ -367,7 +367,7 @@ func TestAMDoctorHidesUserinfo(t *testing.T) {
 }
 
 // The 404 hint covers a prefix that is missing and one that is too much (a
-// console or UI URL), review V15-1.
+// console or UI URL).
 func TestAMDoctor404HintCoversBothPrefixMistakes(t *testing.T) {
 	srv := httptest.NewServer(http.NotFoundHandler())
 	defer srv.Close()

@@ -13,8 +13,8 @@
 // limitations under the License.
 
 // Package mcpdiscover is the credential-free MCP discovery client behind
-// `gctl ai mcp-server import --discover-locally` (07 §7.2, SEC-08). It runs
-// MCP initialize, tools/list, prompts/list and resources/list against an MCP
+// `gctl ai mcp-server import --discover-locally`. It runs MCP
+// initialize, tools/list, prompts/list and resources/list against an MCP
 // server the control plane cannot reach, over Streamable HTTP.
 //
 // It never uses the Gravitee client or its bearer: it has its own
@@ -22,7 +22,7 @@
 // body cap. The only credential it can send is the upstream header the user
 // passes for that server. Everything the server answers is untrusted: errors
 // quote status codes only, never a body, and strings are cleaned of control
-// and invisible characters before they are stored (SEC-10).
+// and invisible characters before they are stored.
 package mcpdiscover
 
 import (
@@ -52,7 +52,7 @@ type Options struct {
 	// ClientVersion is sent as clientInfo.version.
 	ClientVersion string
 	// AllowLinkLocal lets discovery reach a link-local or cloud-metadata
-	// address (refused by default, WP9-R1-09).
+	// address (refused by default).
 	AllowLinkLocal bool
 }
 

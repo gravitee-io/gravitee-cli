@@ -64,7 +64,7 @@ func TestActionTableAndID(t *testing.T) {
 	}
 }
 
-// SR2-08: a server-derived Fields key cannot inject a line or an escape
+// a server-derived Fields key cannot inject a line or an escape
 // sequence in text mode.
 func TestActionTableSanitisesKeys(t *testing.T) {
 	f, s := testFactory(nil, "ctx-a", false)

@@ -12,8 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-// Package proxyplan holds `gctl ai plan` (wp11-platform): the plans of an
-// LLM, MCP or A2A proxy through the AIM per-type routes (07 P1b-1).
+// Package proxyplan holds `gctl ai plan`: the plans of an LLM, MCP or A2A
+// proxy through the AIM per-type routes.
 package proxyplan
 
 import (

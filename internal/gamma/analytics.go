@@ -17,7 +17,7 @@ package gamma
 import "strconv"
 
 // AnalyticsService reads traffic numbers from management v2 analytics, never
-// from AIM /stats, which under-counts (D10, 05 F17).
+// from AIM /stats, which under-counts.
 type AnalyticsService interface {
 	// RequestsCount is GET {V2}/apis/{id}/analytics/requests-count?from&to (epoch ms).
 	RequestsCount(id string, from, to int64) ([]byte, error)

@@ -15,10 +15,10 @@
 // Package gammafake is an httptest replay server for the Gamma surfaces. It
 // routes by method and path template, serves the recorded 4.14.3 fixtures,
 // supports scripted faults (status, delay, connection reset, truncated
-// body) and records every request. Unit tests, the agent-UX suite (L6) and
+// body) and records every request. Unit tests, the agent-UX suite and
 // e2e harness self-tests use it; it needs no stack and no licence.
 //
-// Routes are registered per area (routes_<area>.go), so each work package
+// Routes are registered per area (routes_<area>.go), so each area
 // edits only its own file.
 package gammafake
 

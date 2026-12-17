@@ -23,8 +23,8 @@ import (
 	"gravitee.io/gctl/cmd/ai/llmproxy/kit/kittest"
 )
 
-// envelope is an export envelope as the server writes it (SB-LLM-5): server
-// ids, timestamps, derived names and the export stamp included.
+// envelope is an export envelope as the server writes it: server ids,
+// timestamps, derived names and the export stamp included.
 const envelope = `{"api":{"id":"` + id + `","name":"copy","description":"d1","createdAt":"2026-01-01T00:00:00Z",` +
 	`"updatedAt":"2026-01-01T00:00:00Z","listeners":[{"type":"HTTP","paths":[{"path":"/copy/"}]}],` +
 	`"endpointGroups":[{"name":"llm-proxy.copy","type":"llm-proxy"}],"flows":[{"id":"f1","name":"Prompt","enabled":true}]},` +
@@ -100,7 +100,7 @@ func TestImportReadBackMismatchIsExit6(t *testing.T) {
 	kittest.Run(t, fk, "llm-proxy", "import", "-f", writeBody(t, requested)).WantCode(t, 6)
 }
 
-// T7: an envelope with a KEY_LESS plan imports only with a token; a closed
+// an envelope with a KEY_LESS plan imports only with a token; a closed
 // KEY_LESS plan, or one of another type, stays a write.
 func TestImportKeylessPlanIsDangerous(t *testing.T) {
 	fk := lifecycleFake()
@@ -125,7 +125,7 @@ func TestImportKeylessPlanIsDangerous(t *testing.T) {
 	}
 }
 
-// reimport: dangerous (T9); an envelope equal to the stored export (server
+// reimport: dangerous; an envelope equal to the stored export (server
 // keys aside) is a no-op without a token; the read-back must hold it.
 func TestReimportIdempotentAndReadBack(t *testing.T) {
 	var puts, reads atomic.Int32
@@ -186,12 +186,12 @@ func credentialEnvelope(env, entityID, secret string) string {
 		`"gamma":{"entityId":"`+entityID+`","providers":[{"kind":"inline","authentication":{"type":"API_KEY","apiKey":"`+secret+`"}}]}`, 1)
 }
 
-// SEC-WP4C1-03 (a): the stored export masks a credential, so an envelope
-// that carries a real one can never compare equal: it is refused without a
-// token (not "unchanged"), writes once when confirmed, never prints the
-// secret, and a second run writes again (the rotation is never skipped).
+// (a): the stored export masks a credential, so an envelope that carries a
+// real one can never compare equal: it is refused without a token (not
+// "unchanged"), writes once when confirmed, never prints the secret, and a
+// second run writes again (the rotation is never skipped).
 func TestReimportCredentialOverAMaskAlwaysWrites(t *testing.T) {
-	const secret = "synthetic-wp4-reimport-credential-0001"
+	const secret = "synthetic-llm-reimport-credential-0001"
 
 	var puts atomic.Int32
 
@@ -226,9 +226,9 @@ func TestReimportCredentialOverAMaskAlwaysWrites(t *testing.T) {
 	}
 }
 
-// SEC-WP4C1-03 (b): the confirm token binds the stored export: a plan
-// changed by another writer between the dry run and the confirm stops the
-// confirmed run with exit 6 and no call.
+// (b): the confirm token binds the stored export: a plan changed by
+// another writer between the dry run and the confirm stops the confirmed
+// run with exit 6 and no call.
 func TestReimportTokenBindsTheStoredExport(t *testing.T) {
 	var changed, written atomic.Bool
 
@@ -324,7 +324,7 @@ func TestDuplicateReadBackMismatchIsExit6(t *testing.T) {
 	kittest.Run(t, fk, "llm-proxy", "duplicate", id, "--context-path", "/copy").WantCode(t, 6)
 }
 
-// T7: copying a KEY_LESS plan is dangerous; excluding the plans is not.
+// copying a KEY_LESS plan is dangerous; excluding the plans is not.
 func TestDuplicateKeylessPlanIsDangerous(t *testing.T) {
 	fk := lifecycleFake().On("GET", pxy+"/plans", 200, kittest.Fixture(t, "aim.llm-proxy.plans"))
 

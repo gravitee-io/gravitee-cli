@@ -27,17 +27,17 @@ import (
 	"gravitee.io/gctl/internal/config"
 )
 
-// Route pinning (01 §6.3 a). Each area owns testdata/routes-used/<area>.txt
-// and registers a probe that calls every service method of the area with the
+// Route pinning (a). Each area owns testdata/routes-used/<area>.txt and
+// registers a probe that calls every service method of the area with the
 // placeholder id; the recorded "METHOD template" set must equal the file.
-// Area work packages register their probe from routes_<area>_test.go:
+// Area owners register their probe from routes_<area>_test.go:
 //
 //	func init() { registerRouteProbe("mcp", func(s Service) { _, _ = s.GetMCPProxy(probeID) }) }
 
 const probeID = "PROBE-ID"
 
 // probeUUID stands in for a server id the service validates as a UUID
-// (wp2 authz, SR-WP2-11); template maps it to {id} like probeID.
+// (authz authz); template maps it to {id} like probeID.
 const probeUUID = "00000000-0000-4000-8000-00000000abcd"
 
 var routeProbes = map[string]func(s Service){}
@@ -116,7 +116,7 @@ func TestRoutesUsedMatchTheService(t *testing.T) {
 		t.Run(area, func(t *testing.T) {
 			probe, ok := routeProbes[area]
 			if !ok {
-				// A new area's file starts empty (07 §3.2): no route, no probe.
+				// A new area's file starts empty: no route, no probe.
 				if len(readRoutes(t, file)) == 0 {
 					return
 				}

@@ -16,14 +16,14 @@ package apply
 
 import "strconv"
 
-// ownedFields are the top-level fields an Automation PUT replaces whole:
-// a field the manifest leaves out is reset to empty, not kept. The subset
-// compare ignores an omitted field, so these are compared explicitly
-// (review V-01/V-02). Evidence: ApiV4Definition and SharedPolicyGroup from
-// live runs on 4.14.3 (spikes.md WP6-fix); McpProxy from the aim automation
-// spec ("a flow the declaration no longer carries is removed", "a plan the
-// declaration no longer carries is closed"); AuthzEntity from the authz
-// automation spec ("parents … replaced whole on every apply").
+// ownedFields are the top-level fields an Automation PUT replaces whole: a
+// field the manifest leaves out is reset to empty, not kept. The subset
+// compare ignores an omitted field, so these are compared explicitly.
+// Evidence: ApiV4Definition and SharedPolicyGroup from
+// live runs on 4.14.3; McpProxy from the aim automation spec ("a flow the
+// declaration no longer carries is removed", "a plan the declaration no
+// longer carries is closed"); AuthzEntity from the authz automation spec
+// ("parents … replaced whole on every apply").
 var ownedFields = map[string][]string{
 	"ApiV4Definition":   {"flows", "plans", "properties", "responseTemplates", "labels"},
 	"McpProxy":          {"flows", "plans"},
@@ -42,8 +42,8 @@ type defaulted struct {
 
 // defaultedFields: the aim automation spec gives an McpProxy `state`
 // default STARTED and a studio's enableFGA and filterToolsList default
-// false; a PUT converges to the declaration, so an omitted field is reset
-// (review SR-WP6-01, SR-WP6-02).
+// false; a PUT converges to the declaration, so an omitted field is
+// reset.
 var defaultedFields = map[string][]defaulted{
 	"McpProxy": {
 		{Field: "state", Value: "STARTED"},

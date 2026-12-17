@@ -107,7 +107,7 @@ func setServer(after string) *kit.Server {
 	return kit.NewServer().On("GET", amCfg, kit.OK(cfgNoTok), kit.OK(after)).On("PUT", amCfg, kit.OK("{}"))
 }
 
-// W1b.8 (unit only, P1b-8): am set is never sent live.
+// W1b.8 (unit only): am set is never sent live.
 func TestAMSetReadsTheTokenFromStdinAndNeedsConfirmation(t *testing.T) {
 	body := file(t, `{"baseUrl":"https://am.example.com","amOrganizationId":"o","defaultDomainHrid":"d"}`)
 
@@ -177,7 +177,7 @@ func TestAMTestIsWriteAndPostsOnce(t *testing.T) {
 	kit.MustNotContain(t, e.Out.String()+e.Err.String(), token)
 }
 
-// O-9: AmDtos$AmConnectionRequest (platform 4.14.3) is the body of both the
+// AmDtos$AmConnectionRequest (platform 4.14.3) is the body of both the
 // PUT and _test; the token travels as serviceAccountAccessToken.
 var amConnectionDTO = []string{
 	"baseUrl", "serviceAccountAccessToken", "amOrganizationId", "environmentId", "defaultDomainId", "defaultDomainHrid", "gatewayUrl",
@@ -279,7 +279,7 @@ func TestAMTestRefusedConnectionExits10(t *testing.T) {
 	}
 }
 
-// SR-WP1C-01: without --token-stdin the server sends the STORED access token
+// without --token-stdin the server sends the STORED access token
 // to the file's baseUrl, so only the stored baseUrl is accepted; another URL
 // exits 2 with no POST (dry run too). With a token from stdin a new https
 // URL is tested and the plan names it. Userinfo and a plain-http

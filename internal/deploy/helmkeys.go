@@ -49,7 +49,7 @@ type ChartKeys struct {
 	Tree         map[string]*KeyNode `json:"tree"`
 	// Defaults holds a fingerprint (DefaultFingerprint) of each chart
 	// default in defaultKeys, never the value: the catalogue embeds no
-	// default credential (WP9-R2-04).
+	// default credential.
 	Defaults map[string]string `json:"defaults"`
 }
 

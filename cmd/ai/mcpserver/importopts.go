@@ -29,7 +29,7 @@ import (
 )
 
 // oauthAuthType is the authType AIM stores an OAuth discovery client under
-// (the console sends it; spike WP3-R2-2).
+// (the console sends it).
 const oauthAuthType = "oauth2"
 
 // oauthFlags are the OAuth 2.0 client-credentials flags of an import.
@@ -52,7 +52,7 @@ func (o oauthFlags) check(header, local bool) error {
 	}
 
 	if header {
-		// AIM answers 400 discover.input.invalid (spike WP3-R2-2).
+		// AIM answers 400 discover.input.invalid.
 		return clierr.Usage("an OAuth client and --auth-header-stdin cannot be combined")
 	}
 
@@ -69,7 +69,7 @@ func (o oauthFlags) check(header, local bool) error {
 }
 
 // addImportR2Flags registers --endpoint and the OAuth client flags of
-// 'mcp-server import' (completion r2s1).
+// 'mcp-server import'.
 func addImportR2Flags(cmd *cobra.Command, stored *string, oauth *oauthFlags) {
 	cmd.Flags().StringVar(stored, "endpoint", "", "Endpoint URL to store with the server (default: --url)")
 	cmd.Flags().StringVar(&oauth.clientID, "oauth-client-id", "", "OAuth client id for discovery (client credentials; stored)")
@@ -123,10 +123,10 @@ func checkStoredEndpoint(raw string) error {
 }
 
 // cleartextWarnings name the import credentials that would travel over
-// plain http to a host that is not loopback (SEC-08's plaintext rule, as a
+// plain http to a host that is not loopback (the plaintext rule, as a
 // warning: the control plane often reaches a local server or token
 // endpoint at a host alias over plain http, e.g. host.docker.internal,
-// which gctl cannot tell from a remote host; review SEC-WP3R2-05).
+// which gctl cannot tell from a remote host).
 func cleartextWarnings(d discoverReq) []string {
 	var out []string
 
@@ -185,13 +185,13 @@ func privateHost(raw string) bool {
 }
 
 // privateRefusal is the text some AIM builds answer for a private or
-// loopback endpoint (the rough2 acceptance run): 400 with this message.
+// loopback endpoint (seen in acceptance testing): 400 with this message.
 const privateRefusal = "private or loopback"
 
 // discoverHint adds the --discover-locally hint to a control-plane
 // discovery that failed for a private endpoint: AIM 4.14.3 answers 400
-// discover.failed when it cannot reach the URL (spike WP3-R2-2), other
-// builds refuse private and loopback addresses outright.
+// discover.failed when it cannot reach the URL, other builds refuse
+// private and loopback addresses outright.
 func discoverHint(err error, endpoint string) error {
 	ce := clierr.Classify(err)
 	if ce == nil || ce.HTTPStatus != 400 {

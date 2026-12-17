@@ -15,7 +15,7 @@
 // Package apply is the declarative engine behind `gctl ai apply|diff|delete`:
 // it loads manifests (GKO or bare Automation shape, and the gctl
 // client-reconcile kinds), orders them, compares them with the server, plans
-// the tier of the change and runs it (01 §4, 07 §10).
+// the tier of the change and runs it.
 package apply
 
 import (

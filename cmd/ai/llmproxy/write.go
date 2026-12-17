@@ -61,7 +61,7 @@ func newDeployCmd(f *factory.Factory) *cobra.Command {
 	return cmd
 }
 
-// runDeploy plans a deploy from the observed state (SEC-06): the pending
+// runDeploy plans a deploy from the observed state: the pending
 // deploymentState is a plan note and the v2 definition the before digest,
 // both bound by the confirm token; a DEPLOYED proxy is left alone.
 func runDeploy(f *factory.Factory, cmd *cobra.Command, id, label string, confirm aicmd.ConfirmOpts) error {
@@ -226,8 +226,8 @@ func runCreate(f *factory.Factory, cmd *cobra.Command, fl *createFlags) error {
 }
 
 // keylessPlans is T7 for create, import and duplicate: a KEY_LESS plan lets
-// anyone call the proxy (07 T7 makes a KEY_LESS plan create dangerous). It
-// takes a body with a "plans" list or a bare plan list (the plans section).
+// anyone call the proxy (makes a KEY_LESS plan create dangerous). It takes
+// a body with a "plans" list or a bare plan list (the plans section).
 func keylessPlans(body any) []string {
 	plans := asList(body)
 	if m, ok := body.(map[string]any); ok {

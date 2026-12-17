@@ -16,8 +16,8 @@ package gammafake
 
 import "net/http"
 
-// credential routes (owner: wp1-discovery): a synthetic vault entry whose
-// secretReferences the service masks.
+// credential routes: a synthetic vault entry whose secretReferences the
+// service masks.
 func init() {
 	register("credential", func(s *Server) {
 		const creds = "/gamma/organizations/{org}/environments/{env}/credentials" //nolint:gosec // a route template, not a credential

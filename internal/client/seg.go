@@ -28,7 +28,7 @@ var uuidRE = regexp.MustCompile(`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[
 
 // ValidateID rejects ids that could change the shape of a request path:
 // empty, ".", "..", control characters, "/", "?", "#", "%" and anything
-// longer than MaxIDLength (SEC-09). Dots and colons inside an id are fine
+// longer than MaxIDLength. Dots and colons inside an id are fine
 // (authz entity ids such as "policy.x" or "Type::id").
 func ValidateID(id string) error {
 	switch {
@@ -56,7 +56,7 @@ func ValidateID(id string) error {
 var printableIDRE = regexp.MustCompile(`^[A-Za-z0-9._:@+=~-]+$`)
 
 // ValidatePrintableID is the stricter check for ids printed one per line by
-// -o id, which agents pipe into xargs or a shell word (SEC-09). On top of
+// -o id, which agents pipe into xargs or a shell word. On top of
 // ValidateID it allows only [A-Za-z0-9._:@+=~-], refuses a leading "-" (it
 // would be read as a flag) and any segment that starts with "..".
 func ValidatePrintableID(id string) error {

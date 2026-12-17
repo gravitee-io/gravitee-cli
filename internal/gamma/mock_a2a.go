@@ -14,8 +14,8 @@
 
 package gamma
 
-// MockA2A is the test double for A2AService (owner: wp5-agent). An unset func field
-// makes the method fail with errNotMocked.
+// MockA2A is the test double for A2AService. An unset func field makes the method
+// fail with errNotMocked.
 type MockA2A struct {
 	ListA2AProxiesFunc       func(opts ListOpts) (Page, error)
 	GetA2AProxyFunc          func(id string) ([]byte, error)

@@ -32,7 +32,7 @@ func hintOf(r leaftest.Result) string {
 	return clierr.Classify(r.Err).Hint
 }
 
-// R2-C20: facets and time-series answers are one table row per metric and
+// facets and time-series answers are one table row per metric and
 // bucket (nested buckets as 'outer / inner'); a measures answer keeps one
 // row per metric. JSON stays the server document.
 func TestAnalyticsTablesAgainstTheFake(t *testing.T) {
@@ -63,7 +63,7 @@ func TestAnalyticsTablesAgainstTheFake(t *testing.T) {
 	}
 }
 
-// R2-C20: the analytics definition table is one row per metric (with its
+// the analytics definition table is one row per metric (with its
 // measures) and per dimension; JSON stays the server document.
 func TestAnalyticsDefinitionTableAgainstTheFake(t *testing.T) {
 	fake, c := fakeClient(t)
@@ -80,7 +80,7 @@ func TestAnalyticsDefinitionTableAgainstTheFake(t *testing.T) {
 	}
 }
 
-// R2-C20: a measure the metric does not support is the server's 400 (exit
+// a measure the metric does not support is the server's 400 (exit
 // 7); the hint names the measures each refused metric supports, read from
 // the analytics definition (one GET). Other errors keep no such hint.
 func TestUnsupportedMeasureHintAgainstTheFake(t *testing.T) {

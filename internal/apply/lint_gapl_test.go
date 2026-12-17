@@ -23,10 +23,10 @@ import (
 	"gravitee.io/gctl/internal/cmdmeta"
 )
 
-// I2 (06 §7.7): the stub-to-real wiring of the GAPL lint in apply. An
-// AuthzPolicy whose policyText holds an unconditional permit fails the
-// client lint with GAPL-010 before any call; --allow-broad-permit lets it
-// through as a warning and makes the plan dangerous.
+// the stub-to-real wiring of the GAPL lint in apply. An AuthzPolicy
+// whose policyText holds an unconditional permit fails the client lint
+// with GAPL-010 before any call; --allow-broad-permit lets it through as
+// a warning and makes the plan dangerous.
 
 const broadPermitPolicy = "kind: AuthzPolicy\nhrid: broad-permit\nname: broad-permit\n" +
 	"policyText: \"permit(principal, action, resource);\"\n"

@@ -26,8 +26,8 @@ import (
 	"time"
 )
 
-// P11.1 (G0-write, SB-PLAN-1, SB-SUB-1): the plan and subscription lifecycle
-// of a run-owned MCP proxy, end to end through `gctl ai`.
+// P11.1 (G0-write): the plan and subscription lifecycle of a run-owned MCP
+// proxy, end to end through `gctl ai`.
 func TestP111_PlanAndSubscriptionLifecycle(t *testing.T) {
 	requireWrite(t)
 
@@ -38,20 +38,20 @@ func TestP111_PlanAndSubscriptionLifecycle(t *testing.T) {
 	// plan create (W), read back, idempotent re-run.
 	planName := runPrefix() + "p111-gold"
 	created := aiOK(t, "P11.1", "plan", "create", "--api", apiID, "--name", planName, "--security", "api-key", "--validation", "auto")
-	planID := wp11Str(created, "id")
+	planID := platformStr(created, "id")
 
-	if wp11Str(created, "status") != "created" || wp11Str(created, "security") != "API_KEY" || planID == "" {
-		t.Fatalf("plan create: status %s security %s", wp11Str(created, "status"), wp11Str(created, "security"))
+	if platformStr(created, "status") != "created" || platformStr(created, "security") != "API_KEY" || planID == "" {
+		t.Fatalf("plan create: status %s security %s", platformStr(created, "status"), platformStr(created, "security"))
 	}
 
-	if again := noMutation(t, "P11.1", "plan", "create", "--api", apiID, "--name", planName, "--security", "api-key"); wp11Str(again, "id") != planID {
+	if again := noMutation(t, "P11.1", "plan", "create", "--api", apiID, "--name", planName, "--security", "api-key"); platformStr(again, "id") != planID {
 		t.Fatal("the re-run did not return the existing plan")
 	}
 
 	// plan list equals the raw list (sandwich).
 	sandwich(t, func() string {
 		var plans []map[string]any
-		wp11RawJSON(t, plansPath, &plans)
+		platformRawJSON(t, plansPath, &plans)
 
 		return planIDs(plans)
 	}, func() string {
@@ -66,25 +66,24 @@ func TestP111_PlanAndSubscriptionLifecycle(t *testing.T) {
 
 	// plan update (W): description; the re-run sends nothing.
 	desc := writeTemp(t, "desc.json", map[string]any{"description": "gctl ai e2e"})
-	if u := aiOK(t, "P11.1", "plan", "update", "--api", apiID, planID, "-f", desc); wp11Str(u, "status") != "updated" {
-		t.Fatalf("plan update: %s", wp11Str(u, "status"))
+	if u := aiOK(t, "P11.1", "plan", "update", "--api", apiID, planID, "-f", desc); platformStr(u, "status") != "updated" {
+		t.Fatalf("plan update: %s", platformStr(u, "status"))
 	}
 
 	noMutation(t, "P11.1", "plan", "update", "--api", apiID, planID, "-f", desc)
 
 	// Validation MANUAL is a write; back to AUTO removes the review: dangerous.
-	// A changed security configuration (same type) is dangerous too
-	// (WP11-SEC-02).
+	// A changed security configuration (same type) is dangerous too.
 	manual := writeTemp(t, "manual.json", map[string]any{"validation": "MANUAL"})
 	auto := writeTemp(t, "auto.json", map[string]any{"validation": "AUTO"})
 	aiOK(t, "P11.1", "plan", "update", "--api", apiID, planID, "-f", manual)
-	wp11Confirmed(t, "P11.1", "plan", "update", "--api", apiID, planID, "-f", auto)
+	platformConfirmed(t, "P11.1", "plan", "update", "--api", apiID, planID, "-f", auto)
 
 	query := writeTemp(t, "query.json", map[string]any{"security": map[string]any{"type": "API_KEY", "configuration": map[string]any{"source": "QUERY_PARAMETER"}}})
-	wp11Confirmed(t, "P11.1", "plan", "update", "--api", apiID, planID, "-f", query)
+	platformConfirmed(t, "P11.1", "plan", "update", "--api", apiID, planID, "-f", query)
 
 	// A -f security type in another spelling is a usage error before any
-	// write, without a plan (V11-02).
+	// write, without a plan.
 	for _, typ := range []string{"keyless", "KEY_LESS"} {
 		body := writeTemp(t, "open-"+typ+".json", map[string]any{"name": runPrefix() + "p111-x", "validation": "AUTO", "security": map[string]any{"type": typ}})
 		if plan := refused(t, "P11.1", "plan", "create", "--api", apiID, "-f", body); plan != nil {
@@ -93,22 +92,22 @@ func TestP111_PlanAndSubscriptionLifecycle(t *testing.T) {
 	}
 
 	// A keyless plan is dangerous: refused without a token, created with it.
-	keyless := wp11Confirmed(t, "P11.1", "plan", "create", "--api", apiID, "--name", runPrefix()+"p111-open", "--security", "keyless")
-	if wp11Str(keyless, "security") != "KEYLESS" {
-		t.Fatalf("keyless plan security %s", wp11Str(keyless, "security"))
+	keyless := platformConfirmed(t, "P11.1", "plan", "create", "--api", apiID, "--name", runPrefix()+"p111-open", "--security", "keyless")
+	if platformStr(keyless, "security") != "KEYLESS" {
+		t.Fatalf("keyless plan security %s", platformStr(keyless, "security"))
 	}
 
 	// Publishing a keyless plan opens the API to unauthenticated callers:
-	// dangerous (WP11-SEC-01). The fixture proxy is never deployed.
-	if p := wp11Confirmed(t, "P11.1", "plan", "publish", "--api", apiID, wp11Str(keyless, "id")); wp11Str(p, "state") != "PUBLISHED" {
-		t.Fatalf("keyless publish: state %s", wp11Str(p, "state"))
+	// dangerous. The fixture proxy is never deployed.
+	if p := platformConfirmed(t, "P11.1", "plan", "publish", "--api", apiID, platformStr(keyless, "id")); platformStr(p, "state") != "PUBLISHED" {
+		t.Fatalf("keyless publish: state %s", platformStr(p, "state"))
 	}
 
-	wp11Confirmed(t, "P11.1", "plan", "close", "--api", apiID, wp11Str(keyless, "id"))
+	platformConfirmed(t, "P11.1", "plan", "close", "--api", apiID, platformStr(keyless, "id"))
 
 	// publish (W), idempotent.
-	if p := aiOK(t, "P11.1", "plan", "publish", "--api", apiID, planID); wp11Str(p, "state") != "PUBLISHED" {
-		t.Fatalf("publish: state %s", wp11Str(p, "state"))
+	if p := aiOK(t, "P11.1", "plan", "publish", "--api", apiID, planID); platformStr(p, "state") != "PUBLISHED" {
+		t.Fatalf("publish: state %s", platformStr(p, "state"))
 	}
 
 	noMutation(t, "P11.1", "plan", "publish", "--api", apiID, planID)
@@ -116,23 +115,23 @@ func TestP111_PlanAndSubscriptionLifecycle(t *testing.T) {
 	subID := subscriptionSteps(t, apiID, planID, appID)
 
 	// close (D), then retire the plan: deprecate (D), close (D).
-	if c := wp11Confirmed(t, "P11.1", "subscription", "close", "--api", apiID, subID); wp11Str(c, "state") != "CLOSED" {
-		t.Fatalf("close: %s", wp11Str(c, "state"))
+	if c := platformConfirmed(t, "P11.1", "subscription", "close", "--api", apiID, subID); platformStr(c, "state") != "CLOSED" {
+		t.Fatalf("close: %s", platformStr(c, "state"))
 	}
 
-	if d := wp11Confirmed(t, "P11.1", "plan", "deprecate", "--api", apiID, planID); wp11Str(d, "state") != "DEPRECATED" {
-		t.Fatalf("deprecate: %s", wp11Str(d, "state"))
+	if d := platformConfirmed(t, "P11.1", "plan", "deprecate", "--api", apiID, planID); platformStr(d, "state") != "DEPRECATED" {
+		t.Fatalf("deprecate: %s", platformStr(d, "state"))
 	}
 
-	if c := wp11Confirmed(t, "P11.1", "plan", "close", "--api", apiID, planID); wp11Str(c, "state") != "CLOSED" {
-		t.Fatalf("plan close: %s", wp11Str(c, "state"))
+	if c := platformConfirmed(t, "P11.1", "plan", "close", "--api", apiID, planID); platformStr(c, "state") != "CLOSED" {
+		t.Fatalf("plan close: %s", platformStr(c, "state"))
 	}
 }
 
 func planIDs(plans []map[string]any) string {
 	ids := make([]string, 0, len(plans))
 	for _, p := range plans {
-		ids = append(ids, wp11Str(p, "id")+":"+wp11Str(p, "status"))
+		ids = append(ids, platformStr(p, "id")+":"+platformStr(p, "status"))
 	}
 
 	return strings.Join(sortStrings(ids), ",")
@@ -154,10 +153,10 @@ func subscriptionSteps(t *testing.T, apiID, planID, appID string) string {
 	t.Helper()
 
 	sub := aiOK(t, "P11.1", "subscription", "create", "--api", apiID, "--plan", planID, "--application", appID)
-	subID := wp11Str(sub, "id")
+	subID := platformStr(sub, "id")
 
-	if wp11Str(sub, "status") != "created" || subID == "" {
-		t.Fatalf("subscription create: %s", wp11Str(sub, "status"))
+	if platformStr(sub, "status") != "created" || subID == "" {
+		t.Fatalf("subscription create: %s", platformStr(sub, "status"))
 	}
 
 	noMutation(t, "P11.1", "subscription", "create", "--api", apiID, "--plan", planID, "--application", appID)
@@ -172,7 +171,7 @@ func subscriptionSteps(t *testing.T, apiID, planID, appID string) string {
 		} `json:"data"`
 	}
 
-	wp11RawJSON(t, keysPath, &keys)
+	platformRawJSON(t, keysPath, &keys)
 
 	if len(keys.Data) == 0 || keys.Data[0].Key == "" {
 		t.Fatal("the subscription has no API key")
@@ -194,35 +193,35 @@ func subscriptionSteps(t *testing.T, apiID, planID, appID string) string {
 	noKey(ai(t, "P11.1", "subscription", "get", "--api", apiID, subID))
 	noKey(ai(t, "P11.1", "subscription", "list", "--api", apiID, "--all"))
 
-	if p := aiOK(t, "P11.1", "subscription", "pause", "--api", apiID, subID); wp11Str(p, "state") != "PAUSED" {
-		t.Fatalf("pause: %s", wp11Str(p, "state"))
+	if p := aiOK(t, "P11.1", "subscription", "pause", "--api", apiID, subID); platformStr(p, "state") != "PAUSED" {
+		t.Fatalf("pause: %s", platformStr(p, "state"))
 	}
 
 	noMutation(t, "P11.1", "subscription", "pause", "--api", apiID, subID)
 
-	if r := wp11Confirmed(t, "P11.1", "subscription", "resume", "--api", apiID, subID); wp11Str(r, "state") != "ACCEPTED" {
-		t.Fatalf("resume: %s", wp11Str(r, "state"))
+	if r := platformConfirmed(t, "P11.1", "subscription", "resume", "--api", apiID, subID); platformStr(r, "state") != "ACCEPTED" {
+		t.Fatalf("resume: %s", platformStr(r, "state"))
 	}
 
 	revealKey(t, apiID, subID, firstKey.Key, noKey)
 
 	renewed := aiOK(t, "P11.1", "subscription", "key", "renew", "--api", apiID, subID)
-	if wp11Str(renewed, "id") == "" || wp11Str(renewed, "id") == firstKey.ID {
+	if platformStr(renewed, "id") == "" || platformStr(renewed, "id") == firstKey.ID {
 		t.Fatal("renew returned no new key id")
 	}
 
-	// A first expiry is a write; moving it later is dangerous (WP11-SEC-07).
-	newKey := wp11Str(renewed, "id")
+	// A first expiry is a write; moving it later is dangerous.
+	newKey := platformStr(renewed, "id")
 	proxy.Register(newKey)
 
 	soon, later := time.Now().Add(30*24*time.Hour).UTC().Format(time.RFC3339), time.Now().Add(60*24*time.Hour).UTC().Format(time.RFC3339)
 	aiOK(t, "P11.1", "subscription", "key", "set-expiry", "--api", apiID, subID, newKey, "--at", soon)
-	wp11Confirmed(t, "P11.1", "subscription", "key", "set-expiry", "--api", apiID, subID, newKey, "--at", later)
+	platformConfirmed(t, "P11.1", "subscription", "key", "set-expiry", "--api", apiID, subID, newKey, "--at", later)
 
 	aiOK(t, "P11.1", "subscription", "change-end-date", "--api", apiID, subID, "--at", soon)
-	wp11Confirmed(t, "P11.1", "subscription", "change-end-date", "--api", apiID, subID, "--at", later)
+	platformConfirmed(t, "P11.1", "subscription", "change-end-date", "--api", apiID, subID, "--at", later)
 
-	if r := wp11Confirmed(t, "P11.1", "subscription", "key", "revoke", "--api", apiID, subID, firstKey.ID); r["revoked"] != true {
+	if r := platformConfirmed(t, "P11.1", "subscription", "key", "revoke", "--api", apiID, subID, firstKey.ID); r["revoked"] != true {
 		t.Fatal("the revoked key is not revoked on read-back")
 	}
 

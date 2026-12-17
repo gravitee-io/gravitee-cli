@@ -91,7 +91,7 @@ func runDeployWait(f *factory.Factory, apiID, label string, w waitOptions) error
 		}
 
 		if !deployNow().Before(deadline) {
-			// Not retryable (review V15-3): the deploy was sent, and a blind
+			// Not retryable: the deploy was sent, and a blind
 			// retry records a second deployment.
 			return clierr.Transient("API %q: no new deployment reported within %s", apiID, w.timeout).
 				WithRetryable(false).

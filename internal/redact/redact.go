@@ -12,14 +12,14 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-// Package redact masks secrets in server responses as they arrive (SEC-01).
+// Package redact masks secrets in server responses as they arrive.
 // Services in internal/gamma and internal/automation return JSON that has
 // already been through JSON; only the …Unredacted… service methods (allowed
 // in internal/doctor and internal/apply only) bypass it.
 //
-// Three rules apply (SEC-02): a key rule (keys.go), a name/value rule
+// Three rules apply: a key rule (keys.go), a name/value rule
 // (namevalue.go) and a value-pattern rule on free text (patterns.go).
-// The rule files are owned by the security work package (WP9).
+// The rule files are owned by security.
 package redact
 
 import (
@@ -187,8 +187,8 @@ func redactHeaderMap(v any) any {
 
 // redactKeyStore masks every string of a key store object except its type
 // and path fields: the base64 content of a PKCS12 or JKS store does not look
-// like a secret to the pattern rule, yet it holds a private key (WP9-R1-02).
-// References (secret://, EL) stay for round trips.
+// like a secret to the pattern rule, yet it holds a private key. References
+// (secret://, EL) stay for round trips.
 func redactKeyStore(v any) any {
 	m, ok := v.(map[string]any)
 	if !ok {
@@ -260,10 +260,10 @@ func isNumber(v any) bool {
 // useClientSecret must round-trip.
 //
 // Map keys under a secret key are masked too, unless they look like a field
-// name (structuralKey): a map keyed by the secrets themselves
-// ({"apiKeys": {"<key>": {...}}}) must not print them (review F2, amendment
-// 2026-12-14). Masked keys become "********-1", "********-2" … in the sorted
-// order of the original keys, so the output stays deterministic.
+// name (structuralKey): a map keyed by the secrets themselves ({"apiKeys":
+// {"<key>": {...}}}) must not print them. Masked keys become
+// "********-1", "********-2" … in the sorted order of the original keys, so
+// the output stays deterministic.
 func maskValue(v any) any {
 	switch t := v.(type) {
 	case string:
@@ -380,7 +380,7 @@ func IsReference(s string) bool {
 // which name a secret without containing it.
 //
 // The whole value must be one reference: "{#'x'}<secret>" or "secret://a b"
-// is not a reference and is masked (review SR2-07).
+// is not a reference and is masked.
 func isReference(s string) bool {
 	trimmed := strings.TrimSpace(s)
 
@@ -403,10 +403,10 @@ var elIdentRE = regexp.MustCompile(`[A-Za-z_]`)
 
 // constantExpression reports whether an EL expression "{#…}" is built on a
 // string literal rather than a variable: its body starts with a quote
-// ({#'value'}, {#'value'.trim()}), or holds no identifier outside its string
+// ({#'value'}, {#'value'.trim}), or holds no identifier outside its string
 // literals ({#'a' + 'b'}). The literal is then the value itself and is
 // masked; {#secrets.get('k')} and {#context.attributes['k']} stay
-// references (WP9-R2-05).
+// references.
 func constantExpression(s string) bool {
 	body := strings.TrimSpace(s[2 : len(s)-1])
 	if strings.HasPrefix(body, "'") || strings.HasPrefix(body, `"`) {

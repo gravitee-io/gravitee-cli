@@ -21,7 +21,7 @@ import (
 	"gravitee.io/gctl/cmd/ai/observe/leaf/leaftest"
 )
 
-// FB-41: the list table shows the verdict and who decided.
+// the list table shows the verdict and who decided.
 func TestListTableShowsDecision(t *testing.T) {
 	const decided = `{"data":[{"id":"a1","status":"EXECUTED","toolName":"t","caller":{"applicationName":"app-1"},` +
 		`"decision":{"verdict":"APPROVE","decidedByName":"alice"}}],"pagination":{"page":1,"perPage":10,"totalCount":1}}`

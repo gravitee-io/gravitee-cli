@@ -31,7 +31,7 @@ import (
 // read until a report or the server's error shows (2 min at most). LLM and
 // A2A proxies have no scoring routes (404 on both): score refuses them
 // (exit 2), the dry run before any write. No output carries a secret.
-func TestAF2_DeployableScore(t *testing.T) {
+func TestDeployableScore(t *testing.T) {
 	requireWrite(t)
 
 	var settings struct {
@@ -40,17 +40,17 @@ func TestAF2_DeployableScore(t *testing.T) {
 		} `json:"apiScore"`
 	}
 
-	wp11RawJSON(t, v1Base()+"/settings", &settings)
+	platformRawJSON(t, v1Base()+"/settings", &settings)
 
 	if !settings.APIScore.Enabled {
 		t.Skip("apiScore.enabled=false on this environment: score is refused with exit 7 (covered by P11.8)")
 	}
 
 	name := runPrefix() + "af2-mcp"
-	mcp := wp3Str(wp3OK(t, "AF.2", m3bProxyBody(name)...), "id")
+	mcp := mcpStr(mcpOK(t, "AF.2", m3bProxyBody(name)...), "id")
 	deleted := false
 
-	wp3Cleanup(t, gammaBase+"/modules/aim/mcp-proxies/"+url.PathEscape(mcp), &deleted)
+	mcpCleanup(t, gammaBase+"/modules/aim/mcp-proxies/"+url.PathEscape(mcp), &deleted)
 
 	af2ScoreMCP(t, mcp)
 

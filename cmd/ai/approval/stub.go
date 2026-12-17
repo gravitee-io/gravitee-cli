@@ -12,9 +12,9 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-// Package approval holds `gctl ai approval` (wp12-observe): human-in-the-loop
-// approvals of MCP tool calls, the rules that hold calls for a person, and
-// the notification channels that tell approvers. Every route needs the
+// Package approval holds `gctl ai approval`: human-in-the-loop approvals of
+// MCP tool calls, the rules that hold calls for a person, and the
+// notification channels that tell approvers. Every route needs the
 // gamma-aim-hitl licence feature; without it the leaves exit 8.
 package approval
 

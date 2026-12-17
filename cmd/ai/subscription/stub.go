@@ -12,11 +12,10 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-// Package subscription holds `gctl ai subscription` (wp11-platform): the
-// subscriptions of an LLM, MCP or A2A proxy and their API keys, through the
-// AIM per-type routes (07 P1b-1). API key values never reach stdout or
-// stderr: they are masked in every response and `key reveal` writes one to a
-// new 0600 file (07 P1b-6).
+// Package subscription holds `gctl ai subscription`: the subscriptions of an
+// LLM, MCP or A2A proxy and their API keys, through the AIM per-type routes.
+// API key values never reach stdout or stderr: they are masked in every
+// response and `key reveal` writes one to a new 0600 file.
 package subscription
 
 import (

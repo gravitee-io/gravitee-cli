@@ -16,8 +16,8 @@ package gammafake
 
 import "net/http"
 
-// Developer-portal routes (owner: wp6-declarative). Synthetic bodies with
-// the key sets recorded by spike SB-PORTAL-1 (values are placeholders).
+// Developer-portal routes. Synthetic bodies with the key sets recorded by
+// a live probe (values are placeholders).
 func init() {
 	register("portal", func(s *Server) {
 		const v2 = "/management/v2/organizations/{org}/environments/{env}"

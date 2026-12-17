@@ -52,7 +52,7 @@ limitations under the License.
 
 Fetch an A2A card from a URL through the control plane
 
-The control plane fetches the card (a .json URL as is, otherwise {url}/.well-known/agent-card.json) and answers the definition it prefills. Nothing is stored, but the server makes an outbound call, so the leaf is a write and is not in gctl-ro (07 T8). A credential for the fetch is read from stdin only.
+The control plane fetches the card (a .json URL as is, otherwise {url}/.well-known/agent-card.json) and answers the definition it prefills. Nothing is stored, but the server makes an outbound call, so the leaf is a write and is not in gctl-ro. A credential for the fetch is read from stdin only.
 
 ```text
 gctl ai agent card fetch

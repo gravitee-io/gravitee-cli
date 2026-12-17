@@ -38,8 +38,7 @@ const logPage = `{"data":[{"requestId":"r1","apiName":"a","method":"GET","status
 
 const listPage = `{"data":[{"id":"d1","name":"n1","title":"t1"},{"id":"d2","name":"n2","title":"t2"}],"pagination":{"page":1,"perPage":10,"totalCount":2}}`
 
-// TestReadRoutes pins the exact request sequence of every read leaf (05
-// §4.2 Route).
+// TestReadRoutes pins the exact request sequence of every read leaf.
 func TestReadRoutes(t *testing.T) {
 	cases := []struct {
 		name  string
@@ -104,7 +103,7 @@ func TestReadRoutes(t *testing.T) {
 }
 
 // TestSearchBodies pins the search and query bodies: window, API scope,
-// status, filters and the AUTHZ_* conditions (SB-OBS-1).
+// status, filters and the AUTHZ_* conditions.
 func TestSearchBodies(t *testing.T) {
 	s := leaftest.New(leaftest.R("POST", "logs/search", logPage))
 
@@ -178,7 +177,7 @@ func TestTokensBodyAndReport(t *testing.T) {
 }
 
 // TestOutputFormats: json and yaml carry the same data; -o id prints one
-// id per line; the table has a header row (05 §4.2 Output).
+// id per line; the table has a header row (Output).
 func TestOutputFormats(t *testing.T) {
 	run := func(format string) leaftest.Result {
 		return leaftest.Run(t, leaftest.New(leaftest.R("GET", "dashboards", listPage)), "", false, "observe", "dashboard", "list", "-o", format)
@@ -218,7 +217,7 @@ func TestOutputFormats(t *testing.T) {
 
 // TestPageBaseAndFetchAll: --page 1 is the server's page 1 (AIM-style
 // 1-based); --page 0 is a usage error with no call; --all follows the
-// reported total (05 §4.2 Page base, FetchAll).
+// reported total (Page base, FetchAll).
 func TestPageBaseAndFetchAll(t *testing.T) {
 	s := leaftest.New(leaftest.R("POST", "logs/search", logPage))
 	if r := leaftest.Run(t, s, "", false, "observe", "logs", "--page", "0"); r.Code() != 2 || len(s.Calls()) != 0 {
@@ -246,7 +245,7 @@ func TestPageBaseAndFetchAll(t *testing.T) {
 }
 
 // TestErrorsAndRefusals: server errors map to the contract exit codes, and
-// invalid input is refused before any call (05 §4.2 Errors, Refusal).
+// invalid input is refused before any call (Errors, Refusal).
 func TestErrorsAndRefusals(t *testing.T) {
 	errs := []struct {
 		status int

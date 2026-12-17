@@ -26,8 +26,8 @@ import (
 	"gravitee.io/gctl/internal/mcpcli"
 )
 
-// gatewayPlan is what a create or compose does about the gateway URL of
-// the studio's API tools (R2-C10, spike WP3-R2-1; see mcpcli.SetGatewayURL).
+// gatewayPlan is what a create or compose does about the gateway URL of the
+// studio's API tools (see mcpcli.SetGatewayURL).
 type gatewayPlan struct {
 	url, entrypoint string
 	apiTools        bool
@@ -61,9 +61,9 @@ func planGateway(f *factory.Factory, flag string, apiTools bool, current map[str
 		g.url = u
 	}
 
-	// SEC-08's plaintext rule, as a warning: AIM's gateway often reaches
+	// the plaintext rule, as a warning: AIM's gateway often reaches
 	// the target at a container or host alias over plain http, which
-	// gctl cannot tell from a remote host (review SEC-WP3R2-01).
+	// gctl cannot tell from a remote host.
 	if g.url != "" && mcpcli.PlainHTTPRemote(g.url) {
 		warn := "--gateway-url " + mcpcli.Endpoint(g.url) + " is plain http to a host that is not loopback: the API " +
 			"tool calls, with their arguments, travel unencrypted to it"
@@ -118,9 +118,9 @@ func underURL(target, base string) bool {
 
 // escalation is the note of a create or compose that sends the API tool
 // calls of the studio, with their arguments, to another host than they go
-// to now, or "" (review SEC-WP3R2-01, SEC-WP3R2-04): --gateway-url changing
-// a target (as set-connection changes an upstream, 07 T7), or AIM moving
-// targets onto the placeholder entrypoint, a third-party domain.
+// to now, or "": --gateway-url changing a target (as set-connection changes
+// an upstream), or AIM moving targets onto the placeholder entrypoint, a
+// third-party domain.
 func (g gatewayPlan) escalation() string {
 	now := "the environment entrypoint " + mcpcli.Endpoint(g.entrypoint)
 	if g.before != nil {
@@ -184,7 +184,7 @@ func createGateway(f *factory.Factory, doc map[string]any, flag string, apiTools
 	}
 
 	// The rewrite sends the definition back as gctl reads it, redacted: a
-	// stored upstream credential would be overwritten (SEC-01).
+	// stored upstream credential would be overwritten.
 	if auth, _ := doc["upstreamAuth"].([]any); gw.url != "" && len(auth) > 0 {
 		return gw, clierr.Unsupported("--gateway-url cannot be combined with an upstream credential: gctl reads the " +
 			"studio's API definition with its secrets masked and could not send it back")
@@ -210,7 +210,7 @@ func composeGateway(f *factory.Factory, id, flag string, apiAdded bool, proxy ma
 	return gw, err
 }
 
-// upstreamGateway plans the API tool targets of set-upstream-auth (FB-36):
+// upstreamGateway plans the API tool targets of set-upstream-auth:
 // its specification PUT makes AIM set every API tool target anew from the
 // environment entrypoint, so gctl rewrites them back onto --gateway-url,
 // or, without it, onto the gateway URL the targets use now. When the studio's
@@ -349,7 +349,7 @@ func (g gatewayPlan) apply(f *factory.Factory, id string, noDeploy bool, label s
 	}
 
 	proxy := mcpcli.Object(data)
-	// Endpoint drops user info, query and fragment (review SEC-WP3R2-03).
+	// Endpoint drops user info, query and fragment.
 	targets := []string{}
 	for _, t := range mcpcli.APIToolTargets(proxy) {
 		targets = append(targets, mcpcli.Endpoint(t))

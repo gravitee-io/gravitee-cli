@@ -29,7 +29,7 @@ const (
 	v2Base  = "/management/v2/organizations/DEFAULT/environments/DEFAULT"
 )
 
-// deniedGETs is every route of the 07 §11 deny-list, as the 4.14.3 specs and
+// deniedGETs is every route of the deny-list, as the 4.14.3 specs and
 // routes-from-bytecode name them, each with the rule expected to refuse it.
 var deniedGETs = map[string]string{
 	aimBase + "/ai-workspaces/ws-1/users/sub-1/api-key":                   "member-api-key",
@@ -175,7 +175,7 @@ func TestDenyListRulesAreAnchored(t *testing.T) {
 
 	for _, want := range []string{"member-api-key", "subscription-api-keys", "aim-export", "spec-gen-start", "esm-tail-messages"} {
 		if !seen[want] {
-			t.Errorf("deny rule %s is missing (07 §11)", want)
+			t.Errorf("deny rule %s is missing", want)
 		}
 	}
 }

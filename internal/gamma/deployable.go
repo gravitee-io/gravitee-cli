@@ -31,7 +31,7 @@ const MaxDeploymentLabel = 32
 // objects behind every AI proxy (AIM proxy id = APIM API id).
 type DeployableService interface {
 	// ListAIAPIs lists every v2 API (all pages) and keeps the AI types on
-	// the client, because v2 ignores ?types= (01 §2.3).
+	// the client, because v2 ignores ?types=.
 	ListAIAPIs() (Page, error)
 	// DeployableGeneral is GET {AIM}/deployable/{id}/general (no secrets).
 	DeployableGeneral(id string) ([]byte, error)

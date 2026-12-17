@@ -150,7 +150,7 @@ func TestIsSecretKeyPositive(t *testing.T) {
 	}
 }
 
-// TestIsSecretKeyNegative pins the 05 F5 non-secrets plus EL keys. A
+// TestIsSecretKeyNegative pins the F5 non-secrets plus EL keys. A
 // substring matcher would mask most of them: this list kills that mutant.
 func TestIsSecretKeyNegative(t *testing.T) {
 	for _, k := range []string{
@@ -260,7 +260,7 @@ func TestInjectKnownPaths(t *testing.T) {
 }
 
 // TestIsSecretKeyPluralAndAdjacent covers plural suffixes and the adjacent
-// key names a review found leaking (SEC-02).
+// key names a review found leaking.
 func TestIsSecretKeyPluralAndAdjacent(t *testing.T) {
 	for _, k := range []string{
 		"apiKeys", "tokens", "secrets", "passwords", "clientSecrets", "privateKeys", "accessKeys", "credential",
@@ -282,7 +282,7 @@ func TestIsSecretKeyPluralAndAdjacent(t *testing.T) {
 }
 
 // TestMaskNumbersAndPluralValues: a number under a secret key is masked, and
-// plural or adjacent secret keys mask their objects and arrays (SEC-02, F6).
+// plural or adjacent secret keys mask their objects and arrays.
 func TestMaskNumbersAndPluralValues(t *testing.T) {
 	in := `{"password":12345678,"pin":{"secret":4242},"apiKeys":["live-key-value-aaaaaaaa"],` +
 		`"secrets":{"x":"plural-secret-value"},"tokens":["plural-token-value"],"clientSecrets":["cs-value"],` +
@@ -311,7 +311,7 @@ func TestMaskNumbersAndPluralValues(t *testing.T) {
 }
 
 // TestHeaderMapKeys: a header map keyed by header name is masked by the
-// name rule, not only name/value lists (SEC-02, F6).
+// name rule, not only name/value lists.
 func TestHeaderMapKeys(t *testing.T) {
 	in := `{"headers":{"Ocp-Apim-Subscription-Key":"sub-key-value-aaaa","signature":"sig-value","Accept":"application/json"},` +
 		`"addHeaders":{"X-Auth-Token":"hdr-token-value"},"config":{"apiKeyHeader":"X-Api-Key","keyId":"kid-1"}}`
@@ -351,7 +351,7 @@ func TestBasicAuthPattern(t *testing.T) {
 	}
 }
 
-// SR2-07: rule additions. Each input carries a canary that must not survive.
+// rule additions. Each input carries a canary that must not survive.
 func TestRedactionGapsSR207(t *testing.T) {
 	c := NewCanaries()
 
@@ -431,7 +431,7 @@ func TestRound3RulesKeepNonSecrets(t *testing.T) {
 	}
 }
 
-// Review V-05: the gaps the round-4 probe found are masked, and their
+// the gaps a probe found are masked, and their
 // look-alikes that carry no secret stay.
 func TestRound4RedactionGaps(t *testing.T) {
 	v := "synthetic" + "Value0123456789"
@@ -500,8 +500,8 @@ func TestRound4RedactionGaps(t *testing.T) {
 	}
 }
 
-// WP9-R2-05: a Basic credential is masked at any length, a quoted value
-// keeps its quotes, and prose stays.
+// A Basic credential is masked at any length, a quoted value keeps its
+// quotes, and prose stays.
 func TestShortBasicAndQuotedValues(t *testing.T) {
 	short := base64.StdEncoding.EncodeToString([]byte("u:p"))
 

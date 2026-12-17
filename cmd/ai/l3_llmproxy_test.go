@@ -14,8 +14,8 @@
 
 package ai
 
-// L3 canary cases of the wp4-llm groups (07 §3.2 item 8): every read leaf,
-// every GET it makes, canaries in the printed fields and under secret keys.
+// L3 canary cases of the groups (item 8): every read leaf, every GET it
+// makes, canaries in the printed fields and under secret keys.
 
 const (
 	l3AIM = `^/gamma/organizations/[^/]+/environments/[^/]+/modules/aim`

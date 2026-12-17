@@ -65,7 +65,7 @@ var modelEntity = entity{
 		"LLM proxy that uses the model keep naming the old source; the plan asks for a confirmation token.",
 }
 
-// modelKey: the server keeps a model's slug unique (WP5-R13, modelKeyClash).
+// modelKey: the server keeps a model's slug unique (modelKeyClash).
 var modelKey = &createKey{
 	field: "queryName", scope: "per slug: in its source, in any case, and among the sources without a slug",
 	list: listModelsByQueryName, clash: modelKeyClash,
@@ -75,15 +75,14 @@ func listModelsByQueryName(svc gamma.Service, q string) (gamma.Page, error) {
 	return svc.ListCatalogModels(gamma.ModelsCatalog, gamma.ListOpts{All: true}, url.Values{"q": {q}})
 }
 
-// modelKeyClash reports whether a model holding the requested queryName (in
-// any case) blocks a model with that queryName on the request's source. The
-// server keeps the model slug unique in the environment; the slug is the
-// source's slug, a dot, and the queryName in lower case, or the bare
-// queryName when the source has no slug (WP5-R13: an LLM provider source
-// answers 409 model.query_name_taken / model.slug_taken, a source without a
-// slug — mcp.server, manual, older LLM sources — a 500 duplicate key, PG-WP5-4).
-// So a holder on the same source blocks, and a holder on another source
-// blocks only when neither source has a slug.
+// modelKeyClash reports whether a model holding the requested queryName (in any
+// case) blocks a model with that queryName on the request's source. The server
+// keeps the model slug unique in the environment; the slug is the source's slug,
+// a dot, and the queryName in lower case, or the bare queryName when the source
+// has no slug (an LLM provider source answers 409 model.query_name_taken /
+// model.slug_taken, a source without a slug — mcp.server, manual, older LLM
+// sources — a 500 duplicate key). So a holder on the same source blocks, and a
+// holder on another source blocks only when neither source has a slug.
 func modelKeyClash(svc gamma.Service, req, holder map[string]any) (bool, error) {
 	sourceID := leafkit.Str(req, "sourceId")
 	if leafkit.Str(holder, "sourceId") == sourceID {
@@ -103,9 +102,9 @@ func modelKeyClash(svc gamma.Service, req, holder map[string]any) (bool, error) 
 }
 
 // modelUpdateGuard keeps the create's queryName rule on an update that
-// renames the queryName or moves the model (WP5-R13: the PUT refuses only an
-// exact queryName of the same source, 409 model.query_name_taken, stores one
-// in another case and keeps the old slug).
+// renames the queryName or moves the model (the PUT refuses only an exact
+// queryName of the same source, 409 model.query_name_taken, stores one in
+// another case and keeps the old slug).
 func modelUpdateGuard(svc gamma.Service, id string, before, merged map[string]any) error {
 	q := leafkit.Str(merged, "definition.queryName")
 	if q == "" || (q == leafkit.Str(before, "definition.queryName") && leafkit.Str(merged, "sourceId") == leafkit.Str(before, "sourceId")) {
@@ -146,10 +145,10 @@ func modelUpdateGuard(svc gamma.Service, id string, before, merged map[string]an
 }
 
 // modelUpdateRisks makes a model update dangerous when it moves the model to
-// another source (07 T7, default taken by wp5 r2 s6): the model is then
-// served through that provider's base URL and credential, and the server
-// does not refuse the move while an LLM proxy uses the model (WP5-R13: the
-// proxy keeps naming the old source).
+// another source: the model is then served through
+// that provider's base URL and credential, and the server does not refuse
+// the move while an LLM proxy uses the model (the proxy keeps naming the
+// old source).
 func modelUpdateRisks(before, patch map[string]any) []string {
 	to, ok := patch["sourceId"].(string)
 	if !ok || to == leafkit.Str(before, "sourceId") {
@@ -187,7 +186,7 @@ func newModelListCmd(f *factory.Factory) *cobra.Command {
 			}
 
 			if all {
-				// _all items are flat (SB-CAT-1 keys).
+				// _all items are flat (keys).
 				return []aicmd.Column{
 					leafkit.Col("name", "name"), leafkit.Col("context-window", "contextWindow"),
 					leafkit.Col("entity-id", "entityId"), leafkit.Col("id", "id"),
@@ -362,9 +361,9 @@ var knowledgeEntity = entity{
 		return out
 	},
 	updFlds: gamma.KnowledgeRequestFields,
-	// A taken name is answered 409 knowledge.already-exists (WP5-R4).
+	// A taken name is answered 409 knowledge.already-exists.
 	key: &createKey{field: "name", scope: "in the environment, in any case", list: listKnowledgeByName},
-	// The PUT keeps neither rule of the create (WP5-R12, PG-WP5-8).
+	// The PUT keeps neither rule of the create.
 	updGuard: knowledgeUpdateGuard,
 	updLong: " The server checks neither rule of the create on an update (it would store a second entry with a taken " +
 		"name, or an entry without a type): gctl refuses a new name another knowledge entry holds, in any case (exit 6, " +
@@ -377,8 +376,8 @@ func listKnowledgeByName(svc gamma.Service, q string) (gamma.Page, error) {
 }
 
 // knowledgeUpdateGuard keeps the create's rules on an update, which the
-// 4.14.3 PUT skips (WP5-R12): the merged definition needs a type (create:
-// 400 knowledge.definition.shape) and a new name must be free in the
+// 4.14.3 PUT skips: the merged definition needs a type (create: 400
+// knowledge.definition.shape) and a new name must be free in the
 // environment, in any case (create: 409 knowledge.already-exists; the PUT
 // answers 200 and stores a duplicate name).
 func knowledgeUpdateGuard(svc gamma.Service, id string, before, merged map[string]any) error {
@@ -472,7 +471,7 @@ func newKnowledgeFetchCmd(f *factory.Factory) *cobra.Command {
 	s := spec("fetch-remote", "Fetch a remote document through the control plane", nil, cmdmeta.TierWrite)
 	s.Untrusted = []string{"content", "description", "name"}
 	s.Long = "The control plane fetches the URI and answers its name, type, size and content, to prefill a " +
-		"knowledge entry. Nothing is stored, but the server makes an outbound call (07 T8). The server fetches public " +
+		"knowledge entry. Nothing is stored, but the server makes an outbound call. The server fetches public " +
 		"hosts only: localhost, loopback, private and link-local addresses are refused (400 remote.uri.disallowed-host, " +
 		"exit 7), and a URI that answers 404 is 400 remote.content.not-found (exit 7)."
 	s.Example = "gctl ai catalog knowledge fetch-remote --uri https://docs.example.com/runbook.md --dry-run -o json"
@@ -502,8 +501,8 @@ func newKnowledgeFetchCmd(f *factory.Factory) *cobra.Command {
 	})
 }
 
-// fetchRemoteError adds a hint to the server's refusals of a remote fetch
-// (WP5-R12); both are deterministic (retrying sends the same call again).
+// fetchRemoteError adds a hint to the server's refusals of a remote
+// fetch; both are deterministic (retrying sends the same call again).
 func fetchRemoteError(err error) error {
 	if err == nil {
 		return nil

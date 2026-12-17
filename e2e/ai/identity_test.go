@@ -171,7 +171,7 @@ func TestW1b6_IdentityProviderLifecycle(t *testing.T) {
 	// W1b.6b idempotent re-run: the same create finds the provider (status
 	// exists, same id) and sends no POST; another provider's name or issuer
 	// URL exits 6 with no POST (the server stores a duplicate name and
-	// answers a taken issuer with 409, spikes.md WP1-C7).
+	// answers a taken issuer with 409).
 	posts := w1Count(t, http.MethodPost, "/agent-identity-providers")
 
 	if again, _ := w1CLIJSON(t, "W1b.6", "gctl", []int{0}, "ai", "identity", "provider", "create",
@@ -209,8 +209,8 @@ func TestW1b6_IdentityProviderLifecycle(t *testing.T) {
 		t.Fatal("the second identical update sent a PUT")
 	}
 
-	// SR-WP1-04: a new issuer URL is dangerous: refused without a token (no
-	// PUT), applied with one (exactly one PUT).
+	// A new issuer URL is dangerous: refused without a token (no PUT),
+	// applied with one (exactly one PUT).
 	moved := w1File(t, []byte(`{"issuerUrl":"https://example.com/`+runPrefix()+`moved"}`))
 	if out, _ := w1Confirm(t, "W1b.6", "ai", "identity", "provider", "update", id, "-f", moved); out["status"] != "updated" {
 		t.Fatalf("issuer update status %v", out["status"])
@@ -347,11 +347,11 @@ func TestW1b7_AMAgentLifecycle(t *testing.T) {
 		t.Fatal("the second identical update sent a PATCH")
 	}
 
-	// W1b.7d (WP1-R2S3): the AIM PATCH applies only name and description
-	// (PG-WP1-3), so a change to any other field exits 2 naming it, in a plain
-	// run and a dry run, and sends no PATCH; an edited `get` output whose other
-	// fields keep their values is accepted and its PATCH carries only the
-	// description. Then the product gap itself, raw, on this run's agent.
+	// W1b.7d: the AIM PATCH applies only name and description, so a change to
+	// any other field exits 2 naming it, in a plain run and a dry run, and
+	// sends no PATCH; an edited `get` output whose other fields keep their
+	// values is accepted and its PATCH carries only the description. Then the
+	// product gap itself, raw, on this run's agent.
 	w1AMAgentUpdateFieldRule(t, base, id, scope)
 
 	out, s := w1Confirm(t, "W1b.7", append([]string{"ai", "identity", "am-agent", "delete", id}, scope...)...)
@@ -377,11 +377,11 @@ func TestW1b7_AMAgentLifecycle(t *testing.T) {
 }
 
 // w1AMAgentRerunAndReads (W1b.7b): a re-run of the create with the same name
-// exits 6 naming the agent, sends no POST and writes no secret file (AM
-// itself would store a second agent, spikes.md WP1-C7); `am-agent list`
-// (gctl-ro, --all) holds the agent; `get` keys equal the raw GET's; an id the
-// domain never held exits 5 while the raw route answers 403
-// am_upstream_error (control, spikes.md WP1-C7). It returns the streams it saw.
+// exits 6 naming the agent, sends no POST and writes no secret file (AM itself
+// would store a second agent); `am-agent list` (gctl-ro, --all) holds the
+// agent; `get` keys equal the raw GET's; an id the domain never held exits 5
+// while the raw route answers 403 am_upstream_error (control). It returns the
+// streams it saw.
 func w1AMAgentRerunAndReads(t *testing.T, amEnv, dom, id, name string) string {
 	t.Helper()
 
@@ -479,7 +479,7 @@ func w1AllowSegment(t *testing.T, seg string) {
 }
 
 // w1AMAgentUpdateFieldRule (W1b.7d): the am-agent update field rule live,
-// and the minimal repro of PG-WP1-3 with its control on this run's agent.
+// and the minimal repro of with its control on this run's agent.
 func w1AMAgentUpdateFieldRule(t *testing.T, base, id string, scope []string) {
 	t.Helper()
 
@@ -521,8 +521,8 @@ func w1AMAgentUpdateFieldRule(t *testing.T, base, id string, scope []string) {
 		t.Fatal("the edited get output did not send exactly one PATCH")
 	}
 
-	// Its re-run (wp1 r2s5): the PATCH moved updatedAt, so the file now holds
-	// a stale one. The re-run is unchanged with no PATCH, not a refusal.
+	// Its re-run: the PATCH moved updatedAt, so the file now holds a stale
+	// one. The re-run is unchanged with no PATCH, not a refusal.
 	var moved map[string]any
 
 	w1RawJSON(t, base, &moved)
@@ -539,9 +539,9 @@ func w1AMAgentUpdateFieldRule(t *testing.T, base, id string, scope []string) {
 
 	t.Logf("W1b.7d re-run of an edited get output: unchanged, 0 PATCH (updatedAt moved on the server: %v)", stale)
 
-	// PG-WP1-3 repro. Control: a description-only PATCH applies (200, read
-	// back). Repro: the same PATCH with enabled and redirectUris answers 200
-	// but applies only the description; without name/description it is 400.
+	// repro. Control: a description-only PATCH applies (200, read back).
+	// Repro: the same PATCH with enabled and redirectUris answers 200 but
+	// applies only the description; without name/description it is 400.
 	var before map[string]any
 
 	w1RawJSON(t, base, &before)
@@ -564,7 +564,7 @@ func w1AMAgentUpdateFieldRule(t *testing.T, base, id string, scope []string) {
 	}
 
 	if fmt.Sprint(after["enabled"]) != fmt.Sprint(before["enabled"]) || fmt.Sprint(after["redirectUris"]) != fmt.Sprint(before["redirectUris"]) {
-		t.Fatalf("PG-WP1-3 no longer reproduces: enabled %v -> %v, redirectUris changed %v; widen agentPatchKeys",
+		t.Fatalf("no longer reproduces: enabled %v -> %v, redirectUris changed %v; widen agentPatchKeys",
 			before["enabled"], after["enabled"], fmt.Sprint(after["redirectUris"]) != fmt.Sprint(before["redirectUris"]))
 	}
 
@@ -572,5 +572,5 @@ func w1AMAgentUpdateFieldRule(t *testing.T, base, id string, scope []string) {
 		t.Fatalf("raw enabled-only PATCH: %d, want 400 (has the product changed?)", code)
 	}
 
-	t.Logf("PG-WP1-3: control 200; mixed PATCH 200 applied description only (enabled stays %v); enabled-only PATCH 400", after["enabled"])
+	t.Logf("Control 200; mixed PATCH 200 applied description only (enabled stays %v); enabled-only PATCH 400", after["enabled"])
 }

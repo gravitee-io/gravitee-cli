@@ -33,7 +33,7 @@ import (
 // identityPlanTypes are the plan security types whose calls carry a user
 // the authz PEP can use as subject. An API key or keyless call has none:
 // the PEP sees an empty subject and every call is denied by default
-// (rough2 acceptance MCP-09, R2-C16).
+// (seen in acceptance testing).
 var identityPlanTypes = []string{"JWT", "OAUTH2"}
 
 // planTypes lists the security types of the API's plans that are not
@@ -101,8 +101,7 @@ func userlessSubscriptions(f *factory.Factory, id string, planIDs []string) (int
 
 // fgaPlanNotes are the notes of an FGA change, and the ones worth a warning
 // on stderr: enabling FGA on a studio whose plans carry no user, and
-// disabling it while the tools/list filter is on (AIM turns it off too,
-// spike WP3-R2-1).
+// disabling it while the tools/list filter is on (AIM turns it off too).
 func fgaPlanNotes(f *factory.Factory, id string, proxy map[string]any, enable bool) ([]string, []string, error) {
 	if !enable {
 		if mcpcli.Bool(proxy, "filterToolsList") {
@@ -124,8 +123,7 @@ func fgaPlanNotes(f *factory.Factory, id string, proxy map[string]any, enable bo
 	}
 
 	// The types come from the server: Cell strips control and bidi
-	// characters and newlines before they reach stderr (SEC-10, review
-	// SEC-WP3R2-02).
+	// characters and newlines before they reach stderr.
 	cells := make([]string, 0, len(types))
 	for _, t := range types {
 		cells = append(cells, aicmd.Cell(t))

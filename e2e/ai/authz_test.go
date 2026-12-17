@@ -29,9 +29,9 @@ import (
 	"time"
 )
 
-// WP2 live e2e: A2.1–A2.10 (06 §7.2) and A2b.1–A2b.9 (07 §6.4). Reads run
-// in every mode; writes need write mode and touch only dr-e2e-<runid8>-
-// objects, which each test deletes (the run's sweeper catches the rest).
+// authz live e2e: A2.1–A2.10 and A2b.1–A2b.9. Reads run in every mode;
+// writes need write mode and touch only dr-e2e-<runid8>- objects, which
+// each test deletes (the run's sweeper catches the rest).
 
 var authzBase = func() string { return gammaBase + "/modules/authz" }
 
@@ -135,7 +135,7 @@ func zeroWrites(t *testing.T, what string, fn func()) {
 	}
 }
 
-// firstLine is shared with observe_test.go (wp12; same body).
+// firstLine is shared with observe_test.go (observe; same body).
 
 // authzRawJSON is a raw GET decoded (nil on a non-JSON body).
 func authzRawJSON(t *testing.T, path string) any {
@@ -223,7 +223,7 @@ func runPDP(t *testing.T, id, suffix string) (string, string) {
 	return pdpID, name
 }
 
-// --- A2: 06 §7.2 ---
+// --- A2: ---
 
 // A2.1: the list total equals the raw total (sandwich); --all has the same
 // envelope keys.
@@ -299,8 +299,8 @@ func TestA2_3_PolicyValidate(t *testing.T) {
 }
 
 // A2.4: the full lifecycle on the harmless policy, targeted at a PDP of this
-// run only: create (W) → DRAFT → check with drafts (FORBID, S5) → deploy (D)
-// → DEPLOYED (eventually, F19) → rerun deploy sends nothing → disable
+// run only: create (W) → DRAFT → check with drafts (FORBID) → deploy (D)
+// → DEPLOYED (eventually) → rerun deploy sends nothing → disable
 // without a token exits 2 and changes nothing → disable (D) → delete (D) →
 // get exits 5.
 func TestA2_4_PolicyLifecycle(t *testing.T) {
@@ -339,13 +339,13 @@ func TestA2_4_PolicyLifecycle(t *testing.T) {
 		t.Fatalf("check results: %d", len(res))
 	}
 
-	// Review F1: the context flag is --context-attr, so it works on the env
+	// the context flag is --context-attr, so it works on the env
 	// credential path (gctl runs here with GCTL_APIM_URL/GCTL_APIM_TOKEN).
 	authzMustJSON(t, "A2.4", "ai", "authz", "check", "--principal", `User::"`+runPrefix()+`nobody"`,
 		"--action", runPrefix()+"none.tool", "--resource", `MCPTool::"`+runPrefix()+`none.tool"`,
 		"--context-attr", "page_size=30", "--include-drafts", "--expect", "FORBID")
 
-	// Review F2: an always-true condition is still an unconditional permit.
+	// an always-true condition is still an unconditional permit.
 	alwaysTrue := filepath.Join(t.TempDir(), "true.gapl")
 	_ = os.WriteFile(alwaysTrue, []byte("permit(principal, action, resource) when { 1 == 1 };\n"), 0o600)
 
@@ -355,7 +355,7 @@ func TestA2_4_PolicyLifecycle(t *testing.T) {
 		}
 	})
 
-	// Review F3: lint of a file runs with no context and calls nothing.
+	// lint of a file runs with no context and calls nothing.
 	before := len(requestsOf(t))
 	if r := runCLI(t, "A2.4", CLIOpts{NoCreds: true}, "gctl", "ai", "authz", "lint", alwaysTrue, "-o", "json"); r.Code != 10 || len(requestsOf(t)) != before {
 		t.Fatalf("offline lint: exit %d, %d request(s)", r.Code, len(requestsOf(t))-before)
@@ -488,8 +488,8 @@ func TestA2_7_PrincipalsSyncStatus(t *testing.T) {
 }
 
 // A2.8: lint --all-deployed exits 0 or 10 and every finding names a policy
-// id. The rule counts are logged for the verifier's hand triage (05 §10.2
-// WP2 d); no policy text is logged.
+// id. The rule counts are logged for hand triage; no policy
+// text is logged.
 func TestA2_8_LintAllDeployed(t *testing.T) {
 	requireLive(t)
 
@@ -514,7 +514,7 @@ func TestA2_8_LintAllDeployed(t *testing.T) {
 }
 
 // A2.9: check is left out of gctl-ro until the read-only POST allow-list
-// admits evaluate (review F6): exit 2 and nothing sent; a write verb is not
+// admits evaluate: exit 2 and nothing sent; a write verb is not
 // in gctl-ro either (exit 2).
 func TestA2_9_ReadOnlyCheck(t *testing.T) {
 	requireLive(t)
@@ -524,7 +524,7 @@ func TestA2_9_ReadOnlyCheck(t *testing.T) {
 	r := runCLI(t, "A2.9", CLIOpts{}, "gctl-ro", "ai", "authz", "check", "--principal", `User::"`+runPrefix()+`x"`,
 		"--action", "a.b", "--resource", `MCPTool::"a.b"`, "-o", "json")
 	if r.Code != 2 || len(requestsOf(t)) != before {
-		t.Fatalf("gctl-ro check: exit %d, %d request(s) (want exit 2, none: not in gctl-ro until the SEC-S2 allow-list)", r.Code, len(requestsOf(t))-before)
+		t.Fatalf("gctl-ro check: exit %d, %d request(s) (want exit 2, none: not in gctl-ro until the read-only POST allow-list)", r.Code, len(requestsOf(t))-before)
 	}
 
 	if r := runCLI(t, "A2.9", CLIOpts{}, "gctl-ro", "ai", "authz", "policy", "deploy", "x"); r.Code != 2 {
@@ -536,11 +536,11 @@ func TestA2_9_ReadOnlyCheck(t *testing.T) {
 // parameter (authz 3.25.3): it re-imports every AM user and group of the
 // organization's AM connection as PRINCIPAL entities, so a confirmed run
 // rewrites pre-existing principals, which the write fence forbids; the only
-// other source is the AM connection itself (platform am set, a 07 P1b-8
+// other source is the AM connection itself (platform am set, a P1b-8
 // singleton). Live, the agent path is proved up to the write: the dry run
 // plans the POST and returns a confirm token with no write (the status read
 // is A2.7). The confirmed POST stays unit-only (TestPrincipals; an
-// environment-wide write, 07 P1b-8; the leaf carries verified-on unit-only).
+// environment-wide write; the leaf carries verified-on unit-only).
 // The leaf reads the last sync first: its plan names the count that sync
 // upserted, compared here with the raw status.
 func TestA2_10_PrincipalsSync(t *testing.T) {
@@ -579,7 +579,7 @@ func TestA2_10_PrincipalsSync(t *testing.T) {
 	}
 }
 
-// --- A2b: 07 §6.4 ---
+// --- A2b: ---
 
 // A2b.1: read-only sandwich over the new read leaves.
 func TestA2b_1_ReadSandwich(t *testing.T) {
@@ -677,8 +677,8 @@ func TestA2b_2_EntityLifecycle(t *testing.T) {
 		}
 	})
 
-	// Review SR-WP2-01: a -f body still holding the redaction mask is
-	// refused before any write.
+	// Review: a -f body still holding the redaction mask is refused
+	// before any write.
 	masked := filepath.Join(t.TempDir(), "masked.json")
 	_ = os.WriteFile(masked, []byte(`{"attributes":{"apiKey":"********"}}`), 0o600)
 
@@ -700,7 +700,7 @@ func TestA2b_2_EntityLifecycle(t *testing.T) {
 		t.Fatalf("parents after update: %d", len(parents))
 	}
 
-	// Delete the child first: deleting the parent would cascade (SB-AZ-1).
+	// Delete the child first: deleting the parent would cascade.
 	if out := authzConfirmed(t, "A2b.2", "ai", "authz", "entity", "delete", id); out["status"] != "deleted" {
 		t.Fatalf("delete: %v", out["status"])
 	}
@@ -832,7 +832,7 @@ func TestA2b_4_PdpLifecycle(t *testing.T) {
 	ep := authzMustJSON(t, "A2b.4", "ai", "authz", "pdp", "endpoint", "add", pdpID, "--path", "/"+runPrefix()+"3", "--name", runPrefix()+"3")
 	epID, _ := ep["id"].(string)
 
-	// Review F4: a second endpoint is refused before the write.
+	// a second endpoint is refused before the write.
 	zeroWrites(t, "endpoint add again", func() {
 		if r, _ := jsonOut(t, "A2b.4", "ai", "authz", "pdp", "endpoint", "add", pdpID, "--path", "/"+runPrefix()+"3"); r.Code != 6 {
 			t.Fatalf("endpoint add again: exit %d, want 6", r.Code)
@@ -953,8 +953,8 @@ func TestA2b_6_ScimConnection(t *testing.T) {
 		}
 	})
 
-	// Review SR-WP2-03/05: moving the stored token to another host needs a
-	// confirm token; probing another host with it, or a base URL carrying
+	// Review /05: moving the stored token to another host needs a confirm
+	// token; probing another host with it, or a base URL carrying
 	// credentials, is refused. None of them sends anything.
 	zeroWrites(t, "scim update of the base URL without a token", func() {
 		if r, _ := jsonOut(t, "A2b.6", "ai", "authz", "scim", "connection", "update", id, "--base-url", "https://other.example.com/scim"); r.Code != 2 {

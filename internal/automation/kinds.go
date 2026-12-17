@@ -26,9 +26,9 @@ const (
 	TierDangerous = "dangerous"
 )
 
-// Kind describes one declarative kind served by the Automation API (01 §4.1,
-// 07 §10.1). The registry is the single source for apply ordering,
-// `gctl ai schema` and the exit-8 refusal of imperative-only kinds.
+// Kind describes one declarative kind served by the Automation API. The
+// registry is the single source for apply ordering, `gctl ai schema` and the
+// exit-8 refusal of imperative-only kinds.
 type Kind struct {
 	Name string // manifest kind, e.g. McpProxy
 	// Route is the collection below {AUTO}, e.g. "aim/mcp-proxies". For a
@@ -41,17 +41,17 @@ type Kind struct {
 	ParentRoute string
 	ParentField string
 	Description string
-	// Tier is the tier a create or update of this kind plans at (SEC-06).
+	// Tier is the tier a create or update of this kind plans at.
 	Tier string
 	Rank int // apply order; deletes run in reverse
 	// DryRunPut: the server honours PUT ?dryRun=true. The 4.14.3 spec omits
-	// it for subscriptions, and the server then persists (spike SB-AUTO-1),
-	// so gctl never sends a dry-run PUT for a kind without it.
+	// it for subscriptions, and the server then persists, so gctl never
+	// sends a dry-run PUT for a kind without it.
 	DryRunPut bool
 	// DryRunDelete: the server honours DELETE ?dryRun=true (4.14+). Every
-	// other DELETE ignores the parameter and deletes (spike S3).
+	// other DELETE ignores the parameter and deletes.
 	DryRunDelete bool
-	// SecurityRelevant marks kinds that grant access (T6).
+	// SecurityRelevant marks kinds that grant access.
 	SecurityRelevant bool
 }
 
@@ -60,7 +60,7 @@ func (k *Kind) Nested() bool {
 	return k.ParentRoute != ""
 }
 
-// Kinds is the Phase-1 kind registry, in rank order.
+// Kinds is the kind registry, in rank order.
 var Kinds = []*Kind{
 	{Name: "Application", Route: "applications", Rank: 5, Tier: TierWrite, DryRunPut: true,
 		Description: "An API consumer (core Automation)"},
@@ -126,7 +126,7 @@ func Names() []string {
 }
 
 // imperative names kinds the Automation API does not serve, with the command
-// to use instead (exit 8, 01 §4.1).
+// to use instead (exit 8).
 var imperative = map[string]string{
 	"Agent":          "gctl ai agent",
 	"ApprovalRule":   "gctl ai approval rule create",

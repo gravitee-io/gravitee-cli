@@ -12,8 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-// Package status holds `gctl ai status` (wp1-discovery): every AI API with
-// its deployment state.
+// Package status holds `gctl ai status`: every AI API with its deployment
+// state.
 package status
 
 import (
@@ -123,7 +123,7 @@ func NewCommands(f *factory.Factory) []*cobra.Command {
 	cmd.Flags().BoolVar(&exitCd, "exit-code", false, "Exit 10 when any listed API is not DEPLOYED")
 	cmdmeta.FlagEnum(cmd, "type", "llm", "mcp", "a2a")
 	cmdmeta.MarkRead(cmd)
-	// API names are written by any environment user (04 R8).
+	// API names are written by any environment user.
 	cmdmeta.UntrustedOutputFields(cmd, "name")
 	cmdmeta.Surfaces(cmd, cmdmeta.SurfaceManagement, cmdmeta.SurfaceGamma)
 

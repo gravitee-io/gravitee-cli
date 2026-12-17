@@ -19,7 +19,7 @@ import "gravitee.io/gctl/internal/client"
 // Path bases. Org and env are validated and escaped like any id; area files
 // append constant segments with Lit and ids with ID/UUID.
 //
-// Recorded deviation (review F6): the plan placed GammaPath, AutomationPath
+// Recorded deviation: the plan placed GammaPath, AutomationPath
 // and V2OrgPath string helpers in internal/client/http.go. The bases live
 // here instead, as client.PathBuilder methods, so org and env go through the
 // same id validation as every other segment. Area code must use these
@@ -45,13 +45,13 @@ func (s *service) edge() *client.PathBuilder {
 }
 
 // orgGamma is /gamma/organizations/{org}: the org-scoped Gamma routes
-// (plugins), 07 §3.2.
+// (plugins),.
 func (s *service) orgGamma() *client.PathBuilder {
 	return client.NewPath("/gamma/organizations").ID(s.resolved.Org)
 }
 
-// module is {GAMMA}/modules/<name>, for the platform and esm modules
-// (07 §3.2). The name is a constant segment chosen by gctl, never input.
+// module is {GAMMA}/modules/<name>, for the platform and esm modules.
+// The name is a constant segment chosen by gctl, never input.
 func (s *service) module(name string) *client.PathBuilder {
 	return s.gammaBase().Lit("modules", name)
 }

@@ -29,7 +29,7 @@ import (
 	"gravitee.io/gctl/internal/testutil/gammafake"
 )
 
-// Regression tests for the WP3 review findings (SEC-WP3-*, V-05, V-06).
+// Regression tests for the mcp review.
 
 func notesOf(p aicmd.Plan) string {
 	text := strings.Join(p.Notes, "\n")
@@ -40,7 +40,7 @@ func notesOf(p aicmd.Plan) string {
 	return text
 }
 
-// SEC-WP3-01: the set-connection plan shows where the credential goes.
+// The set-connection plan shows where the credential goes.
 func TestSetConnectionPlanShowsTheDestination(t *testing.T) {
 	t.Cleanup(aicmd.ResetSecrets)
 
@@ -71,7 +71,7 @@ func TestSetConnectionPlanShowsTheDestination(t *testing.T) {
 	}
 }
 
-// SEC-WP3-02 (c): a serverUrl that reads back masked is never sent back.
+// (c): a serverUrl that reads back masked is never sent back.
 func TestSetConnectionRefusesAMaskedCurrentServerURL(t *testing.T) {
 	t.Cleanup(aicmd.ResetSecrets)
 
@@ -95,7 +95,7 @@ func TestSetConnectionRefusesAMaskedCurrentServerURL(t *testing.T) {
 	}
 }
 
-// SEC-WP3-05: every plan that redeploys shows the current state.
+// Every plan that redeploys shows the current state.
 func TestRedeployingPlansShowTheDeploymentState(t *testing.T) {
 	pending := func(s *mcpclitest.Server, id string) *mcpclitest.Server {
 		return s.On("GET", aimP+"/deployable/"+id+"/general", general("NEED_REDEPLOY"))
@@ -122,7 +122,7 @@ func TestRedeployingPlansShowTheDeploymentState(t *testing.T) {
 	}
 }
 
-// SEC-WP3-04: import of a definition with a keyless plan is dangerous.
+// Import of a definition with a keyless plan is dangerous.
 func TestImportOfAKeylessDefinitionIsDangerous(t *testing.T) {
 	s := importServer()
 	def := writeFile(t, "def.json", `{"api":{"name":"weather"},"plans":[{"name":"open","security":{"type":"KEY_LESS"}}]}`)
@@ -148,7 +148,7 @@ func TestImportOfAKeylessDefinitionIsDangerous(t *testing.T) {
 	}
 }
 
-// SEC-WP3-04: duplicating a proxy that has a keyless plan is dangerous.
+// Duplicating a proxy that has a keyless plan is dangerous.
 func TestDuplicateOfAKeylessProxyIsDangerous(t *testing.T) {
 	s := newServer().
 		On("GET", aimP+"/mcp-proxies/p1", proxyJSON("p1", "PROXY", false)).
@@ -182,7 +182,7 @@ func findCmd(t *testing.T, root *cobra.Command, path ...string) *cobra.Command {
 	return c
 }
 
-// SEC-WP3-04 / V-05 / V-06: the leaf metadata.
+// TestLeafMetadata: the leaf metadata.
 func TestLeafMetadata(t *testing.T) {
 	root := NewMCPProxyCmd(newServer().Factory("json").F)
 
@@ -199,11 +199,11 @@ func TestLeafMetadata(t *testing.T) {
 	}
 
 	if !cmdmeta.IsExcludedFromRO(findCmd(t, root, "export")) {
-		t.Fatal("export must be excluded from gctl-ro (wp10 aim-export deny rule)")
+		t.Fatal("export must be excluded from gctl-ro (ro aim-export deny rule)")
 	}
 }
 
-// V-05: --mode applies --page and --per-page to what it keeps.
+// --mode applies --page and --per-page to what it keeps.
 func TestListModeHonoursPerPage(t *testing.T) {
 	items := []string{}
 	for _, id := range []string{"s1", "s2", "s3"} {
@@ -234,7 +234,7 @@ func TestListModeHonoursPerPage(t *testing.T) {
 	}
 }
 
-// V-05: an empty unavailable-tools list has a usable pagination block.
+// an empty unavailable-tools list has a usable pagination block.
 func TestUnavailableToolsEmptyPagination(t *testing.T) {
 	s := newServer().On("GET", aimP+"/mcp-studios/p1/unavailable-items", `{"items":[]}`)
 	e := s.Factory("json")
@@ -248,7 +248,7 @@ func TestUnavailableToolsEmptyPagination(t *testing.T) {
 	}
 }
 
-// V-05: the gammafake serves the reimport preview, so `reimport --dry-run`
+// the gammafake serves the reimport preview, so `reimport --dry-run`
 // works against it.
 func TestGammafakeServesTheReimportPreview(t *testing.T) {
 	g := gammafake.New(t)

@@ -26,8 +26,8 @@ import (
 	"gravitee.io/gctl/internal/secretout"
 )
 
-// OneTimeTokenHelp says where a new token value goes (security review
-// SEC-1, the one rule for secrets in output).
+// OneTimeTokenHelp says where a new token value goes (the one rule for
+// secrets in output).
 const OneTimeTokenHelp = `AM returns the token value once. gctl never prints it (-o json and -o yaml
 mask "token"): it is written to --secret-file (a new file, mode 0600), or
 without the flag to a new 0600 file under ~/.gctl/secrets whose path is printed

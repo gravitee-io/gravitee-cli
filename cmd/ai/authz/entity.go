@@ -164,7 +164,7 @@ type entityFlags struct {
 }
 
 // parseAttrs reads --attr k=v pairs. A secret-keyed attribute is refused on
-// the command line (07 P1b-5): it goes in a -f file.
+// the command line: it goes in a -f file.
 func parseAttrs(pairs []string) (map[string]any, error) {
 	out := map[string]any{}
 
@@ -497,7 +497,7 @@ func runEntityUpdate(f *factory.Factory, cmd *cobra.Command, entityID string, in
 
 	for _, c := range changed {
 		// On a principal, attributes and targets grant like parents do
-		// (attribute-based policies match them), review SR-WP2-12.
+		// (attribute-based policies match them),.
 		if c == "parents" || c == "active" || (principal && (c == "attributes" || c == "targets")) {
 			plan.Tier = cmdmeta.TierDangerous
 		}

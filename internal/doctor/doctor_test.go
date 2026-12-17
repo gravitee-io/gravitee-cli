@@ -32,7 +32,8 @@ import (
 
 var testNow = time.Date(2026, 12, 14, 12, 0, 0, 0, time.UTC)
 
-// fake is the doctor's test service: the gamma mock plus the WP1 reads.
+// fake is the doctor's test service: the gamma mock plus the discovery
+// reads.
 type fake struct {
 	*gamma.MockService
 	gamma.MockDiscoveryExt
@@ -165,7 +166,7 @@ func TestEveryCheckPassesOnAHealthyStack(t *testing.T) {
 	}
 
 	if len(Checks()) != 16 {
-		t.Fatalf("%d checks registered, want 16 (02 §2.1, AI-AUTHZ-003 from I1, AI-DEPLOY-003 from RR-C3)", len(Checks()))
+		t.Fatalf("%d checks registered, want 16 (AI-AUTHZ-003 from I1, AI-DEPLOY-003 from RR-C3)", len(Checks()))
 	}
 
 	golden(t, "report.allpass.golden.json", r)
@@ -331,7 +332,7 @@ func cases() map[string]checkCase {
 	}
 }
 
-// Every check has a pass (above), a fail and a skip-on-403 fixture (05 §10.2 WP1 a).
+// Every check has a pass (above), a fail and a skip-on-403 fixture.
 func TestEachCheckFailsAndSkipsOn403(t *testing.T) {
 	all := cases()
 
@@ -379,7 +380,7 @@ func TestEachCheckFailsAndSkipsOn403(t *testing.T) {
 	}
 }
 
-// A missing module gates its checks to skip, never fail (01 §3.4).
+// A missing module gates its checks to skip, never fail.
 func TestMissingModuleSkips(t *testing.T) {
 	f := healthy()
 	f.CapabilitiesFunc = func() (*gamma.Capabilities, error) {
@@ -416,7 +417,7 @@ func TestUnauthorizedAbortsTheRun(t *testing.T) {
 	}
 }
 
-// Mutant guard (F9): FAIL with NOT_APPLICABLE is not a failure.
+// Mutant guard: FAIL with NOT_APPLICABLE is not a failure.
 func TestEdgeNotApplicableIsNotAFailure(t *testing.T) {
 	f := healthy()
 	f.EdgeValidationFunc = func() ([]byte, error) {
@@ -428,7 +429,7 @@ func TestEdgeNotApplicableIsNotAFailure(t *testing.T) {
 	}
 }
 
-// Mutant guard (F7): AI-LOG-001 reads the v2 detail, never the list item
+// Mutant guard: AI-LOG-001 reads the v2 detail, never the list item
 // (the healthy list item has payload true, the detail false).
 func TestPayloadLoggingReadsTheDetail(t *testing.T) {
 	r := run(t, healthy(), Options{Only: []string{"AI-LOG-001"}})
@@ -481,7 +482,7 @@ func TestLegacyAgentResolutionWarns(t *testing.T) {
 	}
 }
 
-// SEC-10: a server-supplied name never reaches a remediation; an unsafe id
+// a server-supplied name never reaches a remediation; an unsafe id
 // falls back to an id-free template.
 func TestRemediationNeverCarriesServerText(t *testing.T) {
 	f := healthy()
@@ -597,7 +598,7 @@ func TestMixedReportGolden(t *testing.T) {
 	golden(t, "report.mixed.golden.json", r)
 }
 
-// 05 §10.2 WP1 e: concurrency 4 under -race, one read per API.
+// Concurrency 4 under -race, one read per API.
 func TestConcurrentReads(t *testing.T) {
 	f := healthy()
 

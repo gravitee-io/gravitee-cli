@@ -32,7 +32,7 @@ func hardened(base string) *HTTPClient {
 }
 
 // TestRedirectHTTPSToHTTPIsRefused: the second server must never see the
-// bearer (SEC-08). Go would otherwise re-send Authorization because only the
+// bearer. Go would otherwise re-send Authorization because only the
 // hostname is compared.
 func TestRedirectHTTPSToHTTPIsRefused(t *testing.T) {
 	var plainHits atomic.Int32
@@ -200,7 +200,7 @@ func TestHardenedDebugMaskIsConstantLength(t *testing.T) {
 	}
 }
 
-// SR2-03: the hardened client ignores HTTP_PROXY/HTTPS_PROXY, so a proxy
+// the hardened client ignores HTTP_PROXY/HTTPS_PROXY, so a proxy
 // never receives the bearer. The unhardened (apim/am) client keeps the house
 // behaviour and is the control that proves the child honours the variable.
 //

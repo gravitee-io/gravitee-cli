@@ -21,9 +21,9 @@ import (
 	"gravitee.io/gctl/internal/mcpcli/mcpclitest"
 )
 
-// Completion r1s4 (spike WP3-COMPL-14b): the unit-test classes (route,
-// refusal, read-back, errors, output) of create and compose, and the
-// catalog tool check both make before any write.
+// The unit-test classes (route, refusal, read-back,
+// errors, output) of create and compose, and the catalog tool check
+// both make before any write.
 
 func createServer() *mcpclitest.Server {
 	return newFake().
@@ -58,9 +58,9 @@ func TestCreateOutputsAndErrors(t *testing.T) {
 	}
 }
 
-// AIM stores a studio that names a tool the catalog does not hold (spike
-// WP3-COMPL-14b): create and compose refuse an unknown id, or a catalog item
-// that is not an MCP tool, with exit 2 before any write.
+// AIM stores a studio that names a tool the catalog does not hold: create
+// and compose refuse an unknown id, or a catalog item that is not an MCP
+// tool, with exit 2 before any write.
 func TestUnknownToolsAreRefusedBeforeAnyWrite(t *testing.T) {
 	for name, item := range map[string]string{"missing": "!404", "not a tool": `{"kind":"model"}`} {
 		c := createServer().On("GET", aimP+"/catalog/items/t1", item)

@@ -58,8 +58,7 @@ func newChangeTypeCmd(f *factory.Factory, domainID *string) *cobra.Command {
 			}
 
 			// The response is the whole application: its client
-			// secrets are masked like every am app command's
-			// (security review SEC-2).
+			// secrets are masked like every am app command's.
 			data, found := maskApp(raw)
 			defer noteMaskedSecret(f.IOStreams.Err, found, appID)
 

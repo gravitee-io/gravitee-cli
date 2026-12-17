@@ -21,7 +21,7 @@ import (
 )
 
 // EnvAgent names the calling agent; it is appended to the User-Agent when it
-// matches ^[A-Za-z0-9._-]{1,32}$ (SEC-12).
+// matches ^[A-Za-z0-9._-]{1,32}$.
 const EnvAgent = "GCTL_AGENT"
 
 var (

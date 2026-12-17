@@ -209,7 +209,7 @@ func unknownTags(f *factory.Factory, instances []map[string]any) map[string][]st
 }
 
 // rowNotes adds unknownTags and heartbeatStale to a row and returns the
-// stderr notes for them. Server strings are sanitised (SEC-10).
+// stderr notes for them. Server strings are sanitised.
 func rowNotes(row, inst map[string]any, unknown map[string][]string, now time.Time) []string {
 	name := cmdutil.StringField(inst, "hostname")
 	if name == "" {

@@ -22,13 +22,13 @@ import (
 	"gravitee.io/gctl/internal/redact"
 )
 
-// CredentialStrategies are the strategies the server accepts (SB-CRED-1).
+// CredentialStrategies are the strategies the server accepts.
 var CredentialStrategies = []string{"API_KEY", "BASIC", "BEARER", "OAUTH2", "SERVICE_ACCOUNT"}
 
 // CredentialService covers the Gamma core credential vault
-// ({GAMMA}/credentials). Owned by wp1-discovery. Every response has its
-// secretReferences masked whole (07 §5.1): a reference names where the
-// secret is stored, which an agent never needs.
+// ({GAMMA}/credentials). Owned by. Every response has its
+// secretReferences masked whole: a reference names where the secret is
+// stored, which an agent never needs.
 type CredentialService interface {
 	// CredentialList is GET {GAMMA}/credentials ({data,pagination}, 1-based).
 	CredentialList(opts ListOpts) (Page, error)

@@ -45,7 +45,7 @@ func newCapabilitiesCmd(f *factory.Factory) *cobra.Command {
 }
 
 // apiScoped registers the --api flag that scopes a detail read (the server
-// answers 400 observability.log.scope.missing without it, SB-OBS-1).
+// answers 400 observability.log.scope.missing without it).
 func apiScoped(cmd *cobra.Command, api *string) {
 	cmd.Flags().StringVar(api, "api", "", "The API id the record belongs to (required)")
 	_ = cmd.MarkFlagRequired("api")
@@ -122,8 +122,8 @@ func newLogMessagesCmd(f *factory.Factory) *cobra.Command {
 
 // logExists turns an empty messages answer for an unknown request into exit
 // 5: GET …/logs/{requestId}/messages answers 200 with no messages for any
-// id, while GET …/logs/{requestId} answers 404 (spike WP12-R2S5). Another
-// error of that read keeps the (empty) answer.
+// id, while GET …/logs/{requestId} answers 404. Another error of that read
+// keeps the (empty) answer.
 func logExists(f *factory.Factory, requestID, api string) error {
 	_, err := f.AI().GetLog(requestID, api)
 	if !leaf.IsNotFound(err) {
@@ -185,7 +185,7 @@ func newTraceGetCmd(f *factory.Factory) *cobra.Command {
 }
 
 // traceNoValueListing is the 400 of …/traces/filters/{name}/values for a
-// number or string filter (HTTP_STATUS_CODE, HTTP_ROUTE; spike WP12-C6-1).
+// number or string filter (HTTP_STATUS_CODE, HTTP_ROUTE).
 const traceNoValueListing = "tracing.filter.value_listing_not_supported"
 
 // traceFilterColumns are the trace filter definition columns: trace filters

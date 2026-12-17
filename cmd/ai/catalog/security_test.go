@@ -22,11 +22,11 @@ import (
 	"gravitee.io/gctl/internal/clierr"
 )
 
-// TestHintsNeverCarryAnUnsafeServerID (SEC-WP5C1-01, SEC-10): the three
-// hints that name an id from a server answer (source create of a taken
-// name, source delete with a bound agent, model/knowledge create of a taken
-// key) print the id only when it is safe to paste into a shell; a server id
-// with quotes, spaces or shell characters becomes a placeholder.
+// TestHintsNeverCarryAnUnsafeServerID: the three hints that name
+// an id from a server answer (source create of a taken name, source delete
+// with a bound agent, model/knowledge create of a taken key) print the id
+// only when it is safe to paste into a shell; a server id with quotes,
+// spaces or shell characters becomes a placeholder.
 func TestHintsNeverCarryAnUnsafeServerID(t *testing.T) {
 	const evil = `x';touch${IFS}pwn;'`
 
@@ -84,10 +84,10 @@ func TestHintsNeverCarryAnUnsafeServerID(t *testing.T) {
 	}
 }
 
-// TestSourceTestScrubsASecretInsideAJSONStringConfiguration (SEC-WP5C1-02,
-// SEC-03): an agent-provider configuration is a JSON string; a secret inside
-// it is registered before the call, so a server error that echoes it
-// reaches no stream. Control: the secret in a plain object.
+// TestSourceTestScrubsASecretInsideAJSONStringConfiguration: an
+// agent-provider configuration is a JSON string; a secret inside it is
+// registered before the call, so a server error that echoes it reaches no
+// stream. Control: the secret in a plain object.
 func TestSourceTestScrubsASecretInsideAJSONStringConfiguration(t *testing.T) {
 	const secret = "synthetic-client-secret-5c1"
 
@@ -113,12 +113,12 @@ func TestSourceTestScrubsASecretInsideAJSONStringConfiguration(t *testing.T) {
 	}
 }
 
-// TestSourceCreateExistsNamesTheSecretsItCouldNotCompare (SEC-WP5C1-03): a
-// create whose only difference can hide in a value the server stores masked
-// is still "exists" with nothing sent, but the answer names the field paths
-// that were not compared (never their values), the dry run notes them and
-// stderr points at 'catalog source update'. A source with nothing masked
-// carries no such field.
+// TestSourceCreateExistsNamesTheSecretsItCouldNotCompare: a create whose
+// only difference can hide in a value the server stores masked is still
+// "exists" with nothing sent, but the answer names the field paths that
+// were not compared (never their values), the dry run notes them and stderr
+// points at 'catalog source update'. A source with nothing masked carries
+// no such field.
 func TestSourceCreateExistsNamesTheSecretsItCouldNotCompare(t *testing.T) {
 	const newKey = "synthetic-rotated-key-5c1-03"
 

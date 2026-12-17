@@ -22,7 +22,7 @@ import (
 	"gravitee.io/gctl/internal/factory"
 )
 
-// R2-C4: audit is for any V4 API, and rollback --to points at the gctl
+// audit is for any V4 API, and rollback --to points at the gctl
 // commands that list the event ids (no raw management route).
 func TestAuditAndRollbackHelp(t *testing.T) {
 	tree := ai.NewAICmd(&factory.Factory{})

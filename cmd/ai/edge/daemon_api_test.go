@@ -445,8 +445,8 @@ func TestEdgeAPIReadsMarkTheirUntrustedFields(t *testing.T) {
 	}
 }
 
-// SR-WP1-05: edge api create is securityRelevant (it creates a published
-// KEY_LESS plan) and its plan says so in a note, not only in a description.
+// Edge api create is securityRelevant (it creates a published KEY_LESS
+// plan) and its plan says so in a note, not only in a description.
 func TestAPICreateFlagsTheKeylessPlan(t *testing.T) {
 	_, root := newEnv(kit.NewServer())
 

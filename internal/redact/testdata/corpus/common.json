@@ -1,6 +1,6 @@
 {
   "area": "common",
-  "owner": "WP0 (rules: WP9)",
+  "owner": "foundation (rules: security)",
   "description": "Cross-cutting secret shapes. Values are {{placeholders}} expanded into generated canaries at test time; no secret value is committed.",
   "cases": [
     {
@@ -79,7 +79,7 @@
       "keep": ["/apiKeyHeader", "/tokenUrl", "/authorizeUrl", "/headerName", "/headerNames", "/discoverySecretStored", "/rate/key", "/onMatch/key", "/useKeyOnly", "/ssl/keyStore/type", "/tokenEndpoint", "/publicKey", "/keyId", "/accessTokenValiditySeconds", "/maxTokens", "/promptTokens"]
     },
     {
-      "name": "name/value rule: password-like names and keys (review F1)",
+      "name": "name/value rule: password-like names and keys",
       "input": {
         "properties": [
           {"key": "password", "value": "{{secret}}", "encrypted": false},
@@ -94,7 +94,7 @@
       "keep": ["/properties/4/value", "/headers/2/value", "/env/1/value", "/properties/0/key", "/env/0/name"]
     },
     {
-      "name": "free-text credentials: empty-user userinfo, secret query parameters, connection strings (review SEC3-R3-05, F7)",
+      "name": "free-text credentials: empty-user userinfo, secret query parameters, connection strings",
       "input": {
         "redis": "redis://:{{secret}}@h.example.com:6379/0",
         "slashPassword": "https://user:pa/{{secret}}@db.example.com/x",
@@ -109,7 +109,7 @@
       "keep": []
     },
     {
-      "name": "secret map keys under a secret key are masked; field-name keys stay (review F2)",
+      "name": "secret map keys under a secret key are masked; field-name keys stay",
       "input": {
         "credentials": {"{{secret}}": "x", "enabled": true},
         "apiKeys": {"{{secret}}": {"owner": "bob"}},
@@ -118,7 +118,7 @@
       "keep": ["/credentials/enabled", "/secret/apiKey", "/secret/OPENAI_API_KEY"]
     },
     {
-      "name": "cookies, sessionId and basicAuth keys (review F7); a JWT policy signature algorithm stays",
+      "name": "cookies, sessionId and basicAuth keys; a JWT policy signature algorithm stays",
       "input": {
         "cookies": "{{secret}}",
         "sessionId": "{{secret}}",

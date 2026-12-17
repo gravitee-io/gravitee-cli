@@ -102,10 +102,10 @@ func TestCapText(t *testing.T) {
 	}
 }
 
-// SEC-WP15R2-07: the table masks the default of a secret-named property
-// (-o json is masked by the gctl-ro redactor; the table row puts the value
-// under "default", which no redactor links to the name). SEC-WP15R2-06:
-// cells are sanitised. SEC-WP15R2-08: the id is validated first.
+// The table masks the default of a secret-named property (-o json is
+// masked by the gctl-ro redactor; the table row puts the value under
+// "default", which no redactor links to the name).: cells are sanitised.:
+// the id is validated first.
 func TestSchemaTableMasksSecretDefaultsAndSanitises(t *testing.T) {
 	const sec = "synthetic-default-key-0123456789"
 

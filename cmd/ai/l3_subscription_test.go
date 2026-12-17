@@ -20,9 +20,9 @@ import (
 	"strconv"
 )
 
-// L3 canary cases for `ai subscription` (wp11-platform). The AIM detail
-// carries the plaintext API key under apiKeys[].key, which the generic
-// deny-list does not mask: the area code must (WP11 SB-SUB-1).
+// L3 canary cases for `ai subscription`. The AIM detail carries the
+// plaintext API key under apiKeys[].key, which the generic deny-list
+// does not mask: the area code must.
 
 const l3SubDetail = `{"id": "s1", "status": "{{jwt}}", "applicationName": "{{bearer}}", "applicationOwnerName": "{{sk}}",
 	"subscribedByName": "{{ghp}}", "planId": "{{aws}}", "clientId": "{{jwt}}",

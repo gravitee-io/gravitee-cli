@@ -242,8 +242,8 @@ func newImportCmd(f *factory.Factory) *cobra.Command {
 
 			w := &mcpcli.Write{F: f, Cmd: c, Opts: opts, Items: items, Notes: append(notes, tgt.notes...), Tier: tgt.tier}
 
-			// Discovery is an outbound call (07 T8): it runs only after the
-			// plan is confirmed, never on --dry-run (review V-02, SEC-WP3-03).
+			// Discovery is an outbound call: it runs only after the plan is
+			// confirmed, never on --dry-run.
 			return w.Run(func() (aicmd.Action, error) { return discoverAndImport(f, disc, tgt, name) })
 		},
 	}
@@ -310,10 +310,10 @@ type importDest struct {
 	notes    []string
 }
 
-// importTarget checks the destination before the plan (07 T9/T4, spikes
-// WP3-COMPL-7/8): a new source must not take an existing source's name (AIM
-// would return that source), and a named source that already holds a server
-// makes the run dangerous, because the import replaces that server.
+// importTarget checks the destination before the plan (a live probe): a
+// new source must not take an existing source's name (AIM would return that
+// source), and a named source that already holds a server makes the run
+// dangerous, because the import replaces that server.
 func importTarget(f *factory.Factory, source, name string) (importDest, error) {
 	d := importDest{source: source, tier: cmdmeta.TierWrite}
 
@@ -398,7 +398,7 @@ func (d discoverReq) storedEndpoint() string {
 // importBody is the import request for a discovered server. An OAuth client
 // is stored as authType oauth2 (the console's value): without it AIM 4.14.3
 // keeps the client id but no secret, and test-connection and resync then run
-// without a token (spike WP3-R2-2).
+// without a token.
 func importBody(d discoverReq, result json.RawMessage, name string) map[string]any {
 	body := map[string]any{"endpoint": d.storedEndpoint(), "transport": d.transport, "discoverResult": result, "name": name}
 	if d.hdrValue != "" {
@@ -478,7 +478,7 @@ func importPlan(source, name string, d discoverReq) ([]aicmd.PlanItem, []string)
 // newSource creates the catalog source of an import. The name is checked
 // again (it may come from the server), and an answer that names a source
 // that existed before is refused: it is not this run's to import into or to
-// delete (spike WP3-COMPL-7: an existing name answers 200 with that source).
+// delete (a live probe: an existing name answers 200 with that source).
 func newSource(f *factory.Factory, ids map[string]string, srcBody map[string]any, name string) (string, error) {
 	if ids == nil {
 		var err error
@@ -719,8 +719,8 @@ func testTarget(f *factory.Factory, server, source string) (string, map[string]a
 
 // storedCredentialBody is the test-connection request that reuses the
 // stored credential: AIM 4.14.3 sends the stored header value only when the
-// request names the header (an empty body tests without any credential,
-// spike 9013794b), and the stored OAuth client secret when the client id and
+// request names the header (an empty body tests without any credential),
+// and the stored OAuth client secret when the client id and
 // token URL are named. The secret itself is never read or sent by gctl.
 func storedCredentialBody(ext map[string]any) (map[string]any, string) {
 	body := map[string]any{}
@@ -762,8 +762,8 @@ func childCounts(f *factory.Factory, id string) (map[string]any, error) {
 	return counts, nil
 }
 
-// resyncNotes say what a resync replaces (spike WP3-COMPL-11: tools added
-// here are deleted, local edits are overwritten, upstream tools keep their
+// resyncNotes say what a resync replaces (a live probe: tools added here
+// are deleted, local edits are overwritten, upstream tools keep their
 // ids).
 func resyncNotes(counts map[string]any) []string {
 	return []string{
@@ -866,8 +866,8 @@ func mergeInto(base, patch map[string]any, keys ...string) map[string]any {
 }
 
 // updateTier escalates a catalog server update to dangerous when it sets a
-// credential or repoints the server (07 T4, review SEC-WP3-07), and shows
-// the endpoint host and transport before and after.
+// credential or repoints the server, and shows the endpoint host and
+// transport before and after.
 func updateTier(cur, merged, patch map[string]any) (string, []string) {
 	oldEP, newEP := mcpcli.Str(cur, "extensions", "endpoint"), mcpcli.Str(merged, "extensions", "endpoint")
 	oldTr, newTr := mcpcli.Str(cur, "extensions", "transport"), mcpcli.Str(merged, "extensions", "transport")

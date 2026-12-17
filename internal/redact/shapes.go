@@ -21,8 +21,8 @@ import (
 
 // Shape rule: a value whose key name is not secret by itself, but whose
 // sibling fields make it one. These shapes were first masked only by the
-// gctl-ro printer; they apply at ingress for every response now
-// (WP9-R3-02), and the gctl-ro printer keeps its copy as a second layer.
+// gctl-ro printer; they apply at ingress for every response now, and the
+// gctl-ro printer keeps its copy as a second layer.
 //
 //   - the "content" of an object whose "type" is a binary keystore format
 //     (PKCS12, JKS …) or whose "name" is a keystore or key file (x.p12,

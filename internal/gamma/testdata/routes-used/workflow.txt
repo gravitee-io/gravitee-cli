@@ -1,5 +1,5 @@
-# Routes used by the workflow area (owner: wp3-mcp). Pinned by the probe in
-# routes_wp3_test.go.
+# Routes used by the workflow area. Pinned by the probe in
+# routes_mcp_test.go.
 GET /gamma/organizations/{org}/environments/{env}/modules/aim/workflow-tools?page&perPage
 GET /gamma/organizations/{org}/environments/{env}/modules/aim/workflow-tools/{id}
 POST /gamma/organizations/{org}/environments/{env}/modules/aim/workflow-tools

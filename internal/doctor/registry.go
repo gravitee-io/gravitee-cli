@@ -17,7 +17,7 @@ package doctor
 import "sort"
 
 // Check is one registered doctor check. Requires lists the module ids the
-// check needs; a missing module makes it skip, never fail (01 §3.4).
+// check needs; a missing module makes it skip, never fail.
 type Check struct {
 	Run         func(e *Env) []Finding
 	ID          string   `json:"id"`

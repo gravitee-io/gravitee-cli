@@ -303,8 +303,8 @@ func schemaByID(f *factory.Factory, id string) (map[string]any, []byte, error) {
 
 // schemaInList is schemaByID that also returns the whole list it read.
 func schemaInList(f *factory.Factory, id string) (map[string]any, []byte, []json.RawMessage, error) {
-	// Schema ids are server UUIDs (SR-WP2-11): refuse another shape before
-	// the list read, as the id routes do.
+	// Schema ids are server UUIDs: refuse another shape before the list
+	// read, as the id routes do.
 	if err := client.ValidateUUID(id); err != nil {
 		return nil, nil, nil, err
 	}
@@ -326,7 +326,7 @@ func schemaInList(f *factory.Factory, id string) (map[string]any, []byte, []json
 // schemaCreateConflict reads the schema list once and refuses a create
 // whose name is taken, or one of whose targets already holds a schema (the
 // server answers 409 SchemaTargetTaken, and its impact preview does not
-// show it: spike WP2-R1 session 3). Both exit 6 before the plan.
+// show it: a live probe). Both exit 6 before the plan.
 func schemaCreateConflict(f *factory.Factory, doc gamma.AuthzSchemaDocument) error {
 	page, err := f.AI().ListAuthzSchemas()
 	if err != nil {

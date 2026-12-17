@@ -22,7 +22,7 @@ import (
 	"gravitee.io/gctl/internal/printer"
 )
 
-// SEC-9: on gctl-ro an API key's "key" is masked in -o yaml as in -o json
+// on gctl-ro an API key's "key" is masked in -o yaml as in -o json
 // (the shape rule needs the structure, which the line layer does not
 // see), also through the known-secret scrubber; gctl prints it.
 func TestValueYAMLAppliesTheROShapeRule(t *testing.T) {

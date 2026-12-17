@@ -23,7 +23,7 @@ import (
 
 // TestCreateRefusesATakenName: the server stores two rules or two
 // notifications with one name, so a second create of the same file is
-// refused with exit 6 and no POST (review F2).
+// refused with exit 6 and no POST.
 func TestCreateRefusesATakenName(t *testing.T) {
 	ruleList := `{"data":[{"id":"r1","name":"dr-rule"}],"pagination":{"page":1,"perPage":100,"totalCount":1}}`
 	notifList := `{"data":[{"id":"n1","name":"dr-notif"}],"pagination":{"page":1,"perPage":100,"totalCount":1}}`
@@ -63,7 +63,7 @@ func TestCreateRefusesATakenName(t *testing.T) {
 }
 
 // TestRuleUpdateRefusesUnknownKeys: a typo is exit 2 before any request,
-// not a silent "unchanged" (review F3).
+// not a silent "unchanged".
 func TestRuleUpdateRefusesUnknownKeys(t *testing.T) {
 	s := ruleServer(rule)
 
@@ -83,7 +83,7 @@ func TestRuleUpdateRefusesUnknownKeys(t *testing.T) {
 }
 
 // TestEndChecksTheReadBack: a read-back without grant.endedAt is exit 6
-// (review F4, claims CMD-readback).
+// (claims CMD-readback).
 func TestEndChecksTheReadBack(t *testing.T) {
 	approved := `{"id":"a1","status":"APPROVED","grant":{"scope":"MINUTES","minutes":5}}`
 	s := leaftest.New(leaftest.R("GET", "approvals/a1$", approved), leaftest.R("POST", "_end", approved))
@@ -97,8 +97,7 @@ func TestEndChecksTheReadBack(t *testing.T) {
 }
 
 // TestRuleUpdateEscalatesWiderAccess: an approver or a rule-access entry
-// added plans dangerous; one removed, or the same set, does not (review
-// SEC-WP12-03).
+// added plans dangerous; one removed, or the same set, does not.
 func TestRuleUpdateEscalatesWiderAccess(t *testing.T) {
 	cases := []struct {
 		patch string
@@ -121,7 +120,7 @@ func TestRuleUpdateEscalatesWiderAccess(t *testing.T) {
 
 // TestUpdateRefusesTheMask: a read-merge-write body that would send the
 // redaction mask back is exit 2 with no PUT; the spec-sanctioned webhook
-// target passes (review SEC-WP12-02).
+// target passes.
 func TestUpdateRefusesTheMask(t *testing.T) {
 	withHeader := strings.Replace(rule, `"notifications":{"mode":"DISABLED","destinationIds":[],"destinations":[]}`,
 		`"notifications":{"mode":"OVERRIDE","destinations":[{"id":"d1","name":"hook","channel":"WEBHOOK","target":"https://hooks.example.com/x",`+

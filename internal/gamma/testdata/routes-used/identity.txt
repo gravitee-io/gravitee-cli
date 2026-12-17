@@ -1,4 +1,4 @@
-# Routes used by the identity area (owner: wp1-discovery), one "METHOD template" per line.
+# Routes used by the identity area, one "METHOD template" per line.
 # Derived from the recorder (routes_identity_test.go); compared by TestRoutesUsedMatchTheService.
 DELETE /gamma/organizations/{org}/environments/{env}/modules/aim/catalog/agent-identity-providers/{id}
 DELETE /gamma/organizations/{org}/environments/{env}/modules/aim/identity/environments/{id}/domains/{id}/agents/{id}

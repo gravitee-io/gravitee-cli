@@ -27,7 +27,7 @@ import (
 	"gravitee.io/gctl/internal/aiop/aioptest"
 )
 
-// plan deprecate and reorder against the 05 §4.2 unit classes (wp11
+// plan deprecate and reorder against the unit classes (platform
 // completion r1 s5).
 
 // published is the store with p1 and p2 both PUBLISHED (orders 1, 2).
@@ -66,7 +66,7 @@ func TestPlanDeprecateReorderDoDRoutes(t *testing.T) {
 		t.Fatalf("reorder: %v\n got %v\nwant %v", r.Err, srv.Calls(), want)
 	}
 
-	// The other published plan moved (4.14.3 renumbers, spikes.md WP11-C5).
+	// The other published plan moved (4.14.3 renumbers).
 	if fmt.Sprint(st.plans[0]["order"]) != "2" {
 		t.Fatalf("p1 order after the reorder: %v", st.plans[0]["order"])
 	}

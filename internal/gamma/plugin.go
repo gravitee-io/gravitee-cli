@@ -53,7 +53,7 @@ func PluginHasGet(kind string) bool {
 }
 
 // PluginService reads the plugin catalogue: /gamma/organizations/{org}/plugins
-// and {AIM}/resources/plugins. Owned by wp1-discovery.
+// and {AIM}/resources/plugins. Owned by.
 type PluginService interface {
 	// PluginList lists every plugin of a kind (bare arrays).
 	PluginList(kind string) (Page, error)

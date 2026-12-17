@@ -16,7 +16,7 @@ package client
 
 import "net/http"
 
-// Read with entity tag (wp15, review V15-4). The APIM management v2 API
+// Read with entity tag. The APIM management v2 API
 // sends an ETag with an API it reads and honours If-Match on its PUT, so a
 // read-modify-write can refuse to overwrite a concurrent edit. A client that
 // does not implement ETagGetter reads without one; callers then fall back to

@@ -1,4 +1,4 @@
-# METHOD path-template used by AuthzService (owner: WP2). Generated from the route probe; every entry is in the authz 3.25.3 bytecode dump.
+# METHOD path-template used by AuthzService. Generated from the route probe; every entry is in the authz 3.25.3 bytecode dump.
 DELETE /gamma/organizations/{org}/environments/{env}/modules/authz/entities/{id}
 DELETE /gamma/organizations/{org}/environments/{env}/modules/authz/pdps/{id}
 DELETE /gamma/organizations/{org}/environments/{env}/modules/authz/pdps/{id}/endpoints/{id}

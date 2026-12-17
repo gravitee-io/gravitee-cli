@@ -22,7 +22,7 @@ import (
 	"gravitee.io/gctl/internal/redact"
 )
 
-// Unmanaged fields (FB-26): the diff compares only what a manifest
+// Unmanaged fields: the diff compares only what a manifest
 // declares (GKO-compatible manifests; the server fills defaults), so a
 // field deleted from the manifest is not a change, and an Automation upsert
 // keeps some omitted fields (a plan's selectionRule, live 4.14.3). The plan
@@ -41,7 +41,7 @@ var serverManaged = map[string]bool{
 }
 
 // serverDefaults are paths ("*" = any list index) the server fills with a
-// default on every API (live 4.14.3, FB-26 run 04fa0b1d): a manifest that
+// default on every API (live 4.14.3): a manifest that
 // leaves them out is normal, so they are neither reported nor pruned (an
 // empty enum is refused: "plans[0].type: Unexpected value ”").
 var serverDefaults = []string{
@@ -215,8 +215,8 @@ func meaningful(v any) bool {
 }
 
 // securityRelevant names the unmanaged paths that decide who can call an
-// API, what runs on a call or how it is protected (planner, FB-26;
-// security review SEC-3): a plan's security or selection rule, flows,
+// API, what runs on a call or how it is protected:
+// a plan's security or selection rule, flows,
 // steps, any condition, TLS settings (ssl, trustAll, hostnameVerifier),
 // CORS and virtual hosts, an omitted listeners list, resources (the OAuth2
 // and JWKS resources plans use) and payload logging.
@@ -294,7 +294,7 @@ func atoiOr(s string, def int) int {
 // resetValue is the value --prune-fields sends for a server value: the
 // empty value of its type. A number has no safe empty value, and a boolean
 // that is true may be the secure setting (an SSL hostnameVerifier): neither
-// is pruned (ok false; security review SEC-3). A false boolean is never
+// is pruned (ok false). A false boolean is never
 // reported (meaningful), so no boolean is ever sent by a prune.
 func resetValue(v any) (any, bool) {
 	switch v.(type) {
@@ -465,8 +465,7 @@ func securityPaths(paths []string) []string {
 }
 
 // unmanagedEscalations: an update that keeps a security-relevant field the
-// manifest omits, or that resets fields with --prune-fields, is dangerous
-// (planner, FB-26).
+// manifest omits, or that resets fields with --prune-fields, is dangerous.
 func unmanagedEscalations(it *Item) []string {
 	if it.Action != ActionUpdate {
 		return nil

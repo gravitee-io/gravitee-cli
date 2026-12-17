@@ -1,7 +1,7 @@
 {
   "area": "esm",
-  "owner": "wp12-observe",
-  "description": "Secret-bearing shapes of ESM (Kafka explorer) connections and messages (07 §16.2). Values are placeholders expanded at test time.",
+  "owner": " ",
+  "description": "Secret-bearing shapes of ESM (Kafka explorer) connections and messages. Values are placeholders expanded at test time.",
   "cases": [
     {
       "name": "connection: SASL password, OAuth client secret and token, SSL stores",
@@ -29,7 +29,7 @@
       "keep": ["/data/0/partition", "/data/0/offset", "/data/0/timestamp", "/totalFetched"]
     },
     {
-      "name": "topic describe (keys of spike WP12-R2S4): partitions and plain configs kept, a secret in a config value masked",
+      "name": "topic describe (keys of a live probe): partitions and plain configs kept, a secret in a config value masked",
       "input": {"name": "orders", "internal": false, "partitions": [{"id": 0, "leader": {"id": 0, "host": "broker.example.com", "port": 9092}, "replicas": [], "isr": [], "offline": []}],
         "configs": [{"name": "cleanup.policy", "value": "delete"}, {"name": "sasl.jaas.config", "value": "org.apache.kafka.common.security.plain.PlainLoginModule required username=\"u\" password=\"{{secret}}\";"}]},
       "keep": ["/name", "/internal", "/partitions/0/id", "/partitions/0/leader/host", "/configs/0/name", "/configs/0/value", "/configs/1/name"]

@@ -15,10 +15,10 @@
 // Package gamma is the service layer for the Gamma module REST APIs (aim,
 // authz, edge, esm, platform) and the env-scoped Gamma core routes, plus the management v2 routes the ai subtree needs (deploy,
 // analytics, the full API list). It is hand-written and raw-JSON in house
-// style (01 D3) and must not import factory.
+// style and must not import factory.
 //
-// Every method returns JSON that has already been through internal/redact
-// (SEC-01). Raw bodies are reachable only through methods whose name contains
+// Every method returns JSON that has already been through internal/redact.
+// Raw bodies are reachable only through methods whose name contains
 // "Unredacted"; a grep test allows those only in internal/doctor and
 // internal/apply.
 //
@@ -50,7 +50,7 @@ type Service interface {
 	AgentService
 	CatalogService
 	EdgeService
-	// Phase-1b areas (07 §3.2); each file is owned by the area's work package.
+	// areas; each file is owned by the area.
 	PlatformService
 	PluginService
 	CredentialService

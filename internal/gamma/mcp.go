@@ -25,12 +25,12 @@ import (
 
 // MCPService covers MCP proxies (PROXY and STUDIO mode share the
 // mcp-proxies routes) and catalog MCP servers with their tools, prompts and
-// resources. Owned by WP3. Studio-only routes live in studio.go, workflow
+// resources. Owned by mcp. Studio-only routes live in studio.go, workflow
 // tools and API tools in workflow.go.
 //
 // Request bodies are passed through as given; every response is redacted
-// (SEC-01) because GET, PUT and _export answers carry upstream credentials
-// in clear (spikes WP3 SB-MCP set-connection).
+// because GET, PUT and _export answers carry upstream credentials
+// in clear (live probe).
 type MCPService interface {
 	// ListMCPProxies is GET {AIM}/mcp-proxies (0-based Spring page).
 	ListMCPProxies(opts ListOpts) (Page, error)
@@ -44,7 +44,7 @@ type MCPService interface {
 	// CreateMCPProxy is POST {AIM}/mcp-proxies (PROXY mode).
 	CreateMCPProxy(body any) ([]byte, error)
 	// PreviewMCPProxyImport is POST {AIM}/mcp-proxies/_import/preview
-	// (persists nothing, spike SB-MCP-7).
+	// (persists nothing).
 	PreviewMCPProxyImport(definition json.RawMessage) ([]byte, error)
 	// ImportMCPProxy is POST {AIM}/mcp-proxies/_import/definition.
 	ImportMCPProxy(definition json.RawMessage) ([]byte, error)
@@ -142,7 +142,7 @@ func errBadRouteWord(kind, v string) error {
 	return fmt.Errorf("gamma: unknown %s %q", kind, v)
 }
 
-// mcpPut performs a PUT and redacts the response (WP3 helper; named for the
+// mcpPut performs a PUT and redacts the response (mcp helper; named for the
 // area so other area files never collide with it).
 func (s *service) mcpPut(path string, err error, body any) ([]byte, error) {
 	if err != nil {

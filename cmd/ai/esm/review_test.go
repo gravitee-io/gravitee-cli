@@ -23,7 +23,7 @@ import (
 
 // TestConnectionUpdateTiers: replacing a credential or retargeting stored
 // credentials plans dangerous and sends nothing without the token; a
-// description change stays a write (review SEC-WP12-01, 07 T4).
+// description change stays a write.
 func TestConnectionUpdateTiers(t *testing.T) {
 	plain := `{"id":"c1","name":"dr-conn","target":{"type":"DIRECT_BROKER","bootstrapServers":"broker.example.com:9092"},"groups":[]}`
 	security := `{"security":{"protocol":"SASL_PLAINTEXT","sasl":{"mechanism":{"type":"PLAIN","username":"svc"}}}}`
@@ -39,8 +39,7 @@ func TestConnectionUpdateTiers(t *testing.T) {
 		{"secret-stdin", conn, security, "new-secret-0123456789\n", true, "dangerous"},
 		{"security block changed", conn, `{"security":{"protocol":"SASL_SSL","sasl":{"mechanism":{"type":"PLAIN","username":"svc"}}}}`, "", false, "dangerous"},
 		{"security added", plain, security, "", false, "dangerous"},
-		// A PUT without a security block drops the stored credentials
-		// (spike WP12-C3-1).
+		// A PUT without a security block drops the stored credentials.
 		{"security removed", conn, `{"security":null}`, "", false, "dangerous"},
 		{"groups only", conn, `{"groups":["g1"]}`, "", false, "write"},
 	}
@@ -72,8 +71,7 @@ func TestConnectionUpdateTiers(t *testing.T) {
 }
 
 // TestConnectionUpdateRefusesTheMask: a stored SSL password read back
-// masked would be written back as the mask: exit 2, no PUT (review
-// SEC-WP12-02 a).
+// masked would be written back as the mask: exit 2, no PUT (a).
 func TestConnectionUpdateRefusesTheMask(t *testing.T) {
 	withSSL := `{"id":"c1","name":"dr-conn","target":{"type":"DIRECT_BROKER","bootstrapServers":"broker.example.com:9092"},
 "security":{"protocol":"SSL","ssl":{"keyStore":{"type":"PKCS12","password":"keystore-pass-0123456789"}}},"groups":[]}`
@@ -100,7 +98,7 @@ func TestConnectionUpdateRefusesUnknownKeys(t *testing.T) {
 
 // TestMemberUpdateIsBoundToTheListedEntry: an entry not on the connection
 // is exit 5 before any change, and a role change since the dry run voids
-// the token (review SEC-WP12-04).
+// the token.
 func TestMemberUpdateIsBoundToTheListedEntry(t *testing.T) {
 	s := leaftest.New(leaftest.R("GET", "members$", members), leaftest.R("PUT", ".", ``))
 	if r := leaftest.Run(t, s, "", false, "esm", "member", "update", "c1", "u9", "-f", file(t, `{"roleName":"OWNER"}`)); r.Code() != 5 || len(s.Mutating()) != 0 {

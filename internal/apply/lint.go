@@ -29,7 +29,7 @@ const (
 
 // LintOptions change how strict the client lint is.
 type LintOptions struct {
-	// Protected turns APPLY-005 into an error (06 §7.6).
+	// Protected turns APPLY-005 into an error.
 	Protected bool
 	// AllowBroadPermit lets an unconditional GAPL permit through (GAPL-010),
 	// which makes the plan dangerous.
@@ -38,7 +38,7 @@ type LintOptions struct {
 
 // Lint runs the client rules on one document:
 //   - APPLY-001: an endpoint named like its endpoint group (the server dry
-//     run misses it; the real apply fails, P21);
+//     run misses it; the real apply fails);
 //   - APPLY-005: a literal secret in a secret-keyed field (a warning; an
 //     error on protected contexts and for the reconcile kinds, whose secrets
 //     come only from valueFrom);
@@ -109,8 +109,7 @@ func lintLiteralSecrets(d *Doc, opts LintOptions) []Finding {
 
 // walkLiterals calls fn for each string value, with the map key that holds
 // it ("" for a list element) and whether a secret-keyed ancestor holds it
-// (a Subscription's apiKeys[].key, review SR-WP6-11), skipping valueFrom
-// forms.
+// (a Subscription's apiKeys[].key), skipping valueFrom forms.
 func walkLiterals(v any, path string, underSecret bool, fn func(path, key, value string, underSecret bool)) {
 	if _, ok := valueFrom(v); ok {
 		return

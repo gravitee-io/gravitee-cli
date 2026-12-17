@@ -24,7 +24,7 @@ import (
 	"gravitee.io/gctl/internal/mcpcli/mcpclitest"
 )
 
-// Completion r1s3 (spikes WP3-COMPL-11/12): the unit-test classes (route,
+// Completion r1s3 (a live probe): the unit-test classes (route,
 // refusal, read-back, errors, output) of list, tools, prompts, resources,
 // export, update, resync and the tool leaves get, add, update, delete and
 // import-from-apis.

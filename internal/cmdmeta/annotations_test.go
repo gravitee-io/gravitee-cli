@@ -58,7 +58,7 @@ func TestDescribeDefaultsWithoutAnnotations(t *testing.T) {
 		t.Errorf("house leaf info = %+v", info)
 	}
 
-	// An unknown verb fails safe to write (WP8R1-F6), base and max tier.
+	// An unknown verb fails safe to write, base and max tier.
 	if u := Describe(&cobra.Command{Use: "frobnicate", RunE: noop}, false); u.Tier != TierWrite || u.MaxTier != TierWrite {
 		t.Errorf("unknown verb = %s/%s, want write/write", u.Tier, u.MaxTier)
 	}
@@ -171,7 +171,7 @@ func TestGuessTier(t *testing.T) {
 	cases := map[string]string{
 		"create": TierWrite, "apply": TierWrite, "rotate": TierDangerous,
 		"delete": TierDangerous, "list": TierRead, "inspect": TierRead,
-		// Fail safe (WP8R1-F6): unknown and compound write verbs are never read.
+		// Fail safe: unknown and compound write verbs are never read.
 		"change-type": TierWrite, "copy": TierWrite, "add-vhost": TierWrite, "set-default": TierWrite,
 		"update-status": TierWrite, "assign": TierWrite, "lock": TierWrite, "send-registration": TierWrite,
 		"reset-password": TierDangerous, "remove-vhost": TierDangerous, "revoke-all": TierDangerous,

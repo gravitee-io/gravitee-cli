@@ -255,7 +255,7 @@ func (o *planCreateOptions) body(f *factory.Factory) (json.RawMessage, error) {
 
 		// The values under secret keys (a JWT GIVEN_KEY, an HMAC key) join
 		// the known secrets: a server error that echoes one never prints
-		// it (SEC-03).
+		// it.
 		aiop.RegisterSecrets(cfg)
 
 		if key := givenKey(cfg); key != "" {

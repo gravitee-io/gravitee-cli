@@ -23,9 +23,9 @@ import (
 	"testing"
 )
 
-// P11.3 (G0-write, SB-GR-1): a run-owned guardrail from creation to deletion.
-// A new guardrail reaches only the APIs that reference it; live deploy is
-// allowed only when that reach is empty or this run's (SB-GR-1).
+// P11.3 (G0-write): a run-owned guardrail from creation to deletion. A new
+// guardrail reaches only the APIs that reference it; live deploy is allowed
+// only when that reach is empty or this run's.
 func TestP113_GuardrailLifecycle(t *testing.T) {
 	requireWrite(t)
 
@@ -37,10 +37,10 @@ func TestP113_GuardrailLifecycle(t *testing.T) {
 	args := []string{"guardrail", "create", "--name", name, "--phase", "REQUEST", "--api-type", "llm-proxy", "--policy-file", policies}
 
 	created := aiOK(t, "P11.3", args...)
-	id := wp11Str(created, "id")
+	id := platformStr(created, "id")
 
-	if wp11Str(created, "status") != "created" || id == "" {
-		t.Fatalf("create: %s", wp11Str(created, "status"))
+	if platformStr(created, "status") != "created" || id == "" {
+		t.Fatalf("create: %s", platformStr(created, "status"))
 	}
 
 	t.Cleanup(func() {
@@ -51,15 +51,15 @@ func TestP113_GuardrailLifecycle(t *testing.T) {
 		}
 	})
 
-	if again := noMutation(t, "P11.3", args...); wp11Str(again, "status") != "exists" {
-		t.Fatalf("re-run: %s", wp11Str(again, "status"))
+	if again := noMutation(t, "P11.3", args...); platformStr(again, "status") != "exists" {
+		t.Fatalf("re-run: %s", platformStr(again, "status"))
 	}
 
 	aiOK(t, "P11.3", "guardrail", "get", id)
 
 	desc := writeTemp(t, "desc.json", map[string]any{"description": "gctl ai e2e v2"})
-	if u := aiOK(t, "P11.3", "guardrail", "update", id, "-f", desc); wp11Str(u, "status") != "updated" {
-		t.Fatalf("update: %s", wp11Str(u, "status"))
+	if u := aiOK(t, "P11.3", "guardrail", "update", id, "-f", desc); platformStr(u, "status") != "updated" {
+		t.Fatalf("update: %s", platformStr(u, "status"))
 	}
 
 	noMutation(t, "P11.3", "guardrail", "update", id, "-f", desc)
@@ -72,7 +72,7 @@ func TestP113_GuardrailLifecycle(t *testing.T) {
 		} `json:"data"`
 	}
 
-	wp11RawJSON(t, gammaBase+"/guardrails/"+url.PathEscape(id)+"/apis", &apis)
+	platformRawJSON(t, gammaBase+"/guardrails/"+url.PathEscape(id)+"/apis", &apis)
 
 	for _, a := range apis.Data {
 		if !sweepMatches(a.Name, runID) {
@@ -80,8 +80,8 @@ func TestP113_GuardrailLifecycle(t *testing.T) {
 		}
 	}
 
-	if d := aiOK(t, "P11.3", "guardrail", "deploy", id); wp11Str(d, "state") != "DEPLOYED" {
-		t.Fatalf("deploy: %s", wp11Str(d, "state"))
+	if d := aiOK(t, "P11.3", "guardrail", "deploy", id); platformStr(d, "state") != "DEPLOYED" {
+		t.Fatalf("deploy: %s", platformStr(d, "state"))
 	}
 
 	noMutation(t, "P11.3", "guardrail", "deploy", id)
@@ -95,26 +95,26 @@ func TestP113_GuardrailLifecycle(t *testing.T) {
 	}}})
 	// The guardrail is DEPLOYED: changing an enabled policy's configuration
 	// is dangerous for update, and deploy compares the draft with the
-	// deployed revision, so it is dangerous too (WP11-SEC-03).
-	wp11Confirmed(t, "P11.3", "guardrail", "update", id, "-f", v3)
+	// deployed revision, so it is dangerous too.
+	platformConfirmed(t, "P11.3", "guardrail", "update", id, "-f", v3)
 
 	if plan := refused(t, "P11.3", "guardrail", "deploy", id); asString(plan["tier"]) != "dangerous" {
 		t.Fatalf("deploy of a changed policy: tier %s", asString(plan["tier"]))
 	}
 
-	wp11Confirmed(t, "P11.3", "guardrail", "deploy", id)
+	platformConfirmed(t, "P11.3", "guardrail", "deploy", id)
 
 	if n := len(deployments(t, id)); n < 2 {
 		t.Fatalf("deployments after two deploys: %d", n)
 	}
 
-	wp11Confirmed(t, "P11.3", "guardrail", "rollback", id, firstDeployment)
+	platformConfirmed(t, "P11.3", "guardrail", "rollback", id, firstDeployment)
 
-	if u := wp11Confirmed(t, "P11.3", "guardrail", "undeploy", id); wp11Str(u, "state") != "UNDEPLOYED" {
-		t.Fatalf("undeploy: %s", wp11Str(u, "state"))
+	if u := platformConfirmed(t, "P11.3", "guardrail", "undeploy", id); platformStr(u, "state") != "UNDEPLOYED" {
+		t.Fatalf("undeploy: %s", platformStr(u, "state"))
 	}
 
-	wp11Confirmed(t, "P11.3", "guardrail", "delete", id)
+	platformConfirmed(t, "P11.3", "guardrail", "delete", id)
 
 	if status, _ := rawGet(t, gammaBase+"/guardrails/"+url.PathEscape(id)); status != http.StatusNotFound {
 		t.Fatalf("GET after delete: %d, want 404", status)

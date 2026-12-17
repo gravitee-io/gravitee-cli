@@ -36,8 +36,7 @@ var credentialKeys = map[string][]string{
 }
 
 // privateKeyJWT is the token endpoint auth method AM sets on an agent whose
-// JWKS credential is enabled (spikes.md WP1-C3); disabling it restores the
-// client secret.
+// JWKS credential is enabled; disabling it restores the client secret.
 const privateKeyJWT = "private_key_jwt"
 
 // checkCredentialBody validates the -f body of set-credential against its
@@ -73,7 +72,7 @@ func checkCredentialBody(kind string, body map[string]any) error {
 
 	// The agent's JWKS holds the keys AM trusts to verify its assertions:
 	// public keys only. A private member (d, p, q, dp, dq, qi, k) would
-	// upload the agent's signing key to the server (SR-WP1C-03).
+	// upload the agent's signing key to the server.
 	if kind == "jwks" {
 		if p := aileaf.JWKPrivateMemberPath(body["jwks"]); p != "" {
 			return clierr.Usage("the jwks credential holds a private key member at jwks.%s: a JWKS credential takes public keys only; nothing was sent", p).
@@ -128,7 +127,7 @@ func credentialHolds(agent map[string]any, kind string, body map[string]any) boo
 	}
 }
 
-// spiffeHolds compares every field of SetSpiffeRequest (SR-WP1C-04).
+// spiffeHolds compares every field of SetSpiffeRequest.
 func spiffeHolds(spiffe, body map[string]any) bool {
 	if enabled, _ := body["enabled"].(bool); !enabled {
 		return len(spiffe) == 0
@@ -157,7 +156,7 @@ func spiffeHolds(spiffe, body map[string]any) bool {
 // subjectMatchMode EXACT, W1b.9).
 const spiffeDefaultMatchMode = "EXACT"
 
-// sameOrBothUnset compares every field of the kind's DTO (SR-WP1C-04): the
+// sameOrBothUnset compares every field of the kind's DTO: the
 // agent holds the value the body sets, or, when the body omits k, the agent
 // holds none. A field the agent holds and the body omits counts as a change
 // (the server's handling of it is not proven), so the PUT is sent.

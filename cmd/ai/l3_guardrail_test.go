@@ -14,7 +14,7 @@
 
 package ai
 
-// L3 canary cases for `ai guardrail` and `ai application` (wp11-platform).
+// L3 canary cases for `ai guardrail` and `ai application`.
 
 const l3Guardrail = `{"id": "g1", "name": "{{jwt}}", "description": "{{bearer}}", "phase": "{{sk}}", "lifecycleState": "{{ghp}}",
 	"apiTypes": ["{{aws}}"], "version": 3,

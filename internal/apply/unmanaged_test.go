@@ -36,7 +36,7 @@ func storedRuleAPI(stack *memStack) {
 			"selectionRule", "{#request.headers['x-never'] != null}", "characteristics", []any{})})
 }
 
-// FB-26 (as the planner changed it): deleting a plan's selectionRule from
+// deleting a plan's selectionRule from
 // the manifest is reported (APPLY-006, unmanaged paths, a note: the
 // gateway still enforces it) without a write; --prune-fields resets it
 // (TestPruneFieldsResetsTheOmittedFields), the diff shows it, and the plan
@@ -210,7 +210,7 @@ func TestPruneAndPointerHelpers(t *testing.T) {
 	}
 }
 
-// SEC-3: a number, a true boolean and a required top-level field are never
+// a number, a true boolean and a required top-level field are never
 // pruned; lists and maps become empty; deepCopy keeps a body it cannot copy.
 func TestPruneResetValues(t *testing.T) {
 	out, changes, skipped := prune(obj(), []field{{Path: "/b", Value: true}, {Path: "/listeners", Value: []any{obj("type", "HTTP")}},
@@ -229,7 +229,7 @@ func TestPruneResetValues(t *testing.T) {
 	}
 }
 
-// SEC-3: a manifest that declares part of an endpoint group's SSL settings
+// a manifest that declares part of an endpoint group's SSL settings
 // and omits hostnameVerifier (true on the server): the field is
 // security-relevant, --prune-fields does not turn it off, and an omitted
 // listeners list is reported but never pruned to [].
@@ -264,7 +264,7 @@ func TestPruneKeepsTrueBooleansAndRequiredFields(t *testing.T) {
 	}
 }
 
-// SEC-6: an update that changes resources, a listener's CORS settings or
+// an update that changes resources, a listener's CORS settings or
 // payload logging is dangerous like a plan, flow or endpoint change; other
 // listener settings stay write. No reason cites an internal id.
 func TestAreaEscalationsCoverResourcesCORSAndLogging(t *testing.T) {

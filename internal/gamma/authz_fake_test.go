@@ -25,7 +25,7 @@ import (
 	"gravitee.io/gctl/internal/testutil/gammafake"
 )
 
-// Every route the authz service uses has a gammafake route (WP2), so the
+// Every route the authz service uses has a gammafake route, so the
 // agent-UX suite can drive every authz leaf without a stack.
 func TestEveryAuthzRouteHasAFakeRoute(t *testing.T) {
 	fake := gammafake.New(t)

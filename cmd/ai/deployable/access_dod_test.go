@@ -28,8 +28,7 @@ import (
 
 // The access and configuration leaves of `deployable` (groups, group set,
 // lineage, member add|list|remove|update, metadata list|set|delete,
-// notification add|remove) against the 05 §4.2 unit classes and the 07 §2
-// tier rules (wp11 completion r1 s2).
+// notification add|remove) against the unit classes and the tier rules.
 
 const (
 	aimP  = aioptest.AIMBase + "/deployable"
@@ -57,8 +56,8 @@ func accessStore() *depStore {
 	return st
 }
 
-// Every W leaf of the group plans as write (07 §2: none of them is W→D,
-// T6 grants stay W + securityRelevant); every D leaf plans as dangerous, is
+// Every W leaf of the group plans as write (none of them is W→D, T6
+// grants stay W + securityRelevant); every D leaf plans as dangerous, is
 // refused without a token and with a wrong token, and sends only the reads
 // its plan needs. A dry run sends no write.
 func TestAccessLeavesTiers(t *testing.T) {
@@ -69,15 +68,15 @@ func TestAccessLeavesTiers(t *testing.T) {
 		args []string
 		tier string
 	}{
-		{"member add (T6)", []string{"member", "add", api, "--user", "u2", "--role", "USER"}, "write"},
+		{"member add", []string{"member", "add", api, "--user", "u2", "--role", "USER"}, "write"},
 		{"member update", []string{"member", "update", api, user1, "--role", "REVIEWER"}, "write"},
-		{"group set (T6)", []string{"group", "set", api, "--group", "g1"}, "write"},
+		{"group set", []string{"group", "set", api, "--group", "g1"}, "write"},
 		{"metadata set (create)", []string{"metadata", "set", api, "owner", "--value", "ai"}, "write"},
 		{"metadata set (update)", []string{"metadata", "set", api, "team", "--value", "ai"}, "write"},
 		{"notification add", []string{"notification", "add", api, "-f", nf}, "write"},
-		{"member remove (T1)", []string{"member", "remove", api, user1}, "dangerous"},
-		{"metadata delete (T1)", []string{"metadata", "delete", api, "team"}, "dangerous"},
-		{"notification remove (T1)", []string{"notification", "remove", api, "n1"}, "dangerous"},
+		{"member remove", []string{"member", "remove", api, user1}, "dangerous"},
+		{"metadata delete", []string{"metadata", "delete", api, "team"}, "dangerous"},
+		{"notification remove", []string{"notification", "remove", api, "n1"}, "dangerous"},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			r, srv := runAdmin(t, accessStore(), append(c.args, "--dry-run", "-o", "json")...)
@@ -374,8 +373,8 @@ func TestAccessReadBackMismatchIsExit6(t *testing.T) {
 }
 
 // A notifier or hook the API does not offer is refused after the section
-// read, before any write (the server stores it: spikes.md WP11 r1s2). A
-// section that lists none is not checked.
+// read, before any write (the server stores it: a live probe
+// r1s2). A section that lists none is not checked.
 func TestNotificationRefsAreChecked(t *testing.T) {
 	for name, c := range map[string]struct {
 		args []string
@@ -393,8 +392,8 @@ func TestNotificationRefsAreChecked(t *testing.T) {
 		}
 	}
 
-	// WP11-SEC-R1-04: the server's notifier ids never reach the
-	// gctl-authored message (SEC-03), however many the API offers.
+	// The server's notifier ids never reach the gctl-authored message,
+	// however many the API offers.
 	st0 := accessStore()
 	notifiers := []any{}
 

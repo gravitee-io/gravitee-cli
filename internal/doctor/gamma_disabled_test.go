@@ -21,7 +21,7 @@ import (
 	"gravitee.io/gctl/internal/gamma"
 )
 
-// FB-02: no Gamma module -> one AI-MOD-001 finding "installed but disabled".
+// no Gamma module -> one AI-MOD-001 finding "installed but disabled".
 func TestModulesGammaDisabled(t *testing.T) {
 	f := healthy()
 	f.CapabilitiesFunc = func() (*gamma.Capabilities, error) {

@@ -27,7 +27,7 @@ import (
 	"gravitee.io/gctl/internal/mcpcli"
 )
 
-// import-entry on AIM 4.14.3 (spike WP3-COMPL-13b):
+// import-entry on AIM 4.14.3:
 //   - POST catalog/mcp-servers/_import matches an existing server by the
 //     entry's entityId, or by mcp-server.<slug of the name> when the entry has
 //     none; a new entry gets its own mcp.manual catalog source (201, created

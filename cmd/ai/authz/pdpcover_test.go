@@ -41,7 +41,7 @@ func deployFake(t *testing.T, pdps string) *fakeAuthz {
 	})
 }
 
-// FB-35: a deploy whose target no PDP serves says so in the plan and,
+// a deploy whose target no PDP serves says so in the plan and,
 // after the deploy, warns "deployed but not enforced" and reports it.
 func TestPolicyDeployWarnsWhenNoPDPServesTheTarget(t *testing.T) {
 	fk := deployFake(t, `[{"id":"p1","name":"other","targetPdpId":"other"}]`)

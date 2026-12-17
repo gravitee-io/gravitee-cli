@@ -12,9 +12,9 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-// Package portal holds `gctl ai portal` (wp6-declarative): the developer
-// portal backend, which the Gamma portals module exposes through management
-// v2 portals, portal-categories and subscription-forms (07 §4, §10.2).
+// Package portal holds `gctl ai portal`: the developer portal backend,
+// which the Gamma portals module exposes through management v2 portals,
+// portal-categories and subscription-forms.
 package portal
 
 import (

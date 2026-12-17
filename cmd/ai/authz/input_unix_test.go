@@ -24,9 +24,9 @@ import (
 	"gravitee.io/gctl/internal/clierr"
 )
 
-// Review SR-WP2-09: -f and --text-file read only regular files, through
-// the 10 MiB cap; a FIFO (or a device such as /dev/zero) is refused before
-// it is read, so it can neither block nor exhaust memory.
+// Review: -f and --text-file read only regular files, through the 10 MiB
+// cap; a FIFO (or a device such as /dev/zero) is refused before it is
+// read, so it can neither block nor exhaust memory.
 func TestInputFilesMustBeRegular(t *testing.T) {
 	fifo := filepath.Join(t.TempDir(), "pipe")
 	if err := syscall.Mkfifo(fifo, 0o600); err != nil {

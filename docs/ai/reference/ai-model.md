@@ -124,7 +124,7 @@ gctl ai model list --provider 3f6c1d2e-0b9a-4c8d-9e7f-1a2b3c4d5e6f -o json
 
 Set or clear the negotiated price of a provider model (per 1M tokens)
 
-Set the negotiated price (pricingOverride) of a provider model, or --clear it so the published price applies again. The before and after states are read from the provider (models[].pricingOverride, spike SB-LLM-3); a read-back that differs from the request exits 6. Clearing a price or setting a 0 price makes traffic look free to budgets and cost reports, so both are dangerous (confirm token).
+Set the negotiated price (pricingOverride) of a provider model, or --clear it so the published price applies again. The before and after states are read from the provider (models[].pricingOverride ); a read-back that differs from the request exits 6. Clearing a price or setting a 0 price makes traffic look free to budgets and cost reports, so both are dangerous (confirm token).
 
 ```text
 gctl ai model price <providerId> <modelId>

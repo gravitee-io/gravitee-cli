@@ -12,9 +12,9 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-// Package identity holds `gctl ai identity` (wp1-discovery): the AIM agent
-// identity providers, and the AM agents, trust domains, identity providers
-// and CIMD of an AM domain, reached through AIM.
+// Package identity holds `gctl ai identity`: the AIM agent identity
+// providers, and the AM agents, trust domains, identity providers and CIMD
+// of an AM domain, reached through AIM.
 package identity
 
 import (
@@ -380,7 +380,7 @@ func newProviderUpdateCmd(f *factory.Factory) *cobra.Command {
 	cmd.Flags().StringVarP(&file, "file", "f", "", "The change {name?, issuerUrl?} as JSON; - for stdin")
 	aicmd.AddConfirmFlags(cmd, &opts)
 	cmdmeta.MarkWrite(cmd, cmdmeta.DryRunClient)
-	cmdmeta.MaxTier(cmd, cmdmeta.TierDangerous) // a new issuer URL (T4: replacing a trust anchor)
+	cmdmeta.MaxTier(cmd, cmdmeta.TierDangerous) // a new issuer URL (replacing a trust anchor)
 	cmdmeta.SecurityRelevant(cmd)
 	cmdmeta.Idempotent(cmd, true)
 	cmdmeta.Surfaces(cmd, cmdmeta.SurfaceGamma)
@@ -576,10 +576,10 @@ func newProviderDeleteCmd(f *factory.Factory) *cobra.Command {
 }
 
 // providerInUse refuses the delete of a provider that agents still use: the
-// server answers 409 until their identities are unlinked (spikes.md WP6C,
-// WP1-R2S3), and a provider whose agent was removed with its catalog source
-// keeps its count for good (a product gap of the wp5 claims). An
-// unreadable or missing count does not refuse; the server still decides.
+// server answers 409 until their identities are unlinked,
+// and a provider whose agent was removed with its catalog source keeps its
+// count for good (a product gap of the agent claims). An unreadable or
+// missing count does not refuse; the server still decides.
 func providerInUse(before []byte) error {
 	var p struct {
 		AgentCount json.Number `json:"agentCount"`

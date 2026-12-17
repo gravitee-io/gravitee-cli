@@ -22,7 +22,7 @@ import (
 // SafeColumns wraps every column so its cell is sanitised: escape
 // sequences, control and bidi characters are removed and line breaks shown
 // as one marker, so a server string can never move the cursor, write the
-// clipboard (OSC 52) or inject a fake "Hint:" line into a table (SEC-10).
+// clipboard (OSC 52) or inject a fake "Hint:" line into a table.
 // JSON and YAML output need none of it: their encoders escape controls.
 func SafeColumns(cols []printer.Column) []printer.Column {
 	out := make([]printer.Column, len(cols))
@@ -36,7 +36,7 @@ func SafeColumns(cols []printer.Column) []printer.Column {
 	return out
 }
 
-// Safe sanitises one untrusted server string for a text line (SEC-10).
+// Safe sanitises one untrusted server string for a text line.
 func Safe(s string) string {
 	return redact.Sanitize(s)
 }

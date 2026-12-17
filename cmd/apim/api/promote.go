@@ -164,7 +164,7 @@ func runPromote(f *factory.Factory, cmd *cobra.Command, apiID string, o *promote
 	}
 
 	// The plan, the confirm token and the protected check name the install
-	// and environment that receive the write, not the source (SEC-07).
+	// and environment that receive the write, not the source.
 	target := aicmd.TargetOfResolved(pr.tr)
 	w := &aiop.Write{F: f, Cmd: cmd, Opts: o.confirm, Tier: cmdmeta.TierWrite, Target: &target}
 	source := fmt.Sprintf("source: API %s in context %s, environment %s", apiID, aicmd.Cell(f.Resolved.Name), aicmd.Cell(f.Resolved.Env))
@@ -308,7 +308,7 @@ func exportEnvelope(f *factory.Factory, apiID string, sets []string) (map[string
 	// The export carries the source's credentials (endpoint and resource
 	// configurations) unredacted, and gctl sends them to the target. They
 	// join the known secrets, so a target error that echoes one never
-	// prints it (SEC-03).
+	// prints it.
 	aiop.RegisterSecrets(envelope)
 
 	for _, s := range sets {

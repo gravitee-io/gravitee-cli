@@ -30,9 +30,9 @@ import (
 
 // setup is the ai PersistentPreRunE:
 //
-//	output format → context (exit 3 before any HTTP call when absent, 05 F14)
-//	→ transport security (SEC-08) → hardened client (SEC-08/12)
-//	→ read-only guard when Factory.ReadOnly (SEC-09).
+//	output format → context (exit 3 before any HTTP call when absent)
+//	→ transport security → hardened client
+//	→ read-only guard when Factory.ReadOnly.
 //
 // Groups only print help, so they need no context.
 func setup(f *factory.Factory, cmd *cobra.Command) error {
@@ -45,11 +45,11 @@ func setup(f *factory.Factory, cmd *cobra.Command) error {
 	}
 
 	// aicmd.Confirm never lets a plan's tier fall below the leaf's base
-	// tier (SEC-05).
+	// tier.
 	f.LeafTier = cmdmeta.Tier(cmd)
 
 	// Scrub known secrets from both streams before anything is written,
-	// including --debug lines (SEC-03).
+	// including --debug lines.
 	f.IOStreams.Out = aicmd.NewScrubWriter(f.IOStreams.Out)
 	f.IOStreams.Err = aicmd.NewScrubWriter(f.IOStreams.Err)
 
@@ -75,7 +75,7 @@ func setup(f *factory.Factory, cmd *cobra.Command) error {
 
 	// The bearer token is sent in the Authorization header, a secret key:
 	// register it before any output so a server that echoes it back is
-	// scrubbed on both streams (SEC-03).
+	// scrubbed on both streams.
 	aicmd.RegisterSecret(f.Resolved.Token)
 
 	if protectedByEnv() {
@@ -110,7 +110,7 @@ func setup(f *factory.Factory, cmd *cobra.Command) error {
 }
 
 // protectedByEnv reads GCTL_PROTECTED fail-closed: any value other than
-// empty, 0, false, no or off marks the context protected (SEC-05).
+// empty, 0, false, no or off marks the context protected.
 func protectedByEnv() bool {
 	switch strings.ToLower(strings.TrimSpace(os.Getenv(aicmd.EnvProtected))) {
 	case "", "0", "false", "no", "off":
@@ -122,7 +122,7 @@ func protectedByEnv() bool {
 
 // checkTransport refuses plain http to a non-loopback host before any request
 // unless the (non-protected) context opts in with allowInsecureHTTP, which
-// then warns on every run (SEC-08).
+// then warns on every run.
 func checkTransport(f *factory.Factory) error {
 	if !f.Resolved.AllowInsecureHTTP {
 		if err := client.CheckTransportSecurity(f.Resolved.URL); err != nil {

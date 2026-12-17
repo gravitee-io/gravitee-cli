@@ -20,13 +20,12 @@ import (
 	"sync"
 )
 
-// ESM members and groups of a connection (owner: wp12-observe), with the
-// 4.14.3 rules recorded live with a second user (spikes.md WP12 SB-ESM-2,
-// WP12-C3-1): one PRIMARY_OWNER per connection, set only by a transfer
-// (add or PUT to it: 400 explorermembers.invalid; PUT or DELETE of the
-// primary owner: 409 text); a second add: 400 api.exists; a member PUT
-// answers 200 with the member (also for its current role), a group PUT of
-// its current role is 400 api.exists; DELETE is 204 even for an absent
+// ESM members and groups of a connection, with the 4.14.3 rules recorded
+// live with a second user: one PRIMARY_OWNER per connection, set only by a
+// transfer (add or PUT to it: 400 explorermembers.invalid; PUT or DELETE
+// of the primary owner: 409 text); a second add: 400 api.exists; a member
+// PUT answers 200 with the member (also for its current role), a group PUT
+// of its current role is 400 api.exists; DELETE is 204 even for an absent
 // entry; an unknown role is 404 role.notFound; a user id starting with
 // "unknown" is 404 user.notFound. A transfer to the current owner is a 204
 // no-op; the old owner takes currentPrimaryOwnerNewRole (default USER).
@@ -89,7 +88,7 @@ func esmFind(list []esmEntry, id string) int {
 }
 
 func esmError(status int, code, msg string) Response {
-	return wp12JSON(status, map[string]any{"message": msg, "technicalCode": code, "http_status": status})
+	return observeJSON(status, map[string]any{"message": msg, "technicalCode": code, "http_status": status})
 }
 
 func esmText(status int, msg string) Response {
@@ -128,7 +127,7 @@ func (a *esmAccess) routes(s *Server, esm string) {
 				out = append(out, esmEntryJSON(e, groups))
 			}
 
-			return wp12JSON(200, out)
+			return observeJSON(200, out)
 		})
 		s.Handle(http.MethodPost, base, func(r *http.Request) Response { return a.add(r, groups, key) })
 		s.Handle(http.MethodPut, base+"/{entry}", func(r *http.Request) Response { return a.update(r, groups) })
@@ -152,7 +151,7 @@ func connOf(r *http.Request) string {
 }
 
 func (a *esmAccess) add(r *http.Request, groups bool, key string) Response {
-	body := wp12Body(r)
+	body := observeBody(r)
 	role, _ := body["roleName"].(string)
 
 	if resp, ok := esmRole(role); !ok {
@@ -184,9 +183,9 @@ func (a *esmAccess) add(r *http.Request, groups bool, key string) Response {
 }
 
 func (a *esmAccess) update(r *http.Request, groups bool) Response {
-	body := wp12Body(r)
+	body := observeBody(r)
 	role, _ := body["roleName"].(string)
-	id := wp12Seg(r, -1)
+	id := observeSeg(r, -1)
 
 	a.mu.Lock()
 	defer a.mu.Unlock()
@@ -220,11 +219,11 @@ func (a *esmAccess) update(r *http.Request, groups bool) Response {
 	out := esmEntryJSON(list[i], false)
 	out["email"] = "placeholder@example.com"
 
-	return wp12JSON(200, out)
+	return observeJSON(200, out)
 }
 
 func (a *esmAccess) remove(r *http.Request, groups bool) Response {
-	id := wp12Seg(r, -1)
+	id := observeSeg(r, -1)
 
 	a.mu.Lock()
 	defer a.mu.Unlock()
@@ -247,7 +246,7 @@ func (a *esmAccess) remove(r *http.Request, groups bool) Response {
 }
 
 func (a *esmAccess) transfer(r *http.Request) Response {
-	body := wp12Body(r)
+	body := observeBody(r)
 	id, _ := body["userId"].(string)
 
 	newRole, _ := body["currentPrimaryOwnerNewRole"].(string)

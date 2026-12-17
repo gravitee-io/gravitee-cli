@@ -53,7 +53,7 @@ func GroupCmd(use, short string, aliases ...string) *cobra.Command {
 // command first, so "gctl-ro ai agent stop --help" (stop pruned from gctl-ro)
 // lands on the agent group with "stop" left over, and cobra's own help flag
 // would print the group's help and exit 0: an agent would conclude the verb
-// exists (05 RO-7). This flag reports itself set only when no positional
+// exists . This flag reports itself set only when no positional
 // argument is left over; otherwise cobra goes on to Args (NoArgs), which
 // turns the unknown subcommand into a usage error (exit 2).
 //
@@ -124,7 +124,7 @@ func MaximumArgs(n int) cobra.PositionalArgs {
 	}
 }
 
-// StubLeaf builds a hidden placeholder leaf that a later work package
+// StubLeaf builds a hidden placeholder leaf that a later change
 // replaces. It carries its final tier metadata from day one, so tier, RO and
 // golden tests cover it before it is implemented.
 func StubLeaf(use, short, tier, maxTier string) *cobra.Command {
@@ -154,7 +154,7 @@ func StubLeaf(use, short, tier, maxTier string) *cobra.Command {
 }
 
 // roShortKey and roLongKey hold the help a group shows in gctl-ro, where its write
-// verbs are pruned (review F8).
+// verbs are pruned.
 const (
 	roShortKey = "gctl.io/ro-short"
 	roLongKey  = "gctl.io/ro-long"
@@ -176,11 +176,11 @@ func ROHelp(cmd *cobra.Command, short, long string) *cobra.Command {
 }
 
 // ReadOnlyTree removes every leaf whose max tier is not read, and every
-// read leaf marked ExcludeFromRO (07 P1b-10), then every group left without
+// read leaf marked ExcludeFromRO, then every group left without
 // children, and switches each group to its read-only help (ROHelp). It is
-// how each group builds its gctl-ro variant from the full tree (RO-1, RO-3).
+// how each group builds its gctl-ro variant from the full tree.
 // Pruning goes by max tier, not base tier: a read leaf that can escalate to
-// a write is not read-only (SEC-06).
+// a write is not read-only.
 func ReadOnlyTree(cmd *cobra.Command) *cobra.Command {
 	if s := cmd.Annotations[roShortKey]; s != "" {
 		cmd.Short = s

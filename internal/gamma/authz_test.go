@@ -192,7 +192,7 @@ func TestUpdateAuthzSchemaMergesFromTheList(t *testing.T) {
 }
 
 // Ids with dots and colons are escaped as one segment; an id with a slash is
-// refused before any call (SEC-09).
+// refused before any call.
 func TestAuthzEntityIDsAreOneSegment(t *testing.T) {
 	rec := client.NewRecordingClient(&client.FakeClient{GetFunc: func(string) ([]byte, error) { return []byte(`{}`), nil }})
 	s := testService(rec)

@@ -28,9 +28,9 @@ import (
 	"gravitee.io/gctl/internal/testutil/gammafake"
 )
 
-// wp5ExampleGroups are the wp5 groups whose examples this file runs (the
-// catalog examples run in cmd/ai/catalog).
-var wp5ExampleGroups = []string{"agent", "a2a-proxy"}
+// agentExampleGroups are the agent groups whose examples this file runs
+// (the catalog examples run in cmd/ai/catalog).
+var agentExampleGroups = []string{"agent", "a2a-proxy"}
 
 // examplePlaceholders are the fixture ids of gammafake an example names.
 var examplePlaceholders = map[string]string{
@@ -55,7 +55,7 @@ var exampleInputs = map[string]string{
 var frontTheAgent = []string{"a2a-proxy", "create", "--name", "front", "--context-path", "/front", "--agent", examplePlaceholders["<id>"]}
 
 // nonPersisting are the POSTs a dry run may send: they store nothing (the
-// path check of create/duplicate, the import preview; SEC-S2).
+// path check of create/duplicate, the import preview).
 var nonPersisting = []string{"/_verify/paths", "/_import/preview"}
 
 // exampleSetup brings the fake into the state an example of a leaf is about:
@@ -68,13 +68,13 @@ var exampleSetup = map[string][][]string{
 	"agent card remove":     {{"agent", "card", "set", examplePlaceholders["<id>"], "-f", "card.json"}},
 }
 
-// TestWP5ExamplesRunAgainstTheFake is gate G7 (05 §10.1, §7.2) for the agent
-// and a2a-proxy groups: every leaf has a runnable example, every W/D leaf has
-// a --dry-run and a --confirm <token> example, and each example runs over a
-// real HTTP client against a fresh gammafake: reads and confirmed runs exit 0,
-// a dry run exits 0 with no mutating request and prints a confirm token, and
-// a "--confirm <token>" example runs with the token of its own dry run.
-func TestWP5ExamplesRunAgainstTheFake(t *testing.T) {
+// TestAgentExamplesRunAgainstTheFake is gate G7 for the agent and a2a-proxy
+// groups: every leaf has a runnable example, every W/D leaf has a --dry-run
+// and a --confirm <token> example, and each example runs over a real HTTP
+// client against a fresh gammafake: reads and confirmed runs exit 0, a dry run
+// exits 0 with no mutating request and prints a confirm token, and a
+// "--confirm <token>" example runs with the token of its own dry run.
+func TestAgentExamplesRunAgainstTheFake(t *testing.T) {
 	tree := ai.NewAICmd(&factory.Factory{})
 
 	for _, leaf := range cmdmeta.Leaves(tree) {
@@ -240,7 +240,7 @@ func runnableExamples(example string) []string {
 }
 
 func inGroups(path string) bool {
-	for _, g := range wp5ExampleGroups {
+	for _, g := range agentExampleGroups {
 		if strings.HasPrefix(path, g+" ") {
 			return true
 		}

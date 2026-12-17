@@ -106,8 +106,8 @@ func TestProxyPlanRefusesUnknownActionsAndTypes(t *testing.T) {
 	}
 }
 
-// V11-02 / WP11-SEC-09: keyless is recognised in any case and with any
-// separator, so a spelling the server might accept never skips the D tier.
+// keyless is recognised in any case and with any separator, so a
+// spelling the server might accept never skips the D tier.
 func TestIsKeylessInAnySpelling(t *testing.T) {
 	for _, s := range []string{"KEY_LESS", "KEYLESS", "keyless", "Keyless", "key_less", "Key-Less", " keyless "} {
 		if !IsKeyless(s) {
@@ -122,7 +122,7 @@ func TestIsKeylessInAnySpelling(t *testing.T) {
 	}
 }
 
-// V11-02: a plan body may only carry a security type name of the proxy
+// a plan body may only carry a security type name of the proxy
 // type's DTO; anything else is a usage error before any call.
 func TestCheckSecurityType(t *testing.T) {
 	for _, c := range []struct {
@@ -149,9 +149,9 @@ func TestCheckSecurityType(t *testing.T) {
 	}
 }
 
-// WP11-SEC-04: an HMAC shared secret in a JWT plan's resolverParameter is
-// masked in every plan response; a JWKS URL, a PEM public key and an EL
-// reference are kept.
+// An HMAC shared secret in a JWT plan's resolverParameter is masked in
+// every plan response; a JWKS URL, a PEM public key and an EL reference
+// are kept.
 func TestPlanSharedKeyIsMasked(t *testing.T) {
 	const secret = "hmac-shared-secret-0123456789abcd"
 
@@ -202,7 +202,7 @@ func TestPlanSharedKeyIsMasked(t *testing.T) {
 	}
 }
 
-// WP11-SEC-04: the shared key of a -f body is registered with the scrubber.
+// The shared key of a -f body is registered with the scrubber.
 func TestRegisterPlanSharedKeys(t *testing.T) {
 	redact.ResetKnown()
 	t.Cleanup(redact.ResetKnown)

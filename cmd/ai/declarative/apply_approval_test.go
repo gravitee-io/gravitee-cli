@@ -22,7 +22,7 @@ import (
 )
 
 // subscriptionOnManualPlan: the server accepts an Automation subscription
-// at once, also on this MANUAL plan (spike WP6R2-1).
+// at once, also on this MANUAL plan.
 const subscriptionOnManualPlan = `kind: ApiV4Definition
 hrid: api-1
 name: api-1
@@ -39,10 +39,10 @@ applicationHrid: app-1
 planHrid: plan-1
 `
 
-// W→D escalation (WP11-SEC-R1-01 for apply): a Subscription on a MANUAL
-// plan makes the plan dangerous. No flag, a non-TTY --yes and a wrong token
-// make zero writes; the dry-run token, which binds the subscription PUT,
-// runs it; the rerun is a noop that needs no token and writes nothing.
+// W→D escalation (for apply): a Subscription on a MANUAL plan makes the
+// plan dangerous. No flag, a non-TTY --yes and a wrong token make zero
+// writes; the dry-run token, which binds the subscription PUT, runs it; the
+// rerun is a noop that needs no token and writes nothing.
 func TestApplySubscriptionOnAManualPlanNeedsAToken(t *testing.T) {
 	dir := writeFiles(t, map[string]string{"s.yaml": subscriptionOnManualPlan})
 

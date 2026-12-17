@@ -28,13 +28,13 @@ import (
 )
 
 // Member and group bodies are taken from the 4.14.3 ESM console (spec-less
-// routes, spikes.md WP12 SB-ESM-1): member add {userId|externalReference,
-// roleName}, member update {roleName}, group add/update {groupId?,
-// roleName}, transfer {userId|externalReference, currentPrimaryOwnerNewRole?}.
-// Live on 4.14.3 with a second user (spikes.md WP12-C3-1): a connection has
-// exactly one PRIMARY_OWNER, given only by transfer-ownership (add or update
-// to it is 400 explorermembers.invalid; the primary owner's own role change
-// or removal is 409); a transfer to the current primary owner is a no-op.
+// routes): member add {userId|externalReference, roleName}, member update
+// {roleName}, group add/update {groupId?, roleName}, transfer
+// {userId|externalReference, currentPrimaryOwnerNewRole?}. Live on 4.14.3 with
+// a second user: a connection has exactly one PRIMARY_OWNER, given only by
+// transfer-ownership (add or update to it is 400 explorermembers.invalid; the
+// primary owner's own role change or removal is 409); a transfer to the
+// current primary owner is a no-op.
 
 // primaryOwner is the role only transfer-ownership hands over.
 const primaryOwner = "PRIMARY_OWNER"
@@ -209,9 +209,9 @@ func addCmd(f *factory.Factory, c func(*factory.Factory) collection, short, long
 				return leaf.Run(f, m)
 			}
 
-			// A second add of an entry is a 400 api.exists on the server
-			// (spikes WP12 SB-ESM-2): a re-run with the same role is
-			// "exists" with no POST, another role a conflict.
+			// A second add of an entry is a 400 api.exists on the
+			// server: a re-run with the same role is "exists" with no
+			// POST, another role a conflict.
 			listed, err := col.list(conn)
 			if err != nil {
 				return err
@@ -323,8 +323,8 @@ func updateCmd(f *factory.Factory, c func(*factory.Factory) collection, use, sho
 			}
 
 			// A PUT of the current role is a 400 api.exists for a group
-			// (spikes WP12 SB-ESM-2) and a 200 for a member (WP12-C3-1):
-			// an unchanged role sends nothing either way.
+			// and a 200 for a member: an unchanged role sends nothing
+			// either way.
 			if entryRole(current) == role {
 				return leaf.Unchanged(f, m, aicmd.Action{ID: id, Fields: map[string]any{"connectionId": conn, "role": role}})
 			}
@@ -408,7 +408,7 @@ func removeCmd(f *factory.Factory, c func(*factory.Factory) collection, use, sho
 				return clierr.NotFound("%s is not on the connection", clierr.Sanitize(id))
 			}
 
-			// The server refuses it too (409, spikes WP12-C3-1).
+			// The server refuses it too (409).
 			if col.kind == "esm-member" && entryRole(current) == primaryOwner {
 				return clierr.Conflict("%s is the primary owner and cannot be removed", clierr.Sanitize(id)).
 					WithHint("transfer the ownership first: 'gctl ai esm member transfer-ownership <connectionId> -f owner.json'")
@@ -478,7 +478,7 @@ func newTransferCmd(f *factory.Factory) *cobra.Command {
 				return clierr.Usage("the body needs a userId (or an externalReference)")
 			}
 
-			// The server refuses it (400 role.transferNotAllowed, WP12-C3-1).
+			// The server refuses it (400 role.transferNotAllowed).
 			if r, _ := body["currentPrimaryOwnerNewRole"].(string); r == primaryOwner {
 				return clierr.Usage("currentPrimaryOwnerNewRole cannot be PRIMARY_OWNER (USER or OWNER)")
 			}

@@ -16,28 +16,28 @@ package gammafake
 
 import "net/http"
 
-// workflow routes (owner: wp3-mcp): workflow tools and API tools. The list
-// and item shapes are the ones recorded by spikes SB-WF-1..3 and
-// WP3-COMPL-17/18. The fake is stateless: the stored tool is a published
-// one, so a publish reads back, and a write's read-back shows it.
+// workflow routes: workflow tools and API tools. The list and item shapes
+// are the ones recorded live. The fake is stateless:
+// the stored tool is a published one, so a publish reads back, and a
+// write's read-back shows it.
 func init() {
 	register("workflow", func(s *Server) {
 		const aim = "/gamma/organizations/{org}/environments/{env}/modules/aim"
 
-		const tool = `{"id":"` + wp3WorkflowToolID + `","name":"onboard","entityId":"workflow-tool.onboard","status":"ACTIVE",` +
-			`"publishedMcpToolId":"` + wp3WorkflowItemID + `","description":"Onboard an engineer",` +
+		const tool = `{"id":"` + fakeWorkflowToolID + `","name":"onboard","entityId":"workflow-tool.onboard","status":"ACTIVE",` +
+			`"publishedMcpToolId":"` + fakeWorkflowItemID + `","description":"Onboard an engineer",` +
 			`"draftArazzo":"arazzo: 1.1.0","sourceAuth":[],"createdAt":"2026-01-01T00:00:00Z","updatedAt":"2026-01-01T00:00:00Z"}`
 
 		s.Handle(http.MethodGet, aim+"/workflow-tools", JSON(`{"data":[`+tool+`],"pagination":{"page":1,"perPage":10,"totalCount":1}}`))
 		s.Handle(http.MethodGet, aim+"/workflow-tools/{id}", JSON(tool))
 		s.Handle(http.MethodPost, aim+"/workflow-tools/validate", JSON(`{"valid":true,"issues":[]}`))
-		s.Handle(http.MethodPost, aim+"/workflow-tools", wp3Status(http.StatusCreated, tool))
+		s.Handle(http.MethodPost, aim+"/workflow-tools", mcpStatus(http.StatusCreated, tool))
 		s.Handle(http.MethodPut, aim+"/workflow-tools/{id}", JSON(tool))
-		s.Handle(http.MethodDelete, aim+"/workflow-tools/{id}", wp3Status(http.StatusNoContent, ``))
+		s.Handle(http.MethodDelete, aim+"/workflow-tools/{id}", mcpStatus(http.StatusNoContent, ``))
 		s.Handle(http.MethodPost, aim+"/workflow-tools/{id}/publish",
 			JSON(`{"deployedToGateway":false,"mustBeResavedIn":[],"tool":`+tool+`}`))
-		s.Handle(http.MethodGet, aim+"/catalog/items/"+wp3WorkflowItemID,
-			JSON(`{"id":"`+wp3WorkflowItemID+`","kind":"mcp-tool","entityId":"mcp-tool.onboard","definition":{"name":"onboard"}}`))
+		s.Handle(http.MethodGet, aim+"/catalog/items/"+fakeWorkflowItemID,
+			JSON(`{"id":"`+fakeWorkflowItemID+`","kind":"mcp-tool","entityId":"mcp-tool.onboard","definition":{"name":"onboard"}}`))
 		s.Handle(http.MethodGet, aim+"/catalog/api-tools/sources", JSON(`{"data":[],"pagination":{"page":1,"perPage":10,"totalCount":0}}`))
 		// Stores nothing: one generated tool per requested API (an API
 		// without an OpenAPI page would answer errors[].key missingOas).
@@ -48,6 +48,6 @@ func init() {
 
 // Ids of the fake workflow tool and of its published catalog tool.
 const (
-	wp3WorkflowToolID = "3c9e0d1a-0000-4000-8000-000000000001"
-	wp3WorkflowItemID = "5d0e1f2a-0000-4000-8000-0000000000c3"
+	fakeWorkflowToolID = "3c9e0d1a-0000-4000-8000-000000000001"
+	fakeWorkflowItemID = "5d0e1f2a-0000-4000-8000-0000000000c3"
 )

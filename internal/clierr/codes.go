@@ -14,7 +14,7 @@
 
 // Package clierr is the error contract of the gctl ai subtree: stable exit
 // codes, a typed error, server-error classification and the JSON/YAML error
-// envelope. It must not import factory (see 01 §6.1 import rules).
+// envelope. It must not import factory (see import rules).
 package clierr
 
 // Code is a stable process exit code of the ai contract.
@@ -62,7 +62,7 @@ func (c Code) Name() string {
 // retried. Only transient failures are; callers must still check the
 // command's idempotent annotation.
 //
-// Contract exception (documented, review F9): a response body over the
+// Contract exception (documented): a response body over the
 // 32 MiB limit is TRANSIENT (exit 9) but carries "retryable": false in the
 // envelope, because a retry returns the same body. Agents must read the
 // envelope's retryable field, not infer it from the exit code.

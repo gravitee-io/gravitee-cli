@@ -66,7 +66,7 @@ func NewAICmd(f *factory.Factory) *cobra.Command {
 }
 
 // NewAICmdRO builds the ai subtree for gctl-ro: only leaves whose max tier is
-// read remain (RO-1, RO-3).
+// read remain.
 func NewAICmdRO(f *factory.Factory) *cobra.Command {
 	return aicmd.ReadOnlyTree(newAIBaseCmd(f))
 }
@@ -120,8 +120,6 @@ func newAIBaseCmd(f *factory.Factory) *cobra.Command {
 		catalogcmd.NewCatalogCmd(f),
 		authzcmd.NewAuthzCmd(f),
 		edgecmd.NewEdgeCmd(f),
-		// Phase-1b groups (07 §3.2). Every leaf is a hidden stub until its
-		// owner implements it; owners never need to edit this file.
 		platformcmd.NewPlatformCmd(f),
 		plugincmd.NewPluginCmd(f),
 		credentialcmd.NewCredentialCmd(f),
@@ -148,7 +146,7 @@ func newAIBaseCmd(f *factory.Factory) *cobra.Command {
 }
 
 // acceptAll gives every list leaf that is not paged a --all flag that
-// changes nothing (FB-09): SKILL.md tells agents to add --all to a list,
+// changes nothing: SKILL.md tells agents to add --all to a list,
 // and an unknown flag would exit 2 on the lists that return every item in
 // one page anyway.
 func acceptAll(root *cobra.Command) {

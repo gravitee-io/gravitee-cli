@@ -25,18 +25,18 @@ import (
 	"gravitee.io/gctl/internal/factory"
 )
 
-// The gateway URL of API tools (rough2 acceptance R2-C10, spike WP3-R2-1):
-// AIM 4.14.3 builds the endpoint target of a studio's API tools (endpoint
-// type tools-http) from the environment's portal entrypoint and the API's
+// The gateway URL of API tools (seen in acceptance testing): AIM 4.14.3
+// builds the endpoint target of a studio's API tools (endpoint type
+// tools-http) from the environment's portal entrypoint and the API's
 // context path, at studio create and at every specification PUT (compose,
 // set-upstream-auth). The environment default is the placeholder
 // https://api.company.com (PlaceholderGatewayHost): a registered
 // third-party domain, so if that host ever resolves, the tool calls and
-// their arguments go to its owner. AIM has no field for it:
-// the apim-api source configuration is ignored and PUT connection on a
-// studio is 400. gctl rewrites the target through a management v2 PUT of
-// the API (the round trip keeps everything else; a definition that holds a
-// secret is refused, see GatewayDefinition).
+// their arguments go to its owner. AIM has no field for it: the apim-api
+// source configuration is ignored and PUT connection on a studio is 400.
+// gctl rewrites the target through a management v2 PUT of the API (the
+// round trip keeps everything else; a definition that holds a secret is
+// refused, see GatewayDefinition).
 
 // PlaceholderGatewayHost is the host of the environment's default portal
 // entrypoint, a third-party domain. Code and help refer to this constant.
@@ -88,7 +88,7 @@ func PlaceholderWarning(entrypoint string) string {
 
 // PlainHTTPRemote reports an http:// URL whose host is not loopback
 // (localhost, *.localhost, 127.0.0.0/8, ::1): what it carries travels
-// unencrypted off this machine (SEC-08's plaintext rule).
+// unencrypted off this machine (the plaintext rule).
 func PlainHTTPRemote(raw string) bool {
 	u, err := url.Parse(raw)
 
@@ -151,10 +151,10 @@ func RewriteAPIToolTargets(def map[string]any, from, to string) (int, []string) 
 }
 
 // GatewayDefinition reads the management v2 definition of a studio for a
-// target rewrite. gctl reads it redacted (SEC-01: only doctor and apply read
+// target rewrite. gctl reads it redacted (only doctor and apply read
 // unredacted), so a definition that holds a secret (an upstream credential
 // of a catalog server endpoint) cannot be sent back: that is exit 8 and
-// nothing is sent (spike WP3-R2-1; product gap PG-WP3-11).
+// nothing is sent (product gap).
 func GatewayDefinition(f *factory.Factory, id string) (map[string]any, error) {
 	raw, err := f.AI().APIDefinition(id)
 	if err != nil {

@@ -21,7 +21,7 @@ import (
 )
 
 // PlatformService covers the platform module's AM connection ({PLAT} =
-// {GAMMA}/modules/platform). Owned by wp1-discovery.
+// {GAMMA}/modules/platform). Owned by.
 type PlatformService interface {
 	// PlatformAMConfig is GET {PLAT}/am/am-config (hasAccessToken is a
 	// boolean; no token value is returned).

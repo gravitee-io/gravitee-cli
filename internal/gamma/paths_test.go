@@ -25,8 +25,8 @@ func testService(c client.GraviteeClient) *service {
 	return &service{client: c, resolved: &config.ResolvedContext{Org: "DEFAULT", Env: "DEFAULT"}}
 }
 
-// TestPathBases pins every surface base (01 §2.1: modules live under /gamma,
-// not /management).
+// TestPathBases pins every surface base (modules live under /gamma, not
+// /management).
 func TestPathBases(t *testing.T) {
 	s := testService(nil)
 

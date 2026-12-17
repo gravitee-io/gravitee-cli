@@ -20,10 +20,10 @@ import (
 	"gravitee.io/gctl/internal/redact"
 )
 
-// PortalService is the developer-portal backend (07 §4: the Gamma portals
+// PortalService is the developer-portal backend (the Gamma portals
 // module serves no REST route; its backend is management v2 portals,
-// portal-categories and subscription-forms). Owner: wp6-declarative.
-// Every read is redacted at ingress (SEC-01).
+// portal-categories and subscription-forms). Owner:. Every read is
+// redacted at ingress.
 type PortalService interface {
 	// ListPortals: GET {V2}/portals ({data,pagination}).
 	ListPortals(opts ListOpts) (Page, error)

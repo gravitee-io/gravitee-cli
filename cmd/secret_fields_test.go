@@ -38,7 +38,7 @@ var maskHelpers = map[string]string{
 	"am/domain/apply.go":         "writes a created app's secret to a file; prints its own report, not the app",
 }
 
-// FB-E6 (V-GA-01): every source file under cmd/ that masks a secret in
+// every source file under cmd/ that masks a secret in
 // what it prints also declares the masked paths, so `gctl commands --json`
 // marks them secret: true.
 func TestEveryMaskingCommandDeclaresSecretOutputFields(t *testing.T) {

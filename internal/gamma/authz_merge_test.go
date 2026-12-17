@@ -25,10 +25,10 @@ import (
 	"gravitee.io/gctl/internal/redact"
 )
 
-// Review SR-WP2-02: every read-merge-PUT reads the stored object raw and
-// sends its secrets back. They are registered with the known-secrets
-// scrubber before the PUT, so a server error that echoes the request is
-// scrubbed in the rendered envelope.
+// Review: every read-merge-PUT reads the stored object raw and sends its
+// secrets back. They are registered with the known-secrets scrubber
+// before the PUT, so a server error that echoes the request is scrubbed
+// in the rendered envelope.
 func TestMergeReadsRegisterStoredSecrets(t *testing.T) {
 	const (
 		entitySecret = "stored-entity-key-0123456789"
@@ -86,7 +86,7 @@ func TestMergeReadsRegisterStoredSecrets(t *testing.T) {
 	}
 }
 
-// Review SR-WP2-07: only methods named …Unredacted… call getUnredacted.
+// Review: only methods named …Unredacted… call getUnredacted.
 func TestGetUnredactedOnlyFromUnredactedMethods(t *testing.T) {
 	files, _ := os.ReadDir(".")
 	fn := regexp.MustCompile(`^func (?:\([^)]*\) )?(\w+)\(`)

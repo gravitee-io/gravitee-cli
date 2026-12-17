@@ -48,7 +48,7 @@ func inContract(executed *cobra.Command, err error) bool {
 // yaml (or GCTL_OUTPUT): its errors then follow the contract too (JSON
 // error envelope on stderr, exit codes 2-10), so an agent can tell invalid,
 // not found and conflict apart. Table output keeps the house behaviour
-// ("Error: ...", exit 1) unchanged (R2-C9).
+// ("Error: ...", exit 1) unchanged.
 func structuredAPIM(executed *cobra.Command, args []string) bool {
 	if executed == nil {
 		return false
@@ -69,8 +69,8 @@ var renderError = clierr.Render
 
 // renderContractError writes the error in the effective format. When that
 // encoding fails it falls back to JSON, then to text, so stderr is never
-// empty and a refusal never loses its plan and confirm token (review
-// SEC3-R3-03). Render writes nothing when it fails, so a fallback never
+// empty and a refusal never loses its plan and confirm token.
+// Render writes nothing when it fails, so a fallback never
 // follows half a document.
 func renderContractError(f *factory.Factory, executed *cobra.Command, err error, args []string) int {
 	ce := clierr.Classify(err)

@@ -24,7 +24,7 @@ import (
 	"gravitee.io/gctl/internal/client"
 )
 
-// Technical codes with a dedicated mapping (02-api-surface §3, 05 F6).
+// Technical codes with a dedicated mapping (02-api-surface).
 const (
 	TechKindNotFound      = "gamma.resource.kind.notFound"
 	TechModuleUnavailable = "gamma.module.unavailable"
@@ -33,7 +33,7 @@ const (
 )
 
 // Classify maps any error to a *Error. It classifies from the HTTP status
-// first, because 401 bodies are empty (05 F6), then refines from the
+// first, because 401 bodies are empty, then refines from the
 // technicalCode/error/code field of one of the four known body shapes.
 func Classify(err error) *Error {
 	if err == nil {
@@ -104,7 +104,7 @@ func classifyLocalError(err error) *Error {
 
 	var transport *client.TransportError
 	if (errors.As(err, &transport) || isNetworkError(err)) && isTimeout(err) {
-		// Review F9: a client timeout is not a refused connection.
+		// a client timeout is not a refused connection.
 		return Transient("the request timed out").
 			WithHint("the server did not answer in time; retry, or narrow the request so it is cheaper (use --debug for details)")
 	}
@@ -184,7 +184,7 @@ func statusOnly(status int) *Error {
 	case status == 409:
 		return Conflict("the server reported a conflict")
 	case status == 500:
-		// O-7: a 500 stays transient (HTTP semantics, exit 9), but some
+		// a 500 stays transient (HTTP semantics, exit 9), but some
 		// servers answer 500 for a request they can never handle, with a
 		// body no different from a passing failure (4.14.3 AIM
 		// import-candidates on a source of the wrong kind: only

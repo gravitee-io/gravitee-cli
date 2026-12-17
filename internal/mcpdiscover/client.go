@@ -31,9 +31,9 @@ import (
 )
 
 // newHTTPClient is the discovery client. It is deliberately separate from
-// the hardened Gravitee client (SEC-08): no bearer, no proxy, no redirects.
+// the hardened Gravitee client: no bearer, no proxy, no redirects.
 // Link-local and metadata addresses are refused at dial time unless
-// allowLinkLocal (WP9-R1-09).
+// allowLinkLocal.
 func newHTTPClient(allowLinkLocal bool) *http.Client {
 	dialer := &net.Dialer{Timeout: 10 * time.Second, Control: dialControl(allowLinkLocal)}
 

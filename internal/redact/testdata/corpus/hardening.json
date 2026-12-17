@@ -1,7 +1,7 @@
 {
   "area": "hardening",
-  "owner": "wp9-security",
-  "description": "Security review round 1 (WP9-R1-02, WP9-R1-06): key-store content, storage and licence keys, header pairs, free-text and query credentials, webhook URLs. Values are placeholders expanded at test time.",
+  "owner": " ",
+  "description": "key-store content, storage and licence keys, header pairs, free-text and query credentials, webhook URLs. Values are placeholders expanded at test time.",
   "cases": [
     {
       "name": "endpoint SSL: a PKCS12 key store holds base64 content (not PEM) and its password",
@@ -62,7 +62,7 @@
       "keep": []
     },
     {
-      "name": "WP9-R2-05: a quoted JAAS password in free text under a plain key",
+      "name": ": a quoted JAAS password in free text under a plain key",
       "input": {
         "config": "org.apache.kafka.common.security.plain.PlainLoginModule required username=\"u\" password=\"{{secret}}\";",
         "dsn": "Server=db.example.com;Password='{{secret}}';Database=app",
@@ -72,7 +72,7 @@
       "keep": ["/kind"]
     },
     {
-      "name": "WP9-R2-05: a secret written as an EL string literal is a value, an EL variable stays a reference",
+      "name": ": a secret written as an EL string literal is a value, an EL variable stays a reference",
       "input": {
         "apiKey": "{#'{{secret}}'}",
         "clientSecret": "{# \"{{secret}}\".trim() }",
@@ -83,7 +83,7 @@
       "keep": ["/password", "/accessToken"]
     },
     {
-      "name": "WP9-R2-05: a secret noun with an encoding suffix, and a signature value",
+      "name": ": a secret noun with an encoding suffix, and a signature value",
       "input": {
         "hmacSecretBase64": "{{alnum}}",
         "clientSecretB64": "{{alnum}}",

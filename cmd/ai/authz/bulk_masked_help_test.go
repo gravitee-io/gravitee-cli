@@ -21,7 +21,7 @@ import (
 	"gravitee.io/gctl/internal/testutil"
 )
 
-// F5: a secret-shaped attribute reads back masked, so a re-run of bulk
+// a secret-shaped attribute reads back masked, so a re-run of bulk
 // upsert re-sends the entity; the help says so.
 func TestBulkUpsertHelpSaysMaskedAttributesAreResent(t *testing.T) {
 	root := NewAuthzCmd(testutil.NewFactory(&testutil.NoOpClient).Factory)

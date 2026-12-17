@@ -14,8 +14,8 @@
 
 package gamma
 
-// MockDeployableAdmin is the test double for DeployableAdminService (wp11-platform). An unset func field
-// makes the method fail with errNotMocked.
+// MockDeployableAdmin is the test double for DeployableAdminService. An unset func field makes the
+// method fail with errNotMocked.
 type MockDeployableAdmin struct {
 	DeployableSectionFunc            func(id, section, kind string) ([]byte, error)
 	SetDeployableSectionFunc         func(id, section string, body any) ([]byte, error)

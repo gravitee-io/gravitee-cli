@@ -24,7 +24,7 @@ import (
 	"gravitee.io/gctl/internal/aiop/aioptest"
 )
 
-// F8: the dropped keys are in the JWT plugin schema (connectTimeout,
+// the dropped keys are in the JWT plugin schema (connectTimeout,
 // followRedirects); the hint must not call them unknown to the plugin.
 func TestCreateReadBackHintDoesNotCallSchemaKeysUnknown(t *testing.T) {
 	stored := `{"id":"p9","status":"STAGING","name":"jwt","security":{"type":"JWT","configuration":{"signature":"RSA_RS256"}}}`

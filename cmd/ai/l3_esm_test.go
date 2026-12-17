@@ -14,26 +14,26 @@
 
 package ai
 
-// L3 canary cases of `ai esm` (owner: wp12-observe).
+// L3 canary cases of `ai esm`.
 func init() {
 	esm := func(s string) string { return gammaRE("modules/esm/kafka-explorer/" + s) }
 	conn := []string{"--connection", "c1"}
 
 	cases := map[string]l3Case{
-		"ai esm connection list":        {routes: map[string]string{esm("connections"): wp12List()}},
-		"ai esm connection get":         {routes: map[string]string{esm("connections/[^/?]+"): wp12Obj}, args: []string{"c1"}},
-		"ai esm connection schema":      {routes: map[string]string{esm("connections/schema"): wp12Obj}},
-		"ai esm connection permissions": {routes: map[string]string{esm("connections/[^/?]+/permissions"): wp12Obj}, args: []string{"c1"}},
-		"ai esm member list":            {routes: map[string]string{esm("connections/[^/?]+/members"): wp12Array()}, args: []string{"c1"}},
-		"ai esm group list":             {routes: map[string]string{esm("connections/[^/?]+/members/groups"): wp12Array()}, args: []string{"c1"}},
-		"ai esm cluster describe":       {routes: map[string]string{esm("describe-cluster"): wp12Obj}, args: conn},
-		"ai esm broker describe":        {routes: map[string]string{esm("describe-broker"): wp12Obj}, args: append([]string{"--broker", "1"}, conn...)},
-		"ai esm topic list":             {routes: map[string]string{esm("list-topics"): wp12List()}, args: conn},
-		"ai esm topic describe":         {routes: map[string]string{esm("describe-topic"): wp12Obj}, args: append([]string{"orders"}, conn...)},
-		"ai esm consumer-group list":    {routes: map[string]string{esm("list-consumer-groups"): wp12List()}, args: conn},
-		"ai esm consumer-group describe": {routes: map[string]string{esm("describe-consumer-group"): wp12Obj},
+		"ai esm connection list":        {routes: map[string]string{esm("connections"): observeList()}},
+		"ai esm connection get":         {routes: map[string]string{esm("connections/[^/?]+"): observeObj}, args: []string{"c1"}},
+		"ai esm connection schema":      {routes: map[string]string{esm("connections/schema"): observeObj}},
+		"ai esm connection permissions": {routes: map[string]string{esm("connections/[^/?]+/permissions"): observeObj}, args: []string{"c1"}},
+		"ai esm member list":            {routes: map[string]string{esm("connections/[^/?]+/members"): observeArray()}, args: []string{"c1"}},
+		"ai esm group list":             {routes: map[string]string{esm("connections/[^/?]+/members/groups"): observeArray()}, args: []string{"c1"}},
+		"ai esm cluster describe":       {routes: map[string]string{esm("describe-cluster"): observeObj}, args: conn},
+		"ai esm broker describe":        {routes: map[string]string{esm("describe-broker"): observeObj}, args: append([]string{"--broker", "1"}, conn...)},
+		"ai esm topic list":             {routes: map[string]string{esm("list-topics"): observeList()}, args: conn},
+		"ai esm topic describe":         {routes: map[string]string{esm("describe-topic"): observeObj}, args: append([]string{"orders"}, conn...)},
+		"ai esm consumer-group list":    {routes: map[string]string{esm("list-consumer-groups"): observeList()}, args: conn},
+		"ai esm consumer-group describe": {routes: map[string]string{esm("describe-consumer-group"): observeObj},
 			args: append([]string{"billing"}, conn...)},
-		"ai esm message browse": {routes: map[string]string{esm("browse-messages"): wp12List()}, args: append([]string{"orders"}, conn...)},
+		"ai esm message browse": {routes: map[string]string{esm("browse-messages"): observeList()}, args: append([]string{"orders"}, conn...)},
 	}
 
 	for path, c := range cases {

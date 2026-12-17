@@ -67,9 +67,9 @@ func newSchemaCmd(f *factory.Factory) *cobra.Command {
 	return cmd
 }
 
-// printSchemaDocument prints the schema document under the schema rule
-// (FB-25): secret-named properties keep their vocabulary, in gctl and
-// gctl-ro alike. --raw writes the JSON as is; -o json|yaml (FB-29) goes
+// printSchemaDocument prints the schema document under the schema rule:
+// secret-named properties keep their vocabulary, in gctl and
+// gctl-ro alike. --raw writes the JSON as is; -o json|yaml goes
 // through the printer.
 func printSchemaDocument(f *factory.Factory, data []byte, raw bool) error {
 	redacted, err := redact.Schema(data)

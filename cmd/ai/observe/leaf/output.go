@@ -12,11 +12,11 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-// Package leaf holds the helpers shared by the wp12-observe groups
-// (`gctl ai observe`, `gctl ai approval`, `gctl ai esm`): printing redacted
-// documents, reading -f bodies and secrets, and running write and dangerous
-// leaves through the confirmation model (SEC-05). It only builds on
-// internal/aicmd and never touches the client.
+// Package leaf holds the helpers shared by the groups (`gctl ai observe`,
+// `gctl ai approval`, `gctl ai esm`): printing redacted documents, reading
+// -f bodies and secrets, and running write and dangerous leaves through the
+// confirmation model. It only builds on internal/aicmd and never
+// touches the client.
 package leaf
 
 import (

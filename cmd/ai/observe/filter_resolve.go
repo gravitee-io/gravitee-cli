@@ -35,7 +35,7 @@ var resolveColumns = []aicmd.Column{leaf.Col("filter", "filter"), leaf.Col("id",
 
 // resolveEntries checks a filters/resolve body before it is sent: only
 // "entries", each with a filterName and a list of ids (the server answers
-// 400 to other keys such as "values", spike SB-OBS-1).
+// 400 to other keys such as "values").
 func resolveEntries(body map[string]any) ([]resolveEntry, error) {
 	if err := leaf.RefuseUnknown(body, []string{"entries"}, nil); err != nil {
 		return nil, err

@@ -21,7 +21,7 @@ type MockStudio struct {
 	SetMCPStudioSpecificationFunc func(id string, body any) ([]byte, error)
 	SetMCPStudioFGAFunc           func(id string, enabled bool) ([]byte, error)
 	MCPStudioUnavailableItemsFunc func(id string) ([]byte, error)
-	// SetMCPStudioFilterToolsListFunc and UpdateStudioAPIFunc: wp3 r2.
+	// SetMCPStudioFilterToolsListFunc and UpdateStudioAPIFunc:.
 	SetMCPStudioFilterToolsListFunc func(id string, filter bool) ([]byte, error)
 	UpdateStudioAPIFunc             func(id string, body any) ([]byte, error)
 }

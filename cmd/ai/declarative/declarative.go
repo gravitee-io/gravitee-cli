@@ -13,7 +13,7 @@
 // limitations under the License.
 
 // Package declarative holds `gctl ai schema|apply|diff|export|delete` and
-// `gctl ai bundle` (wp6-declarative).
+// `gctl ai bundle`.
 package declarative
 
 import (
@@ -54,7 +54,7 @@ func addFileFlag(cmd *cobra.Command, files *[]string) {
 }
 
 // withToken issues the plan's confirm token without printing the plan, so
-// a dry run can return it inside the ApplyResult (SEC-05: the token is
+// a dry run can return it inside the ApplyResult (the token is
 // always shown with the plan it confirms).
 func withToken(f *factory.Factory, plan *aicmd.Plan) error {
 	quiet := *f
@@ -81,8 +81,8 @@ func printResult(f *factory.Factory, res *apply.Result) error {
 
 		var b strings.Builder
 		for _, it := range res.Items {
-			// An id is printed raw, one per line, only when it is safe to
-			// (SEC-09): reconcile natural keys come from the manifest.
+			// An id is printed raw, one per line, only when it is safe to:
+			// reconcile natural keys come from the manifest.
 			if client.ValidatePrintableID(it.Hrid) != nil {
 				p.Warn("%s %s: the key is not printable as an id; use -o json", aicmd.Cell(it.Kind), aicmd.Cell(it.Source))
 
@@ -207,7 +207,7 @@ func outcome(res *apply.Result, exitCode bool, firstErr error) error {
 
 	// The server still enforces a security-relevant field the manifests
 	// omit (a plan's selectionRule, a flow): that is drift a CI gate must
-	// see, even when nothing else changes (security review SEC-4).
+	// see, even when nothing else changes.
 	if sec := res.SecurityUnmanaged(); exitCode && len(sec) > 0 {
 		return clierr.Findings("the server keeps %d security-relevant field(s) the manifests omit", len(sec)).
 			WithHint("declare them, or apply --prune-fields; --exit-code returns 10 on them too").

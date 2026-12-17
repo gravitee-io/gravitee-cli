@@ -69,7 +69,7 @@ func decodeMap(body []byte) map[string]any {
 	return m
 }
 
-// confirmAndRun asks for confirmation (SEC-05) and reports whether to run.
+// confirmAndRun asks for confirmation and reports whether to run.
 func confirmAndRun(f *factory.Factory, opts aicmd.ConfirmOpts, plan *aicmd.Plan) (bool, error) {
 	return aicmd.Confirm(f, opts, plan)
 }
@@ -118,7 +118,7 @@ gctl ai portal nav add-api DEFAULT --api 6c530064-0b2c-4004-9300-640b2ca00499 --
 	cmdmeta.SecurityRelevant(cmd)
 	cmdmeta.Surfaces(cmd, cmdmeta.SurfaceManagement)
 
-	cmdmeta.VerifiedOn(cmd, cmdmeta.VerifiedScratch) // drift check: proved on the scratch stack (07 P1b-8)
+	cmdmeta.VerifiedOn(cmd, cmdmeta.VerifiedScratch) // drift check: proved on the scratch stack
 
 	return cmd
 }
@@ -240,7 +240,7 @@ func newNavRemoveCmd(f *factory.Factory) *cobra.Command {
 	cmdmeta.MarkDangerous(cmd, cmdmeta.DryRunClient)
 	cmdmeta.Surfaces(cmd, cmdmeta.SurfaceManagement)
 
-	cmdmeta.VerifiedOn(cmd, cmdmeta.VerifiedScratch) // drift check: proved on the scratch stack (07 P1b-8)
+	cmdmeta.VerifiedOn(cmd, cmdmeta.VerifiedScratch) // drift check: proved on the scratch stack
 
 	return cmd
 }
@@ -567,17 +567,17 @@ func newFormEnableCmd(f *factory.Factory, enable bool) *cobra.Command {
 	cmdmeta.Surfaces(cmd, cmdmeta.SurfaceManagement)
 
 	if enable {
-		// T6: it shows the form to API consumers in the developer portal.
+		// it shows the form to API consumers in the developer portal.
 		cmdmeta.MarkWrite(cmd, cmdmeta.DryRunClient)
 		cmdmeta.SecurityRelevant(cmd)
 	} else {
-		// T2: turning a control off.
+		// turning a control off.
 		cmdmeta.MarkDangerous(cmd, cmdmeta.DryRunClient)
 	}
 
 	cmdmeta.Idempotent(cmd, true)
 
-	cmdmeta.VerifiedOn(cmd, cmdmeta.VerifiedScratch) // drift check: proved on the scratch stack (07 P1b-8)
+	cmdmeta.VerifiedOn(cmd, cmdmeta.VerifiedScratch) // drift check: proved on the scratch stack
 
 	return cmd
 }
@@ -647,7 +647,7 @@ func newFormDeleteCmd(f *factory.Factory) *cobra.Command {
 	cmdmeta.MarkDangerous(cmd, cmdmeta.DryRunClient)
 	cmdmeta.Surfaces(cmd, cmdmeta.SurfaceManagement)
 
-	cmdmeta.VerifiedOn(cmd, cmdmeta.VerifiedScratch) // drift check: proved on the scratch stack (07 P1b-8)
+	cmdmeta.VerifiedOn(cmd, cmdmeta.VerifiedScratch) // drift check: proved on the scratch stack
 
 	return cmd
 }

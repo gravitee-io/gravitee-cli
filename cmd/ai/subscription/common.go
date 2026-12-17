@@ -66,8 +66,8 @@ func resolve(f *factory.Factory, apiID string) (gamma.ProxyType, error) {
 	return f.AI().ResolveProxyType(apiID)
 }
 
-// resolveV4 checks that apiID is a v4 API of any type before a key is read
-// (FB-13): the v2 api-keys route serves every v4 API, so a plain PROXY or
+// resolveV4 checks that apiID is a v4 API of any type before a key is read:
+// the v2 api-keys route serves every v4 API, so a plain PROXY or
 // MESSAGE API (what 'ai bundle init --template proxy' creates) gets the same
 // file-only reveal as an AI proxy. A body without definitionVersion counts
 // as v4 only for an AI proxy type, which is always v4.

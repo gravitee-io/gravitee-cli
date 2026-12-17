@@ -28,9 +28,9 @@ import (
 	"time"
 )
 
-// wp1-discovery live tests: W1.1–W1.6 (06 §7.1) and the WP1 live controls.
-// Every assertion compares the CLI with the harness's own raw GETs (sandwich
-// rule); no demo count is a literal (05 F15).
+// live tests: W1.1–W1.6 and the discovery live controls. Every assertion
+// compares the CLI with the harness's own raw GETs (sandwich rule); no demo
+// count is a literal.
 
 // w1CLIJSON runs gctl with -o json and decodes stdout as one JSON value.
 func w1CLIJSON(t *testing.T, id string, bin string, want []int, args ...string) (map[string]any, Result) {
@@ -386,7 +386,7 @@ func w1AssertLegacyPEP(t *testing.T, rep w1Report) {
 	t.Logf("AI-PEP-002 legacy-key control: %d API(s) warned", len(warned))
 }
 
-// w1AssertEdge recomputes AI-EDGE-001 from the raw validation (F9).
+// w1AssertEdge recomputes AI-EDGE-001 from the raw validation.
 func w1AssertEdge(t *testing.T, rep w1Report) {
 	t.Helper()
 

@@ -86,8 +86,8 @@ func TestApplyRunsInRankOrderAndASecondRunMakesZeroWrites(t *testing.T) {
 	}
 }
 
-// Spike SB-AUTO-1: the server ignores dryRun on subscriptions and persists,
-// so the server dry run is never sent for a Subscription.
+// The server ignores dryRun on subscriptions and persists, so the server
+// dry run is never sent for a Subscription.
 func TestServerDryRunSkipsKindsWithoutOne(t *testing.T) {
 	stack := newMemStack()
 	e, rec := engineOn(stack)
@@ -318,8 +318,8 @@ func TestDeleteRunsInReverseOrderAndTreatsArchivedAsAbsent(t *testing.T) {
 	}
 }
 
-// 06 §7.6 / 05 §10.2 WP6 (b): a delete dry run never sends a DELETE below
-// APIM 4.14, and on 4.14 only for the kinds whose server honours it.
+// /: a delete dry run never sends a DELETE below APIM 4.14, and on 4.14
+// only for the kinds whose server honours it.
 func TestDeleteDryRunIsVersionGated(t *testing.T) {
 	spg := `kind: SharedPolicyGroup
 hrid: spg-1
@@ -395,7 +395,7 @@ func TestConfirmPlanBindsBodiesAndStates(t *testing.T) {
 	}
 }
 
-// SEC-03: a server error that echoes a manifest secret (plain, JSON-escaped,
+// a server error that echoes a manifest secret (plain, JSON-escaped,
 // URL-encoded) never reaches the result, because every literal secret of the
 // manifest is registered with the scrubber when the item is planned.
 func TestManifestSecretsAreScrubbedFromServerEchoes(t *testing.T) {
@@ -440,7 +440,7 @@ func (s *echoStack) Put(p string, body any) ([]byte, error) {
 	return nil, client.MapHTTPError(400, []byte(msg))
 }
 
-// Review V-02: an Automation PUT replaces the owned fields whole, so a
+// an Automation PUT replaces the owned fields whole, so a
 // manifest that leaves them out resets them. The diff names each reset
 // field (a plan that shows only /version would wipe the flows) and the
 // action is update, not noop; once the server holds them empty, the same
@@ -500,7 +500,7 @@ func TestOmittedOwnedFieldsAreDiffedAsRemovals(t *testing.T) {
 	}
 }
 
-// Review V-04: under --continue-on-error, an item whose reference names an
+// under --continue-on-error, an item whose reference names an
 // object that failed to apply fails too, and sends nothing: the PUT would
 // otherwise carry the literal ${ref:…} placeholder.
 func TestAFailedReferenceStopsItsDependentsUnderContinueOnError(t *testing.T) {

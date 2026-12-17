@@ -38,16 +38,16 @@ func fakeRun(t *testing.T, fake *gammafake.Server, c client.GraviteeClient, args
 }
 
 // TestTraceLeavesAgainstTheFake: trace search, get and filters over HTTP
-// with the 4.14.3 trace rules (WP12-C6-1).
+// with the 4.14.3 trace rules.
 func TestTraceLeavesAgainstTheFake(t *testing.T) {
 	fake, c := fakeClient(t)
 
-	r, _ := fakeRun(t, fake, c, "trace", "search", "--api", gammafake.WP12TraceAPI, "--since", "1h", "-o", "json")
+	r, _ := fakeRun(t, fake, c, "trace", "search", "--api", gammafake.ObserveTraceAPI, "--since", "1h", "-o", "json")
 	if doc := leaftest.JSON(t, r); r.Err != nil || leaf.Dig(doc, "pagination.totalCount") != float64(3) || strings.Contains(r.Stderr, "Warning") {
 		t.Fatalf("search: %v %v %q", r.Err, doc["pagination"], r.Stderr)
 	}
 
-	r, _ = fakeRun(t, fake, c, "trace", "search", "--api", gammafake.WP12TraceAPI, "--filter", "HTTP_METHOD=GET", "--filter", "HTTP_STATUS_CODE=200", "-o", "json")
+	r, _ = fakeRun(t, fake, c, "trace", "search", "--api", gammafake.ObserveTraceAPI, "--filter", "HTTP_METHOD=GET", "--filter", "HTTP_STATUS_CODE=200", "-o", "json")
 	if doc := leaftest.JSON(t, r); r.Err != nil || leaf.Dig(doc, "pagination.totalCount") != float64(1) {
 		t.Fatalf("search with two filters: %v %v", r.Err, doc["pagination"])
 	}
@@ -58,7 +58,7 @@ func TestTraceLeavesAgainstTheFake(t *testing.T) {
 		{"HTTP_METHOD=GET,POST"}, {"HTTP_STATUS_CODE>=400"}, {"HTTP_STATUS_CODE<=499"},
 		{"HTTP_METHOD=GET", "HTTP_METHOD=POST"}, {"bad name=x"},
 	} {
-		args := []string{"trace", "search", "--api", gammafake.WP12TraceAPI}
+		args := []string{"trace", "search", "--api", gammafake.ObserveTraceAPI}
 		for _, f := range filters {
 			args = append(args, "--filter", f)
 		}
@@ -70,22 +70,22 @@ func TestTraceLeavesAgainstTheFake(t *testing.T) {
 
 	// At the server's cap the total may hide more traces: one warning line,
 	// the JSON keeps the server's pagination.
-	r, _ = fakeRun(t, fake, c, "trace", "search", "--api", gammafake.WP12BusyTraceAPI, "--per-page", "5", "-o", "json")
+	r, _ = fakeRun(t, fake, c, "trace", "search", "--api", gammafake.ObserveBusyTraceAPI, "--per-page", "5", "-o", "json")
 	if doc := leaftest.JSON(t, r); r.Err != nil || leaf.Dig(doc, "pagination.totalCount") != float64(200) ||
 		strings.Count(r.Stderr, "Warning: the server finds at most 200 traces") != 1 {
 		t.Fatalf("capped search: %v %v %q", r.Err, doc["pagination"], r.Stderr)
 	}
 
-	if r, _ = fakeRun(t, fake, c, "trace", "search", "--api", gammafake.WP12TraceAPI); r.Err != nil || !strings.HasPrefix(r.Stdout, "TRACE ID") {
+	if r, _ = fakeRun(t, fake, c, "trace", "search", "--api", gammafake.ObserveTraceAPI); r.Err != nil || !strings.HasPrefix(r.Stdout, "TRACE ID") {
 		t.Fatalf("table: %v %q", r.Err, r.Stdout)
 	}
 
-	r, _ = fakeRun(t, fake, c, "trace", "get", "trace-2", "--api", gammafake.WP12TraceAPI, "-o", "json")
+	r, _ = fakeRun(t, fake, c, "trace", "get", "trace-2", "--api", gammafake.ObserveTraceAPI, "-o", "json")
 	if doc := leaftest.JSON(t, r); r.Err != nil || doc["traceId"] != "trace-2" || doc["status"] != "error" || len(spans(doc)) != 2 {
 		t.Fatalf("get: %v %v", r.Err, doc)
 	}
 
-	if r, _ = fakeRun(t, fake, c, "trace", "get", "trace-2", "--api", gammafake.WP12BusyTraceAPI); r.Code() != 5 {
+	if r, _ = fakeRun(t, fake, c, "trace", "get", "trace-2", "--api", gammafake.ObserveBusyTraceAPI); r.Code() != 5 {
 		t.Fatalf("get of another API's trace: exit %d, want 5", r.Code())
 	}
 
@@ -124,12 +124,12 @@ func traceFiltersAgainstTheFake(t *testing.T, fake *gammafake.Server, c client.G
 
 // TestTokensAgainstTheFake: each --api is read first; an LLM proxy's totals
 // and breakdown come from the v2 analytics; an unknown id is exit 5 and a
-// non-LLM API exit 2, both before any analytics query (the analytics
-// would answer 0 tokens, WP12-C6-1).
+// non-LLM API exit 2, both before any analytics query (the analytics would
+// answer 0 tokens).
 func TestTokensAgainstTheFake(t *testing.T) {
 	fake, c := fakeClient(t)
 
-	r, _ := fakeRun(t, fake, c, "tokens", "--api", gammafake.WP12LLMAPI, "--since", "7d", "--by", "model", "-o", "json")
+	r, _ := fakeRun(t, fake, c, "tokens", "--api", gammafake.ObserveLLMAPI, "--since", "7d", "--by", "model", "-o", "json")
 	if r.Err != nil {
 		t.Fatalf("%v %s", r.Err, r.Stderr)
 	}
@@ -164,14 +164,14 @@ func TestTokensAgainstTheFake(t *testing.T) {
 		t.Fatalf("breakdown: %+v", report.Breakdown)
 	}
 
-	for api, code := range map[string]int{gammafake.WP12AbsentAPI: 5, gammafake.WP12TraceAPI: 2} {
+	for api, code := range map[string]int{gammafake.ObserveAbsentAPI: 5, gammafake.ObserveTraceAPI: 2} {
 		before := len(fake.MutatingRequests())
-		if r, _ = fakeRun(t, fake, c, "tokens", "--api", gammafake.WP12LLMAPI, "--api", api); r.Code() != code || len(fake.MutatingRequests()) != before {
+		if r, _ = fakeRun(t, fake, c, "tokens", "--api", gammafake.ObserveLLMAPI, "--api", api); r.Code() != code || len(fake.MutatingRequests()) != before {
 			t.Errorf("--api %s: exit %d, want %d, analytics queries %d", api, r.Code(), code, len(fake.MutatingRequests())-before)
 		}
 	}
 
-	if r, _ = fakeRun(t, fake, c, "tokens", "--api", gammafake.WP12LLMAPI); r.Err != nil || !strings.Contains(r.Stdout, "LLM_PROMPT_TOTAL_TOKEN") {
+	if r, _ = fakeRun(t, fake, c, "tokens", "--api", gammafake.ObserveLLMAPI); r.Err != nil || !strings.Contains(r.Stdout, "LLM_PROMPT_TOTAL_TOKEN") {
 		t.Fatalf("table: %v %q", r.Err, r.Stdout)
 	}
 }

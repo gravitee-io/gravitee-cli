@@ -60,7 +60,7 @@ func TestO12_4_ApprovalRuleAndNotification(t *testing.T) {
 		"timeToDecideSeconds": 300, "timeToRunSeconds": 300, "priority": 100,
 	}
 
-	doc, _ := wp12CLI(t, "O12.4", "approval", "rule", "create", "-f", wp12File(t, rule))
+	doc, _ := observeCLI(t, "O12.4", "approval", "rule", "create", "-f", observeFile(t, rule))
 	id, _ := doc["id"].(string)
 
 	if doc["status"] != "created" || id == "" || doc["enabled"] != false {
@@ -77,16 +77,16 @@ func TestO12_4_ApprovalRuleAndNotification(t *testing.T) {
 		}
 	})
 
-	if got, _ := wp12CLI(t, "O12.4", "approval", "rule", "get", id); got["name"] != name || got["enabled"] != false {
+	if got, _ := observeCLI(t, "O12.4", "approval", "rule", "get", id); got["name"] != name || got["enabled"] != false {
 		t.Fatalf("read back: name matches %v, enabled %v", got["name"] == name, got["enabled"])
 	}
 
-	wp12ListFinds(t, "O12.4", aim+"/approval-rules", name, id, "approval", "rule", "list")
+	observeListFinds(t, "O12.4", aim+"/approval-rules", name, id, "approval", "rule", "list")
 
 	// A second create of the same file is refused (exit 6), no POST: the
 	// server would store a second rule with the name.
 	mark := len(requestsOf(t))
-	if r := runCLI(t, "O12.4", CLIOpts{}, "gctl", "ai", "approval", "rule", "create", "-f", wp12File(t, rule), "-o", "json"); r.Code != 6 {
+	if r := runCLI(t, "O12.4", CLIOpts{}, "gctl", "ai", "approval", "rule", "create", "-f", observeFile(t, rule), "-o", "json"); r.Code != 6 {
 		t.Fatalf("second rule create: exit %d, want 6", r.Code)
 	}
 
@@ -96,7 +96,7 @@ func TestO12_4_ApprovalRuleAndNotification(t *testing.T) {
 
 	// A typo in a patch is exit 2 before any request.
 	mark = len(requestsOf(t))
-	if r := runCLI(t, "O12.4", CLIOpts{}, "gctl", "ai", "approval", "rule", "update", id, "-f", wp12File(t, map[string]any{"enable": true}), "-o", "json"); r.Code != 2 {
+	if r := runCLI(t, "O12.4", CLIOpts{}, "gctl", "ai", "approval", "rule", "update", id, "-f", observeFile(t, map[string]any{"enable": true}), "-o", "json"); r.Code != 2 {
 		t.Fatalf("unknown key: exit %d, want 2", r.Code)
 	}
 
@@ -104,9 +104,9 @@ func TestO12_4_ApprovalRuleAndNotification(t *testing.T) {
 		t.Fatalf("unknown key sent %d requests", n)
 	}
 
-	patch := wp12File(t, map[string]any{"toolPattern": runPrefix() + "tool2"})
+	patch := observeFile(t, map[string]any{"toolPattern": runPrefix() + "tool2"})
 
-	token, tier := wp12Token(t, "O12.4", "approval", "rule", "update", id, "-f", patch)
+	token, tier := observeToken(t, "O12.4", "approval", "rule", "update", id, "-f", patch)
 	if tier != "dangerous" {
 		t.Fatalf("a pattern change plans as %q, want dangerous", tier)
 	}
@@ -120,12 +120,12 @@ func TestO12_4_ApprovalRuleAndNotification(t *testing.T) {
 		t.Fatalf("refused update sent %d PUTs", n)
 	}
 
-	if doc, _ = wp12CLI(t, "O12.4", "approval", "rule", "update", id, "-f", patch, "--confirm", token); doc["status"] != "updated" {
+	if doc, _ = observeCLI(t, "O12.4", "approval", "rule", "update", id, "-f", patch, "--confirm", token); doc["status"] != "updated" {
 		t.Fatalf("update: %v", doc["status"])
 	}
 
 	mark = len(requestsOf(t))
-	if doc, _ = wp12CLI(t, "O12.4", "approval", "rule", "update", id, "-f", patch); doc["status"] != "unchanged" {
+	if doc, _ = observeCLI(t, "O12.4", "approval", "rule", "update", id, "-f", patch); doc["status"] != "unchanged" {
 		t.Fatalf("second run: %v", doc["status"])
 	}
 
@@ -133,10 +133,10 @@ func TestO12_4_ApprovalRuleAndNotification(t *testing.T) {
 		t.Fatalf("idempotent second run sent %d PUTs", n)
 	}
 
-	wp12RuleDescriptionUpdate(t, id, rulePath)
+	observeRuleDescriptionUpdate(t, id, rulePath)
 
-	token, _ = wp12Token(t, "O12.4", "approval", "rule", "delete", id)
-	if doc, _ = wp12CLI(t, "O12.4", "approval", "rule", "delete", id, "--confirm", token); doc["status"] != "deleted" {
+	token, _ = observeToken(t, "O12.4", "approval", "rule", "delete", id)
+	if doc, _ = observeCLI(t, "O12.4", "approval", "rule", "delete", id, "--confirm", token); doc["status"] != "deleted" {
 		t.Fatalf("delete: %v", doc["status"])
 	}
 
@@ -144,14 +144,14 @@ func TestO12_4_ApprovalRuleAndNotification(t *testing.T) {
 		t.Fatalf("rule after delete: %d", status)
 	}
 
-	wp12DeleteAgain(t, "O12.4", "approval", "rule", "delete", id)
+	observeDeleteAgain(t, "O12.4", "approval", "rule", "delete", id)
 
-	wp12Notification(t, aim)
-	wp12WebhookNotification(t, aim)
+	observeNotification(t, aim)
+	observeWebhookNotification(t, aim)
 	assertNoFenceBlocks(t)
 }
 
-func wp12Notification(t *testing.T, aim string) {
+func observeNotification(t *testing.T, aim string) {
 	t.Helper()
 
 	n := map[string]any{
@@ -159,7 +159,7 @@ func wp12Notification(t *testing.T, aim string) {
 		"events": []any{"HITL_APPROVAL_REQUIRED"}, "enabled": false,
 	}
 
-	doc, _ := wp12CLI(t, "O12.4", "approval", "notification", "create", "-f", wp12File(t, n))
+	doc, _ := observeCLI(t, "O12.4", "approval", "notification", "create", "-f", observeFile(t, n))
 	id, _ := doc["id"].(string)
 
 	if doc["status"] != "created" || id == "" {
@@ -176,14 +176,14 @@ func wp12Notification(t *testing.T, aim string) {
 		}
 	})
 
-	if got, _ := wp12CLI(t, "O12.4", "approval", "notification", "get", id); got["name"] != n["name"] {
+	if got, _ := observeCLI(t, "O12.4", "approval", "notification", "get", id); got["name"] != n["name"] {
 		t.Fatalf("notification read back: name matches %v", got["name"] == n["name"])
 	}
 
-	wp12NotificationGetMatchesRaw(t, id, path)
+	observeNotificationGetMatchesRaw(t, id, path)
 
 	dup := len(requestsOf(t))
-	if r := runCLI(t, "O12.4", CLIOpts{}, "gctl", "ai", "approval", "notification", "create", "-f", wp12File(t, n), "-o", "json"); r.Code != 6 {
+	if r := runCLI(t, "O12.4", CLIOpts{}, "gctl", "ai", "approval", "notification", "create", "-f", observeFile(t, n), "-o", "json"); r.Code != 6 {
 		t.Fatalf("second notification create: exit %d, want 6", r.Code)
 	}
 
@@ -192,7 +192,7 @@ func wp12Notification(t *testing.T, aim string) {
 	}
 
 	mark := len(requestsOf(t))
-	if doc, _ = wp12CLI(t, "O12.4", "approval", "notification", "update", id, "-f", wp12File(t, map[string]any{"enabled": false})); doc["status"] != "unchanged" {
+	if doc, _ = observeCLI(t, "O12.4", "approval", "notification", "update", id, "-f", observeFile(t, map[string]any{"enabled": false})); doc["status"] != "unchanged" {
 		t.Fatalf("no-op update: %v", doc["status"])
 	}
 
@@ -200,15 +200,15 @@ func wp12Notification(t *testing.T, aim string) {
 		t.Fatalf("no-op update sent %d PUTs", c)
 	}
 
-	wp12NotificationChange(t, id, path)
-	wp12NotificationDelete(t, aim, id, path)
+	observeNotificationChange(t, id, path)
+	observeNotificationDelete(t, aim, id, path)
 }
 
-// wp12WebhookNotification: a webhook channel (disabled, example.com) is read
+// observeWebhookNotification: a webhook channel (disabled, example.com) is read
 // back masked; an update that sends the masked URL back as read is accepted
-// and the masked URL reads the same afterwards (review SEC-WP12-06; the spec
-// says the stored URL is kept, which the masked read cannot show directly).
-func wp12WebhookNotification(t *testing.T, aim string) {
+// and the masked URL reads the same afterwards (the spec says the stored URL
+// is kept, which the masked read cannot show directly).
+func observeWebhookNotification(t *testing.T, aim string) {
 	t.Helper()
 
 	hook := "https://example.com/" + runPrefix() + "hook/" + runID + "-path-token"
@@ -217,7 +217,7 @@ func wp12WebhookNotification(t *testing.T, aim string) {
 		"events": []any{"HITL_APPROVAL_REQUIRED"}, "enabled": false,
 	}
 
-	doc, _ := wp12CLI(t, "O12.4", "approval", "notification", "create", "-f", wp12File(t, n))
+	doc, _ := observeCLI(t, "O12.4", "approval", "notification", "create", "-f", observeFile(t, n))
 	id, _ := doc["id"].(string)
 
 	if doc["status"] != "created" || id == "" {
@@ -247,10 +247,10 @@ func wp12WebhookNotification(t *testing.T, aim string) {
 	}
 
 	before := target()
-	t.Logf("spike SEC-WP12-06: webhook target read masked: %v", before != hook && before != "")
+	t.Logf("Webhook target read masked: %v", before != hook && before != "")
 
 	mark := len(requestsOf(t))
-	if doc, _ = wp12CLI(t, "O12.4", "approval", "notification", "update", id, "-f", wp12File(t, map[string]any{"name": runPrefix() + "hook2"})); doc["status"] != "updated" {
+	if doc, _ = observeCLI(t, "O12.4", "approval", "notification", "update", id, "-f", observeFile(t, map[string]any{"name": runPrefix() + "hook2"})); doc["status"] != "updated" {
 		t.Fatalf("webhook update: %v", doc["status"])
 	}
 
@@ -259,14 +259,14 @@ func wp12WebhookNotification(t *testing.T, aim string) {
 	}
 
 	after := target()
-	t.Logf("spike SEC-WP12-06: masked PUT accepted: true; masked target unchanged after the PUT: %v", after == before)
+	t.Logf("Masked PUT accepted: true; masked target unchanged after the PUT: %v", after == before)
 
 	if after != before {
 		t.Fatal("the masked webhook target changed after an update that sent it back as read")
 	}
 
-	token, _ := wp12Token(t, "O12.4", "approval", "notification", "delete", id)
-	if doc, _ = wp12CLI(t, "O12.4", "approval", "notification", "delete", id, "--confirm", token); doc["status"] != "deleted" {
+	token, _ := observeToken(t, "O12.4", "approval", "notification", "delete", id)
+	if doc, _ = observeCLI(t, "O12.4", "approval", "notification", "delete", id, "--confirm", token); doc["status"] != "deleted" {
 		t.Fatalf("webhook delete: %v", doc["status"])
 	}
 }
@@ -289,7 +289,7 @@ func TestO12_6_DecideAHeldCall(t *testing.T) {
 		"timeToDecideSeconds": 300, "timeToRunSeconds": 300, "priority": 100,
 	}
 
-	doc, _ := wp12CLI(t, "O12.6", "approval", "rule", "create", "-f", wp12File(t, rule))
+	doc, _ := observeCLI(t, "O12.6", "approval", "rule", "create", "-f", observeFile(t, rule))
 	ruleID, _ := doc["id"].(string)
 	proxy.Register(ruleID)
 
@@ -305,7 +305,7 @@ func TestO12_6_DecideAHeldCall(t *testing.T) {
 	pending := fx.holdCall(t, tool, map[string]any{"n": 1})
 	pending = fx.stillPending(t, pending, tool, 11)
 
-	doc, _ = wp12CLI(t, "O12.6", "approval", "decide", pending, "--deny", "--reason", "gctl ai e2e")
+	doc, _ = observeCLI(t, "O12.6", "approval", "decide", pending, "--deny", "--reason", "gctl ai e2e")
 	if doc["status"] != "rejected" {
 		t.Fatalf("deny: %v", doc["status"])
 	}
@@ -339,12 +339,12 @@ func TestO12_6_DecideAHeldCall(t *testing.T) {
 
 	pending = fx.stillPending(t, pending, tool, 13)
 
-	// R2-C19: the token binds --reason too. A token planned without it is
+	// the token binds --reason too. A token planned without it is
 	// refused for a run with it (exit 6, 0 POST); planned with the same
 	// --reason it approves, and the stored decision carries the reason.
 	const reason = "gctl ai e2e approve"
 
-	bare, _ := wp12Token(t, "O12.6", "approval", "decide", pending, "--approve", "--validity", "5m")
+	bare, _ := observeToken(t, "O12.6", "approval", "decide", pending, "--approve", "--validity", "5m")
 
 	mark = len(requestsOf(t))
 	if r := runCLI(t, "O12.6", CLIOpts{}, "gctl", "ai", "approval", "decide", pending, "--approve", "--validity", "5m",
@@ -358,12 +358,12 @@ func TestO12_6_DecideAHeldCall(t *testing.T) {
 
 	pending = fx.stillPending(t, pending, tool, 14)
 
-	token, tier := wp12Token(t, "O12.6", "approval", "decide", pending, "--approve", "--validity", "5m", "--reason", reason)
+	token, tier := observeToken(t, "O12.6", "approval", "decide", pending, "--approve", "--validity", "5m", "--reason", reason)
 	if tier != "dangerous" {
 		t.Fatalf("approve tier %q", tier)
 	}
 
-	if doc, _ = wp12CLI(t, "O12.6", "approval", "decide", pending, "--approve", "--validity", "5m", "--reason", reason, "--confirm", token); doc["status"] != "approved" {
+	if doc, _ = observeCLI(t, "O12.6", "approval", "decide", pending, "--approve", "--validity", "5m", "--reason", reason, "--confirm", token); doc["status"] != "approved" {
 		t.Fatalf("approve: %v", doc["status"])
 	}
 
@@ -371,14 +371,14 @@ func TestO12_6_DecideAHeldCall(t *testing.T) {
 		t.Fatal("the approved decision does not carry the --reason")
 	}
 
-	token, _ = wp12Token(t, "O12.6", "approval", "end", pending)
-	if doc, _ = wp12CLI(t, "O12.6", "approval", "end", pending, "--confirm", token); doc["status"] != "ended" {
+	token, _ = observeToken(t, "O12.6", "approval", "end", pending)
+	if doc, _ = observeCLI(t, "O12.6", "approval", "end", pending, "--confirm", token); doc["status"] != "ended" {
 		t.Fatalf("end: %v", doc["status"])
 	}
 
 	// Ending it again sends nothing (status unchanged).
 	mark = len(requestsOf(t))
-	if doc, _ = wp12CLI(t, "O12.6", "approval", "end", pending); doc["status"] != "unchanged" {
+	if doc, _ = observeCLI(t, "O12.6", "approval", "end", pending); doc["status"] != "unchanged" {
 		t.Fatalf("second end: %v", doc["status"])
 	}
 
@@ -386,20 +386,20 @@ func TestO12_6_DecideAHeldCall(t *testing.T) {
 		t.Fatalf("second end sent %d POSTs", n)
 	}
 
-	token, _ = wp12Token(t, "O12.6", "approval", "rule", "delete", ruleID)
-	if doc, _ = wp12CLI(t, "O12.6", "approval", "rule", "delete", ruleID, "--confirm", token); doc["status"] != "deleted" {
+	token, _ = observeToken(t, "O12.6", "approval", "rule", "delete", ruleID)
+	if doc, _ = observeCLI(t, "O12.6", "approval", "rule", "delete", ruleID, "--confirm", token); doc["status"] != "deleted" {
 		t.Fatalf("rule delete: %v", doc["status"])
 	}
 
-	wp12ApprovalResidue(t, pending)
+	observeApprovalResidue(t, pending)
 	assertNoFenceBlocks(t)
 }
 
-// wp12ApprovalResidue records why O12.6 leaves approval history (product
+// observeApprovalResidue records why O12.6 leaves approval history (product
 // gap, claims product_gaps): the run's own decided approval reads 200
 // (control), and a DELETE of it is not a route of the approvals API. A 2xx
 // here would mean the server can now purge history: the test then says so.
-func wp12ApprovalResidue(t *testing.T, id string) {
+func observeApprovalResidue(t *testing.T, id string) {
 	t.Helper()
 
 	path := gammaBase + "/modules/aim/approvals/" + url.PathEscape(id)
@@ -416,7 +416,7 @@ func wp12ApprovalResidue(t *testing.T, id string) {
 }
 
 // hitlFixture is the run-owned MCP proxy, plan, application and key of
-// O12.6, created with the bodies recorded by WP3/WP11 spikes (07 P1b-11).
+// O12.6, created with the bodies recorded live.
 type hitlFixture struct {
 	proxyID string
 	ctxPath string

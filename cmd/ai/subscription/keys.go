@@ -108,7 +108,7 @@ func runRenew(f *factory.Factory, cmd *cobra.Command, subID string, confirm aicm
 		return err
 	}
 
-	// 4.14.3: 400 "should be paused or accepted" otherwise (spikes.md WP11-C5).
+	// 4.14.3: 400 "should be paused or accepted" otherwise.
 	if st := aiop.Str(s.m, "status"); st != statusAccepted && st != statusPaused {
 		return clierr.Conflict("subscription %q is %s: only an ACCEPTED or PAUSED subscription gets a new key",
 			clierr.Sanitize(subID), clierr.Sanitize(st))

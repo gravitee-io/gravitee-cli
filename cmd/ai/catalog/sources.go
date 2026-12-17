@@ -68,11 +68,11 @@ var itemEntity = entity{
 	delGuard: refuseBoundAgentItem,
 }
 
-// refuseBoundAgentItem refuses to delete an agent item that has an
-// identity, before any write: the agent's own delete refuses it (409
+// refuseBoundAgentItem refuses to delete an agent item that has an identity,
+// before any write: the agent's own delete refuses it (409
 // agent.identity.present, its gateway application and subscriptions would be
 // left behind) and a source delete that cascades to one leaves the binding
-// for good (PG-WP5-1). Other kinds pass.
+// for good. Other kinds pass.
 func refuseBoundAgentItem(svc gamma.Service, id string, m map[string]any) error {
 	if leafkit.Str(m, "kind") != "agent" {
 		return nil
@@ -93,8 +93,8 @@ func refuseBoundAgentItem(svc gamma.Service, id string, m map[string]any) error 
 
 // displayName is a catalog object's name for tables, plan notes and action
 // fields: the definition name, else an apim.api source's API name, else an
-// MCP server item's serverInfo name (WP5-R11: neither carries
-// definition.name, so their NAME cell used to be empty).
+// MCP server item's serverInfo name (neither carries definition.name, so
+// their NAME cell used to be empty).
 func displayName(m map[string]any) string {
 	return firstNonEmpty(leafkit.Str(m, "definition.name"), leafkit.Str(m, "definition.apiName"),
 		leafkit.Str(m, "definition.serverInfo.name"))
@@ -179,7 +179,7 @@ var sourceEntity = entity{
 	escalate: sourceUpdateRisks,
 	updLong: " The server merges the stored credentials into the update, so a patch that moves an endpoint " +
 		"(baseUrl, url, endpoint, host), sets a secret field, points a credential reference elsewhere or changes " +
-		"the sourceKind plans as dangerous (07 T4/T7) and needs --confirm.",
+		"the sourceKind plans as dangerous and needs --confirm.",
 	delGuard: refuseSourceWithBoundAgents,
 	delNotes: func(_ gamma.Service, m map[string]any) []string {
 		notes := []string{"cascades: the source's items, the agents discovery found for it and its jobs are deleted with it"}
@@ -192,13 +192,13 @@ var sourceEntity = entity{
 }
 
 // refuseSourceWithBoundAgents refuses to delete a source that holds an
-// agent with an identity. Live 4.14.3 (product gap PG-WP5-1, spikes
-// WP5-R2): the agent delete refuses a bound agent (409
-// agent.identity.present), but the source delete cascades to it anyway and
-// leaves its identity behind, so the agent's gateway application stays
-// active and its Agent Identity Provider can never be deleted again (409
-// in_use). The guard lists the source's agents (one GET) and reads each
-// identity; a list that fails refuses the delete.
+// agent with an identity. Live 4.14.3 (product gap): the agent delete
+// refuses a bound agent (409 agent.identity.present), but the source
+// delete cascades to it anyway and leaves its identity behind, so the
+// agent's gateway application stays active and its Agent Identity Provider
+// can never be deleted again (409 in_use). The guard lists the source's
+// agents (one GET) and reads each identity; a list that fails refuses the
+// delete.
 func refuseSourceWithBoundAgents(svc gamma.Service, id string, _ map[string]any) error {
 	page, err := svc.ListAgents(gamma.ListOpts{All: true}, url.Values{"sourceId": {id}})
 	if err != nil {
@@ -239,7 +239,7 @@ func refuseSourceWithBoundAgents(svc gamma.Service, id string, _ map[string]any)
 
 // sourceUpdateRisks lists why a source patch is dangerous: the server
 // re-sends the stored credential with the merged definition, so moving an
-// endpoint sends that credential to the new host (SR-WP5-01).
+// endpoint sends that credential to the new host.
 func sourceUpdateRisks(before, patch map[string]any) []string {
 	risks := leafkit.RiskyChanges(before, patch)
 
@@ -550,10 +550,10 @@ func coversMap(want, have map[string]any, path string, masked *[]string) bool {
 }
 
 // existsUnverified is the "exists" answer of source create. Fields the
-// server stores masked were not compared (SEC-WP5C1-03): their paths (never
-// their values) are in unverifiedSecretFields, the dry-run plan and a stderr
-// warning say so, because a create never applies a new secret to an
-// existing source; 'catalog source update' does.
+// server stores masked were not compared: their paths (never their values)
+// are in unverifiedSecretFields, the dry-run plan and a stderr warning say
+// so, because a create never applies a new secret to an existing source;
+// 'catalog source update' does.
 func existsUnverified(f *factory.Factory, match map[string]any, unverified []string) *leafkit.Planned {
 	id := leafkit.Str(match, "id")
 	fields := sourceFields(match)
@@ -634,8 +634,7 @@ func sourceCreateBody(f *factory.Factory, file, kind, defFile string) (json.RawM
 var manualSourceDefinition = map[string]any{"type": "manual", "name": "manual"}
 
 // sourceDefinitionTypes maps a source kind (exact, or a prefix ending in a
-// dot) to the definition type the server needs (spikes SB-AG-1, SB-MCP-5,
-// WP4-C1, WP5-R5, WP5-R8).
+// dot) to the definition type the server needs.
 var sourceDefinitionTypes = []struct{ kind, typ string }{
 	{"manual", "manual"}, {"mcp.manual", "manual"}, {"mcp.server", "mcp-gateway"},
 	{"llm.provider.", "llm-provider"}, {"agent.provider.", "agent-provider"},
@@ -653,9 +652,9 @@ func definitionTypeFor(kind string) string {
 }
 
 // checkSourceRequest refuses, before any call, a create request the server
-// can only answer with 400 "sourceKind and definition are required"
-// (WP5-R8): no sourceKind, no definition object, or a definition without
-// its type. The message names the type the kind needs.
+// can only answer with 400 "sourceKind and definition are required": no
+// sourceKind, no definition object, or a definition without its type. The
+// message names the type the kind needs.
 func checkSourceRequest(body json.RawMessage, flag string) error {
 	var req map[string]any
 	if json.Unmarshal(body, &req) != nil {
@@ -700,7 +699,7 @@ func newSourceSyncCmd(f *factory.Factory) *cobra.Command {
 
 	s := spec("sync", "Start a sync run of an agent-provider source", []string{"id"}, cmdmeta.TierWrite)
 	s.Long = "Start a background sync run: the provider's agents are discovered, then imported into the catalog " +
-		"(the control plane calls the provider, 07 T8). gctl reads the source first and refuses any source that is " +
+		"(the control plane calls the provider). gctl reads the source first and refuses any source that is " +
 		"not an agent-provider source (exit 2, nothing sent). The status is \"sync-started\" with the runId. With " +
 		"--wait, gctl polls the run until it ends (or --timeout, exit 9) and the status is the run's outcome in lower " +
 		"case (success, partial, failed, canceled) with runStatus and failureMessage; a run that ended is not an " +
@@ -762,7 +761,7 @@ func newSourceSyncCmd(f *factory.Factory) *cobra.Command {
 var pollInterval = 2 * time.Second
 
 // runOutcome is a sync run's outcome (aim 6.0.0 SyncRunSummary.outcome:
-// RUNNING, SUCCESS, PARTIAL, FAILED, CANCELED; live WP5-R5). There is no
+// RUNNING, SUCCESS, PARTIAL, FAILED, CANCELED; live). There is no
 // "status" key; it is read only as a fallback.
 func runOutcome(run map[string]any) string {
 	if o := leafkit.Str(run, "outcome"); o != "" {
@@ -806,7 +805,7 @@ func newSourceTestCmd(f *factory.Factory) *cobra.Command {
 	s.Long = "Ask the server to reach the agent provider with the configuration in -f ({providerId, configuration, " +
 		"sourceId?}; configuration is the plugin configuration as a JSON string, as on an agent-provider source; " +
 		"with sourceId a secret sent as ******** is the stored one). Nothing is stored; the control plane makes an " +
-		"outbound call (07 T8). The answer is {success, message, elapsedMillis}: a provider that cannot be reached " +
+		"outbound call. The answer is {success, message, elapsedMillis}: a provider that cannot be reached " +
 		"is success false with the reason in message (exit 0). A missing providerId, a plugin that is not deployed " +
 		"or a configuration its schema refuses is a 400 (exit 7). List the plugins with 'gctl ai plugin list --kind agent-provider'."
 	s.Example = "gctl ai catalog source test -f provider-test.yaml --dry-run -o json\n" +
@@ -833,7 +832,7 @@ func newSourceDiscoverCmd(f *factory.Factory) *cobra.Command {
 	s := spec("discover", "Discover what an MCP server offers, without saving it", nil, cmdmeta.TierWrite)
 	s.Long = "Ask the server to connect to the MCP server in -f ({endpoint, transport, authHeaderName?, " +
 		"authHeaderValue?, oauth?}) and list its capabilities (serverInfo, protocolVersion, tools, prompts, resources). " +
-		"Credentials are used for this call only; nothing is stored. The control plane makes the call (07 T8): an " +
+		"Credentials are used for this call only; nothing is stored. The control plane makes the call: an " +
 		"endpoint it cannot reach is answered 400 discover.failed (exit 7)."
 	s.Example = "gctl ai catalog source discover -f discover.yaml --dry-run -o json\n" +
 		"gctl ai catalog source discover -f discover.yaml --confirm <token> -o json"
@@ -886,7 +885,7 @@ func newSourceSettingsCmd(f *factory.Factory) *cobra.Command {
 func newSourceDiscoverAgentsCmd(f *factory.Factory) *cobra.Command {
 	s := spec("discover-agents", "Start a discovery of the agents an agent-provider source hosts", []string{"id"}, cmdmeta.TierWrite)
 	s.Long = "Start a background discovery job on an agent-provider source (sourceKind agent.provider.*) and print " +
-		"its jobId (202). The control plane calls the provider (07 T8); the job records each agent it finds on the " +
+		"its jobId (202). The control plane calls the provider; the job records each agent it finds on the " +
 		"source, and nothing enters the catalog until 'catalog source import-agents'. Follow it with " +
 		"'catalog source discovered-agents <id> --job <jobId>'; its status and error are in the environment's APIM " +
 		"async jobs. A source already running a discovery or an import answers with that job. Another source kind " +
@@ -945,7 +944,7 @@ func newSourceImportAgentsCmd(f *factory.Factory) *cobra.Command {
 	s := spec("import-agents", "Import discovered agents into the catalog", []string{"id"}, cmdmeta.TierWrite)
 	s.Long = "Start a background import job of the named discovered agents (their agentId values from " +
 		"'catalog source discovered-agents') and print its jobId (202). The job fetches each agent from the provider " +
-		"(07 T8) and writes it as an agent catalog item of the source; an agent imported before is refreshed in place " +
+		"and writes it as an agent catalog item of the source; an agent imported before is refreshed in place " +
 		"(same id). Per-agent errors are in the job (the environment's APIM async jobs), not in this answer. A source " +
 		"running a discovery or another import is a 409 source.job-running (exit 6); another source kind is a 400 " +
 		"source.not-agent-provider (exit 7)."
@@ -976,7 +975,7 @@ func newSourceImportCandidatesCmd(f *factory.Factory) *cobra.Command {
 
 	s := spec("import-candidates", "List the models a provider source can import", []string{"id"}, cmdmeta.TierWrite)
 	s.Long = "Ask the provider which models it offers (a POST, so a provider token can travel in -f as " +
-		"{azureToken}). Nothing is stored; the control plane may call the provider (07 T8). Only LLM provider " +
+		"{azureToken}). Nothing is stored; the control plane may call the provider. Only LLM provider " +
 		"sources made from a template (sourceKind llm.provider.*, not llm.provider.custom) offer models: gctl " +
 		"reads the source first and refuses any other kind (exit 2), because the server answers them with a 500 " +
 		"that is not worth retrying. Each candidate carries a candidateId for 'catalog source import-models' and " +
@@ -1013,9 +1012,9 @@ func newSourceImportCandidatesCmd(f *factory.Factory) *cobra.Command {
 
 // requireTemplateProvider reads the source and refuses (exit 2, before the
 // POST) any source but an LLM provider made from a template: the server
-// answers every other kind with a deterministic 500 (aim 6.0.0, spikes
-// SB-CAT-1 and WP5-R1: "No template for sourceKind: llm.provider.custom" for
-// a custom provider, the source kind for any non-LLM source).
+// answers every other kind with a deterministic 500 (aim 6.0.0, a live
+// probe: "No template for sourceKind: llm.provider.custom" for a custom
+// provider, the source kind for any non-LLM source).
 func requireTemplateProvider(svc gamma.Service, id, what string) error {
 	raw, err := svc.GetCatalogSource(id)
 	if err != nil {
@@ -1085,10 +1084,10 @@ func newSourceImportModelsCmd(f *factory.Factory) *cobra.Command {
 	})
 }
 
-// importedCandidates is the import's read-back (05 §4.2): every requested
-// candidate must now be a model of the source. The 4.14.3 server counts an
-// unknown candidate id as skipped (200, WP5-R13); an imported model's
-// queryName is its candidateId (WP5-R13: 36 candidates of 3 templates).
+// importedCandidates is the import's read-back: every requested candidate
+// must now be a model of the source. The 4.14.3 server counts an unknown
+// candidate id as skipped (200); an imported model's queryName is its
+// candidateId (36 candidates of 3 templates).
 func importedCandidates(svc gamma.Service, sourceID string, ids []string, answer []byte) error {
 	pg, err := svc.ListCatalogModels(gamma.ModelsCatalog, gamma.ListOpts{All: true}, url.Values{"sourceId": {sourceID}})
 	if err != nil {
@@ -1156,15 +1155,15 @@ func newSourceAddModelsCmd(f *factory.Factory) *cobra.Command {
 	})
 }
 
-// maxAddModels is the server's limit of one add-models call (WP5-R13:
-// 101 models → 400 model.input.too_many).
+// maxAddModels is the server's limit of one add-models call (101
+// models → 400 model.input.too_many).
 const maxAddModels = 100
 
 // checkModelsRequest refuses (exit 2, before any call) an add-models
-// document the server refuses whole (WP5-R13: no or an empty models list
-// 400 model.input.invalid, more than 100 400 model.input.too_many, an
-// element that is not an object a 400 naming a Java class) and returns the
-// number of models.
+// document the server refuses whole (no or an empty models list 400
+// model.input.invalid, more than 100 400 model.input.too_many, an element
+// that is not an object a 400 naming a Java class) and returns the number
+// of models.
 func checkModelsRequest(body json.RawMessage) (int, error) {
 	var doc struct {
 		Models []json.RawMessage `json:"models"`
@@ -1193,7 +1192,7 @@ func checkModelsRequest(body json.RawMessage) (int, error) {
 func newSourceResyncModelsCmd(f *factory.Factory) *cobra.Command {
 	s := spec("resync-models", "Re-synchronise the imported models of every provider source", nil, cmdmeta.TierDangerous)
 	s.Long = "Refresh the registry-owned fields of every imported model of every provider source in the " +
-		"environment from the provider registry. Environment-wide (07 T5): it is never run by the live e2e suite. " +
+		"environment from the provider registry. Environment-wide: it is never run by the live e2e suite. " +
 		"The answer counts the models updated, unchanged, no longer in the registry and failed. Whether the registry " +
 		"is remote: 'catalog source settings'."
 	s.Example = "gctl ai catalog source resync-models --dry-run -o json\n" +
@@ -1215,7 +1214,7 @@ func newSourceAzureDeploymentsCmd(f *factory.Factory) *cobra.Command {
 	s := spec("azure-deployments", "List the deployments of an Azure account no provider holds yet", nil, cmdmeta.TierWrite)
 	s.Long = "Ask the server to list an Azure account's deployments ({subscriptionId, resourceGroup, accountName, " +
 		"azureToken? | discoveryCredentialId?, apiVersion?} in -f). Nothing is stored; the control plane calls the " +
-		"Azure management API (07 T8): a pasted azureToken wins, else Gravitee signs in with the OAUTH2 platform " +
+		"Azure management API: a pasted azureToken wins, else Gravitee signs in with the OAUTH2 platform " +
 		"credential discoveryCredentialId names. The answer lists the deployments as model import candidates. " +
 		"Missing coordinates (400 source.input.invalid), no token and no credential (llm-provider.azure-token-required), " +
 		"an unknown credential (llm-provider.credential.not-found) or a refused sign-in exit 7. The token is never printed."
@@ -1376,7 +1375,7 @@ func newSyncRunGetCmd(f *factory.Factory) *cobra.Command {
 }
 
 // maxRecordsPerPage is the spec's perPage maximum for a run's records (the
-// server answers a larger one with 200 records, live WP5-R7).
+// server answers a larger one with 200 records, live).
 const maxRecordsPerPage = 200
 
 // syncRunQuery builds the record filters of 'sync-run get'; only the flags

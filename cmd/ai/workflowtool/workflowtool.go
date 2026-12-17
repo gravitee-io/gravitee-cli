@@ -12,8 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-// Package workflowtool holds `gctl ai workflow-tool` (wp3-mcp): Arazzo
-// workflow tools. A published workflow tool becomes the catalog tool
+// Package workflowtool holds `gctl ai workflow-tool`: Arazzo workflow
+// tools. A published workflow tool becomes the catalog tool
 // mcp-tool.<name>; it runs through a studio (there is no execute route).
 package workflowtool
 
@@ -360,13 +360,12 @@ func updatePatch(file, arazzo string) (map[string]any, error) {
 
 // patchBody keeps the updatable keys of a patch that change the tool: body
 // is what is sent, want what the tool must show after (an entityId is sent
-// without its workflow-tool. prefix and shows with it, spike WP3-R2S5-1);
-// present reports that the patch sets an updatable key at all. Only the
-// changed keys are sent: the PUT keeps the keys it is not given (spike
-// SB-WF-1), an unchanged entityId sent back would be prefixed again, and the
-// current tool comes from a redacted read, so rebuilding the body from it
-// would write "********" over a credential in draftArazzo or sourceAuth
-// (review SEC-WP3-02).
+// without its workflow-tool. prefix and shows with it); present reports that
+// the patch sets an updatable key at all. Only the changed keys are sent:
+// the PUT keeps the keys it is not given, an unchanged entityId sent back
+// would be prefixed again, and the current tool comes from a redacted read,
+// so rebuilding the body from it would write "********" over a credential in
+// draftArazzo or sourceAuth.
 func patchBody(cur, patch map[string]any) (body, want map[string]any, present bool, err error) {
 	body, want = map[string]any{}, map[string]any{}
 
@@ -431,7 +430,7 @@ func toolAction(f *factory.Factory, id, status string) (aicmd.Action, error) {
 
 // updatable are the keys of a workflow-tool PUT that update sends. status
 // is not one of them: checkKeys refuses it (only publish makes a tool
-// ACTIVE, PG-WP3-9).
+// ACTIVE).
 var updatable = []string{"name", "description", "entityId", "draftArazzo", "graphState", "sourceAuth"}
 
 func newUpdateCmd(f *factory.Factory) *cobra.Command {
@@ -582,7 +581,7 @@ func refuseRenameClash(f *factory.Factory, id string, cur, body map[string]any) 
 }
 
 // updateNotes says which keys are sent and what a change means for a
-// published tool (spike WP3-COMPL-18).
+// published tool.
 func updateNotes(cur, body, want map[string]any) []string {
 	keys := make([]string, 0, len(body))
 	for _, k := range updatable {
@@ -685,7 +684,7 @@ func newValidateCmd(f *factory.Factory) *cobra.Command {
 
 	mcpcli.AddFileFlag(cmd, &file, "Arazzo document (YAML or JSON)")
 	cmdmeta.MarkRead(cmd)
-	// POST workflow-tools/validate is off the gctl-ro allow-list (WP8R1-F4).
+	// POST workflow-tools/validate is off the gctl-ro allow-list.
 	cmdmeta.ExcludeFromRO(cmd)
 	cmd.Long += " Not in gctl-ro: it reads with a POST that the read-only guard does not admit."
 	cmdmeta.Surfaces(cmd, cmdmeta.SurfaceGamma)
@@ -739,8 +738,8 @@ func publishNotes(t map[string]any) []string {
 	notes := []string{"status now: " + mcpcli.Str(t, "status")}
 
 	if usesAuthProfile(t["sourceAuth"]) {
-		// Spike WP3-R2S5-1: a studio copies the credential when it is
-		// saved; neither a rotation nor a republish reaches it.
+		// A studio copies the credential when it is saved; neither a
+		// rotation nor a republish reaches it.
 		notes = append(notes, "sourceAuth: a studio that serves the tool keeps the credential it copied when it was last saved, "+
 			"until it is saved again")
 	}

@@ -19,7 +19,7 @@ import (
 )
 
 // gammaEnabledEnv is the switch that turns Gamma on in a management API or
-// gateway container (FB-02: Gamma ships disabled; the management API logs
+// gateway container (Gamma ships disabled; the management API logs
 // "Gamma is disabled. Plugin authz|apim|aim|edge not loaded").
 const gammaEnabledEnv = "gravitee_gamma_enabled"
 
@@ -70,7 +70,7 @@ func roleLabel(role string) string {
 }
 
 // checkAMCompose runs DEP-P022 and DEP-P023 on the AM services of a
-// Compose file (FB-30).
+// Compose file.
 func (c *checkCtx) checkAMCompose() {
 	for _, comp := range c.components {
 		if comp.role != roleAMMgmt && comp.role != roleAMGateway {
@@ -106,7 +106,7 @@ func hasEnvPrefix(env []envVar, prefix string) bool {
 
 // checkGammaUICORS runs DEP-P024: the Gamma console calls the management
 // API from the browser, so a management API with an explicit CORS list
-// must name the console's origin (FB-19). Only judged when the console
+// must name the console's origin. Only judged when the console
 // publishes a host port; an unset or "*" list is not judged here.
 func (c *checkCtx) checkGammaUICORS() {
 	var ports []string

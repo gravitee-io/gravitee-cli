@@ -28,11 +28,11 @@ import (
 	"gravitee.io/gctl/internal/redact"
 )
 
-// L3 canary harness (06 SEC-01 row, review SR2-12). Every visible read leaf
+// L3 canary harness. Every visible read leaf
 // is run in every output format against a server whose every response is a
 // canary-expanded template; no canary may reach stdout or stderr.
 //
-// Area work packages register each read leaf they implement in l3Cases: the
+// Area owners register each read leaf they implement in l3Cases: the
 // arguments it needs and one template per GET path it calls. The templates
 // put the corpus secret shapes (see internal/redact/testdata/corpus) in the
 // fields the leaf prints and under secret keys next to them. A visible read
@@ -157,8 +157,8 @@ func runL3Mode(t *testing.T, path string, c l3Case, format string, ro bool) (str
 		return nil, client.MapHTTPError(404, nil)
 	}
 
-	// POST reads (searches, analytics queries, explorer reads; 07 P1b-7) are
-	// served from the same templates (amendment 2026-12-14, wp12-observe).
+	// POST reads (searches, analytics queries, explorer reads) are served
+	// from the same templates.
 	post := func(p string, _ any) ([]byte, error) { return get(p) }
 
 	f := newFactory(client.NewRecordingClient(&client.FakeClient{GetFunc: get, PostFunc: post}), ro)

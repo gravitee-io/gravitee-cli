@@ -40,7 +40,7 @@ const MaxDocBytes = 8 << 20
 //   - refuses a masked secret ("********", what gctl prints in place of a
 //     secret): sending it would overwrite the stored secret with the mask;
 //   - registers every value under a secret key with the scrubber, so a
-//     server error that echoes it is never printed (SEC-03, 07 P1b-5).
+//     server error that echoes it is never printed.
 //
 // Every failure is a usage error (exit 2) and names no file content.
 func ReadDoc(path string, stdin io.Reader, flag string) (json.RawMessage, error) {
@@ -97,7 +97,7 @@ func ReadText(path string, stdin io.Reader, flag string) (string, error) {
 }
 
 // ReadSecretLine reads one secret value from stdin (trailing newline
-// removed) and registers it with the scrubber before any call (07 P1b-5).
+// removed) and registers it with the scrubber before any call.
 func ReadSecretLine(stdin io.Reader, flag string) (string, error) {
 	line, err := bufio.NewReader(io.LimitReader(stdin, 64<<10)).ReadString('\n')
 	if err != nil && err != io.EOF {
@@ -236,10 +236,10 @@ var credentialValueKeys = map[string]bool{"authHeaderValue": true}
 // RegisterSecrets registers every string under a secret key (at any depth)
 // with the scrubber. References (secret://, EL) are not secrets. A string
 // that holds a JSON object (an agent-provider configuration) is walked
-// decoded too (SEC-WP5C1-02): its secret keys register like any other. The
-// decoded walk starts outside a secret: a JSON string under a secret key is
-// registered whole, and its plain fields (a project id, a type) would
-// otherwise be scrubbed from every output of the run.
+// decoded too: its secret keys register like any other. The decoded walk
+// starts outside a secret: a JSON string under a secret key is registered
+// whole, and its plain fields (a project id, a type) would otherwise be
+// scrubbed from every output of the run.
 func RegisterSecrets(v any) {
 	var walk func(v any, secret bool)
 

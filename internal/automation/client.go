@@ -27,8 +27,8 @@ import (
 )
 
 // ErrNoServerDryRun is returned, before any request, when a dry run is
-// asked of an operation whose server ignores dryRun (spikes S3, SB-AUTO-1:
-// such a request would persist or delete for real).
+// asked of an operation whose server ignores dryRun (such a request
+// would persist or delete for real).
 var ErrNoServerDryRun = errors.New("the server has no dry run for this operation")
 
 // Ref addresses one object: its kind, the parent hrid of a nested kind, and
@@ -61,7 +61,7 @@ type PutResult struct {
 
 // Client is the Automation API surface used by apply, diff, export and
 // delete. Every method returns redacted JSON, except the …Unredacted
-// variants, which only internal/apply may call (SEC-01).
+// variants, which only internal/apply may call.
 type Client interface {
 	// Get reads one object by hrid (redacted). 404 hrid.notFound when absent.
 	Get(ref Ref) ([]byte, error)

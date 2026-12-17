@@ -22,7 +22,7 @@ import (
 )
 
 // Expression Language lint of flow/step conditions and plan selection
-// rules (FB-32, FB-27; planner: a lightweight lint, not an EL parser). The
+// rules (a lightweight lint, not an EL parser). The
 // server dry run accepts any string there; at runtime a condition the
 // gateway cannot evaluate to a boolean skips its flow or step, so a deny
 // rule fails open (live 4.14: "Invalid boolean value '{!(...'").
@@ -33,8 +33,7 @@ import (
 //   - APPLY-011: an unknown root (#foo): the gateway has no such variable.
 //   - APPLY-012: #request.method.name() fails on 4.14 (use toString()).
 //     APPLY-011 and APPLY-012 make the evaluation fail: an error on a
-//     condition (fails open, as APPLY-010), a warning on a selection rule
-//     (security review SEC-5).
+//     condition (fails open, as APPLY-010), a warning on a selection rule.
 //   - APPLY-014: a condition with no comparison, boolean operator or call
 //     (a bare property access such as {#request.headers['x']}): the gateway
 //     needs a boolean ("Invalid boolean value") and skips the flow or step

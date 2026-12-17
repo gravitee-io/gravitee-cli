@@ -1,6 +1,6 @@
 {
   "area": "identity",
-  "owner": "wp1-discovery",
+  "owner": " ",
   "description": "Secret-bearing shapes of agent identity. The AM agent create response carries a one-time clientSecret; the identity service takes it out before redaction and writes it only to --secret-file.",
   "cases": [
     {
@@ -14,7 +14,7 @@
       "keep": ["/0/issuerUrl"]
     },
     {
-      "name": "am-agent create response (4.14.3 keys, spike WP1-C7): the one-time clientSecret is masked at every depth; ids, type and auth method stay",
+      "name": "am-agent create response (4.14.3 keys): the one-time clientSecret is masked at every depth; ids, type and auth method stay",
       "input": {"id": "g1", "name": "agent", "clientId": "cid-1", "clientSecret": "{{secret}}", "type": "AGENT", "subType": "AUTONOMOUS", "enabled": true, "identityProviders": [], "settings": {"agent": {"agentType": "AUTONOMOUS"}, "oauth": {"clientId": "cid-1", "clientSecret": "{{secret}}", "jwksUri": "https://keys.example.com/jwks.json", "tokenEndpointAuthMethod": "private_key_jwt"}}, "createdAt": "2026-01-01T00:00:00Z", "updatedAt": "2026-01-01T00:00:00Z"},
       "keep": ["/clientId", "/subType", "/settings/agent/agentType", "/settings/oauth/jwksUri", "/settings/oauth/tokenEndpointAuthMethod"]
     },

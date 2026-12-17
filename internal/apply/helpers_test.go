@@ -36,10 +36,10 @@ const (
 )
 
 // memStack is an in-memory stand-in for the Automation API and the module
-// collections the reconcile kinds use. It answers like the 4.14.3 server
-// (spikes S3/SB-AUTO-1): 404 hrid.notFound for an absent hrid, 200 with the
-// stored state on PUT, a dryRun PUT stores nothing, and severe findings come
-// back as 200 errors{severe} when a body has "x-severe".
+// collections the reconcile kinds use. It answers like the 4.14.3 server:
+// 404 hrid.notFound for an absent hrid, 200 with the stored state on PUT, a
+// dryRun PUT stores nothing, and severe findings come back as 200
+// errors{severe} when a body has "x-severe".
 type memStack struct {
 	objects map[string]map[string]any // Automation key ("apis/h") → state
 	modules map[string][]map[string]any
@@ -200,8 +200,8 @@ func guardrailSummaries(items []map[string]any) []map[string]any {
 	return out
 }
 
-// PutIfMatch is the conditional PUT of a guardrail (WP11 SB-GR-1): the
-// entity tag must be the stored version, quoted; the version then grows.
+// PutIfMatch is the conditional PUT of a guardrail: the entity tag must
+// be the stored version, quoted; the version then grows.
 func (s *memStack) PutIfMatch(p string, body any, etag string) ([]byte, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -288,7 +288,7 @@ func (s *memStack) Post(p string, body any) ([]byte, error) {
 
 	if strings.HasSuffix(path, "/configuration/_validate") {
 		// The server validates the proxy section only: a whole document has
-		// no apps (spike SB-EDGE-2).
+		// no apps.
 		s.validated = append(s.validated, m)
 
 		if _, ok := m["apps"]; !ok {

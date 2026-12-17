@@ -1,4 +1,4 @@
-# Automation API routes (owner: wp6-declarative): every kind GET/PUT/DELETE by hrid, plus the
+# Automation API routes: every kind GET/PUT/DELETE by hrid, plus the
 # server dry runs the 4.14.3 spec declares (PUT ?dryRun on all but subscriptions; DELETE ?dryRun
 # on shared-policy-groups and authz pdps/entities/policies).
 DELETE /automation/organizations/{org}/environments/{env}/aim/catalog/mcp-servers/{id}

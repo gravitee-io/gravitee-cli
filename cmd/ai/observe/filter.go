@@ -155,8 +155,8 @@ func newFilterResolveCmd(f *factory.Factory) *cobra.Command {
 
 // printSeveralFilterValues reads each filter's values with its own request
 // (GET …/filters/values?name= answers only the first name of a request and
-// ignores the others, spike WP12-C5-1), fetching every page, and prints one
-// list whose items carry their filter name.
+// ignores the others), fetching every page, and prints one list whose items
+// carry their filter name.
 func printSeveralFilterValues(f *factory.Factory, names []string, page aicmd.PageOpts) error {
 	if page.Page != 1 {
 		return clierr.Usage("--page applies to one filter name; several --names are each fetched whole")

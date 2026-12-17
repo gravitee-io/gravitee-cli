@@ -27,7 +27,7 @@ import (
 )
 
 // D6b.4 (live part): client-reconcile AuthProfile + Provider (declared
-// models, then a price) through the module API; re-apply makes zero wp6Writes;
+// models, then a price) through the module API; re-apply makes zero declarativeWrites;
 // delete -f removes both. Guardrail and WorkflowTool are proved by
 // TestD6b4_ReconcileGuardrailAndWorkflowTool.
 func TestD6b4_ReconcileProviderStack(t *testing.T) {
@@ -53,9 +53,9 @@ spec:
   models: [{name: dr-model, taskType: CHAT}]
 `
 	env := map[string]string{"DR_E2E_SYNTH_TOKEN": "synthetic-e2e-token-" + runID}
-	p := wp6Manifest(t, "stack.yaml", base)
+	p := declarativeManifest(t, "stack.yaml", base)
 
-	t.Cleanup(func() { wp6CleanupReconcile(t, p, env) })
+	t.Cleanup(func() { declarativeCleanupReconcile(t, p, env) })
 
 	r := runCLI(t, "D6b.4", CLIOpts{Env: env}, "gctl", "ai", "apply", "-f", p, "-o", "json")
 	if r.Code != 0 {
@@ -64,17 +64,17 @@ spec:
 
 	assertNoSecrets(t, r.Stdout, r.Stderr)
 
-	if res := wp6Result(t, r); res.Summary.Create != 2 {
+	if res := declarativeResult(t, r); res.Summary.Create != 2 {
 		t.Fatalf("summary %+v", res.Summary)
 	}
 
-	prov := wp6FindBy(t, gammaBase+"/modules/aim/providers", "slug", runPrefix()+"prov")
+	prov := declarativeFindBy(t, gammaBase+"/modules/aim/providers", "slug", runPrefix()+"prov")
 	if prov == nil {
 		t.Fatal("the provider is not listed")
 	}
 
-	// The model ids live under this run's provider (07 §3.2): register them
-	// so the price PUT on …/models/{id} passes the fence.
+	// The model ids live under this run's provider: register them so the
+	// price PUT on …/models/{id} passes the fence.
 	models, _ := prov["models"].([]any)
 	for _, m := range models {
 		mm, _ := m.(map[string]any)
@@ -83,41 +83,41 @@ spec:
 		}
 	}
 
-	priced := wp6Manifest(t, "priced.yaml", strings.Replace(base, "models: [{name: dr-model, taskType: CHAT}]",
+	priced := declarativeManifest(t, "priced.yaml", strings.Replace(base, "models: [{name: dr-model, taskType: CHAT}]",
 		"models: [{name: dr-model, taskType: CHAT, pricingOverride: {currency: USD, inputPer1M: 1.5, outputPer1M: 2}}]", 1))
 
 	r2 := runCLI(t, "D6b.4", CLIOpts{Env: env}, "gctl", "ai", "apply", "-f", priced, "-o", "json")
-	if r2.Code != 0 || wp6Result(t, r2).Summary.Update != 1 {
+	if r2.Code != 0 || declarativeResult(t, r2).Summary.Update != 1 {
 		t.Fatalf("price apply exit %d", r2.Code)
 	}
 
-	prov = wp6FindBy(t, gammaBase+"/modules/aim/providers", "slug", runPrefix()+"prov")
-	if !wp6HasPrice(prov) {
+	prov = declarativeFindBy(t, gammaBase+"/modules/aim/providers", "slug", runPrefix()+"prov")
+	if !declarativeHasPrice(prov) {
 		t.Fatal("the model price did not read back")
 	}
 
-	before := len(wp6Writes(t))
+	before := len(declarativeWrites(t))
 
 	r3 := runCLI(t, "D6b.4", CLIOpts{Env: env}, "gctl", "ai", "apply", "-f", priced, "-o", "json")
-	if r3.Code != 0 || wp6Result(t, r3).Summary.Noop != 2 || len(wp6Writes(t)) != before {
-		t.Fatalf("re-apply exit %d, writes %d", r3.Code, len(wp6Writes(t))-before)
+	if r3.Code != 0 || declarativeResult(t, r3).Summary.Noop != 2 || len(declarativeWrites(t)) != before {
+		t.Fatalf("re-apply exit %d, writes %d", r3.Code, len(declarativeWrites(t))-before)
 	}
 
-	res := wp6DeleteWithEnv(t, priced, env)
+	res := declarativeDeleteWithEnv(t, priced, env)
 	if res.Summary.Delete != 2 || res.Items[0].Kind != "Provider" {
 		t.Fatalf("delete summary %+v", res.Summary)
 	}
 
-	if wp6FindBy(t, gammaBase+"/modules/aim/providers", "slug", runPrefix()+"prov") != nil ||
-		wp6FindBy(t, gammaBase+"/modules/aim/auth-profiles", "name", runPrefix()+"cred") != nil {
+	if declarativeFindBy(t, gammaBase+"/modules/aim/providers", "slug", runPrefix()+"prov") != nil ||
+		declarativeFindBy(t, gammaBase+"/modules/aim/auth-profiles", "name", runPrefix()+"cred") != nil {
 		t.Fatal("an object survived the delete")
 	}
 
-	wp6NoBlocked(t)
+	declarativeNoBlocked(t)
 }
 
-// d6b4GuardrailWorkflow is a Guardrail (WP11 SB-GR-1 create shape) and a
-// WorkflowTool (WP3 SB-WF-1 create shape: a DRAFT is stored without being
+// d6b4GuardrailWorkflow is a Guardrail (platform create shape) and a
+// WorkflowTool (mcp create shape: a DRAFT is stored without being
 // validated or published). DESC is replaced per step.
 const d6b4GuardrailWorkflow = `apiVersion: gctl.gravitee.io/v1alpha1
 kind: Guardrail
@@ -156,9 +156,9 @@ spec:
 func TestD6b4_ReconcileGuardrailAndWorkflowTool(t *testing.T) {
 	requireWrite(t)
 
-	v1 := wp6Manifest(t, "gw.yaml", strings.ReplaceAll(d6b4GuardrailWorkflow, "DESC", "gctl e2e v1"))
+	v1 := declarativeManifest(t, "gw.yaml", strings.ReplaceAll(d6b4GuardrailWorkflow, "DESC", "gctl e2e v1"))
 
-	t.Cleanup(func() { wp6CleanupReconcile(t, v1, nil) })
+	t.Cleanup(func() { declarativeCleanupReconcile(t, v1, nil) })
 
 	r := runCLI(t, "D6b.4", CLIOpts{}, "gctl", "ai", "apply", "-f", v1, "-o", "json")
 	if r.Code != 0 {
@@ -167,12 +167,12 @@ func TestD6b4_ReconcileGuardrailAndWorkflowTool(t *testing.T) {
 
 	assertNoSecrets(t, r.Stdout, r.Stderr)
 
-	if res := wp6Result(t, r); res.Summary.Create != 2 || res.Summary.Failed != 0 {
+	if res := declarativeResult(t, r); res.Summary.Create != 2 || res.Summary.Failed != 0 {
 		t.Fatalf("summary %+v", res.Summary)
 	}
 
-	gr := wp6FindBy(t, gammaBase+"/guardrails", "name", runPrefix()+"gr")
-	wf := wp6FindBy(t, gammaBase+"/modules/aim/workflow-tools", "name", runPrefix()+"wf")
+	gr := declarativeFindBy(t, gammaBase+"/guardrails", "name", runPrefix()+"gr")
+	wf := declarativeFindBy(t, gammaBase+"/modules/aim/workflow-tools", "name", runPrefix()+"wf")
 
 	if gr == nil || wf == nil {
 		t.Fatal("an applied object is not listed")
@@ -189,33 +189,33 @@ func TestD6b4_ReconcileGuardrailAndWorkflowTool(t *testing.T) {
 		t.Fatalf("workflow-tool get: description %v", w["description"])
 	}
 
-	before := len(wp6Writes(t))
+	before := len(declarativeWrites(t))
 
-	if r2 := runCLI(t, "D6b.4", CLIOpts{}, "gctl", "ai", "apply", "-f", v1, "-o", "json"); r2.Code != 0 || wp6Result(t, r2).Summary.Noop != 2 || len(wp6Writes(t)) != before {
-		t.Fatalf("re-apply exit %d, writes %d", r2.Code, len(wp6Writes(t))-before)
+	if r2 := runCLI(t, "D6b.4", CLIOpts{}, "gctl", "ai", "apply", "-f", v1, "-o", "json"); r2.Code != 0 || declarativeResult(t, r2).Summary.Noop != 2 || len(declarativeWrites(t)) != before {
+		t.Fatalf("re-apply exit %d, writes %d", r2.Code, len(declarativeWrites(t))-before)
 	}
 
 	d6b4Update(t, grID, wfID, before)
 
-	v2 := wp6Manifest(t, "gw2.yaml", strings.ReplaceAll(d6b4GuardrailWorkflow, "DESC", "gctl e2e v2"))
-	mark := len(wp6Writes(t))
+	v2 := declarativeManifest(t, "gw2.yaml", strings.ReplaceAll(d6b4GuardrailWorkflow, "DESC", "gctl e2e v2"))
+	mark := len(declarativeWrites(t))
 
-	if r4 := runCLI(t, "D6b.4", CLIOpts{}, "gctl", "ai", "apply", "-f", v2, "-o", "json"); r4.Code != 0 || wp6Result(t, r4).Summary.Noop != 2 || len(wp6Writes(t)) != mark {
-		t.Fatalf("second re-apply exit %d, writes %d", r4.Code, len(wp6Writes(t))-mark)
+	if r4 := runCLI(t, "D6b.4", CLIOpts{}, "gctl", "ai", "apply", "-f", v2, "-o", "json"); r4.Code != 0 || declarativeResult(t, r4).Summary.Noop != 2 || len(declarativeWrites(t)) != mark {
+		t.Fatalf("second re-apply exit %d, writes %d", r4.Code, len(declarativeWrites(t))-mark)
 	}
 
-	res := wp6DeleteWithEnv(t, v2, nil)
+	res := declarativeDeleteWithEnv(t, v2, nil)
 	if res.Summary.Delete != 2 || res.Items[0].Kind != "WorkflowTool" {
 		t.Fatalf("delete summary %+v", res.Summary)
 	}
 
 	for _, p := range []string{gammaBase + "/guardrails/" + url.PathEscape(grID), gammaBase + "/modules/aim/workflow-tools/" + url.PathEscape(wfID)} {
-		if s := wp6RawStatus(t, p); s != http.StatusNotFound {
+		if s := declarativeRawStatus(t, p); s != http.StatusNotFound {
 			t.Fatalf("GET after delete: %d", s)
 		}
 	}
 
-	wp6NoBlocked(t)
+	declarativeNoBlocked(t)
 }
 
 // d6b4Update: a description change updates both objects; the guardrail
@@ -224,16 +224,16 @@ func d6b4Update(t *testing.T, grID, wfID string, before int) {
 	t.Helper()
 
 	version := rawObject(t, gammaBase+"/guardrails/"+url.PathEscape(grID))["version"]
-	v2 := wp6Manifest(t, "gw2.yaml", strings.ReplaceAll(d6b4GuardrailWorkflow, "DESC", "gctl e2e v2"))
+	v2 := declarativeManifest(t, "gw2.yaml", strings.ReplaceAll(d6b4GuardrailWorkflow, "DESC", "gctl e2e v2"))
 
 	r3 := runCLI(t, "D6b.4", CLIOpts{}, "gctl", "ai", "apply", "-f", v2, "-o", "json")
-	if r3.Code != 0 || wp6Result(t, r3).Summary.Update != 2 {
+	if r3.Code != 0 || declarativeResult(t, r3).Summary.Update != 2 {
 		t.Fatalf("update apply exit %d (%s)", r3.Code, errCode(r3.Stderr))
 	}
 
 	puts := 0
 
-	for _, w := range wp6Writes(t)[before:] {
+	for _, w := range declarativeWrites(t)[before:] {
 		if w.Method == http.MethodPut && strings.Contains(w.Path, "/guardrails/") {
 			puts++
 
@@ -253,7 +253,7 @@ func d6b4Update(t *testing.T, grID, wfID string, before int) {
 	}
 }
 
-func wp6HasPrice(prov map[string]any) bool {
+func declarativeHasPrice(prov map[string]any) bool {
 	models, _ := prov["models"].([]any)
 	for _, m := range models {
 		mm, _ := m.(map[string]any)
@@ -265,13 +265,13 @@ func wp6HasPrice(prov map[string]any) bool {
 	return false
 }
 
-// wp6FindBy lists an AIM collection (all pages) and returns the item
+// declarativeFindBy lists an AIM collection (all pages) and returns the item
 // whose field equals value, or nil.
-func wp6FindBy(t *testing.T, collection, field, value string) map[string]any {
+func declarativeFindBy(t *testing.T, collection, field, value string) map[string]any {
 	t.Helper()
 
 	for page := 1; page < 50; page++ {
-		status, body := rawGet(t, collection+"?page="+wp6Itoa(page)+"&perPage=100")
+		status, body := rawGet(t, collection+"?page="+declarativeItoa(page)+"&perPage=100")
 		if status != http.StatusOK {
 			t.Fatalf("list %s: %d", collection, status)
 		}
@@ -298,40 +298,40 @@ func wp6FindBy(t *testing.T, collection, field, value string) map[string]any {
 	return nil
 }
 
-func wp6Itoa(i int) string {
+func declarativeItoa(i int) string {
 	b, _ := json.Marshal(i)
 
 	return string(b)
 }
 
-func wp6DeleteWithEnv(t *testing.T, file string, env map[string]string) wp6ApplyResult {
+func declarativeDeleteWithEnv(t *testing.T, file string, env map[string]string) declarativeApplyResult {
 	t.Helper()
 
 	dry := runCLI(t, "D6b.4", CLIOpts{Env: env}, "gctl", "ai", "delete", "-f", file, "--dry-run", "-o", "json")
 
-	r := runCLI(t, "D6b.4", CLIOpts{Env: env}, "gctl", "ai", "delete", "-f", file, "--confirm", wp6TokenRE.FindString(dry.Stdout), "-o", "json")
+	r := runCLI(t, "D6b.4", CLIOpts{Env: env}, "gctl", "ai", "delete", "-f", file, "--confirm", declarativeTokenRE.FindString(dry.Stdout), "-o", "json")
 	if r.Code != 0 {
 		t.Fatalf("delete exit %d", r.Code)
 	}
 
-	return wp6Result(t, r)
+	return declarativeResult(t, r)
 }
 
-func wp6CleanupReconcile(t *testing.T, file string, env map[string]string) {
+func declarativeCleanupReconcile(t *testing.T, file string, env map[string]string) {
 	dry := runCLI(t, "cleanup", CLIOpts{Env: env}, "gctl", "ai", "delete", "-f", file, "--dry-run", "-o", "json")
-	if tok := wp6TokenRE.FindString(dry.Stdout); tok != "" {
+	if tok := declarativeTokenRE.FindString(dry.Stdout); tok != "" {
 		c := runCLI(t, "cleanup", CLIOpts{Env: env}, "gctl", "ai", "delete", "-f", file, "--confirm", tok, "--continue-on-error", "-o", "json")
 		t.Logf("cleanup delete exit %d", c.Code)
 	}
 }
 
 // EdgeConfiguration --dry-run (G0-nonpersist; X5 without the edge API,
-// which wp1 owns): the plan is dangerous, the dry run posts the unchanged
-// proxy section to POST …/configuration/_validate and gets a 200 (review
-// V-03: the whole document is a 400, SB-EDGE-2), nothing else is written
+// which discovery owns): the plan is dangerous, the dry run posts the
+// unchanged proxy section to POST …/configuration/_validate and gets a
+// 200 (the whole document is a 400), nothing else is written
 // and the configuration is unchanged afterwards. A manifest that changes
-// gatewayUrl is refused with exit 2 and no write (review V-05). The
-// configuration is never applied live (07 P1b-8).
+// gatewayUrl is refused with exit 2 and no write. The
+// configuration is never applied live.
 func TestD6b4e_EdgeConfigurationDryRunOnlyValidates(t *testing.T) {
 	requireLive(t)
 
@@ -363,7 +363,7 @@ func TestD6b4e_EdgeConfigurationDryRunOnlyValidates(t *testing.T) {
 	cfg["shadowAi"] = shadow
 
 	spec, _ := json.Marshal(cfg)
-	p := wp6Manifest(t, "edge.json", `{"apiVersion":"gctl.gravitee.io/v1alpha1","kind":"EdgeConfiguration","spec":`+string(spec)+`}`)
+	p := declarativeManifest(t, "edge.json", `{"apiVersion":"gctl.gravitee.io/v1alpha1","kind":"EdgeConfiguration","spec":`+string(spec)+`}`)
 
 	r := runCLI(t, "D6b.4e", CLIOpts{}, "gctl", "ai", "apply", "-f", p, "--dry-run", "-o", "json")
 	if r.Code != 0 {
@@ -372,14 +372,14 @@ func TestD6b4e_EdgeConfigurationDryRunOnlyValidates(t *testing.T) {
 
 	assertNoSecrets(t, r.Stdout, r.Stderr)
 
-	res := wp6Result(t, r)
+	res := declarativeResult(t, r)
 	if res.Tier != "dangerous" || res.Plan == nil || res.Plan.ConfirmToken == "" || res.Summary.Update != 1 {
 		t.Fatalf("tier %q summary %+v", res.Tier, res.Summary)
 	}
 
 	validated := 0
 
-	for _, w := range wp6Writes(t) {
+	for _, w := range declarativeWrites(t) {
 		if w.Method != http.MethodPost || !strings.HasSuffix(w.Path, "/configuration/_validate") {
 			t.Fatalf("unexpected write %s %s", w.Method, w.Path)
 		}
@@ -395,18 +395,18 @@ func TestD6b4e_EdgeConfigurationDryRunOnlyValidates(t *testing.T) {
 		t.Fatalf("%d _validate call(s), want 1", validated)
 	}
 
-	if _, after := rawGet(t, cfgPath); wp6Sum(after) != wp6Sum(raw) {
+	if _, after := rawGet(t, cfgPath); declarativeSum(after) != declarativeSum(raw) {
 		t.Fatal("the edge configuration changed after a dry run")
 	}
 
-	wp6EdgeLockRefused(t, cfg, raw)
+	declarativeEdgeLockRefused(t, cfg, raw)
 
-	wp6NoBlocked(t)
+	declarativeNoBlocked(t)
 }
 
-// wp6EdgeLockRefused (review V-05): a changed gatewayUrl is refused before
+// declarativeEdgeLockRefused: a changed gatewayUrl is refused before
 // any write (the lock holds once the URL is set).
-func wp6EdgeLockRefused(t *testing.T, cfg map[string]any, raw []byte) {
+func declarativeEdgeLockRefused(t *testing.T, cfg map[string]any, raw []byte) {
 	t.Helper()
 
 	cfgPath := gammaBase + "/modules/edge/configuration"
@@ -417,25 +417,25 @@ func wp6EdgeLockRefused(t *testing.T, cfg map[string]any, raw []byte) {
 
 	cfg["gatewayUrl"] = "https://gw.example.com"
 	spec, _ := json.Marshal(cfg)
-	locked := wp6Manifest(t, "edge-locked.json", `{"apiVersion":"gctl.gravitee.io/v1alpha1","kind":"EdgeConfiguration","spec":`+string(spec)+`}`)
+	locked := declarativeManifest(t, "edge-locked.json", `{"apiVersion":"gctl.gravitee.io/v1alpha1","kind":"EdgeConfiguration","spec":`+string(spec)+`}`)
 
-	before := len(wp6Writes(t))
+	before := len(declarativeWrites(t))
 
 	l := runCLI(t, "D6b.4e", CLIOpts{}, "gctl", "ai", "apply", "-f", locked, "--dry-run", "-o", "json")
 	if l.Code != 2 || !strings.Contains(l.Stderr+l.Stdout, "locked") {
 		t.Fatalf("a gatewayUrl change: exit %d, want 2", l.Code)
 	}
 
-	if n := len(wp6Writes(t)) - before; n != 0 {
+	if n := len(declarativeWrites(t)) - before; n != 0 {
 		t.Fatalf("a refused gatewayUrl change sent %d write(s)", n)
 	}
 
-	if _, after := rawGet(t, cfgPath); wp6Sum(after) != wp6Sum(raw) {
+	if _, after := rawGet(t, cfgPath); declarativeSum(after) != declarativeSum(raw) {
 		t.Fatal("the edge configuration changed")
 	}
 }
 
-func wp6Sum(b []byte) string {
+func declarativeSum(b []byte) string {
 	h := sha256.Sum256(b)
 
 	return hex.EncodeToString(h[:])

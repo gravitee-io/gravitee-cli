@@ -26,7 +26,7 @@ import (
 	"gravitee.io/gctl/internal/redact"
 )
 
-// gctl-ro redaction for every product (SEC-13 (a), 06 §7.10).
+// gctl-ro redaction for every product.
 //
 // gctl-ro wraps its stdout and stderr in an ROWriter. Two layers then apply:
 //
@@ -53,8 +53,8 @@ type ROWriter struct {
 	w io.Writer
 	// rendered is set while a Printer renders data it has already redacted
 	// structurally: those writes skip the text rule, so the output is
-	// redacted exactly once and json and yaml carry the same data (review
-	// F3; the internal/redact rules are not idempotent on stringified JSON).
+	// redacted exactly once and json and yaml carry the same data (the
+	// internal/redact rules are not idempotent on stringified JSON).
 	rendered bool
 }
 
@@ -113,7 +113,7 @@ func RedactROText(p []byte) []byte {
 
 // pemBlockRE is a private-key PEM block, matched over the whole write before
 // it is split into lines: line by line only the BEGIN line would be masked
-// and the key body would print (review F4).
+// and the key body would print.
 var pemBlockRE = regexp.MustCompile(`-----BEGIN [A-Z ]*PRIVATE KEY(?: BLOCK)?-----(?s:.*?)(?:-----END [A-Z ]*PRIVATE KEY(?: BLOCK)?-----|$)`)
 
 // reindent renders the redacted document with the printer's two-space indent
@@ -208,8 +208,8 @@ var keystoreFileRE = regexp.MustCompile(`(?i)\.(p12|pfx|jks|jceks|keystore|pem|k
 // "configuration" strings), re-encoding them only when something changed.
 //
 // Every shape but the API key's "key" is also masked at ingress by
-// internal/redact (shapes.go, WP9-R3-02), for both binaries; this copy is a
-// second layer for gctl-ro (TestROShapesAreMaskedAtIngress pins the split).
+// internal/redact (shapes.go), for both binaries; this copy is a second
+// layer for gctl-ro (TestROShapesAreMaskedAtIngress pins the split).
 func roShapes(v any) any {
 	switch t := v.(type) {
 	case map[string]any:
@@ -247,8 +247,7 @@ func roShapes(v any) any {
 }
 
 // keystoreTypes are the binary keystore formats: their "content" holds a
-// private key or a password-protected store (ssl.keyStore {type, content},
-// review V-03). A PEM trust store's content is a public certificate and stays.
+// private key or a password-protected store (ssl.keyStore {type, content}). A PEM trust store's content is a public certificate and stays.
 var keystoreTypes = map[string]bool{"pkcs12": true, "p12": true, "pfx": true, "jks": true, "jceks": true}
 
 func isKeystoreType(v any) bool {
@@ -258,7 +257,7 @@ func isKeystoreType(v any) bool {
 }
 
 // isEncrypted reports an APIM property ({key, value, encrypted: true}): its
-// value is a secret whatever its key is called (review F5).
+// value is a secret whatever its key is called.
 func isEncrypted(m map[string]any) bool {
 	enc, _ := m["encrypted"].(bool)
 
@@ -267,7 +266,7 @@ func isEncrypted(m map[string]any) bool {
 
 // authNameRE is a header or property name with "auth" as a word of its own
 // (X-Custom-Auth, upstream_auth, X-Authorization-Extra), which secretNameRE
-// misses (review F5). "Author" and "Authority" stay visible.
+// misses. "Author" and "Authority" stay visible.
 var authNameRE = regexp.MustCompile(`(?i)(?:^|[-_.\s:])(?:auth|authorization|authentication)(?:[-_.\s]|$)|[a-z]Auth(?:[-_.]|$)`)
 
 // isAuthNameValue reports a {name|key, value} pair named like an auth header.
@@ -287,7 +286,7 @@ func isAuthNameValue(m map[string]any) bool {
 
 // isHMACSignature reports a JWT plan configuration that verifies with a
 // shared HMAC secret: its resolverParameter is then the secret itself, not a
-// public key or a JWKS URL (review V-03).
+// public key or a JWKS URL.
 func isHMACSignature(v any) bool {
 	s, _ := v.(string)
 
@@ -295,8 +294,8 @@ func isHMACSignature(v any) bool {
 }
 
 // quotedSecretRE is a secret assignment with a quoted value in free text, as
-// in a Kafka saslJaasConfig: password="…", or password=\"…\" inside JSON text
-// (review V-03). redact.String handles the unquoted form.
+// in a Kafka saslJaasConfig: password="…", or password=\"…\" inside JSON text.
+// redact.String handles the unquoted form.
 var quotedSecretRE = regexp.MustCompile(`(?i)\b((?:password|passwd|pwd|passphrase|secret|client_secret|token|access_token|refresh_token|api[_-]?key)\s*[=:]\s*\\?["'])[^"'\\]+(\\?["'])`)
 
 func maskQuotedSecrets(s string) string {

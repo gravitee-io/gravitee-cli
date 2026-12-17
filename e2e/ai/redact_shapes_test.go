@@ -23,15 +23,15 @@ import (
 	"testing"
 )
 
-// WP9-R3-02: the shape rule masks at ingress in the write binary. One
-// run-owned authorization entity carries every shape in its attributes (the
-// entity store keeps nested attributes as sent), each with its own canary:
-// the HMAC resolverParameter, storepass, keypass, a PKCS12-typed content, a
+// The shape rule masks at ingress in the write binary. One run-owned
+// authorization entity carries every shape in its attributes (the entity
+// store keeps nested attributes as sent), each with its own canary: the
+// HMAC resolverParameter, storepass, keypass, a PKCS12-typed content, a
 // keystore file's content, an encrypted property value and an
 // X-Authorization-Extra header value. The raw GET proves every canary is
 // stored; gctl (json, yaml, table, --debug, the upsert plan) and gctl-ro
 // then must print none of them.
-func TestWP9R3_02_ShapeRuleLiveCanaries(t *testing.T) {
+func TestShapeRuleLiveCanaries(t *testing.T) {
 	requireWrite(t)
 
 	id := runPrefix() + "shapes"
@@ -68,10 +68,10 @@ func TestWP9R3_02_ShapeRuleLiveCanaries(t *testing.T) {
 
 	f := a213File(t, a213Tool(id, attrs))
 
-	dry := runCLI(t, "WP9-R3-02", CLIOpts{}, "gctl", "ai", "authz", "entity", "bulk", "upsert", "-f", f, "--dry-run", "-o", "json")
+	dry := runCLI(t, "SECURITY-R3-02", CLIOpts{}, "gctl", "ai", "authz", "entity", "bulk", "upsert", "-f", f, "--dry-run", "-o", "json")
 	noCanary("bulk upsert --dry-run", dry)
 
-	r, out := authzConfirmedRun(t, "WP9-R3-02", "ai", "authz", "entity", "bulk", "upsert", "-f", f)
+	r, out := authzConfirmedRun(t, "SECURITY-R3-02", "ai", "authz", "entity", "bulk", "upsert", "-f", f)
 	noCanary("bulk upsert --confirm", r)
 
 	if r.Code != 0 || out["created"] != float64(1) {
@@ -90,7 +90,7 @@ func TestWP9R3_02_ShapeRuleLiveCanaries(t *testing.T) {
 	}
 
 	for _, format := range []string{"json", "yaml", "table"} {
-		noCanary("entity get -o "+format, runCLI(t, "WP9-R3-02", CLIOpts{}, "gctl", "ai", "authz", "entity", "get", id, "-o", format))
+		noCanary("entity get -o "+format, runCLI(t, "SECURITY-R3-02", CLIOpts{}, "gctl", "ai", "authz", "entity", "get", id, "-o", format))
 	}
 
 	for _, c := range []struct {
@@ -101,7 +101,7 @@ func TestWP9R3_02_ShapeRuleLiveCanaries(t *testing.T) {
 		{"gctl-ro", []string{"ai", "authz", "entity", "get", id, "-o", "json"}},
 		{"gctl-ro", []string{"ai", "authz", "entity", "get", id, "-o", "yaml"}},
 	} {
-		r := runCLI(t, "WP9-R3-02", CLIOpts{}, c.bin, c.args...)
+		r := runCLI(t, "SECURITY-R3-02", CLIOpts{}, c.bin, c.args...)
 		if r.Code != 0 {
 			t.Errorf("%s %s: exit %d (%s)", c.bin, strings.Join(c.args, " "), r.Code, errCode(r.Stderr))
 		}
@@ -111,5 +111,5 @@ func TestWP9R3_02_ShapeRuleLiveCanaries(t *testing.T) {
 
 	// The re-run plan diffs the stored entity against the file: it must not
 	// print the stored canaries either.
-	noCanary("bulk upsert rerun --dry-run", runCLI(t, "WP9-R3-02", CLIOpts{}, "gctl", "ai", "authz", "entity", "bulk", "upsert", "-f", f, "--dry-run", "-o", "json"))
+	noCanary("bulk upsert rerun --dry-run", runCLI(t, "SECURITY-R3-02", CLIOpts{}, "gctl", "ai", "authz", "entity", "bulk", "upsert", "-f", f, "--dry-run", "-o", "json"))
 }

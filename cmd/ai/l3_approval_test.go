@@ -20,21 +20,21 @@ import (
 	"strconv"
 )
 
-// L3 canary cases of `ai approval` (owner: wp12-observe).
+// L3 canary cases of `ai approval`.
 func init() {
 	aim := func(s string) string { return gammaRE("modules/aim/" + s) }
 	export := filepath.Join(os.TempDir(), "gctl-l3-approval-export-"+strconv.Itoa(os.Getpid())+".json")
 
 	cases := map[string]l3Case{
-		"ai approval list":                      {routes: map[string]string{aim("approvals"): wp12List()}},
-		"ai approval get":                       {routes: map[string]string{aim("approvals/[^/?]+"): wp12Obj}, args: []string{"ap1"}},
-		"ai approval export":                    {routes: map[string]string{aim("approvals/_export"): wp12Array()}, args: []string{"-f", export, "--force"}},
-		"ai approval rule list":                 {routes: map[string]string{aim("approval-rules"): wp12List()}},
-		"ai approval rule get":                  {routes: map[string]string{aim("approval-rules/[^/?]+"): wp12Obj}, args: []string{"r1"}},
-		"ai approval rule info":                 {routes: map[string]string{aim("approval-rules/_catalog-tools"): wp12List()}, args: []string{"--catalog-tools"}},
-		"ai approval notification list":         {routes: map[string]string{aim("approval-notifications"): wp12List()}},
-		"ai approval notification get":          {routes: map[string]string{aim("approval-notifications/[^/?]+"): wp12Obj}, args: []string{"n1"}},
-		"ai approval notification capabilities": {routes: map[string]string{aim("approval-notifications/_capabilities"): wp12Obj}},
+		"ai approval list":                      {routes: map[string]string{aim("approvals"): observeList()}},
+		"ai approval get":                       {routes: map[string]string{aim("approvals/[^/?]+"): observeObj}, args: []string{"ap1"}},
+		"ai approval export":                    {routes: map[string]string{aim("approvals/_export"): observeArray()}, args: []string{"-f", export, "--force"}},
+		"ai approval rule list":                 {routes: map[string]string{aim("approval-rules"): observeList()}},
+		"ai approval rule get":                  {routes: map[string]string{aim("approval-rules/[^/?]+"): observeObj}, args: []string{"r1"}},
+		"ai approval rule info":                 {routes: map[string]string{aim("approval-rules/_catalog-tools"): observeList()}, args: []string{"--catalog-tools"}},
+		"ai approval notification list":         {routes: map[string]string{aim("approval-notifications"): observeList()}},
+		"ai approval notification get":          {routes: map[string]string{aim("approval-notifications/[^/?]+"): observeObj}, args: []string{"n1"}},
+		"ai approval notification capabilities": {routes: map[string]string{aim("approval-notifications/_capabilities"): observeObj}},
 	}
 
 	for path, c := range cases {

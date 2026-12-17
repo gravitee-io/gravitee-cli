@@ -51,10 +51,10 @@ type entity struct {
 	// the object the plan read.
 	delGuard func(svc gamma.Service, id string, m map[string]any) error
 	// key, when set, is the definition field the server keeps unique: create
-	// looks it up first (WP5-R4).
+	// looks it up first.
 	key *createKey
-	// escalate, when set, makes update a W → D leaf (07 T7): it lists why a
-	// patch is dangerous for the current (redacted) object.
+	// escalate, when set, makes update a W → D leaf: it lists why a patch
+	// is dangerous for the current (redacted) object.
 	escalate func(before, patch map[string]any) []string
 	// updGuard, when set, refuses an update that changes something before
 	// any write (also on --dry-run); merged is the redacted request the PUT
@@ -75,8 +75,8 @@ func envelopeFields(m map[string]any) map[string]any {
 }
 
 // createKey is the definition field the server keeps unique for a create,
-// in any case (WP5-R4: a knowledge entry's name, environment-wide — 409
-// knowledge.already-exists; WP5-R13: a model's queryName, per slug — see
+// in any case (a knowledge entry's name, environment-wide — 409
+// knowledge.already-exists; a model's queryName, per slug — see
 // modelKeyClash), and the list that finds its holders (q matches it,
 // ignoring case).
 type createKey struct {
@@ -339,7 +339,7 @@ func (e entity) updated(svc gamma.Service, id string, patch []byte) (aicmd.Actio
 
 	stored := leafkit.Decode(raw)
 	if differs := readBackDiffers(leafkit.Decode(patch), stored); len(differs) > 0 {
-		return aicmd.Action{}, clierr.Conflict("the %s was updated but reads back other values for %s (05 §4.2)", e.label, strings.Join(differs, ", ")).
+		return aicmd.Action{}, clierr.Conflict("the %s was updated but reads back other values for %s", e.label, strings.Join(differs, ", ")).
 			WithDetails(map[string]any{"id": id, "differs": differs}).
 			WithHint("run 'gctl ai " + e.cli + " get " + hintID(id, "<id>") + " -o json' to see what the server stored")
 	}
@@ -347,13 +347,13 @@ func (e entity) updated(svc gamma.Service, id string, patch []byte) (aicmd.Actio
 	return aicmd.Action{ID: id, Status: "updated", Fields: e.fields(stored)}, nil
 }
 
-// readBackDiffers lists the patch paths the read-back does not hold (05
-// §4.2: a W leaf reports the observed state, and a state other than the
-// intended one is exit 6). A null in the patch must read back absent; a
-// secret-named key is not compared (the server masks or omits it, and a
-// comparison would be an equality oracle); a value the server stores masked
-// counts as applied; numbers compare by value; a JSON object string (an
-// agent-provider configuration) compares decoded. Paths only, never values.
+// readBackDiffers lists the patch paths the read-back does not hold (a W
+// leaf reports the observed state, and a state other than the intended one
+// is exit 6). A null in the patch must read back absent; a secret-named key
+// is not compared (the server masks or omits it, and a comparison would be
+// an equality oracle); a value the server stores masked counts as applied;
+// numbers compare by value; a JSON object string (an agent-provider
+// configuration) compares decoded. Paths only, never values.
 func readBackDiffers(patch, stored map[string]any) []string {
 	var out []string
 
@@ -476,9 +476,9 @@ func (e entity) deleteLeaf(f *factory.Factory, long string) *cobra.Command {
 }
 
 // inUseError adds the way out to a server refusal of a delete because
-// another object uses the target (WP5-R12: 409 model.in_use, source.in_use;
-// the server message names the users, details carry them). Nothing was
-// deleted, and the same delete fails again until the reference is gone.
+// another object uses the target (409 model.in_use, source.in_use; the
+// server message names the users, details carry them). Nothing was deleted,
+// and the same delete fails again until the reference is gone.
 func inUseError(err error) error {
 	if err == nil {
 		return nil
@@ -512,7 +512,7 @@ func firstNonEmpty(values ...string) string {
 }
 
 // outbound builds a write leaf whose answer is the server's response: an
-// outbound or job-starting call that stores nothing of its own (07 T8).
+// outbound or job-starting call that stores nothing of its own.
 func outbound(f *factory.Factory, s leafkit.Spec, flags func(cmd *cobra.Command), note string,
 	plan func(svc gamma.Service, args []string) (leafkit.Step, error),
 ) *cobra.Command {
@@ -561,7 +561,7 @@ func splitIDs(flag string, values []string) ([]string, error) {
 
 // hintID returns a server-supplied id for a suggested command line only when
 // it is safe to paste raw (client.ValidatePrintableID: no quotes, spaces or
-// shell characters), else the placeholder (SEC-10: hint text never carries a
+// shell characters), else the placeholder (hint text never carries a
 // server string; the same rule as authz hintID and mcpcli.HintID).
 func hintID(id, placeholder string) string {
 	if client.ValidatePrintableID(id) == nil {

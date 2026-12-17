@@ -25,11 +25,11 @@ import (
 	"gravitee.io/gctl/internal/mcpcli"
 )
 
-// Catalog names on AIM 4.14.3 (spikes WP3-COMPL-7/8):
+// Catalog names on AIM 4.14.3 (a live probe):
 //   - a catalog MCP server is keyed by its entityId, mcp-server.<slug of the
 //     name> (lower case, spaces as dashes), across every source; a second
 //     create with a name of the same slug answers 500 "entityId [...] is
-//     already used by another MCP server" (product gap PG-WP3-3);
+//     already used by another MCP server" (product gap);
 //   - POST catalog/sources with the exact name of an existing source answers
 //     200 with THAT source (nothing new is created), and an import into a
 //     source that already holds a server REPLACES that server (same id), even
@@ -69,8 +69,8 @@ func slug(name string) string {
 // sameServerName reports whether a stored catalog server answers to name the
 // way AIM may key it: the same name in any case, or the same slug through any
 // of the stored name, the stored slug or the entityId. gctl's slug is only an
-// approximation (AIM keeps '_' in some slugs, spike WP3-COMPL-17), so both the
-// raw name and its slug are compared.
+// approximation (AIM keeps '_' in some slugs), so both the raw name and its
+// slug are compared.
 func sameServerName(srv map[string]any, name string) bool {
 	if strings.TrimSpace(name) == "" {
 		return false

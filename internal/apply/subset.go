@@ -38,8 +38,8 @@ type Change struct {
 
 // Subset compares the manifest (desired) with the server state (current):
 // only the fields present in the manifest are compared, so server-filled
-// defaults never make a false diff (the `am domain apply` matches() rule,
-// 01 §4.3). Lists are compared positionally. It returns nil when equal.
+// defaults never make a false diff (the `am domain apply` matches rule).
+// Lists are compared positionally. It returns nil when equal.
 func Subset(desired, current any) []Change {
 	var out []Change
 
@@ -135,7 +135,7 @@ func sameScalarType(a, b any) bool {
 
 // MaskChanges masks every change on a secret path (a segment that is a
 // secret key) and redacts the remaining values, so a diff never prints a
-// secret (06 §7.6, SEC-01).
+// secret.
 func MaskChanges(changes []Change) []Change {
 	out := make([]Change, 0, len(changes))
 
@@ -154,7 +154,7 @@ func MaskChanges(changes []Change) []Change {
 
 // maskKnown masks a value that holds a registered secret anywhere (a
 // valueFrom file or env value, or a ref that read a secret), whatever path
-// it is written to (review SR-WP6-06, SR-WP6-07).
+// it is written to.
 func maskKnown(v any) any {
 	if v == nil {
 		return nil
@@ -216,8 +216,8 @@ func literalSecret(path, key string) bool {
 }
 
 // registerSecrets registers every literal secret of a resolved body with
-// the known-secrets scrubber before any request (SEC-03, 06 §7.6): a value
-// under a secret key at any depth, except references (secret://, EL).
+// the known-secrets scrubber before any request: a value under a
+// secret key at any depth, except references (secret://, EL).
 func registerSecrets(v any, underSecret bool) {
 	switch t := v.(type) {
 	case map[string]any:

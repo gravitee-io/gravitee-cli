@@ -45,8 +45,8 @@ var (
 )
 
 // CatalogService covers the AIM catalog: items, sources and their sync runs,
-// models, price lists, skills and knowledge (owner: wp5-agent). Every method
-// returns redacted JSON.
+// models, price lists, skills and knowledge. Every method returns redacted
+// JSON.
 type CatalogService interface {
 	ListCatalogItems(opts ListOpts, filter url.Values) (Page, error)
 	GetCatalogItem(id string) ([]byte, error)
@@ -112,7 +112,7 @@ func (s *service) GetCatalogItem(id string) ([]byte, error) {
 
 // DeleteCatalogItem implements CatalogService.
 func (s *service) DeleteCatalogItem(id string) error {
-	return s.wp5Delete(s.catalog().Lit("items").ID(id).Build())
+	return s.agentDelete(s.catalog().Lit("items").ID(id).Build())
 }
 
 // --- sources ---
@@ -150,7 +150,7 @@ func (s *service) PrepareCatalogSourceUpdate(id string, patch []byte) (*Prepared
 
 // DeleteCatalogSource implements CatalogService.
 func (s *service) DeleteCatalogSource(id string) error {
-	return s.wp5Delete(s.sources().ID(id).Build())
+	return s.agentDelete(s.sources().ID(id).Build())
 }
 
 // SyncCatalogSource implements CatalogService.
@@ -307,7 +307,7 @@ func (s *service) PrepareCatalogModelUpdate(id string, patch []byte) (*PreparedW
 
 // DeleteCatalogModel implements CatalogService.
 func (s *service) DeleteCatalogModel(id string) error {
-	return s.wp5Delete(s.catalogModels().ID(id).Build())
+	return s.agentDelete(s.catalogModels().ID(id).Build())
 }
 
 // ListModelPriceLists implements CatalogService (a bare array).
@@ -329,7 +329,7 @@ func (s *service) GetSkill(id string) ([]byte, error) {
 
 // DeleteSkill implements CatalogService.
 func (s *service) DeleteSkill(id string) error {
-	return s.wp5Delete(s.catalog().Lit("skills").ID(id).Build())
+	return s.agentDelete(s.catalog().Lit("skills").ID(id).Build())
 }
 
 // --- knowledge ---
@@ -367,7 +367,7 @@ func (s *service) PrepareKnowledgeUpdate(id string, patch []byte) (*PreparedWrit
 
 // DeleteKnowledge implements CatalogService.
 func (s *service) DeleteKnowledge(id string) error {
-	return s.wp5Delete(s.knowledge().ID(id).Build())
+	return s.agentDelete(s.knowledge().ID(id).Build())
 }
 
 // FetchRemoteKnowledge implements CatalogService (the control plane fetches

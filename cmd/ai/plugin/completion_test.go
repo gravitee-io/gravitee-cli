@@ -26,8 +26,8 @@ import (
 	"gravitee.io/gctl/internal/cmdmeta"
 )
 
-// notFound is the catalogue's 404 for an id it does not hold (live 4.14.3,
-// spikes.md WP1-C9).
+// notFound is the catalogue's 404 for an id it does not hold (live
+// 4.14.3).
 const notFound = `{"http_status":404,"message":"Plugin 'nope' not found"}`
 
 func norm(v any) any {
@@ -239,7 +239,7 @@ func TestDocsTextCRLFAndQuiet(t *testing.T) {
 	}
 }
 
-// R8: the leaves mark the third-party text they print.
+// the leaves mark the third-party text they print.
 func TestReadsMarkTheirUntrustedFields(t *testing.T) {
 	_, root := newEnv(server())
 	want := map[string]string{

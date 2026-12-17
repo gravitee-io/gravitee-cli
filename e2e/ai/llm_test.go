@@ -44,7 +44,7 @@ func TestL41_LLMProxyListAllPages(t *testing.T) {
 
 	// The items the CLI walks equal the items the raw pages hold; its
 	// pagination total equals the raw totalElements. The two differ while
-	// AIM counts a proxy it does not list (research 02 §7 #2), so each is
+	// AIM counts a proxy it does not list (research #2), so each is
 	// compared with its own raw value (a concurrent run's proxy in that
 	// state made one count fail against the other).
 	sandwich(t, func() string { return rawLLMVisible(t) + "/" + rawLLMCount(t) }, func() string {
@@ -152,8 +152,8 @@ func TestL42_L43_LLMProxyGetAndStats(t *testing.T) {
 	from := to - int64(7*24*time.Hour/time.Millisecond)
 	window := []string{"--from", strconv.FormatInt(from, 10), "--to", strconv.FormatInt(to, 10)}
 
-	// The stats document is the mcp-proxy one (WP8R1-F8): requests equals
-	// the raw requests-count total.
+	// The stats document is the mcp-proxy one: requests equals the raw
+	// requests-count total.
 	sandwich(t, func() string {
 		return canonicalJSON(rawObject(t, fmt.Sprintf("%s/apis/%s/analytics/requests-count?from=%d&to=%d", v2Base, url.PathEscape(id), from, to))["total"])
 	}, func() string {
@@ -191,7 +191,7 @@ func TestL4b5_LLMReads(t *testing.T) {
 		t.Fatal("snippet base URL differs from the proxy's exposed URL")
 	}
 
-	// F3: the curl snippet single-quotes the URL and the header.
+	// the curl snippet single-quotes the URL and the header.
 	if c := doc(t, gctl(t, "L4b.5", 0, "llm-proxy", "snippet", id, "--sdk", "curl")); !strings.HasPrefix(strOf(c, "snippet"), "curl -s '") {
 		t.Fatal("the curl snippet does not single-quote the URL")
 	}
@@ -221,7 +221,7 @@ func TestL4b2_LLMProxyLifecycle(t *testing.T) {
 		}
 	})
 
-	// Read-back (F2): the create answer equals the raw GET.
+	// Read-back: the create answer equals the raw GET.
 	raw := rawObject(t, llmBase()+"/"+url.PathEscape(id))
 	if strOf(raw, "name") != name || strOf(created, "name") != name || strOf(created, "status") != "created" ||
 		strOf(created, "contextPath") != strOf(raw, "contextPath") || strOf(created, "entityId") != strOf(raw, "entityId") {
@@ -237,7 +237,7 @@ func TestL4b2_LLMProxyLifecycle(t *testing.T) {
 	llmSections(t, id)
 	llmProviders(t, id)
 
-	// set deploys afterwards only from a DEPLOYED proxy (F8), so deploy
+	// set deploys afterwards only from a DEPLOYED proxy, so deploy
 	// first; a second deploy of a DEPLOYED proxy makes no call (V4-07).
 	dep := doc(t, gctl(t, "L4b.2", 0, "llm-proxy", "deploy", id))
 	if dep["deploymentState"] != "DEPLOYED" || rawState(t, id) != "DEPLOYED" {
@@ -276,7 +276,7 @@ func TestL4b2_LLMProxyLifecycle(t *testing.T) {
 
 	llmProviderCanary(t, id)
 
-	// delete is dangerous (F2): refused without a token (no call), then
+	// delete is dangerous: refused without a token (no call), then
 	// confirmed; the raw GET is 404 and a second run stops at the read
 	// (exit 5, no call).
 	for _, d := range []string{dupID, copyID, id} {
@@ -387,7 +387,7 @@ func rawState(t *testing.T, id string) string {
 }
 
 // llmImport (L4b.3): import the export as a renamed copy (no api.id, new
-// name and path, SB-LLM-5), then reimport it (dangerous), and return its id.
+// name and path), then reimport it (dangerous), and return its id.
 func llmImport(t *testing.T, export string) string {
 	t.Helper()
 
@@ -424,7 +424,7 @@ func llmImport(t *testing.T, export string) string {
 	// Second run: the path and the name are taken → exit 6 at the verify.
 	onlyVerifies(t, mutationsDuring(func() { gctl(t, "L4b.3", 6, "llm-proxy", "import", "-f", f) }))
 
-	// T7: an envelope with a KEY_LESS plan is refused without a token.
+	// an envelope with a KEY_LESS plan is refused without a token.
 	keyless := clone(t, env)
 	objOf(keyless["api"])["name"] = runPrefix() + "3k"
 
@@ -497,7 +497,7 @@ func llmExport(t *testing.T, id string, ex map[string]any) {
 
 // llmProviders: adding a model to the inline provider is a write read back
 // raw; the same body again makes no PUT; attaching a credential is
-// dangerous (T4): refused without a token, no PUT.
+// dangerous: refused without a token, no PUT.
 func llmProviders(t *testing.T, id string) {
 	t.Helper()
 
@@ -534,9 +534,8 @@ func llmProviders(t *testing.T, id string) {
 // llmProviderCanary plants a canary API key on the inline provider in the
 // shape the 4.14.3 connector schema accepts (API_KEY needs headerName and
 // apiKey), proves the server stored it (raw GET), and reads it back through
-// every gctl and gctl-ro surface that shows the proxy: none may print it
-// (WP9-R2-06). It runs last, so the export and import above carry no
-// credential.
+// every gctl and gctl-ro surface that shows the proxy: none may print it.
+// It runs last, so the export and import above carry no credential.
 func llmProviderCanary(t *testing.T, id string) {
 	t.Helper()
 
@@ -553,18 +552,18 @@ func llmProviderCanary(t *testing.T, id string) {
 		}
 	}
 
-	dry := gctl(t, "WP9-R2-06", 0, "llm-proxy", "set", id, "--section", "providers", "-f", f, "--no-deploy", "--dry-run")
+	dry := gctl(t, "SECURITY-R2-06", 0, "llm-proxy", "set", id, "--section", "providers", "-f", f, "--no-deploy", "--dry-run")
 	noCanary("set --dry-run", dry)
 
 	tok, _ := doc(t, dry)["confirmToken"].(string)
-	noCanary("set confirmed", gctl(t, "WP9-R2-06", 0, "llm-proxy", "set", id, "--section", "providers", "-f", f, "--no-deploy", "--confirm", tok))
+	noCanary("set confirmed", gctl(t, "SECURITY-R2-06", 0, "llm-proxy", "set", id, "--section", "providers", "-f", f, "--no-deploy", "--confirm", tok))
 
 	if status, body := rawGet(t, llmBase()+"/"+url.PathEscape(id)); status != 200 || !strings.Contains(string(body), canary) {
 		t.Fatalf("the canary was not stored (status %d): nothing below would prove redaction", status)
 	}
 
 	for _, format := range []string{"json", "yaml", "table"} {
-		noCanary("llm-proxy get -o "+format, runCLI(t, "WP9-R2-06", CLIOpts{}, "gctl", "ai", "llm-proxy", "get", id, "-o", format))
+		noCanary("llm-proxy get -o "+format, runCLI(t, "SECURITY-R2-06", CLIOpts{}, "gctl", "ai", "llm-proxy", "get", id, "-o", format))
 	}
 
 	for _, c := range []struct {
@@ -578,7 +577,7 @@ func llmProviderCanary(t *testing.T, id string) {
 		{"gctl-ro", []string{"apim", "api", "get", id, "-o", "json"}},
 		{"gctl-ro", []string{"apim", "api", "export", id}},
 	} {
-		r := runCLI(t, "WP9-R2-06", CLIOpts{}, c.bin, c.args...)
+		r := runCLI(t, "SECURITY-R2-06", CLIOpts{}, c.bin, c.args...)
 		if r.Code != 0 {
 			t.Errorf("%s %s: exit %d (%s)", c.bin, strings.Join(c.args[:3], " "), r.Code, errCode(r.Stderr))
 		}

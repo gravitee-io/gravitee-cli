@@ -29,13 +29,13 @@ import (
 	"gravitee.io/gctl/internal/testutil/mcpfake"
 )
 
-// Capstones X1–X5 (07 §13; owner wp6-declarative): the stand-up flow end to
-// end, leaf by leaf, on objects named dr-e2e-<runid8>-x<n>…, each created
-// through the CLI under test. Teardown is part of each capstone: every
-// object registers its CLI delete when it is created, so the deletes run in
-// reverse order whether the scenario passes or not, and a delete that fails
-// or leaves the object readable is RESTORE-FAILED. Gateway calls (N3) go
-// only to this run's context paths, through gatewayPost.
+// Capstones X1–X5: the stand-up flow end to end, leaf by leaf, on objects
+// named dr-e2e-<runid8>-x<n>…, each created through the CLI under test.
+// Teardown is part of each capstone: every object registers its CLI delete
+// when it is created, so the deletes run in reverse order whether the
+// scenario passes or not, and a delete that fails or leaves the object
+// readable is RESTORE-FAILED. Gateway calls go only to this run's
+// context paths, through gatewayPost.
 
 // xGatewayKeyHeader is the default API key header of an API_KEY plan.
 const xGatewayKeyHeader = "X-Gravitee-Api-Key"
@@ -50,7 +50,7 @@ func xTeardown(t *testing.T, what, path string, args ...string) {
 			return
 		}
 
-		tok := wp5Token(t, args...)
+		tok := agentToken(t, args...)
 
 		r := runCLI(t, "teardown", CLIOpts{}, "gctl", append(append([]string{"ai"}, args...), "--confirm", tok, "-o", "json")...)
 		if r.Code != 0 {
@@ -67,8 +67,8 @@ func xTeardown(t *testing.T, what, path string, args ...string) {
 
 // xApplication creates an application with the upstream `gctl apim
 // application create` (the stand-up step names it) and registers its
-// delete: the server archives an application (spike S3), so the teardown
-// requires status ARCHIVED.
+// delete: the server archives an application, so the teardown requires
+// status ARCHIVED.
 func xApplication(t *testing.T, id, name string) string {
 	t.Helper()
 
@@ -114,16 +114,16 @@ func xPlan(t *testing.T, id, apiID, name, validation string) string {
 	t.Helper()
 
 	created := aiOK(t, id, "plan", "create", "--api", apiID, "--name", name, "--security", "api-key", "--validation", validation)
-	planID := wp11Str(created, "id")
+	planID := platformStr(created, "id")
 
-	if wp11Str(created, "security") != "API_KEY" || planID == "" {
-		t.Fatalf("%s: plan create: security %s", id, wp11Str(created, "security"))
+	if platformStr(created, "security") != "API_KEY" || planID == "" {
+		t.Fatalf("%s: plan create: security %s", id, platformStr(created, "security"))
 	}
 
 	noMutation(t, id, "plan", "create", "--api", apiID, "--name", name, "--security", "api-key", "--validation", validation)
 
-	if p := aiOK(t, id, "plan", "publish", "--api", apiID, planID); wp11Str(p, "state") != "PUBLISHED" {
-		t.Fatalf("%s: plan publish: state %s", id, wp11Str(p, "state"))
+	if p := aiOK(t, id, "plan", "publish", "--api", apiID, planID); platformStr(p, "state") != "PUBLISHED" {
+		t.Fatalf("%s: plan publish: state %s", id, platformStr(p, "state"))
 	}
 
 	return planID
@@ -136,7 +136,7 @@ func xRevealKey(t *testing.T, id, apiID, subID string) string {
 	t.Helper()
 
 	out := filepath.Join(t.TempDir(), "key.txt")
-	wp11Confirmed(t, id, "subscription", "key", "reveal", "--api", apiID, subID, "-f", out)
+	platformConfirmed(t, id, "subscription", "key", "reveal", "--api", apiID, subID, "-f", out)
 
 	info, err := os.Stat(out)
 	if err != nil || info.Mode().Perm() != 0o600 {
@@ -215,14 +215,12 @@ func xPathOf(t *testing.T, raw string) string {
 	return u.Path
 }
 
-// X1 (07 §13): auth-profile → custom provider with a declared model →
-// model price → guardrail create + deploy → llm-proxy create → guardrail
-// attached with `set --section guardrails` → plan (API_KEY, manual
-// validation) + publish → application → subscription create → accept
-// (nothing to send: the management API accepts it on creation) → deploy → doctor AI-DEPLOY-001 passes for the API → key reveal
-// -f → governed calls: no key 401, the key passes the plan, a prompt the
-// guardrail blocks is refused → teardown.
-func TestX1_LLMStandUp(t *testing.T) { //nolint:cyclop // one live scenario, checked step by step (05 §6)
+// auth-profile → custom provider with a declared model → model price → guardrail create + deploy → llm-proxy create →
+// guardrail attached with `set --section guardrails` → plan (API_KEY, manual validation) + publish → application →
+// subscription create → accept (nothing to send: the management API accepts it on creation) → deploy → doctor AI-DEPLOY-001
+// passes for the API → key reveal -f → governed calls: no key 401, the key passes the plan, a prompt the guardrail blocks is
+// refused → teardown.
+func TestX1_LLMStandUp(t *testing.T) { //nolint:cyclop // one live scenario, checked step by step
 	requireWrite(t)
 
 	p := runPrefix() + "x1"
@@ -242,7 +240,7 @@ func TestX1_LLMStandUp(t *testing.T) { //nolint:cyclop // one live scenario, che
 
 	gctl(t, "X1", 0, "model", "price", pid, mid, "--input-per-1m", "1.5", "--output-per-1m", "2")
 
-	if got := doc(t, gctl(t, "X1", 0, "provider", "get", pid)); !wp6HasPrice(got) {
+	if got := doc(t, gctl(t, "X1", 0, "provider", "get", pid)); !declarativeHasPrice(got) {
 		t.Fatal("X1: the model price does not read back")
 	}
 
@@ -263,12 +261,12 @@ func TestX1_LLMStandUp(t *testing.T) { //nolint:cyclop // one live scenario, che
 
 	planID := xPlan(t, "X1", id, p+"-gold", "manual")
 
-	sub := wp11Confirmed(t, "X1", "subscription", "create", "--api", id, "--plan", planID, "--application", appID)
-	subID := wp11Str(sub, "id")
+	sub := platformConfirmed(t, "X1", "subscription", "create", "--api", id, "--plan", planID, "--application", appID)
+	subID := platformStr(sub, "id")
 
 	// The plan validates subscriptions manually, but a subscription the
 	// management API creates for an application is accepted on creation
-	// (spikes.md X1); accept then has nothing to send. A PENDING one (a
+	// Accept then has nothing to send. A PENDING one (a
 	// portal request) is accepted here.
 	if v := strOf(rawObject(t, v2Base+"/apis/"+url.PathEscape(id)+"/plans/"+url.PathEscape(planID)), "validation"); v != "MANUAL" {
 		t.Fatalf("X1: plan validation %q, want MANUAL", v)
@@ -276,8 +274,8 @@ func TestX1_LLMStandUp(t *testing.T) { //nolint:cyclop // one live scenario, che
 
 	switch status := strOf(rawObject(t, v2Base+"/apis/"+url.PathEscape(id)+"/subscriptions/"+url.PathEscape(subID)), "status"); status {
 	case "PENDING":
-		if a := aiOK(t, "X1", "subscription", "accept", "--api", id, subID); wp11Str(a, "state") != "ACCEPTED" {
-			t.Fatalf("X1: accept: state %s", wp11Str(a, "state"))
+		if a := aiOK(t, "X1", "subscription", "accept", "--api", id, subID); platformStr(a, "state") != "ACCEPTED" {
+			t.Fatalf("X1: accept: state %s", platformStr(a, "state"))
 		}
 	case "ACCEPTED":
 	default:
@@ -291,9 +289,9 @@ func TestX1_LLMStandUp(t *testing.T) { //nolint:cyclop // one live scenario, che
 	}
 
 	// llm-proxy create makes a STOPPED API and deploy keeps it stopped
-	// (spikes.md X1): the gateway serves it only once started (dangerous,
+	// The gateway serves it only once started (dangerous,
 	// T3), and a second start sends nothing.
-	wp11Confirmed(t, "X1", "deployable", "start", id)
+	platformConfirmed(t, "X1", "deployable", "start", id)
 	noMutation(t, "X1", "deployable", "start", id)
 
 	if st := strOf(rawObject(t, v2Base+"/apis/"+url.PathEscape(id)), "state"); st != "STARTED" {
@@ -313,8 +311,8 @@ func TestX1_LLMStandUp(t *testing.T) { //nolint:cyclop // one live scenario, che
 }
 
 // x1Guardrail creates a guardrail whose BLOCK rule matches a run marker,
-// deploys it (its reach is only this run's proxy, SB-GR-1) and registers
-// its undeploy + delete.
+// deploys it (its reach is only this run's proxy) and registers its
+// undeploy + delete.
 func x1Guardrail(t *testing.T, p string) string {
 	t.Helper()
 
@@ -324,7 +322,7 @@ func x1Guardrail(t *testing.T, p string) string {
 	}})
 
 	created := aiOK(t, "X1", "guardrail", "create", "--name", p+"-gr", "--phase", "REQUEST", "--api-type", "llm-proxy", "--policy-file", policies)
-	grID := wp11Str(created, "id")
+	grID := platformStr(created, "id")
 	path := gammaBase + "/guardrails/" + url.PathEscape(grID)
 
 	// Registered before its undeploy, so the undeploy runs first.
@@ -334,19 +332,19 @@ func x1Guardrail(t *testing.T, p string) string {
 			return
 		}
 
-		if r := runCLI(t, "teardown", CLIOpts{}, "gctl", "ai", "guardrail", "undeploy", grID, "--confirm", wp5Token(t, "guardrail", "undeploy", grID), "-o", "json"); r.Code != 0 {
+		if r := runCLI(t, "teardown", CLIOpts{}, "gctl", "ai", "guardrail", "undeploy", grID, "--confirm", agentToken(t, "guardrail", "undeploy", grID), "-o", "json"); r.Code != 0 {
 			t.Errorf("RESTORE-FAILED: guardrail undeploy exit %d", r.Code)
 		}
 	})
 
-	if d := aiOK(t, "X1", "guardrail", "deploy", grID); wp11Str(d, "state") != "DEPLOYED" {
-		t.Fatalf("X1: guardrail deploy: %s", wp11Str(d, "state"))
+	if d := aiOK(t, "X1", "guardrail", "deploy", grID); platformStr(d, "state") != "DEPLOYED" {
+		t.Fatalf("X1: guardrail deploy: %s", platformStr(d, "state"))
 	}
 
 	return grID
 }
 
-// x1GovernedCalls (N3): the started proxy refuses a call without a key
+// x1GovernedCalls: the started proxy refuses a call without a key
 // (401). With the revealed key the plan admits the call: a plain prompt
 // reaches the proxy's model routing (no upstream is reachable, so it
 // answers model_not_found, never 401/403), and a prompt that matches the
@@ -392,13 +390,13 @@ func xErrorCode(body []byte) string {
 	return e.Error.Code
 }
 
-// X2 (07 §13): mcp-server import --discover-locally (in-test mcpfake) →
-// mcp-studio create → compose (dangerous while FGA is off) → authz entity
-// add + policy create (harmless GAPL, S9, on this run's PDP) + deploy →
-// fga enable → plan (API_KEY) + publish → application → subscription →
-// deploy → doctor AI-DEPLOY-001/002 pass for the studio → governed calls
-// (no key 401, the key passes the plan) → teardown.
-func TestX2_MCPStandUp(t *testing.T) { //nolint:cyclop // one live scenario, checked step by step (05 §6)
+// mcp-server import --discover-locally (in-test mcpfake) → mcp-studio
+// create → compose (dangerous while FGA is off) → authz entity add +
+// policy create (harmless GAPL, on this run's PDP) + deploy → fga enable
+// → plan (API_KEY) + publish → application → subscription → deploy →
+// doctor AI-DEPLOY-001/002 pass for the studio → governed calls (no key
+// 401, the key passes the plan) → teardown.
+func TestX2_MCPStandUp(t *testing.T) { //nolint:cyclop // one live scenario, checked step by step
 	requireWrite(t)
 
 	p := runPrefix() + "x2"
@@ -407,10 +405,10 @@ func TestX2_MCPStandUp(t *testing.T) { //nolint:cyclop // one live scenario, che
 	up := mcpfake.New(mcpfake.Options{Name: p + "srv", Tools: 2, Prompts: 1})
 	defer up.Close()
 
-	srv := wp3OK(t, "X2", "mcp-server", "import", "--url", up.URL+"/mcp", "--discover-locally", "--name", p+"srv")
-	sid := wp3Str(srv, "id")
+	srv := mcpOK(t, "X2", "mcp-server", "import", "--url", up.URL+"/mcp", "--discover-locally", "--name", p+"srv")
+	sid := mcpStr(srv, "id")
 
-	if sid == "" || !strings.HasPrefix(wp3Str(srv, "name"), p) {
+	if sid == "" || !strings.HasPrefix(mcpStr(srv, "name"), p) {
 		t.Fatal("X2: mcp-server import returned no run-named server")
 	}
 
@@ -419,7 +417,7 @@ func TestX2_MCPStandUp(t *testing.T) { //nolint:cyclop // one live scenario, che
 
 	var toolIDs []string
 
-	for _, d := range listOf(wp3OK(t, "X2", "mcp-server", "tools", sid, "--all")["data"]) {
+	for _, d := range listOf(mcpOK(t, "X2", "mcp-server", "tools", sid, "--all")["data"]) {
 		toolIDs = append(toolIDs, strOf(objOf(d), "id"))
 	}
 
@@ -448,15 +446,15 @@ func TestX2_MCPStandUp(t *testing.T) { //nolint:cyclop // one live scenario, che
 		return s == "DEPLOYED", s
 	})
 
-	st := wp3OK(t, "X2", "mcp-studio", "create", "--name", p+"st", "--context-path", "/"+p+"st", "--tool", toolIDs[0])
-	stID := wp3Str(st, "id")
+	st := mcpOK(t, "X2", "mcp-studio", "create", "--name", p+"st", "--context-path", "/"+p+"st", "--tool", toolIDs[0])
+	stID := mcpStr(st, "id")
 	xTeardown(t, "MCP studio", aim+"/mcp-proxies/"+url.PathEscape(stID), "mcp-proxy", "delete", stID)
 
-	if out := wp11Confirmed(t, "X2", "mcp-studio", "compose", stID, "--add", toolIDs[1]); out["tools"] != float64(2) {
+	if out := platformConfirmed(t, "X2", "mcp-studio", "compose", stID, "--add", toolIDs[1]); out["tools"] != float64(2) {
 		t.Fatalf("X2: compose read-back: %v tools", out["tools"])
 	}
 
-	if fga := wp3OK(t, "X2", "mcp-proxy", "fga", "enable", stID); fga["governed"] != true {
+	if fga := mcpOK(t, "X2", "mcp-proxy", "fga", "enable", stID); fga["governed"] != true {
 		t.Fatalf("X2: fga enable: governed %v", fga["governed"])
 	}
 
@@ -464,9 +462,9 @@ func TestX2_MCPStandUp(t *testing.T) { //nolint:cyclop // one live scenario, che
 	appID := xApplication(t, "X2", p+"-app")
 
 	sub := aiOK(t, "X2", "subscription", "create", "--api", stID, "--plan", planID, "--application", appID)
-	subID := wp11Str(sub, "id")
+	subID := platformStr(sub, "id")
 
-	wp3OK(t, "X2", "mcp-proxy", "deploy", stID)
+	mcpOK(t, "X2", "mcp-proxy", "deploy", stID)
 
 	if s := strOf(rawObject(t, aim+"/deployable/"+url.PathEscape(stID)+"/general"), "deploymentState"); s != "DEPLOYED" {
 		t.Fatalf("X2: deploymentState %q after deploy", s)
@@ -477,7 +475,7 @@ func TestX2_MCPStandUp(t *testing.T) { //nolint:cyclop // one live scenario, che
 	key := xRevealKey(t, "X2", stID, subID)
 	mcpPath := "/" + p + "st/mcp"
 
-	if u := wp3Str(rawObject(t, aim+"/mcp-proxies/"+url.PathEscape(stID)), "mcpUrl"); u != "" {
+	if u := mcpStr(rawObject(t, aim+"/mcp-proxies/"+url.PathEscape(stID)), "mcpUrl"); u != "" {
 		mcpPath = xPathOf(t, u)
 	}
 
@@ -500,37 +498,37 @@ func TestX2_MCPStandUp(t *testing.T) { //nolint:cyclop // one live scenario, che
 	t.Logf("X2 gateway: no key 401, keyed initialize %d", keyed)
 }
 
-// X3 (07 §13): identity provider create → catalog source create → agent
-// create (+ its A2A endpoint) → agent identity link → a2a-proxy create
-// --agent → plan (API_KEY) + publish → deploy → doctor AI-DEPLOY-001 →
-// governed call (no key 401) → teardown. The teardown order matters: the
-// identity is unlinked before the agent is deleted, and the source is
-// deleted only once its agent is gone (a source delete cascades its agents
-// but leaves a linked identity behind, which pins the identity provider:
-// product gap PG-X3-1, spikes.md).
-func TestX3_A2AAndIdentity(t *testing.T) { //nolint:cyclop // one live scenario, checked step by step (05 §6)
+// identity provider create → catalog source create → agent create (+
+// its A2A endpoint) → agent identity link → a2a-proxy create --agent →
+// plan (API_KEY) + publish → deploy → doctor AI-DEPLOY-001 → governed call
+// (no key 401) → teardown. The teardown order matters: the identity is
+// unlinked before the agent is deleted, and the source is deleted only
+// once its agent is gone (a source delete cascades its agents but leaves a
+// linked identity behind, which pins the identity provider: a product
+// gap).
+func TestX3_A2AAndIdentity(t *testing.T) { //nolint:cyclop // one live scenario, checked step by step
 	requireWrite(t)
 
 	p := runPrefix() + "x3"
 	aim := gammaBase + "/modules/aim"
 
-	idp := wp5Run(t, "X3", "identity", "provider", "create", "--name", p+"-idp", "--issuer-url", "https://example.com/"+p)
+	idp := agentRun(t, "X3", "identity", "provider", "create", "--name", p+"-idp", "--issuer-url", "https://example.com/"+p)
 	idpID := str(idp, "id")
 	xTeardown(t, "identity provider", aim+"/catalog/agent-identity-providers/"+url.PathEscape(idpID), "identity", "provider", "delete", idpID)
 
-	def := wp5File(t, "source.yaml", "type: mcp-gateway\nname: "+p+"-src\n")
-	src := wp5Run(t, "X3", "catalog", "source", "create", "--kind", "mcp.server", "--definition-file", def)
+	def := agentFile(t, "source.yaml", "type: mcp-gateway\nname: "+p+"-src\n")
+	src := agentRun(t, "X3", "catalog", "source", "create", "--kind", "mcp.server", "--definition-file", def)
 	srcID := str(src, "id")
 
 	if str(src, "status") != "created" || !strings.HasPrefix(str(src, "name"), p) {
 		t.Fatalf("X3: source create: status %q", str(src, "status"))
 	}
 
-	agent := wp5Run(t, "X3", "agent", "create", "--source", srcID, "--name", p+"-ag", "--description", "gctl e2e capstone agent")
+	agent := agentRun(t, "X3", "agent", "create", "--source", srcID, "--name", p+"-ag", "--description", "gctl e2e capstone agent")
 	agID := str(agent, "id")
 	agPath := aim + "/catalog/agents/" + url.PathEscape(agID)
 
-	// The source goes last, and only once its agent is gone (PG-X3-1).
+	// The source goes last, and only once its agent is gone.
 	t.Cleanup(func() {
 		if st, _ := rawGet(t, agPath); st != http.StatusNotFound {
 			t.Errorf("RESTORE-FAILED: catalog source kept: its agent is still readable (%d)", st)
@@ -538,16 +536,16 @@ func TestX3_A2AAndIdentity(t *testing.T) { //nolint:cyclop // one live scenario,
 			return
 		}
 
-		if r := runCLI(t, "teardown", CLIOpts{}, "gctl", "ai", "catalog", "source", "delete", srcID, "--confirm", wp5Token(t, "catalog", "source", "delete", srcID), "-o", "json"); r.Code != 0 {
+		if r := runCLI(t, "teardown", CLIOpts{}, "gctl", "ai", "catalog", "source", "delete", srcID, "--confirm", agentToken(t, "catalog", "source", "delete", srcID), "-o", "json"); r.Code != 0 {
 			t.Errorf("RESTORE-FAILED: catalog source delete exit %d", r.Code)
 		}
 	})
 	xTeardown(t, "agent", agPath, "agent", "delete", agID)
 
-	patch := wp5File(t, "patch.yaml", "definition:\n  entrypoints:\n  - protocol: A2A\n    transport: JSONRPC\n    url: https://agents.example.com/"+p+"\n")
-	wp5Run(t, "X3", "agent", "update", agID, "-f", patch)
+	patch := agentFile(t, "patch.yaml", "definition:\n  entrypoints:\n  - protocol: A2A\n    transport: JSONRPC\n    url: https://agents.example.com/"+p+"\n")
+	agentRun(t, "X3", "agent", "update", agID, "-f", patch)
 
-	link := wp5Run(t, "X3", "agent", "identity", "link", agID, "--provider", idpID, "--client-id", p+"-client")
+	link := agentRun(t, "X3", "agent", "identity", "link", agID, "--provider", idpID, "--client-id", p+"-client")
 	if str(link, "status") != "linked" || link["bound"] != true || str(link, "applicationId") == "" {
 		t.Fatalf("X3: identity link: status %q bound %v", str(link, "status"), link["bound"])
 	}
@@ -558,22 +556,22 @@ func TestX3_A2AAndIdentity(t *testing.T) { //nolint:cyclop // one live scenario,
 			return
 		}
 
-		if r := runCLI(t, "teardown", CLIOpts{}, "gctl", "ai", "agent", "identity", "unlink", agID, "--confirm", wp5Token(t, "agent", "identity", "unlink", agID), "-o", "json"); r.Code != 0 {
+		if r := runCLI(t, "teardown", CLIOpts{}, "gctl", "ai", "agent", "identity", "unlink", agID, "--confirm", agentToken(t, "agent", "identity", "unlink", agID), "-o", "json"); r.Code != 0 {
 			t.Errorf("RESTORE-FAILED: identity unlink exit %d", r.Code)
 		}
 	})
 
-	if got := wp5Run(t, "X3", "agent", "identity", "get", agID); str(got, "clientId") != p+"-client" {
+	if got := agentRun(t, "X3", "agent", "identity", "get", agID); str(got, "clientId") != p+"-client" {
 		t.Fatalf("X3: identity get: clientId %q", str(got, "clientId"))
 	}
 
-	front := wp5Run(t, "X3", "a2a-proxy", "create", "--name", p+"-a2a", "--context-path", "/"+p+"-a2a", "--agent", agID, "--target-url", "https://agents.example.com/"+p)
+	front := agentRun(t, "X3", "a2a-proxy", "create", "--name", p+"-a2a", "--context-path", "/"+p+"-a2a", "--agent", agID, "--target-url", "https://agents.example.com/"+p)
 	a2aID := str(front, "id")
 	xTeardown(t, "A2A proxy", aim+"/a2a-proxies/"+url.PathEscape(a2aID), "a2a-proxy", "delete", a2aID)
 
 	xPlan(t, "X3", a2aID, p+"-gold", "auto")
 
-	wp5Run(t, "X3", "a2a-proxy", "deploy", a2aID)
+	agentRun(t, "X3", "a2a-proxy", "deploy", a2aID)
 
 	if s := strOf(rawObject(t, aim+"/deployable/"+url.PathEscape(a2aID)+"/general"), "deploymentState"); s != "DEPLOYED" {
 		t.Fatalf("X3: deploymentState %q after deploy", s)
@@ -611,11 +609,10 @@ func x5PlanReplacesTheSingleton(t *testing.T, plan map[string]any) {
 	t.Fatal("X5: the plan does not report the _validate result")
 }
 
-// X5 (07 §13, nonpersist for the singleton): edge api create (W) → edge
-// config apply --dry-run with a route to it (only POST _validate reaches the
-// server; the configuration is unchanged) → delete the edge API. The edge
-// API is created stopped and the route is never saved, so X5 sends no
-// gateway call.
+// edge api create (W) → edge config apply
+// --dry-run with a route to it (only POST _validate reaches the server; the
+// configuration is unchanged) → delete the edge API. The edge API is created
+// stopped and the route is never saved, so X5 sends no gateway call.
 func TestX5_EdgeNonpersist(t *testing.T) {
 	requireWrite(t)
 
@@ -639,7 +636,7 @@ func TestX5_EdgeNonpersist(t *testing.T) {
 		} `json:"data"`
 	}
 
-	wp11RawJSON(t, v2Base+"/apis/"+url.PathEscape(id)+"/plans", &plans)
+	platformRawJSON(t, v2Base+"/apis/"+url.PathEscape(id)+"/plans", &plans)
 
 	if len(plans.Data) == 0 {
 		t.Fatal("X5: the edge API has no plan")
@@ -712,7 +709,7 @@ func TestX5_EdgeNonpersist(t *testing.T) {
 // the default engine, as `authz entity add` in A2b.2), an MCP proxy (PROXY
 // mode: a STUDIO needs a CatalogMcpServer, which the server discovers from
 // its upstream before persisting; that outbound call is not in the
-// approved set, N-5), the guardrail and a workflow tool. NAME is this
+// approved set), the guardrail and a workflow tool. NAME is this
 // bundle's name.
 const x4Extra = `apiVersion: gravitee.io/v1alpha1
 kind: AuthzPdp
@@ -766,11 +763,12 @@ spec:
     workflows: [{workflowId: wf, steps: [{stepId: s1, operationId: $sourceDescriptions.src.getThing}]}]
 `
 
-// x4Policy is the harmless GAPL policy (S9) of X2 as an AuthzPolicy. The
+// x4Policy is the harmless GAPL policy of X2 as an AuthzPolicy. The
 // Automation API deploys a policy on every apply and its targets must name
 // a registered PDP gateway scope (a run PDP has none: "names no PDP
 // gateway"), so the only target is the shared default engine. It is proved
-// by the server dry run only, never applied (amendments: default taken).
+// by the server dry run only, never applied (decision: default
+// taken).
 const x4Policy = `apiVersion: gravitee.io/v1alpha1
 kind: AuthzPolicy
 metadata: {name: NAME-deny}
@@ -788,18 +786,18 @@ spec:
 // (3), provider template (2) and x4Extra (5).
 const x4Docs = 10
 
-// X4 (07 §13): the X1 and X2 objects as one directory, scaffolded with
-// bundle init (llm-proxy and provider templates) plus the authz, MCP proxy,
-// guardrail and workflow tool documents → diff (exit 10, reads only) →
-// apply without a token is refused (dangerous: AuthzPdp) → --dry-run →
-// apply with its token → read back; the AuthzPolicy passes the server dry
-// run → re-apply makes zero writes → diff exit 0 → delete -f → gone (the
-// application archived).
-func TestX4_BundleOfX1AndX2(t *testing.T) { //nolint:cyclop // one live scenario, checked step by step (05 §6)
+// the X1 and X2 objects as one directory, scaffolded with bundle init
+// (llm-proxy and provider templates) plus the authz, MCP proxy, guardrail
+// and workflow tool documents → diff (exit 10, reads only) → apply without
+// a token is refused (dangerous: AuthzPdp) → --dry-run → apply with its
+// token → read back; the AuthzPolicy passes the server dry run → re-apply
+// makes zero writes → diff exit 0 → delete -f → gone (the application
+// archived).
+func TestX4_BundleOfX1AndX2(t *testing.T) { //nolint:cyclop // one live scenario, checked step by step
 	requireWrite(t)
 
 	name := runPrefix() + "x4"
-	dir := wp6Bundle(t, "X4", "llm-proxy", name)
+	dir := declarativeBundle(t, "X4", "llm-proxy", name)
 
 	if r := runCLI(t, "X4", CLIOpts{}, "gctl", "ai", "bundle", "init", "--template", "provider", "--name", name, "-f", dir, "-o", "json"); r.Code != 0 {
 		t.Fatalf("X4: bundle init provider exit %d", r.Code)
@@ -820,19 +818,19 @@ func TestX4_BundleOfX1AndX2(t *testing.T) { //nolint:cyclop // one live scenario
 		return runCLI(t, "X4", CLIOpts{Env: env}, "gctl", append(append([]string{"ai"}, args...), "-o", "json")...)
 	}
 
-	t.Cleanup(func() { wp6CleanupReconcile(t, dir, env) })
+	t.Cleanup(func() { declarativeCleanupReconcile(t, dir, env) })
 
-	if d := cli("diff", "-f", dir, "--exit-code"); d.Code != 10 || wp6Result(t, d).Summary.Create != x4Docs || len(wp6Writes(t)) != 0 {
-		t.Fatalf("X4: diff exit %d, %d write(s)", d.Code, len(wp6Writes(t)))
+	if d := cli("diff", "-f", dir, "--exit-code"); d.Code != 10 || declarativeResult(t, d).Summary.Create != x4Docs || len(declarativeWrites(t)) != 0 {
+		t.Fatalf("X4: diff exit %d, %d write(s)", d.Code, len(declarativeWrites(t)))
 	}
 
-	if r := cli("apply", "-f", dir); r.Code != 2 || len(wp6Writes(t)) != 0 {
-		t.Fatalf("X4: apply of a dangerous plan without a token: exit %d, %d write(s)", r.Code, len(wp6Writes(t)))
+	if r := cli("apply", "-f", dir); r.Code != 2 || len(declarativeWrites(t)) != 0 {
+		t.Fatalf("X4: apply of a dangerous plan without a token: exit %d, %d write(s)", r.Code, len(declarativeWrites(t)))
 	}
 
 	dry := cli("apply", "-f", dir, "--dry-run")
 	if dry.Code != 0 {
-		for _, it := range wp6Result(t, dry).Items {
+		for _, it := range declarativeResult(t, dry).Items {
 			if len(it.Findings.Severe) > 0 {
 				t.Logf("X4 severe %s/%s: %v", it.Kind, it.Hrid, it.Findings.Severe)
 			}
@@ -841,13 +839,13 @@ func TestX4_BundleOfX1AndX2(t *testing.T) { //nolint:cyclop // one live scenario
 		t.Fatalf("X4: apply --dry-run exit %d (%s)", dry.Code, errCode(dry.Stderr))
 	}
 
-	for _, w := range wp6Writes(t) {
+	for _, w := range declarativeWrites(t) {
 		if !strings.Contains(w.Query, "dryRun=true") {
 			t.Fatalf("X4: the dry run sent %s %s", w.Method, w.Path)
 		}
 	}
 
-	res := wp6Result(t, dry)
+	res := declarativeResult(t, dry)
 	if res.Tier != "dangerous" || res.Plan == nil || res.Plan.ConfirmToken == "" {
 		t.Fatalf("X4: dry-run tier %q", res.Tier)
 	}
@@ -855,7 +853,7 @@ func TestX4_BundleOfX1AndX2(t *testing.T) { //nolint:cyclop // one live scenario
 	applied := cli("apply", "-f", dir, "--confirm", res.Plan.ConfirmToken)
 	assertNoSecrets(t, applied.Stdout, applied.Stderr)
 
-	if out := wp6Result(t, applied); applied.Code != 0 || out.Summary.Create != x4Docs || out.Summary.Failed != 0 {
+	if out := declarativeResult(t, applied); applied.Code != 0 || out.Summary.Create != x4Docs || out.Summary.Failed != 0 {
 		for _, it := range out.Items {
 			t.Logf("X4 item %s/%s %s %s", it.Kind, it.Hrid, it.Action, it.Status)
 		}
@@ -866,9 +864,9 @@ func TestX4_BundleOfX1AndX2(t *testing.T) { //nolint:cyclop // one live scenario
 	x4ReadBack(t, name)
 	x4PolicyServerDryRun(t, cli, policy, name)
 
-	mark := len(wp6Writes(t))
-	if r := cli("apply", "-f", dir); r.Code != 0 || wp6Result(t, r).Summary.Noop != x4Docs || len(wp6Writes(t)) != mark {
-		t.Fatalf("X4: re-apply exit %d, %d write(s)", r.Code, len(wp6Writes(t))-mark)
+	mark := len(declarativeWrites(t))
+	if r := cli("apply", "-f", dir); r.Code != 0 || declarativeResult(t, r).Summary.Noop != x4Docs || len(declarativeWrites(t)) != mark {
+		t.Fatalf("X4: re-apply exit %d, %d write(s)", r.Code, len(declarativeWrites(t))-mark)
 	}
 
 	if d := cli("diff", "-f", dir, "--exit-code"); d.Code != 0 {
@@ -876,23 +874,23 @@ func TestX4_BundleOfX1AndX2(t *testing.T) { //nolint:cyclop // one live scenario
 	}
 
 	ddry := cli("delete", "-f", dir, "--dry-run")
-	del := cli("delete", "-f", dir, "--confirm", wp6TokenRE.FindString(ddry.Stdout))
+	del := cli("delete", "-f", dir, "--confirm", declarativeTokenRE.FindString(ddry.Stdout))
 
-	if out := wp6Result(t, del); del.Code != 0 || out.Summary.Delete != x4Docs || out.Items[0].Kind != "Subscription" {
+	if out := declarativeResult(t, del); del.Code != 0 || out.Summary.Delete != x4Docs || out.Items[0].Kind != "Subscription" {
 		t.Fatalf("X4: delete exit %d, summary %+v", del.Code, out.Summary)
 	}
 
 	for _, p := range []string{"/apis/" + name + "-llm", "/aim/mcp-proxies/" + name + "-mcp", "/authz/entities/" + name + "-tool", "/authz/pdps/" + name + "-pdp"} {
-		if s := wp6RawStatus(t, autoBase+p); s != http.StatusNotFound {
+		if s := declarativeRawStatus(t, autoBase+p); s != http.StatusNotFound {
 			t.Fatalf("X4: GET %s after delete: %d", p, s)
 		}
 	}
 
-	if st := wp6AppStatus(t, name+"-app"); st != "ARCHIVED" {
+	if st := declarativeAppStatus(t, name+"-app"); st != "ARCHIVED" {
 		t.Fatalf("X4: application status %q, want ARCHIVED", st)
 	}
 
-	wp6NoBlocked(t)
+	declarativeNoBlocked(t)
 }
 
 // x4PolicyServerDryRun: `diff --server` of the AuthzPolicy runs the server
@@ -901,20 +899,20 @@ func TestX4_BundleOfX1AndX2(t *testing.T) { //nolint:cyclop // one live scenario
 func x4PolicyServerDryRun(t *testing.T, cli func(args ...string) Result, policy, name string) {
 	t.Helper()
 
-	mark := len(wp6Writes(t))
+	mark := len(declarativeWrites(t))
 
 	d := cli("diff", "-f", policy, "--server", "--exit-code")
-	if res := wp6Result(t, d); d.Code != 10 || res.Summary.Create != 1 || res.Summary.Severe != 0 {
+	if res := declarativeResult(t, d); d.Code != 10 || res.Summary.Create != 1 || res.Summary.Severe != 0 {
 		t.Fatalf("X4: diff --server of the policy: exit %d, summary %+v", d.Code, res.Summary)
 	}
 
-	for _, w := range wp6Writes(t)[mark:] {
+	for _, w := range declarativeWrites(t)[mark:] {
 		if w.Method != http.MethodPut || !strings.Contains(w.Query, "dryRun=true") {
 			t.Fatalf("X4: diff --server sent %s %s", w.Method, w.Path)
 		}
 	}
 
-	if s := wp6RawStatus(t, autoBase+"/authz/policies/"+name+"-deny"); s != http.StatusNotFound {
+	if s := declarativeRawStatus(t, autoBase+"/authz/policies/"+name+"-deny"); s != http.StatusNotFound {
 		t.Fatalf("X4: the policy exists after a dry run (%d)", s)
 	}
 }
@@ -925,14 +923,14 @@ func x4ReadBack(t *testing.T, name string) {
 
 	for _, p := range []string{"/applications/" + name + "-app", "/apis/" + name + "-llm", "/apis/" + name + "-llm/subscriptions/" + name + "-sub",
 		"/aim/mcp-proxies/" + name + "-mcp", "/authz/pdps/" + name + "-pdp", "/authz/entities/" + name + "-tool"} {
-		if s := wp6RawStatus(t, autoBase+p); s != http.StatusOK {
+		if s := declarativeRawStatus(t, autoBase+p); s != http.StatusOK {
 			t.Fatalf("X4: GET %s: %d", p, s)
 		}
 	}
 
-	if wp6FindBy(t, gammaBase+"/modules/aim/providers", "slug", name+"-provider") == nil ||
-		wp6FindBy(t, gammaBase+"/guardrails", "name", name+"-gr") == nil ||
-		wp6FindBy(t, gammaBase+"/modules/aim/workflow-tools", "name", name+"-wf") == nil {
+	if declarativeFindBy(t, gammaBase+"/modules/aim/providers", "slug", name+"-provider") == nil ||
+		declarativeFindBy(t, gammaBase+"/guardrails", "name", name+"-gr") == nil ||
+		declarativeFindBy(t, gammaBase+"/modules/aim/workflow-tools", "name", name+"-wf") == nil {
 		t.Fatal("X4: a reconcile object is not listed")
 	}
 }

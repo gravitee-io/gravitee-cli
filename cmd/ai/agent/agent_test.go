@@ -27,8 +27,8 @@ import (
 	kt "gravitee.io/gctl/cmd/ai/agent/leafkit/leafkittest"
 )
 
-// Fixture shapes follow the live keys recorded by spike SB-AG-1
-// (design/spikes.md); every value is synthetic.
+// Fixture shapes follow the live keys recorded by a live probe;
+// every value is synthetic.
 
 const agents = kt.AIM + "/catalog/agents"
 
@@ -425,9 +425,9 @@ func TestDeleteConfirmsAndProvesTheAgentGone(t *testing.T) {
 	}
 }
 
-// Live 4.14.3 (spikes WP5-R2): DELETE of an agent with an identity answers
-// 409 agent.identity.present. The leaf refuses it before any call, also
-// with a token, and points at unlink.
+// Live 4.14.3: DELETE of an agent with an identity answers 409
+// agent.identity.present. The leaf refuses it before any call, also with a
+// token, and points at unlink.
 func TestDeleteRefusesAnAgentWithAnIdentity(t *testing.T) {
 	bound := func() *kt.Fake {
 		return kt.New().
@@ -542,9 +542,9 @@ func TestCardParseIsAReadPostInRO(t *testing.T) {
 		t.Fatalf("parse body = %v", body)
 	}
 
-	// N-6: agents/_parseCard is on the gctl-ro POST allow-list (SEC-S2:
-	// K5b.4, SB-AG-1), so gctl-ro offers the leaf and its POST goes
-	// through the read-only guard.
+	// agents/_parseCard is on the gctl-ro POST allow-list (
+	// K5b.4), so gctl-ro offers the leaf and its POST goes through the
+	// read-only guard.
 	fk = kt.New().On("POST", agents+"/_parseCard", kt.OK(`{"name":"c","entrypoints":[]}`))
 	if res := kt.Run(t, fk, kt.Opts{ReadOnly: true}, "agent", "card", "parse", "-f", file); res.Err != nil || strings.Join(fk.Calls(), ",") != "POST "+agents+"/_parseCard" {
 		t.Fatalf("gctl-ro card parse: %v, calls %v", res.Err, fk.Calls())
@@ -558,8 +558,8 @@ func TestCardParseIsAReadPostInRO(t *testing.T) {
 	}
 }
 
-// SR-WP5-05: the plan's body digest of a card fetch never depends on the
-// credential (the redactor masks authHeaderValue before hashing).
+// The plan's body digest of a card fetch never depends on the credential
+// (the redactor masks authHeaderValue before hashing).
 func TestCardFetchDigestIgnoresTheCredential(t *testing.T) {
 	digest := func(cred string) string {
 		res := kt.Run(t, kt.New(), kt.Opts{Stdin: cred + "\n"}, "agent", "card", "fetch", "--url", "https://agents.example.com/a",
@@ -686,7 +686,7 @@ func TestIdentityLinkUnlink(t *testing.T) {
 	}
 
 	// The same binding again is a no-op (the server would answer 409
-	// agent.identity.exists, WP5-R3); another client of the provider is not.
+	// agent.identity.exists); another client of the provider is not.
 	for _, c := range []struct {
 		args []string
 		want int
@@ -749,7 +749,7 @@ func createAMFake(answer string) func() *kt.Fake {
 	}
 }
 
-// create-am (07 P1b-6): W + securityRelevant; the one-time client secret
+// create-am: W + securityRelevant; the one-time client secret
 // goes only to --secret-file (0600) and never to a stream; the identity is
 // read back.
 func TestIdentityCreateAMWritesTheSecretOnlyToTheFile(t *testing.T) {
@@ -788,10 +788,10 @@ func TestIdentityCreateAMWritesTheSecretOnlyToTheFile(t *testing.T) {
 	}
 }
 
-// SEC-WP5C1-04: the confirm token of create-am binds --secret-file and
-// --force (a plan note): a token minted for one file, or without --force,
-// confirms no run that writes, or replaces, another file (exit 6, no POST,
-// the files untouched); the same file and flags confirm.
+// The confirm token of create-am binds --secret-file and --force (a plan
+// note): a token minted for one file, or without --force, confirms no run
+// that writes, or replaces, another file (exit 6, no POST, the files
+// untouched); the same file and flags confirm.
 func TestIdentityCreateAMTokenBindsTheSecretFile(t *testing.T) {
 	dir := t.TempDir()
 	planned := filepath.Join(dir, "planned.secret")
@@ -921,8 +921,8 @@ func TestIdentityCreateAMWithoutASecretWritesNothing(t *testing.T) {
 	}
 }
 
-// gctl-ro holds every wp5 read leaf and none of the writes (RO-1, 07 T8:
-// card fetch is a write because the control plane makes an outbound call).
+// gctl-ro holds every agent read leaf and none of the writes (card
+// fetch is a write because the control plane makes an outbound call).
 func TestReadOnlyTreeKeepsOnlyTheReads(t *testing.T) {
 	for _, args := range [][]string{
 		{"agent", "card", "fetch", "--url", "https://agents.example.com/a"}, {"agent", "stop", "a1"}, {"agent", "start", "a1"},
@@ -971,7 +971,7 @@ func TestUpdateRefusesARetiredAgent(t *testing.T) {
 
 // The read leaves of the agent group that print one server document
 // (switch, lineage, subscriptions, identity suggest): the Route, Output
-// and Errors classes of 05 §4.2 on one table.
+// and Errors classes of on one table.
 func TestDocumentReadLeavesRouteOutputAndErrors(t *testing.T) {
 	suggestion := `{"clientId":"client-5","blueprintId":"bp-5","issuerUrl":"https://login.example.com/t/v2.0","provider":{"id":"idp-5","name":"t","issuerUrl":"https://login.example.com/t/v2.0"}}`
 	leaves := []struct {
@@ -1078,8 +1078,8 @@ func checkDocumentLeaf(t *testing.T, name, route, body, idSegment string, args [
 }
 
 // The server's refusal of a write the leaf planned (a concurrent change
-// between the read and the call) maps to the 05 §7.3 exit codes, for every
-// W/D leaf of the catalog lifecycle, the kill switch and link-am.
+// between the read and the call) maps to the exit codes, for every W/D
+// leaf of the catalog lifecycle, the kill switch and link-am.
 func TestWriteRefusalsByTheServerMapToExitCodes(t *testing.T) {
 	patch := writeFile(t, "p.yaml", "definition:\n  description: new\n")
 	cases := []struct {

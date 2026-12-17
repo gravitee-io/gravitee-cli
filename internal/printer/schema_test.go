@@ -46,7 +46,7 @@ func checkSchemaOut(t *testing.T, out string) {
 	}
 }
 
-// FB-25: gctl-ro prints a schema with the schema rule, not its generic layer.
+// gctl-ro prints a schema with the schema rule, not its generic layer.
 func TestPrintSchemaOnTheROWriterKeepsTheVocabulary(t *testing.T) {
 	for _, format := range []string{FormatJSON, FormatYAML, FormatTable} {
 		var buf bytes.Buffer

@@ -14,7 +14,7 @@
 
 package ai
 
-// L3 canary cases of `ai workflow-tool` and `ai api-tool` (owner wp3-mcp).
+// L3 canary cases of `ai workflow-tool` and `ai api-tool`.
 
 const l3WorkflowTool = `{"id": "3c9e0d1a-0000-4000-8000-0000000000a1", "name": "{{sk}}", "entityId": "{{ghp}}", "status": "{{aws}}", "description": "{{bearer}}",
 	"publishedMcpToolId": "{{jwt}}", "draftArazzo": "{{userinfo-url}}", "sourceAuth": [{"sourceRef": "s", "authProfileId": "{{pem}}"}],
@@ -27,10 +27,10 @@ func init() {
 	l3Cases["ai workflow-tool get"] = l3Case{args: []string{"3c9e0d1a-0000-4000-8000-0000000000a1"}, routes: map[string]string{
 		`^/gamma/organizations/[^/]+/environments/[^/]+/modules/aim/workflow-tools/3c9e0d1a-0000-4000-8000-0000000000a1$`: l3WorkflowTool,
 	}}
-	// validate is a POST read (07 P1b-7), served from the template like a
+	// validate is a POST read, served from the template like a
 	// GET; the issues quote the canaries (completion r1s5: it used to refuse
 	// before any call, which proved nothing).
-	l3Cases["ai workflow-tool validate"] = l3Case{args: []string{"-f", "testdata/wp3/l3-validate.arazzo.yaml"}, routes: map[string]string{
+	l3Cases["ai workflow-tool validate"] = l3Case{args: []string{"-f", "testdata/mcp/l3-validate.arazzo.yaml"}, routes: map[string]string{
 		`^/gamma/organizations/[^/]+/environments/[^/]+/modules/aim/workflow-tools/validate$`: `{"valid": false, "issues": [
 			{"path": "{{sk}}", "message": "Authorization: Bearer {{bearer}} and {{userinfo-url}}"}, {"path": "/x", "message": "{{ghp}} {{aws}} {{jwt}}"}],
 			"clientSecret": "{{secret}}"}`,

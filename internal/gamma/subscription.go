@@ -26,9 +26,9 @@ import (
 )
 
 // SubscriptionService covers the subscriptions of an AI proxy and their API
-// keys (wp11-platform). The AIM detail and the key renewal return the
-// plaintext key under "key", which the generic deny-list keeps (a listed
-// non-secret, WP11 SB-SUB-1): every method here masks it explicitly.
+// keys. The AIM detail and the key renewal return the plaintext key under
+// "key", which the generic deny-list keeps (a listed non-secret): every
+// method here masks it explicitly.
 type SubscriptionService interface {
 	// ListProxySubscriptions is GET {PX}/subscriptions (Spring page); a
 	// non-empty status is sent as ?status= (filters server-side, VERIFIED
@@ -55,7 +55,7 @@ type SubscriptionService interface {
 	// with every data[].key masked.
 	SubscriptionAPIKeys(apiID, subID string) ([]byte, error)
 	// RevealSubscriptionAPIKey returns the newest usable key of the
-	// subscription (or keyID when set) as a Secret, and its id (T10).
+	// subscription (or keyID when set) as a Secret, and its id.
 	RevealSubscriptionAPIKey(apiID, subID, keyID string) (secretout.Secret, string, error)
 }
 

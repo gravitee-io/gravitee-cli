@@ -25,9 +25,9 @@ import (
 	"gravitee.io/gctl/internal/redact"
 )
 
-// The ESM connection schema goes through RedactSchema (spike WP12-R2S3):
-// every canary of the esm corpus schema case is masked, and the type,
-// title and $ref of the secret-named properties stay.
+// The ESM connection schema goes through RedactSchema: every canary of
+// the esm corpus schema case is masked, and the type, title and $ref of
+// the secret-named properties stay.
 func TestESMConnectionSchemaOnTheCorpusCase(t *testing.T) {
 	raw, err := os.ReadFile(filepath.Join("..", "redact", "testdata", "corpus", "esm.json"))
 	if err != nil {

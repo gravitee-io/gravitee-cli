@@ -55,27 +55,27 @@ type Item struct {
 	current map[string]any
 	Kind    string `json:"kind"`
 	Hrid    string `json:"hrid"`
-	// Name is the manifest's display name (FB-11), when it has one.
+	// Name is the manifest's display name, when it has one.
 	Name   string `json:"name,omitempty"`
 	Parent string `json:"parent,omitempty"`
 	Source string `json:"source"`
 	Action string `json:"action"`
 	Status string `json:"status"`
-	// Reconcile is "server" (Automation) or "client" (07 §10.1: not
+	// Reconcile is "server" (Automation) or "client" (not
 	// atomic, no server dry run).
 	Reconcile   string   `json:"reconcile"`
 	Leaf        string   `json:"leaf,omitempty"`
 	Tier        string   `json:"tier"`
 	TierReasons []string `json:"tierReasons"`
-	// SecurityRelevant marks an item that grants access (T6).
+	// SecurityRelevant marks an item that grants access.
 	SecurityRelevant bool                `json:"securityRelevant"`
 	ID               string              `json:"id,omitempty"`
 	Diff             []Change            `json:"diff"`
 	Findings         automation.Findings `json:"findings"`
 	Lint             []Finding           `json:"lint"`
 	PendingRefs      []string            `json:"pendingRefs"`
-	// Unmanaged are the fields the server holds that the manifest omits
-	// (FB-26): apply leaves them unless --prune-fields resets them.
+	// Unmanaged are the fields the server holds that the manifest omits:
+	// apply leaves them unless --prune-fields resets them.
 	Unmanaged []string `json:"unmanaged,omitempty"`
 	// Pruned are the fields --prune-fields resets.
 	Pruned []string `json:"pruned,omitempty"`
@@ -93,7 +93,7 @@ type Summary struct {
 	Severe int `json:"severe"`
 }
 
-// Result is the ApplyResult envelope of apply, diff and delete (01 §5.4).
+// Result is the ApplyResult envelope of apply, diff and delete.
 type Result struct {
 	APIVersion   string       `json:"apiVersion"`
 	Kind         string       `json:"kind"`
@@ -168,7 +168,7 @@ func displayName(body map[string]any) string {
 }
 
 // ErrorFinding is one blocking finding as the error envelope carries it
-// (error.details.findings, FB-21): CI systems often show only stderr.
+// (error.details.findings): CI systems often show only stderr.
 type ErrorFinding struct {
 	Kind     string `json:"kind"`
 	Hrid     string `json:"hrid"`
@@ -224,8 +224,7 @@ func (r *Result) Changes() bool {
 
 // SecurityUnmanaged lists, as "<Kind>/<hrid>: <path>", the security-relevant
 // fields the server holds and the manifests omit: the gateway still
-// enforces them, so a CI drift gate treats them as drift (security review
-// SEC-4).
+// enforces them, so a CI drift gate treats them as drift.
 func (r *Result) SecurityUnmanaged() []string {
 	var out []string
 

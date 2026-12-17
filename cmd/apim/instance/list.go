@@ -168,7 +168,7 @@ func (o *listOptions) columns() []printer.Column {
 // withHeartbeat adds heartbeatAgeSeconds (when the instance has a
 // heartbeat) and stale (a STARTED instance whose heartbeat is older than
 // --stale-after, or missing) to each structured item, so a script needs no
-// epoch arithmetic (FB-44). The server's own fields are kept as they are.
+// epoch arithmetic. The server's own fields are kept as they are.
 func (o *listOptions) withHeartbeat(items []json.RawMessage) []json.RawMessage {
 	now := instanceNow()
 	out := make([]json.RawMessage, 0, len(items))

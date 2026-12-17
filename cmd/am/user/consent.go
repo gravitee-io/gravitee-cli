@@ -40,7 +40,7 @@ func newConsentCmd(f *factory.Factory, domainID *string) *cobra.Command {
 	return cmd
 }
 
-// newConsentCmdRO is the read-only consent group of gctl-ro (FB-33).
+// newConsentCmdRO is the read-only consent group of gctl-ro.
 func newConsentCmdRO(f *factory.Factory, domainID *string) *cobra.Command {
 	var userID string
 

@@ -25,15 +25,15 @@ import (
 	"testing"
 )
 
-// wp12 r1s3 live tests: the ESM member leaves exit 0 on a disposable user
-// of the run (O12.10, N-3 default as wp11), and a connection update keeps
+// live tests: the ESM member leaves exit 0 on a disposable user of the
+// run (O12.10, N-3 default as platform), and a connection update keeps
 // the stored SASL secret, proved against the SASL listener of the Kafka
 // fixture with a wrong-password control (O12.11).
 
-// wp12User creates a disposable user of this run (no password, no
+// observeUser creates a disposable user of this run (no password, no
 // organization role) and deletes it when the test ends; the server keeps
 // it ARCHIVED (no purge route).
-func wp12User(t *testing.T, suffix string) string {
+func observeUser(t *testing.T, suffix string) string {
 	t.Helper()
 
 	org, _ := orgEnv()
@@ -64,7 +64,7 @@ func wp12User(t *testing.T, suffix string) string {
 }
 
 // memberRoles reads the raw member list: id → role name.
-func wp12MemberRoles(t *testing.T, conn string) map[string]string {
+func observeMemberRoles(t *testing.T, conn string) map[string]string {
 	t.Helper()
 
 	status, body := rawGet(t, gammaBase+esmBase+"/connections/"+url.PathEscape(conn)+"/members")
@@ -94,9 +94,9 @@ func wp12MemberRoles(t *testing.T, conn string) map[string]string {
 	return out
 }
 
-// wp12Refused runs a gctl ai command that must exit with code and send no
+// observeRefused runs a gctl ai command that must exit with code and send no
 // request of the given methods.
-func wp12Refused(t *testing.T, id string, code int, methods []string, args ...string) {
+func observeRefused(t *testing.T, id string, code int, methods []string, args ...string) {
 	t.Helper()
 
 	mark := len(requestsOf(t))
@@ -123,10 +123,10 @@ func TestO12_10_ESMMembersWithADisposableUser(t *testing.T) {
 
 	const id = "O12.10"
 
-	conn, path := wp12Connection(t, id, "10", "broker.example.com:9092")
-	user := wp12User(t, "10u")
+	conn, path := observeConnection(t, id, "10", "broker.example.com:9092")
+	user := observeUser(t, "10u")
 
-	before := wp12MemberRoles(t, conn)
+	before := observeMemberRoles(t, conn)
 	if len(before) != 1 {
 		t.Fatalf("a new connection has %d members, want its primary owner only", len(before))
 	}
@@ -136,10 +136,10 @@ func TestO12_10_ESMMembersWithADisposableUser(t *testing.T) {
 		me = k
 	}
 
-	add := wp12File(t, map[string]any{"userId": user, "roleName": "USER"})
+	add := observeFile(t, map[string]any{"userId": user, "roleName": "USER"})
 
 	mark := len(requestsOf(t))
-	if doc, _ := wp12CLI(t, id, "esm", "member", "add", conn, "-f", add); doc["status"] != "added" || doc["id"] != user || doc["role"] != "USER" {
+	if doc, _ := observeCLI(t, id, "esm", "member", "add", conn, "-f", add); doc["status"] != "added" || doc["id"] != user || doc["role"] != "USER" {
 		t.Fatalf("member add: %v, role %v", doc["status"], doc["role"])
 	}
 
@@ -147,14 +147,14 @@ func TestO12_10_ESMMembersWithADisposableUser(t *testing.T) {
 		t.Fatalf("member add sent %d POSTs, want 1", n)
 	}
 
-	if got := wp12MemberRoles(t, conn); got[user] != "USER" || len(got) != 2 {
+	if got := observeMemberRoles(t, conn); got[user] != "USER" || len(got) != 2 {
 		t.Fatalf("raw members after add: %d entries, user role %q", len(got), got[user])
 	}
 
-	wp12MemberListMatchesRaw(t, id, conn)
+	observeMemberListMatchesRaw(t, id, conn)
 
 	mark = len(requestsOf(t))
-	if doc, _ := wp12CLI(t, id, "esm", "member", "add", conn, "-f", add); doc["status"] != "exists" {
+	if doc, _ := observeCLI(t, id, "esm", "member", "add", conn, "-f", add); doc["status"] != "exists" {
 		t.Fatalf("second member add: %v", doc["status"])
 	}
 
@@ -162,17 +162,17 @@ func TestO12_10_ESMMembersWithADisposableUser(t *testing.T) {
 		t.Fatalf("second add sent %d POSTs", n)
 	}
 
-	wp12Refused(t, id, 6, []string{http.MethodPost}, "esm", "member", "add", conn, "-f", wp12File(t, map[string]any{"userId": user, "roleName": "OWNER"}))
-	wp12Refused(t, id, 2, []string{http.MethodPost}, "esm", "member", "add", conn, "-f", wp12File(t, map[string]any{"userId": user, "roleName": "PRIMARY_OWNER"}))
+	observeRefused(t, id, 6, []string{http.MethodPost}, "esm", "member", "add", conn, "-f", observeFile(t, map[string]any{"userId": user, "roleName": "OWNER"}))
+	observeRefused(t, id, 2, []string{http.MethodPost}, "esm", "member", "add", conn, "-f", observeFile(t, map[string]any{"userId": user, "roleName": "PRIMARY_OWNER"}))
 
-	owner := wp12File(t, map[string]any{"roleName": "OWNER"})
+	owner := observeFile(t, map[string]any{"roleName": "OWNER"})
 
 	mark = len(requestsOf(t))
-	if doc, _ := wp12CLI(t, id, "esm", "member", "update", conn, user, "-f", owner); doc["status"] != "updated" || doc["role"] != "OWNER" {
+	if doc, _ := observeCLI(t, id, "esm", "member", "update", conn, user, "-f", owner); doc["status"] != "updated" || doc["role"] != "OWNER" {
 		t.Fatalf("member update: %v, role %v", doc["status"], doc["role"])
 	}
 
-	if doc, _ := wp12CLI(t, id, "esm", "member", "update", conn, user, "-f", owner); doc["status"] != "unchanged" {
+	if doc, _ := observeCLI(t, id, "esm", "member", "update", conn, user, "-f", owner); doc["status"] != "unchanged" {
 		t.Fatalf("second member update: %v", doc["status"])
 	}
 
@@ -180,46 +180,46 @@ func TestO12_10_ESMMembersWithADisposableUser(t *testing.T) {
 		t.Fatalf("member updates sent %d PUTs, want 1", n)
 	}
 
-	if got := wp12MemberRoles(t, conn); got[user] != "OWNER" {
+	if got := observeMemberRoles(t, conn); got[user] != "OWNER" {
 		t.Fatalf("raw role after update: %q", got[user])
 	}
 
-	wp12MemberListMatchesRaw(t, id, conn)
+	observeMemberListMatchesRaw(t, id, conn)
 
 	// The primary owner: refused before any change (the server answers 409).
-	wp12Refused(t, id, 6, []string{http.MethodPut}, "esm", "member", "update", conn, me, "-f", wp12File(t, map[string]any{"roleName": "USER"}))
-	wp12Refused(t, id, 6, []string{http.MethodDelete}, "esm", "member", "remove", conn, me)
+	observeRefused(t, id, 6, []string{http.MethodPut}, "esm", "member", "update", conn, me, "-f", observeFile(t, map[string]any{"roleName": "USER"}))
+	observeRefused(t, id, 6, []string{http.MethodDelete}, "esm", "member", "remove", conn, me)
 
-	wp12Transfers(t, id, conn, user, me)
-	wp12MemberRemove(t, id, conn, user)
-	wp12DeleteConnection(t, id, conn, path)
+	observeTransfers(t, id, conn, user, me)
+	observeMemberRemove(t, id, conn, user)
+	observeDeleteConnection(t, id, conn, path)
 	assertNoFenceBlocks(t)
 }
 
-// wp12Transfers hands the connection to user and back to me.
-func wp12Transfers(t *testing.T, id, conn, user, me string) {
+// observeTransfers hands the connection to user and back to me.
+func observeTransfers(t *testing.T, id, conn, user, me string) {
 	t.Helper()
 
-	transfer := []string{"esm", "member", "transfer-ownership", conn, "-f", wp12File(t, map[string]any{"userId": user, "currentPrimaryOwnerNewRole": "OWNER"})}
+	transfer := []string{"esm", "member", "transfer-ownership", conn, "-f", observeFile(t, map[string]any{"userId": user, "currentPrimaryOwnerNewRole": "OWNER"})}
 
-	token, tier := wp12Token(t, id, transfer...)
+	token, tier := observeToken(t, id, transfer...)
 	if tier != "dangerous" {
 		t.Fatalf("transfer tier %q", tier)
 	}
 
-	wp12Refused(t, id, 2, []string{http.MethodPost}, transfer...)
+	observeRefused(t, id, 2, []string{http.MethodPost}, transfer...)
 
-	doc, _ := wp12CLI(t, id, append(transfer, "--confirm", token)...)
+	doc, _ := observeCLI(t, id, append(transfer, "--confirm", token)...)
 	if doc["status"] != "transferred" || doc["id"] != user || doc["previousOwner"] != me || doc["previousOwnerRole"] != "OWNER" {
 		t.Fatalf("transfer: %v (new owner is the user %v, previous owner role %v)", doc["status"], doc["id"] == user, doc["previousOwnerRole"])
 	}
 
-	if got := wp12MemberRoles(t, conn); got[user] != "PRIMARY_OWNER" || got[me] != "OWNER" {
+	if got := observeMemberRoles(t, conn); got[user] != "PRIMARY_OWNER" || got[me] != "OWNER" {
 		t.Fatalf("raw roles after transfer: user %q, previous owner %q", got[user], got[me])
 	}
 
 	mark := len(requestsOf(t))
-	if doc, _ := wp12CLI(t, id, transfer...); doc["status"] != "unchanged" {
+	if doc, _ := observeCLI(t, id, transfer...); doc["status"] != "unchanged" {
 		t.Fatalf("second transfer: %v", doc["status"])
 	}
 
@@ -227,48 +227,48 @@ func wp12Transfers(t *testing.T, id, conn, user, me string) {
 		t.Fatalf("second transfer sent %d POSTs", n)
 	}
 
-	back := []string{"esm", "member", "transfer-ownership", conn, "-f", wp12File(t, map[string]any{"userId": me, "currentPrimaryOwnerNewRole": "USER"})}
+	back := []string{"esm", "member", "transfer-ownership", conn, "-f", observeFile(t, map[string]any{"userId": me, "currentPrimaryOwnerNewRole": "USER"})}
 
-	token, _ = wp12Token(t, id, back...)
-	if doc, _ := wp12CLI(t, id, append(back, "--confirm", token)...); doc["status"] != "transferred" || doc["previousOwnerRole"] != "USER" {
+	token, _ = observeToken(t, id, back...)
+	if doc, _ := observeCLI(t, id, append(back, "--confirm", token)...); doc["status"] != "transferred" || doc["previousOwnerRole"] != "USER" {
 		t.Fatalf("transfer back: %v, previous owner role %v", doc["status"], doc["previousOwnerRole"])
 	}
 
-	if got := wp12MemberRoles(t, conn); got[me] != "PRIMARY_OWNER" || got[user] != "USER" {
+	if got := observeMemberRoles(t, conn); got[me] != "PRIMARY_OWNER" || got[user] != "USER" {
 		t.Fatalf("raw roles after the transfer back: owner %q, user %q", got[me], got[user])
 	}
 }
 
-// wp12MemberRemove removes user (D) and checks a second remove is exit 5.
-func wp12MemberRemove(t *testing.T, id, conn, user string) {
+// observeMemberRemove removes user (D) and checks a second remove is exit 5.
+func observeMemberRemove(t *testing.T, id, conn, user string) {
 	t.Helper()
 
 	remove := []string{"esm", "member", "remove", conn, user}
-	wp12Refused(t, id, 2, []string{http.MethodDelete}, remove...)
+	observeRefused(t, id, 2, []string{http.MethodDelete}, remove...)
 
-	token, tier := wp12Token(t, id, remove...)
+	token, tier := observeToken(t, id, remove...)
 	if tier != "dangerous" {
 		t.Fatalf("remove tier %q", tier)
 	}
 
-	if doc, _ := wp12CLI(t, id, append(remove, "--confirm", token)...); doc["status"] != "removed" {
+	if doc, _ := observeCLI(t, id, append(remove, "--confirm", token)...); doc["status"] != "removed" {
 		t.Fatalf("member remove: %v", doc["status"])
 	}
 
-	if got := wp12MemberRoles(t, conn); len(got) != 1 || got[user] != "" {
+	if got := observeMemberRoles(t, conn); len(got) != 1 || got[user] != "" {
 		t.Fatalf("raw members after remove: %d entries", len(got))
 	}
 
-	wp12MemberListMatchesRaw(t, id, conn)
+	observeMemberListMatchesRaw(t, id, conn)
 
-	wp12Refused(t, id, 5, []string{http.MethodDelete}, append(remove, "--confirm", token)...)
+	observeRefused(t, id, 5, []string{http.MethodDelete}, append(remove, "--confirm", token)...)
 }
 
 // saslFixture reads the fixture's SASL listener, user and password file
 // (E2E_KAFKA_SASL_BOOTSTRAP, E2E_KAFKA_SASL_USER,
 // E2E_KAFKA_SASL_PASSWORD_FILE); the password is a throwaway made by the
 // fixture and never printed.
-func wp12SASLFixture(t *testing.T) (bootstrap, user, secret string) {
+func observeSASLFixture(t *testing.T) (bootstrap, user, secret string) {
 	t.Helper()
 
 	bootstrap, user = kafkaSASLBootstrap(), strings.TrimSpace(getenv("E2E_KAFKA_SASL_USER"))
@@ -290,9 +290,9 @@ func wp12SASLFixture(t *testing.T) (bootstrap, user, secret string) {
 	return bootstrap, user, secret
 }
 
-// wp12SASLConnection creates a SCRAM-SHA-256 connection of this run with
+// observeSASLConnection creates a SCRAM-SHA-256 connection of this run with
 // the secret on stdin, registers it and deletes it when the test ends.
-func wp12SASLConnection(t *testing.T, id, suffix, file, secret string) (string, string) {
+func observeSASLConnection(t *testing.T, id, suffix, file, secret string) (string, string) {
 	t.Helper()
 
 	r := runCLIStdin(t, id, secret+"\n", "ai", "esm", "connection", "create", "-f", file, "--secret-stdin", "-o", "json")
@@ -337,14 +337,14 @@ func TestO12_11_ESMConnectionUpdateKeepsTheSASLSecret(t *testing.T) {
 
 	const id = "O12.11"
 
-	wp12KafkaFixture(t, "11")
-	bootstrap, user, secret := wp12SASLFixture(t)
+	observeKafkaFixture(t, "11")
+	bootstrap, user, secret := observeSASLFixture(t)
 	wrong := "dr-e2e-" + runID + "-wrong-password"
 
 	security := map[string]any{"protocol": "SASL_PLAINTEXT", "sasl": map[string]any{"mechanism": map[string]any{"type": "SCRAM-SHA-256", "username": user}}}
 	target := map[string]any{"type": "DIRECT_BROKER", "bootstrapServers": bootstrap}
 	body := func(suffix string) string {
-		return wp12File(t, map[string]any{"name": runPrefix() + suffix, "description": "gctl ai e2e; deleted by its run", "target": target, "security": security})
+		return observeFile(t, map[string]any{"name": runPrefix() + suffix, "description": "gctl ai e2e; deleted by its run", "target": target, "security": security})
 	}
 
 	draft := body("11t")
@@ -356,8 +356,8 @@ func TestO12_11_ESMConnectionUpdateKeepsTheSASLSecret(t *testing.T) {
 		t.Fatalf("connection test with a wrong secret: exit %d, want 9 (502)", r.Code)
 	}
 
-	good, goodPath := wp12SASLConnection(t, id, "11", body("11"), secret)
-	control, controlPath := wp12SASLConnection(t, id, "11c", body("11c"), wrong)
+	good, goodPath := observeSASLConnection(t, id, "11", body("11"), secret)
+	control, controlPath := observeSASLConnection(t, id, "11c", body("11c"), wrong)
 
 	describe := func(conn string) int {
 		r := runCLI(t, id, CLIOpts{}, "gctl", "ai", "esm", "cluster", "describe", "--connection", conn, "-o", "json")
@@ -374,13 +374,13 @@ func TestO12_11_ESMConnectionUpdateKeepsTheSASLSecret(t *testing.T) {
 		t.Fatalf("cluster describe before the update: good %d, control %d (want 0, 9)", g, c)
 	}
 
-	patch := []string{"esm", "connection", "update", good, "-f", wp12File(t, map[string]any{"description": "gctl ai e2e; secret kept"})}
-	if plan, _ := wp12CLI(t, id, append(patch, "--dry-run")...); plan["tier"] != "write" || !strings.Contains(wp12JSONText(plan), "the server keeps it") {
+	patch := []string{"esm", "connection", "update", good, "-f", observeFile(t, map[string]any{"description": "gctl ai e2e; secret kept"})}
+	if plan, _ := observeCLI(t, id, append(patch, "--dry-run")...); plan["tier"] != "write" || !strings.Contains(observeJSONText(plan), "the server keeps it") {
 		t.Fatalf("description update plan: tier %v", plan["tier"])
 	}
 
 	mark := len(requestsOf(t))
-	if doc, _ := wp12CLI(t, id, patch...); doc["status"] != "updated" {
+	if doc, _ := observeCLI(t, id, patch...); doc["status"] != "updated" {
 		t.Fatalf("description update: %v", doc["status"])
 	}
 
@@ -396,31 +396,31 @@ func TestO12_11_ESMConnectionUpdateKeepsTheSASLSecret(t *testing.T) {
 		t.Fatalf("cluster describe after the description update: exit %d (the stored secret was lost)", g)
 	}
 
-	if topics, _ := wp12CLI(t, id, "esm", "topic", "list", "--connection", good); len(listData(topics)) == 0 {
+	if topics, _ := observeCLI(t, id, "esm", "topic", "list", "--connection", good); len(listData(topics)) == 0 {
 		t.Fatal("topic list after the update: no topic")
 	}
 
-	wp12ReplaceSecret(t, id, control, secret, security)
+	observeReplaceSecret(t, id, control, secret, security)
 
 	if c := describe(control); c != 0 {
 		t.Fatalf("control after its secret was replaced: exit %d", c)
 	}
 
-	if plan, _ := wp12CLI(t, id, "esm", "connection", "update", good, "-f", wp12File(t, map[string]any{"security": nil}), "--dry-run"); plan["tier"] != "dangerous" {
+	if plan, _ := observeCLI(t, id, "esm", "connection", "update", good, "-f", observeFile(t, map[string]any{"security": nil}), "--dry-run"); plan["tier"] != "dangerous" {
 		t.Fatalf("security removal plan: tier %v, want dangerous", plan["tier"])
 	}
 
-	wp12DeleteConnection(t, id, good, goodPath)
-	wp12DeleteConnection(t, id, control, controlPath)
+	observeDeleteConnection(t, id, good, goodPath)
+	observeDeleteConnection(t, id, control, controlPath)
 	assertNoFenceBlocks(t)
 }
 
-// wp12ReplaceSecret replaces a connection's SASL secret with --secret-stdin
+// observeReplaceSecret replaces a connection's SASL secret with --secret-stdin
 // (D: refused without its token, no PUT).
-func wp12ReplaceSecret(t *testing.T, id, conn, secret string, security map[string]any) {
+func observeReplaceSecret(t *testing.T, id, conn, secret string, security map[string]any) {
 	t.Helper()
 
-	file := wp12File(t, map[string]any{"security": security})
+	file := observeFile(t, map[string]any{"security": security})
 	args := []string{"ai", "esm", "connection", "update", conn, "-f", file, "--secret-stdin", "-o", "json"}
 
 	mark := len(requestsOf(t))
@@ -447,7 +447,7 @@ func wp12ReplaceSecret(t *testing.T, id, conn, secret string, security map[strin
 	}
 }
 
-func wp12JSONText(v any) string {
+func observeJSONText(v any) string {
 	data, _ := json.Marshal(v)
 
 	return string(data)

@@ -134,8 +134,8 @@ func newPriceCmd(f *factory.Factory) *cobra.Command {
 		Use:   "price <providerId> <modelId>",
 		Short: "Set or clear the negotiated price of a provider model (per 1M tokens)",
 		Long: "Set the negotiated price (pricingOverride) of a provider model, or --clear it so the published price " +
-			"applies again. The before and after states are read from the provider (models[].pricingOverride, spike " +
-			"SB-LLM-3); a read-back that differs from the request exits 6. Clearing a price or setting a 0 price makes " +
+			"applies again. The before and after states are read from the provider (models[].pricingOverride " +
+			"); a read-back that differs from the request exits 6. Clearing a price or setting a 0 price makes " +
 			"traffic look free to budgets and cost reports, so both are dangerous (confirm token).",
 		Example: `  gctl ai model price 3f6c1d2e-0b9a-4c8d-9e7f-1a2b3c4d5e6f 11111111-aaaa-4bbb-8ccc-000000000002 --input-per-1m 0.5 --output-per-1m 1.5
   gctl ai model price 3f6c… 8d18… --clear --confirm <token>`,
@@ -237,7 +237,7 @@ func priceRequest(fl *priceFlags) (*price, error) {
 	return nil, nil //nolint:nilnil // nil asks for no price
 }
 
-// priceTier is dangerous for --clear (nil) or a zero price (T7).
+// priceTier is dangerous for --clear (nil) or a zero price.
 func priceTier(want *price) string {
 	if want == nil || kit.IsZero(want.input) || kit.IsZero(want.output) {
 		return cmdmeta.TierDangerous

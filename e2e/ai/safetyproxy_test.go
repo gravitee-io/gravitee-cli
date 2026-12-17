@@ -37,17 +37,17 @@ import (
 	"gravitee.io/gctl/internal/client"
 )
 
-// The e2e safety proxy (05 §6.2). Every live CLI run goes through it. It logs
-// method, path, query, status and test for each request (never bodies or
-// headers) and fences every non-GET request:
+// The e2e safety proxy. Every live CLI run goes through it. It logs method,
+// path, query, status and test for each request (never bodies or headers) and
+// fences every non-GET request:
 //
 //   - readonly (the default, and the ONLY mode while no write approval
 //     exists): every non-GET request gets 403 and a FENCE-VIOLATION;
 //   - nonpersist: additionally allows the documented non-persisting POSTs and
 //     Automation PUT ?dryRun=true;
-//   - write (G0-write, amendment 2026-12-14): additionally allows requests
-//     that target THIS run's objects. Ownership is positional (review
-//     V-01): the path must start with the configured org/env base, and
+//   - write (G0-write): additionally allows requests
+//     that target THIS run's objects. Ownership is positional:
+//     the path must start with the configured org/env base, and
 //     every segment after it must be a route word (pathWords) or owned: a
 //     registered id or a name that starts with dr-e2e-<runid8>- for this
 //     run's id. A sub-resource of a demo object therefore never passes,
@@ -57,7 +57,7 @@ import (
 //     the collection's identity pointers, default /hrid and /name;
 //     Automation PUT: /hrid). Every create (top-level or nested) is refused
 //     when its body names an existing object by a top-level id or crossId
-//     that is not this run's (review V-04). Another run's prefix, a demo
+//     that is not this run's. Another run's prefix, a demo
 //     object, or body content anywhere else never allows a write. The id
 //     in the response of an allowed create is registered, so the run can
 //     read, update and delete the object it made by id. An id found under
@@ -87,9 +87,9 @@ type nonpersistRule struct {
 	body func(doc any, owned func(string) bool) bool
 }
 
-// nonpersistAllowList is used in nonpersist and write mode. Area WPs add
+// nonpersistAllowList is used in nonpersist and write mode. Area test files add
 // their validate / evaluate / dry-run routes with registerNonpersist from
-// init() in e2e/ai/fence_<area>_test.go (07 §3.2).
+// init in e2e/ai/fence_<area>_test.go.
 var nonpersistAllowList = []nonpersistRule{
 	{method: http.MethodPost, path: regexp.MustCompile(`^/gamma/organizations/[^/]+/environments/[^/]+/modules/authz/(evaluate|policies/validate)$`)},
 	{method: http.MethodPost, path: regexp.MustCompile(`^/gamma/organizations/[^/]+/environments/[^/]+/modules/edge/configuration/_validate$`)},
@@ -121,11 +121,10 @@ func registerNonpersistBody(method, pathRegexp string, body func(doc any, owned 
 // ownedWriteRule allows, in write mode, a write whose ownership the
 // positional fence cannot see: an object keyed by a query value, named
 // under a server-imposed namespace, or a non-persisting call whose only
-// target is named in the body (wp12 metric definitions and ESM explorer
-// reads, amendment 2026-12-15). owns gets the request, its body (read in
-// memory only), this run's prefix and the run's ownership test (registered
-// ids or the prefix), and must hold that every identity it finds is the
-// run's.
+// target is named in the body (observe metric definitions and ESM explorer
+// reads). owns gets the request, its body (read in memory only), this
+// run's prefix and the run's ownership test (registered ids or the
+// prefix), and must hold that every identity it finds is the run's.
 type ownedWriteRule struct {
 	method string
 	path   *regexp.Regexp
@@ -135,7 +134,7 @@ type ownedWriteRule struct {
 // ownsFunc decides one owned-write request.
 type ownsFunc func(r *http.Request, body []byte, prefix string, owned func(string) bool) bool
 
-// ownedWriteRules are registered by area WPs with registerOwnedWrite.
+// ownedWriteRules are registered by area test files with registerOwnedWrite.
 var ownedWriteRules []ownedWriteRule
 
 // registerOwnedWrite adds an owned-write rule. The pattern must be anchored
@@ -186,7 +185,7 @@ var defaultIdentity = []string{"/hrid", "/name"}
 // createCollections are the collection routes on which a create (POST, or
 // Automation PUT upsert by hrid) may be allowed in write mode
 // (02-api-surface), with the JSON pointers that hold the new object's
-// identity (nil: defaultIdentity). Area WPs add theirs with
+// identity (nil: defaultIdentity). Area test files add theirs with
 // registerCreateCollection from init() in e2e/ai/fence_<area>_test.go.
 var createCollections = map[string][]string{
 	"apis": nil, "mcp-proxies": nil, "llm-proxies": nil, "a2a-proxies": nil, "mcp-studios": nil,
@@ -216,8 +215,8 @@ func registerCreateCollection(name string, identityPointers ...string) {
 	// authz entity import and the MCP proxy import). Their pointer sets are
 	// merged: every pointer present in a body must hold this run's prefix
 	// and at least one must be present, so the union is never looser than
-	// either registration (integration amendment 2026-12-15). A
-	// registration without pointers stands for defaultIdentity.
+	// either registration (integration decision). A registration
+	// without pointers stands for defaultIdentity.
 	if len(identityPointers) == 0 {
 		identityPointers = defaultIdentity
 	}
@@ -238,8 +237,8 @@ func registerCreateCollection(name string, identityPointers ...string) {
 
 // createBodyIdentity reads the names a create body that is not JSON (a
 // multipart upload) gives the new object, per collection route word. Area
-// WPs register theirs with registerCreateBodyIdentity. A reader returns no
-// name when it cannot tell, which refuses the request.
+// test files register theirs with registerCreateBodyIdentity. A reader
+// returns no name when it cannot tell, which refuses the request.
 var createBodyIdentity = map[string]func(r *http.Request, body []byte) []string{}
 
 // registerCreateBodyIdentity lets a non-JSON create on a registered create
@@ -270,7 +269,7 @@ func namesOnlyThisRun(names []string, prefix string) bool {
 var registeredCollections = map[string]bool{}
 
 // methodOverrideHeaders are compared lowercased, with "_" read as "-"
-// (review V-07: X_HTTP_METHOD_OVERRIDE, X-Original-Method).
+// (X_HTTP_METHOD_OVERRIDE, X-Original-Method).
 var methodOverrideHeaders = map[string]bool{
 	"x-http-method-override": true, "x-method-override": true, "x-http-method": true, "x-original-method": true,
 }
@@ -327,8 +326,7 @@ func (p *SafetyProxy) Close() { p.server.Close() }
 // Register adds an id created by this run (write mode only). An id that is
 // unsafe as a path segment ("..", "a;b" …), a route word ("apis") or the
 // org or env id is ignored: none of them names an object of this run, and
-// registering one would make every path that contains it look owned
-// (review V-04).
+// registering one would make every path that contains it look owned.
 func (p *SafetyProxy) Register(id string) {
 	if client.ValidatePrintableID(id) != nil || isPathWord(id) || id == p.org || id == p.env {
 		return
@@ -468,8 +466,7 @@ func (p *SafetyProxy) nonpersistAllowed(r *http.Request) bool {
 	path := r.URL.EscapedPath()
 
 	// Every rule needs a clean path: a dot segment or an encoded dot must
-	// never reach the upstream, also not as an Automation dry run (review
-	// V-02).
+	// never reach the upstream, also not as an Automation dry run.
 	if _, ok := cleanSegments(path); !ok {
 		return false
 	}
@@ -546,7 +543,7 @@ func cleanSegments(escaped string) (segs []string, ok bool) {
 
 // restAfterBase returns the segments after the org/env base, or ok=false
 // when the path has no base this run may write under. The org and env ids
-// must be the configured ones (review V-01: a prefixed "environment" id is
+// must be the configured ones (a prefixed "environment" id is
 // not this run's object).
 //
 //	/gamma/organizations/{org}/environments/{env}/…
@@ -593,7 +590,7 @@ func (p *SafetyProxy) restAfterBase(segs []string) (rest []string, ok bool) {
 
 // orglessV2 handles the org-less management v2 form gctl apim uses
 // (/management/v2/environments/{env}/...): the org is the token's, so only
-// the configured environment is accepted (wp15).
+// the configured environment is accepted (apimam).
 func (p *SafetyProxy) orglessV2(segs []string) (rest []string, isOrgless, ok bool) {
 	if len(segs) < 3 || segs[0] != "management" || segs[1] != "v2" || segs[2] != "environments" {
 		return nil, false, false
@@ -697,7 +694,7 @@ func (p *SafetyProxy) ownedFunc(prefix string) func(string) bool {
 	return func(s string) bool { return registry[s] || strings.HasPrefix(s, prefix) }
 }
 
-// pathIsOwned applies positional ownership (review V-01): every segment is
+// pathIsOwned applies positional ownership: every segment is
 // a route word or this run's. A demo object's id anywhere in the path
 // refuses the request (ok=false), so a write can never reach a sub-resource
 // of it. ownsOne reports whether a segment is this run's.
@@ -729,8 +726,7 @@ func readBody(r *http.Request) ([]byte, error) {
 }
 
 // namesForeignObject reports whether a create or upsert body names an
-// existing object that is not this run's by a top-level id or crossId
-// (review V-04).
+// existing object that is not this run's by a top-level id or crossId.
 func namesForeignObject(doc any, owned func(string) bool) bool {
 	for _, ptr := range []string{"/id", "/crossId"} {
 		if v, isStr := jsonPointer(doc, ptr).(string); isStr && v != "" && !owned(v) {
@@ -776,10 +772,10 @@ func identityIsThisRuns(doc any, pointers []string, prefix string) bool {
 }
 
 // everyElementIsThisRuns resolves a pointer with one "*" array wildcard
-// (/entities/*/entityId, /entityIds/*): every element of the array must
-// hold a string with the run prefix, so a bulk body cannot carry one foreign
-// object among this run's (WP2 amendment). An absent array names nothing
-// (ok, none); an element without the field refuses the request.
+// (/entities/*/entityId, /entityIds/*): every element of the array must hold
+// a string with the run prefix, so a bulk body cannot carry one foreign
+// object among this run's. An absent array names nothing (ok, none); an
+// element without the field refuses the request.
 func everyElementIsThisRuns(doc any, ptr, prefix string) (ok, found bool) {
 	head, tail, _ := strings.Cut(ptr, "/*")
 
@@ -842,7 +838,7 @@ func jsonPointer(doc any, ptr string) any {
 // this run counts: some AIM creates answer 200 with an EXISTING object (the
 // manual catalog source is an environment singleton; name-keyed provider
 // sources), and registering that id let a run's cleanup delete a
-// pre-existing object (SR-WP5-08, incident N-1).
+// pre-existing object (an earlier incident).
 func (p *SafetyProxy) registerCreated(resp *http.Response) error {
 	r := resp.Request
 	if p.mode != modeWrite || resp.StatusCode < 200 || resp.StatusCode > 299 ||
@@ -883,7 +879,7 @@ func (p *SafetyProxy) registerCreated(resp *http.Response) error {
 	}
 
 	// Register refuses a route word or the org/env id, so a misbehaving
-	// upstream cannot widen the fence (review V-04).
+	// upstream cannot widen the fence.
 	if json.Unmarshal(body, &created) == nil {
 		for _, id := range []string{created.ID, created.CrossID} {
 			if id != "" {
@@ -987,8 +983,8 @@ func logFileName() string {
 // pathWords are the literal segments of the 4.14.3 routes (management v1
 // and v2, Gamma core and modules, Automation), taken from the OpenAPI
 // specs and the route tables of the module jars. In write mode a path
-// segment after the org/env base is either one of these or this run's
-// (review V-01). Area WPs add a word their routes need with
+// segment after the org/env base is either one of these or this run's.
+// Leaves add a word their routes need with
 // registerPathWord from init() in e2e/ai/fence_<area>_test.go.
 var pathWords = map[string]bool{}
 

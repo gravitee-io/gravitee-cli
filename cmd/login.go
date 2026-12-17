@@ -145,8 +145,8 @@ func newLoginProductCmd(f *factory.Factory, product string) *cobra.Command {
 	if f.ReadOnly {
 		// gctl-ro login only adds a context: it never mints a token (a
 		// server-side write, so --user is not registered), never overwrites
-		// an existing context and never changes the current one (SEC-13 (a),
-		// 04 §2.3 P4/P5). Its usage errors are exit 2.
+		// an existing context and never changes the current one (
+		// P4/P5). Its usage errors are exit 2.
 		cmd.Long += roLoginNote
 		cmd.Example = fmt.Sprintf(`  gctl-ro login %s --url https://%s.example.com --token-stdin --context agent < token.txt
       Add a new context for a read-only token. Existing contexts are never changed.`, product, product)
@@ -300,7 +300,7 @@ func (o *loginProductOptions) save(setOrg, setEnv bool) error {
 
 	ctx := cfg.EnsureContext(o.contextName)
 
-	// A context stores the org and env it uses (FB-08): the defaults too,
+	// A context stores the org and env it uses: the defaults too,
 	// when it has none yet; an existing value is replaced only on request.
 	if setOrg || ctx.Org == "" {
 		ctx.Org = o.org
@@ -326,7 +326,7 @@ func (o *loginProductOptions) save(setOrg, setEnv bool) error {
 		return fmt.Errorf("failed to save config: %w", err)
 	}
 
-	// A new token: forget the context's last 401 (F-C1).
+	// A new token: forget the context's last 401.
 	_ = authstate.Clear(o.factory.ConfigPath, o.contextName)
 
 	printSaved(o.factory.IOStreams.Out, o.contextName, o.product, current)
@@ -336,7 +336,7 @@ func (o *loginProductOptions) save(setOrg, setEnv bool) error {
 }
 
 // noteSwitch tells on stderr that a login moved the shared current context
-// away from another one (FB-07).
+// away from another one.
 func noteSwitch(w io.Writer, previous, name string, current bool) {
 	if !current || previous == "" || previous == name {
 		return
@@ -360,7 +360,7 @@ func (o *loginProductOptions) usage(format string, args ...any) error {
 
 // refuseExistingContextRO is the gctl-ro rule that login never overwrites an
 // existing context: an agent could otherwise repoint a human's context at a
-// host it controls (04 §2.3 P5). gctl is unchanged.
+// host it controls. gctl is unchanged.
 func refuseExistingContextRO(f *factory.Factory, name string) error {
 	if !f.ReadOnly || f.Config == nil {
 		return nil
@@ -381,7 +381,7 @@ func refuseExistingContextRO(f *factory.Factory, name string) error {
 // setCurrent makes name the current context. gctl-ro does so only when name
 // is the only context in the config, so an agent's context never becomes the
 // target of a human's next gctl command, even when the human works with
-// --context and has no current context (review F6). It reports whether name
+// --context and has no current context. It reports whether name
 // is now current.
 func setCurrent(f *factory.Factory, name string) bool {
 	if f.ReadOnly && f.Config.Current != name {
@@ -407,7 +407,7 @@ func printSaved(out io.Writer, name, product string, current bool) {
 
 // readTokenFromStdin reads one line (the token) from stdin. When stdin is a
 // terminal it is read without echo, so a typed or pasted token never shows
-// on screen (review F8).
+// on screen.
 func readTokenFromStdin(in io.Reader) (string, error) {
 	if in == nil {
 		return "", errors.New("--token-stdin: no stdin")

@@ -16,7 +16,7 @@ package gammafake
 
 import "net/http"
 
-// Application picker route (owner: wp11-platform).
+// Application picker route.
 func init() {
 	register("application", func(s *Server) {
 		s.Handle(http.MethodGet, "/gamma/organizations/{org}/environments/{env}/modules/aim/applications", Fixture("aim.applications"))

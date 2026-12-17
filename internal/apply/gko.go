@@ -27,8 +27,8 @@ import (
 var secretTemplateRE = regexp.MustCompile(`\[\[\s*secret\b`)
 
 // buildDoc turns one normalised document into a Doc. Two shapes are
-// accepted (01 §4.2): a GKO manifest (apiVersion, kind, metadata, spec) and
-// a bare spec (kind plus the spec fields at the top level).
+// accepted: a GKO manifest (apiVersion, kind, metadata, spec) and a bare
+// spec (kind plus the spec fields at the top level).
 func buildDoc(raw any, source, dir string) (*Doc, []Finding, error) {
 	m, err := normalise(raw)
 	if err != nil || m == nil {
@@ -162,7 +162,7 @@ func maskedPath(v any, path string) string {
 		}
 	case string:
 		// A partly masked value (a URL's userinfo, "Bearer ********") is
-		// refused too: it would overwrite the real credential (SEC-02.4).
+		// refused too: it would overwrite the real credential.
 		if redact.ContainsMask(t) {
 			return path
 		}

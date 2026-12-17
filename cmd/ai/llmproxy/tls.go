@@ -18,10 +18,9 @@ import "gravitee.io/gctl/cmd/ai/llmproxy/kit"
 
 // escalateEndpointGroup lists the changes of an endpoint-group body that
 // weaken or redirect the upstream connection, each of which makes the set
-// dangerous (T7, WP9-R1-01): TLS checks turned off (trustAll true,
-// hostnameVerifier or verifyHostname false), an upstream proxy turned on or
-// moved, the key store or trust store changed, or the headers sent upstream
-// changed.
+// dangerous: TLS checks turned off (trustAll true, hostnameVerifier or
+// verifyHostname false), an upstream proxy turned on or moved, the key
+// store or trust store changed, or the headers sent upstream changed.
 func escalateEndpointGroup(before, after any) []string {
 	bc := sharedConfiguration(before)
 	ac := sharedConfiguration(after)

@@ -110,7 +110,7 @@ func TestSetFlowsExecutionMode(t *testing.T) {
 	}
 }
 
-// F1: plan flows are not read back by the flows GET, so a body that carries
+// plan flows are not read back by the flows GET, so a body that carries
 // them is refused before any write.
 func TestSetFlowsRefusesPlans(t *testing.T) {
 	fk := setFake(flowsScoped)
@@ -145,7 +145,7 @@ func TestSetReadBackMismatchIsTheSectionCheck(t *testing.T) {
 	}
 }
 
-// F8 / SEC-06: set deploys afterwards only when the proxy was DEPLOYED
+// set deploys afterwards only when the proxy was DEPLOYED
 // before the change; a proxy with an earlier pending change is left
 // NEED_REDEPLOY (and the plan says so).
 func TestSetDeploysOnlyFromADeployedState(t *testing.T) {
@@ -193,7 +193,7 @@ func TestSetDeploysOnlyFromADeployedState(t *testing.T) {
 }
 
 const credProviders = `{"id":"` + id + `","providers":[` +
-	`{"kind":"inline","name":"keyed","provider":"OPEN_AI","target":"https://llm.example.com/v1","authentication":{"type":"API_KEY","apiKey":"stored-key-wp4-not-real-0001"},"models":[{"name":"m1"}]},` +
+	`{"kind":"inline","name":"keyed","provider":"OPEN_AI","target":"https://llm.example.com/v1","authentication":{"type":"API_KEY","apiKey":"stored-key-llm-not-real-0001"},"models":[{"name":"m1"}]},` +
 	`{"kind":"inline","name":"open","provider":"OPEN_AI_COMPATIBLE","target":"https://open.example.com/v1","authentication":{"type":"NONE"},"models":[{"name":"m2"}]}]}`
 
 // providersBody is the stored providers with one provider replaced.
@@ -212,15 +212,15 @@ func providersBody(t *testing.T, name string, edit func(p map[string]any)) strin
 		}
 
 		if a := kittest.Obj(pm["authentication"]); a["apiKey"] != nil {
-			a["apiKey"] = "new-key-wp4-not-real-0002"
+			a["apiKey"] = "new-key-llm-not-real-0002"
 		}
 	}
 
 	return kittest.Must(doc["providers"])
 }
 
-// F2(a): a providers write that sets or replaces a credential, or moves a
-// credentialed provider to another host, is dangerous (T4); moving a
+// a providers write that sets or replaces a credential, or moves a
+// credentialed provider to another host, is dangerous; moving a
 // provider without a credential is a plain write.
 func TestSetProvidersCredentialEscalation(t *testing.T) {
 	fk := kittest.New().
@@ -237,7 +237,7 @@ func TestSetProvidersCredentialEscalation(t *testing.T) {
 			p["authentication"] = map[string]any{"type": "API_KEY", "apiKey": "********"}
 		}), "dangerous"},
 		"credential added": {providersBody(t, "open", func(p map[string]any) {
-			p["authentication"] = map[string]any{"type": "BEARER", "bearer": "b-wp4-not-real-0003"}
+			p["authentication"] = map[string]any{"type": "BEARER", "bearer": "b-llm-not-real-0003"}
 		}), "dangerous"},
 	}
 
@@ -277,7 +277,7 @@ func TestSetProvidersCredentialEscalation(t *testing.T) {
 	kittest.AssertNoMutations(t, fk)
 }
 
-// F4: a confirmed secret-bearing providers write whose read-back is masked
+// a confirmed secret-bearing providers write whose read-back is masked
 // is "updated" (exit 0), not a read-back mismatch: the stored secret reads
 // back as ********.
 func TestSetProvidersSecretReadBack(t *testing.T) {
@@ -296,7 +296,7 @@ func TestSetProvidersSecretReadBack(t *testing.T) {
 	_, done := kittest.Confirmed(t, fk, "llm-proxy", "set", id, "--section", "providers", "-f", writeBody(t, body), "--no-deploy")
 	r := done.WantCode(t, 0)
 
-	if strings.Contains(r.Stdout+r.Stderr, "new-key-wp4-not-real-0002") {
+	if strings.Contains(r.Stdout+r.Stderr, "new-key-llm-not-real-0002") {
 		t.Fatal("the new key reached the output")
 	}
 
@@ -309,7 +309,7 @@ func TestSetProvidersSecretReadBack(t *testing.T) {
 	}
 }
 
-// F7 (llm-proxy side): enforceUsage true → false stays dangerous.
+// enforceUsage true → false stays dangerous.
 func TestSetEntrypointsEnforceUsageOff(t *testing.T) {
 	fk := kittest.New().
 		On("GET", pxy+"/entrypoints", 200, `{"paths":[{"path":"/p1"}],"enforceUsage":true}`).
@@ -320,9 +320,9 @@ func TestSetEntrypointsEnforceUsageOff(t *testing.T) {
 	}
 }
 
-// WP9-R1-01: an endpoint-group change that weakens TLS, routes through a
-// proxy, swaps a key/trust store or changes upstream headers is dangerous; a
-// timeout change stays a write.
+// An endpoint-group change that weakens TLS, routes through a proxy, swaps a
+// key/trust store or changes upstream headers is dangerous; a timeout change
+// stays a write.
 func TestSetEndpointGroupWeakeningEscalates(t *testing.T) {
 	const stored = `[{"name":"g1","sharedConfiguration":{"http":{"readTimeout":600000},` +
 		`"proxy":{"enabled":false,"useSystemProxy":false},` +
@@ -368,7 +368,7 @@ func TestSetEndpointGroupWeakeningEscalates(t *testing.T) {
 	}
 }
 
-// F10(b): a KEY_LESS plan in create (flags or -f) is dangerous (T7).
+// a KEY_LESS plan in create (flags or -f) is dangerous.
 func TestCreateKeylessIsDangerous(t *testing.T) {
 	fk := createFake()
 
@@ -393,7 +393,7 @@ func TestCreateKeylessIsDangerous(t *testing.T) {
 	}
 }
 
-// F3 / SEC-10: a crafted exposed URL or API-key header name never reaches a
+// a crafted exposed URL or API-key header name never reaches a
 // snippet (exit 7); a plain one is single-quoted in the curl snippet.
 func TestSnippetRefusesShellMetacharacters(t *testing.T) {
 	run := func(url, header string) kittest.Result {
@@ -426,8 +426,8 @@ func TestSnippetRefusesShellMetacharacters(t *testing.T) {
 	}
 }
 
-// SEC-WP4C1-01: import and duplicate escalate on a KEY_LESS plan like
-// create (T7), so the audit marker matches create's.
+// Import and duplicate escalate on a KEY_LESS plan like create, so
+// the audit marker matches create's.
 func TestCopiesAreSecurityRelevantLikeCreate(t *testing.T) {
 	root := llmproxy.NewLLMProxyCmd(&factory.Factory{})
 

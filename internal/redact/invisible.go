@@ -23,7 +23,7 @@ import (
 )
 
 // IsInvisible reports whether r renders as nothing, or reorders or splits
-// the text around it, while still being part of the value (SEC-10): bidi
+// the text around it, while still being part of the value: bidi
 // controls, zero-width characters, line and paragraph separators, the soft
 // hyphen, invisible math operators and Unicode tag characters (which can
 // carry a prompt that no terminal shows).
@@ -52,10 +52,10 @@ func HasInvisible(s string) bool {
 }
 
 // IsEscaped reports whether structured output writes r as an escape rather
-// than raw (SEC-10): every invisible rune, DEL (U+007F) and the C1 controls
+// than raw: every invisible rune, DEL (U+007F) and the C1 controls
 // (U+0080 to U+009F). Go's JSON encoder leaves DEL and C1 raw, and a
 // terminal that acts on 8-bit C1 controls would run an OSC or CSI sequence
-// from them (review SEC3-R3-02). C0 controls are escaped by the encoders.
+// from them. C0 controls are escaped by the encoders.
 func IsEscaped(r rune) bool {
 	return r == 0x7f || (r >= 0x80 && r <= 0x9f) || IsInvisible(r)
 }

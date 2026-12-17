@@ -25,10 +25,10 @@ import (
 	"gravitee.io/gctl/internal/mcpcli/mcpclitest"
 )
 
-// Completion r1s2: the 05 §4.2 unit-test classes the import, reimport,
-// duplicate, set, export and human-approval leaves still lacked (route,
-// refusal, read-back, errors, output), and the spike WP3-COMPL-7 mapping of
-// a second import to exit 6.
+// The unit-test classes the import, reimport, duplicate,
+// set, export and human-approval leaves still lacked (route, refusal,
+// read-back, errors, output), and the a live probe mapping of a second
+// import to exit 6.
 
 // Import: the exact route of a confirmed run, the read-back of an answer
 // without an id (exit 6), and mcp.proxy.already_exists (a second import of
@@ -285,7 +285,7 @@ func TestExportOutputsAndMissing(t *testing.T) {
 	}
 }
 
-// human-approval disable (T2, D): the route and body of a confirmed run, an
+// human-approval disable (D): the route and body of a confirmed run, an
 // already-disabled proxy needs no token and makes no write, and a read-back
 // that still shows it on is exit 6.
 func TestHumanApprovalDisableConfirmedUnchangedAndReadBack(t *testing.T) {

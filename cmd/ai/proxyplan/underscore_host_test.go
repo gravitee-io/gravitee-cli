@@ -23,7 +23,7 @@ import (
 	"gravitee.io/gctl/internal/aiop/aioptest"
 )
 
-// FB-37: a JWT plan whose JWKS URL host has '_' (a Compose service name)
+// a JWT plan whose JWKS URL host has '_' (a Compose service name)
 // is refused before anything is written (AIM rejects it).
 func TestPlanCreateRefusesUnderscoreJWKSHost(t *testing.T) {
 	srv := aioptest.New().JSON("GET", apiP, `{"id":"a1","type":"MCP_PROXY"}`).JSON("GET", plansP, `[]`)

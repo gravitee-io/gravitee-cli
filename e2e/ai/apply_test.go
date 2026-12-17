@@ -27,14 +27,14 @@ import (
 	"testing"
 )
 
-// Live e2e of wp6-declarative (06 §7.6 D6.*, 07 §10.5 D6b.*). Every object
-// is named dr-e2e-<runid8>-…, every write goes through the safety proxy, and
-// each test tears down what it created; the run's sweeper checks 0 leftovers.
+// Live e2e of (D6.*, D6b.*). Every object is named dr-e2e-<runid8>-…, every
+// write goes through the safety proxy, and each test tears down what it
+// created; the run's sweeper checks 0 leftovers.
 
-var wp6TokenRE = regexp.MustCompile(`gct1\.\d+\.[0-9a-f]{16}`)
+var declarativeTokenRE = regexp.MustCompile(`gct1\.\d+\.[0-9a-f]{16}`)
 
-// wp6ApplyResult is the part of an ApplyResult the tests read.
-type wp6ApplyResult struct {
+// declarativeApplyResult is the part of an ApplyResult the tests read.
+type declarativeApplyResult struct {
 	Summary struct {
 		Create, Update, Noop, Delete, Absent, Failed, Severe int
 	} `json:"summary"`
@@ -57,10 +57,10 @@ type wp6ApplyResult struct {
 	} `json:"plan"`
 }
 
-func wp6Result(t *testing.T, r Result) wp6ApplyResult {
+func declarativeResult(t *testing.T, r Result) declarativeApplyResult {
 	t.Helper()
 
-	var res wp6ApplyResult
+	var res declarativeApplyResult
 	if err := json.Unmarshal([]byte(r.Stdout), &res); err != nil {
 		t.Fatalf("stdout is not one ApplyResult (exit %d)", r.Code)
 	}
@@ -68,9 +68,9 @@ func wp6Result(t *testing.T, r Result) wp6ApplyResult {
 	return res
 }
 
-// wp6Manifest wp6Writes content (with RUN replaced by this run's prefix)
+// declarativeManifest declarativeWrites content (with RUN replaced by this run's prefix)
 // into a new temp file and returns its path.
-func wp6Manifest(t *testing.T, name, content string) string {
+func declarativeManifest(t *testing.T, name, content string) string {
 	t.Helper()
 
 	dir := t.TempDir()
@@ -83,8 +83,8 @@ func wp6Manifest(t *testing.T, name, content string) string {
 	return p
 }
 
-// wp6Writes returns the non-GET requests the current test sent.
-func wp6Writes(t *testing.T) []ProxyRecord {
+// declarativeWrites returns the non-GET requests the current test sent.
+func declarativeWrites(t *testing.T) []ProxyRecord {
 	t.Helper()
 
 	var out []ProxyRecord
@@ -98,7 +98,7 @@ func wp6Writes(t *testing.T) []ProxyRecord {
 	return out
 }
 
-func wp6NoBlocked(t *testing.T) {
+func declarativeNoBlocked(t *testing.T) {
 	t.Helper()
 
 	for _, r := range requestsOf(t) {
@@ -108,7 +108,7 @@ func wp6NoBlocked(t *testing.T) {
 	}
 }
 
-func wp6RawStatus(t *testing.T, path string) int {
+func declarativeRawStatus(t *testing.T, path string) int {
 	t.Helper()
 
 	status, _ := rawGet(t, path)
@@ -121,7 +121,7 @@ func wp6RawStatus(t *testing.T, path string) int {
 func TestD69_ImperativeKindExits8(t *testing.T) {
 	requireLive(t)
 
-	p := wp6Manifest(t, "wt.yaml", "kind: WorkflowTool\nname: RUN-wt\n")
+	p := declarativeManifest(t, "wt.yaml", "kind: WorkflowTool\nname: RUN-wt\n")
 
 	r := runCLI(t, "D6.9", CLIOpts{}, "gctl", "ai", "apply", "-f", p, "-o", "json")
 	if r.Code != 8 || !strings.Contains(r.Stderr, "workflow-tool") {
@@ -138,7 +138,7 @@ func TestD69_ImperativeKindExits8(t *testing.T) {
 func TestD610_SchemaReads(t *testing.T) {
 	requireLive(t)
 
-	has := wp6RawModules(t)
+	has := declarativeRawModules(t)
 
 	r := runCLI(t, "D6.10", CLIOpts{}, "gctl-ro", "ai", "schema", "-o", "json")
 	if r.Code != 0 || strings.Contains(r.Stderr, "could not be read") {
@@ -146,7 +146,7 @@ func TestD610_SchemaReads(t *testing.T) {
 	}
 
 	var list struct {
-		Data []wp6Kind `json:"data"`
+		Data []declarativeKind `json:"data"`
 	}
 
 	if err := json.Unmarshal([]byte(r.Stdout), &list); err != nil || len(list.Data) == 0 {
@@ -171,28 +171,28 @@ func TestD610_SchemaReads(t *testing.T) {
 		t.Fatalf("kinds missing from the list: %v", want)
 	}
 
-	wp6SchemaOne(t, has["apim"])
+	declarativeSchemaOne(t, has["apim"])
 
 	if unknown := runCLI(t, "D6.10", CLIOpts{}, "gctl-ro", "ai", "schema", "NoSuchKind", "-o", "json"); unknown.Code == 0 {
 		t.Fatal("schema of an unknown kind exited 0")
 	}
 
-	if len(requestsOf(t)) == 0 || len(wp6Writes(t)) != 0 {
-		t.Fatalf("schema sent %d request(s), %d write(s); want GETs only", len(requestsOf(t)), len(wp6Writes(t)))
+	if len(requestsOf(t)) == 0 || len(declarativeWrites(t)) != 0 {
+		t.Fatalf("schema sent %d request(s), %d write(s); want GETs only", len(requestsOf(t)), len(declarativeWrites(t)))
 	}
 
-	wp6NoBlocked(t)
+	declarativeNoBlocked(t)
 }
 
-// wp6Kind is the part of a gctl ai schema entry D6.10 reads.
-type wp6Kind struct {
+// declarativeKind is the part of a gctl ai schema entry D6.10 reads.
+type declarativeKind struct {
 	ID          string `json:"id"`
 	ParentField string `json:"parentField"`
 	Available   *bool  `json:"available"`
 }
 
-// wp6RawModules returns the module ids of the raw Gamma module list.
-func wp6RawModules(t *testing.T) map[string]bool {
+// declarativeRawModules returns the module ids of the raw Gamma module list.
+func declarativeRawModules(t *testing.T) map[string]bool {
 	t.Helper()
 
 	status, body := rawGet(t, gammaBase+"/modules")
@@ -216,13 +216,13 @@ func wp6RawModules(t *testing.T) map[string]bool {
 	return has
 }
 
-// wp6SchemaOne: gctl-ro ai schema Subscription describes the nested kind.
-func wp6SchemaOne(t *testing.T, apim bool) {
+// declarativeSchemaOne: gctl-ro ai schema Subscription describes the nested kind.
+func declarativeSchemaOne(t *testing.T, apim bool) {
 	t.Helper()
 
 	one := runCLI(t, "D6.10", CLIOpts{}, "gctl-ro", "ai", "schema", "Subscription", "-o", "json")
 
-	var sub wp6Kind
+	var sub declarativeKind
 	if err := json.Unmarshal([]byte(one.Stdout), &sub); one.Code != 0 || err != nil || sub.ID != "Subscription" || sub.ParentField != "apiHrid" ||
 		sub.Available == nil || *sub.Available != apim {
 		t.Fatalf("schema Subscription exit %d: id %q parentField %q", one.Code, sub.ID, sub.ParentField)
@@ -239,7 +239,7 @@ func TestD6b1_DryRunPersistsNothing(t *testing.T) {
 		t.Skip("pending G0-nonpersist: run with E2E_MODE=nonpersist or write")
 	}
 
-	p := wp6Manifest(t, "kinds.yaml", `kind: Application
+	p := declarativeManifest(t, "kinds.yaml", `kind: Application
 hrid: RUN-app
 name: RUN-app
 description: gctl ai e2e dry run; never persisted
@@ -261,7 +261,7 @@ steps: []
 
 	r := runCLI(t, "D6b.1", CLIOpts{}, "gctl", "ai", "apply", "-f", p, "--dry-run", "-o", "json")
 	if r.Code != 0 {
-		for _, it := range wp6Result(t, r).Items {
+		for _, it := range declarativeResult(t, r).Items {
 			t.Logf("%s: %d severe finding(s): %v", it.Kind, len(it.Findings.Severe), it.Findings.Severe)
 		}
 
@@ -270,29 +270,29 @@ steps: []
 
 	assertNoSecrets(t, r.Stdout, r.Stderr)
 
-	res := wp6Result(t, r)
-	if res.Summary.Create != 3 || res.Plan == nil || !wp6TokenRE.MatchString(res.Plan.ConfirmToken) {
+	res := declarativeResult(t, r)
+	if res.Summary.Create != 3 || res.Plan == nil || !declarativeTokenRE.MatchString(res.Plan.ConfirmToken) {
 		t.Fatalf("summary %+v, token present %v", res.Summary, res.Plan != nil)
 	}
 
-	for _, w := range wp6Writes(t) {
+	for _, w := range declarativeWrites(t) {
 		if w.Method != http.MethodPut || !strings.Contains(w.Query, "dryRun=true") {
 			t.Fatalf("a non-dry-run write was sent: %s %s?%s", w.Method, w.Path, w.Query)
 		}
 	}
 
-	if n := len(wp6Writes(t)); n != 3 {
+	if n := len(declarativeWrites(t)); n != 3 {
 		t.Fatalf("%d dry-run PUTs, want 3", n)
 	}
 
 	for _, path := range []string{"/applications/", "/dictionaries/", "/shared-policy-groups/"} {
 		kind := map[string]string{"/applications/": "app", "/dictionaries/": "dict", "/shared-policy-groups/": "spg"}[path]
-		if s := wp6RawStatus(t, autoBase+path+runPrefix()+kind); s != http.StatusNotFound {
+		if s := declarativeRawStatus(t, autoBase+path+runPrefix()+kind); s != http.StatusNotFound {
 			t.Fatalf("%s exists after a dry run: %d", path, s)
 		}
 	}
 
-	wp6NoBlocked(t)
+	declarativeNoBlocked(t)
 }
 
 // D6.8: an invalid manifest (an LLM proxy with no model) fails the server
@@ -304,24 +304,24 @@ func TestD68_SevereFindingsExit7(t *testing.T) {
 		t.Skip("pending G0-nonpersist: run with E2E_MODE=nonpersist or write")
 	}
 
-	p := wp6Manifest(t, "bad.yaml", strings.Replace(wp6BadLLM, "models: [{name: dr-model, inputPrice: 0, outputPrice: 0}]", "models: []", 1))
+	p := declarativeManifest(t, "bad.yaml", strings.Replace(declarativeBadLLM, "models: [{name: dr-model, inputPrice: 0, outputPrice: 0}]", "models: []", 1))
 
 	r := runCLI(t, "D6.8", CLIOpts{}, "gctl", "ai", "apply", "-f", p, "--dry-run", "-o", "json")
 	if r.Code != 7 {
 		t.Fatalf("exit %d, want 7", r.Code)
 	}
 
-	res := wp6Result(t, r)
+	res := declarativeResult(t, r)
 	if res.Summary.Severe != 1 || len(res.Items[0].Findings.Severe) == 0 {
 		t.Fatalf("summary %+v", res.Summary)
 	}
 
-	if s := wp6RawStatus(t, autoBase+"/apis/"+runPrefix()+"bad"); s != http.StatusNotFound {
+	if s := declarativeRawStatus(t, autoBase+"/apis/"+runPrefix()+"bad"); s != http.StatusNotFound {
 		t.Fatalf("the invalid API exists: %d", s)
 	}
 }
 
-const wp6BadLLM = `apiVersion: gravitee.io/v1alpha1
+const declarativeBadLLM = `apiVersion: gravitee.io/v1alpha1
 kind: ApiV4Definition
 metadata: {name: RUN-bad}
 spec:
@@ -348,8 +348,8 @@ spec:
   plans: [{hrid: RUN-bad-plan, name: RUN-bad-plan, mode: STANDARD, status: PUBLISHED, security: {type: API_KEY}}]
 `
 
-// wp6Bundle scaffolds a template with this run's prefix.
-func wp6Bundle(t *testing.T, id, template, name string) string {
+// declarativeBundle scaffolds a template with this run's prefix.
+func declarativeBundle(t *testing.T, id, template, name string) string {
 	t.Helper()
 
 	dir := filepath.Join(t.TempDir(), "bundle")
@@ -362,9 +362,9 @@ func wp6Bundle(t *testing.T, id, template, name string) string {
 	return dir
 }
 
-// wp6DeleteBundle runs delete -f with the token of its own dry run and
+// declarativeDeleteBundle runs delete -f with the token of its own dry run and
 // returns the result.
-func wp6DeleteBundle(t *testing.T, id, dir string) wp6ApplyResult {
+func declarativeDeleteBundle(t *testing.T, id, dir string) declarativeApplyResult {
 	t.Helper()
 
 	dry := runCLI(t, id, CLIOpts{}, "gctl", "ai", "delete", "-f", dir, "--dry-run", "-o", "json")
@@ -372,7 +372,7 @@ func wp6DeleteBundle(t *testing.T, id, dir string) wp6ApplyResult {
 		t.Fatalf("delete --dry-run exit %d", dry.Code)
 	}
 
-	token := wp6TokenRE.FindString(dry.Stdout)
+	token := declarativeTokenRE.FindString(dry.Stdout)
 
 	r := runCLI(t, id, CLIOpts{}, "gctl", "ai", "delete", "-f", dir, "--confirm", token, "-o", "json")
 	if r.Code != 0 {
@@ -381,7 +381,7 @@ func wp6DeleteBundle(t *testing.T, id, dir string) wp6ApplyResult {
 
 	assertNoSecrets(t, r.Stdout, r.Stderr)
 
-	return wp6Result(t, r)
+	return declarativeResult(t, r)
 }
 
 // D6b.2 (+ D6.1, D6.4, D6.5, D6.6, D6.7): bundle Application +
@@ -392,22 +392,22 @@ func TestD6b2_LLMBundleRoundTrip(t *testing.T) {
 	requireWrite(t)
 
 	name := runPrefix() + "b"
-	dir := wp6Bundle(t, "D6b.2", "llm-proxy", name)
+	dir := declarativeBundle(t, "D6b.2", "llm-proxy", name)
 	applied := false
 
 	t.Cleanup(func() {
 		if applied {
-			wp6CleanupBundle(t, dir)
+			declarativeCleanupBundle(t, dir)
 		}
 	})
 
 	// D6.1: diff --exit-code is 10 and every item is a create; reads only.
 	d := runCLI(t, "D6.1", CLIOpts{}, "gctl", "ai", "diff", "-f", dir, "--exit-code", "-o", "json")
-	if d.Code != 10 || wp6Result(t, d).Summary.Create != 3 {
+	if d.Code != 10 || declarativeResult(t, d).Summary.Create != 3 {
 		t.Fatalf("diff exit %d", d.Code)
 	}
 
-	if len(wp6Writes(t)) != 0 {
+	if len(declarativeWrites(t)) != 0 {
 		t.Fatal("diff wrote")
 	}
 
@@ -420,48 +420,48 @@ func TestD6b2_LLMBundleRoundTrip(t *testing.T) {
 
 	assertNoSecrets(t, r.Stdout, r.Stderr)
 
-	if res := wp6Result(t, r); res.Summary.Create != 3 || res.Summary.Failed != 0 {
+	if res := declarativeResult(t, r); res.Summary.Create != 3 || res.Summary.Failed != 0 {
 		t.Fatalf("apply summary %+v", res.Summary)
 	}
 
 	for _, p := range []string{"/applications/" + name + "-app", "/apis/" + name + "-llm", "/apis/" + name + "-llm/subscriptions/" + name + "-sub"} {
-		if s := wp6RawStatus(t, autoBase+p); s != http.StatusOK {
+		if s := declarativeRawStatus(t, autoBase+p); s != http.StatusOK {
 			t.Fatalf("GET %s: %d", p, s)
 		}
 	}
 
-	if s := wp6APIType(t, name+"-llm"); s != "LLM_PROXY" {
+	if s := declarativeAPIType(t, name+"-llm"); s != "LLM_PROXY" {
 		t.Fatalf("v2 type = %q", s)
 	}
 
 	// D6.4: the second apply is a noop with zero PUTs, from the proxy log.
-	before := len(wp6Writes(t))
+	before := len(declarativeWrites(t))
 
 	r2 := runCLI(t, "D6.4", CLIOpts{}, "gctl", "ai", "apply", "-f", dir, "-o", "json")
-	if r2.Code != 0 || wp6Result(t, r2).Summary.Noop != 3 {
+	if r2.Code != 0 || declarativeResult(t, r2).Summary.Noop != 3 {
 		t.Fatalf("re-apply exit %d", r2.Code)
 	}
 
-	if after := len(wp6Writes(t)); after != before {
+	if after := len(declarativeWrites(t)); after != before {
 		t.Fatalf("the second apply sent %d write(s)", after-before)
 	}
 
-	wp6ExportRoundTrip(t, name+"-llm")
+	declarativeExportRoundTrip(t, name+"-llm")
 
 	// D6.7: delete -f in reverse rank order; the API and the subscription
 	// are gone, the application is archived (server rule).
-	res := wp6DeleteBundle(t, "D6.7", dir)
+	res := declarativeDeleteBundle(t, "D6.7", dir)
 	if res.Summary.Delete != 3 || res.Items[0].Kind != "Subscription" || res.Items[2].Kind != "Application" {
 		t.Fatalf("delete summary %+v", res.Summary)
 	}
 
 	applied = false
 
-	if s := wp6RawStatus(t, autoBase+"/apis/"+name+"-llm"); s != http.StatusNotFound {
+	if s := declarativeRawStatus(t, autoBase+"/apis/"+name+"-llm"); s != http.StatusNotFound {
 		t.Fatalf("the API survived: %d", s)
 	}
 
-	if st := wp6AppStatus(t, name+"-app"); st != "ARCHIVED" {
+	if st := declarativeAppStatus(t, name+"-app"); st != "ARCHIVED" {
 		t.Fatalf("application status %q, want ARCHIVED", st)
 	}
 
@@ -469,12 +469,12 @@ func TestD6b2_LLMBundleRoundTrip(t *testing.T) {
 		t.Fatalf("export after delete: exit %d, want 5", e.Code)
 	}
 
-	wp6NoBlocked(t)
+	declarativeNoBlocked(t)
 }
 
-// wp6ExportRoundTrip: D6.5 (the export re-applies as a noop) and D6.6 (a
+// declarativeExportRoundTrip: D6.5 (the export re-applies as a noop) and D6.6 (a
 // changed name diffs at /name with exit 10).
-func wp6ExportRoundTrip(t *testing.T, hrid string) {
+func declarativeExportRoundTrip(t *testing.T, hrid string) {
 	t.Helper()
 
 	out := filepath.Join(t.TempDir(), "export.yaml")
@@ -489,7 +489,7 @@ func wp6ExportRoundTrip(t *testing.T, hrid string) {
 	}
 
 	d := runCLI(t, "D6.5", CLIOpts{}, "gctl", "ai", "diff", "-f", out, "--exit-code", "-o", "json")
-	if d.Code != 0 || wp6Result(t, d).Summary.Noop != 1 {
+	if d.Code != 0 || declarativeResult(t, d).Summary.Noop != 1 {
 		t.Fatalf("diff of the export: exit %d", d.Code)
 	}
 
@@ -516,13 +516,13 @@ func wp6ExportRoundTrip(t *testing.T, hrid string) {
 		t.Fatalf("diff of a renamed copy: exit %d, want 10", d2.Code)
 	}
 
-	res := wp6Result(t, d2)
+	res := declarativeResult(t, d2)
 	if len(res.Items) != 1 || len(res.Items[0].Diff) != 1 || res.Items[0].Diff[0].Path != "/name" {
 		t.Fatalf("diff = %+v", res.Items)
 	}
 }
 
-func wp6APIType(t *testing.T, name string) string {
+func declarativeAPIType(t *testing.T, name string) string {
 	t.Helper()
 
 	status, body := rawGet(t, v2Base+"/apis?perPage=200")
@@ -548,7 +548,7 @@ func wp6APIType(t *testing.T, name string) string {
 	return ""
 }
 
-func wp6AppStatus(t *testing.T, hrid string) string {
+func declarativeAppStatus(t *testing.T, hrid string) string {
 	t.Helper()
 
 	_, body := rawGet(t, autoBase+"/applications/"+url.PathEscape(hrid))
@@ -562,11 +562,11 @@ func wp6AppStatus(t *testing.T, hrid string) string {
 	return app.Status
 }
 
-// wp6CleanupBundle deletes what a failed test left, through the fence.
-func wp6CleanupBundle(t *testing.T, dir string) {
+// declarativeCleanupBundle deletes what a failed test left, through the fence.
+func declarativeCleanupBundle(t *testing.T, dir string) {
 	r := runCLI(t, "cleanup", CLIOpts{}, "gctl", "ai", "delete", "-f", dir, "--dry-run", "-o", "json")
 
-	token := wp6TokenRE.FindString(r.Stdout)
+	token := declarativeTokenRE.FindString(r.Stdout)
 	if token == "" {
 		t.Logf("cleanup: no token (exit %d)", r.Code)
 
@@ -577,38 +577,38 @@ func wp6CleanupBundle(t *testing.T, dir string) {
 	t.Logf("cleanup delete exit %d", c.Code)
 }
 
-// D6b.3 (S4): an ApiV4Definition of type A2A_PROXY applies, reads back as
+// D6b.3: an ApiV4Definition of type A2A_PROXY applies, reads back as
 // A2A_PROXY, and deletes.
 func TestD6b3_A2AProxy(t *testing.T) {
 	requireWrite(t)
 
 	name := runPrefix() + "a"
-	dir := wp6Bundle(t, "D6b.3", "a2a", name)
+	dir := declarativeBundle(t, "D6b.3", "a2a", name)
 
-	t.Cleanup(func() { wp6CleanupBundle(t, dir) })
+	t.Cleanup(func() { declarativeCleanupBundle(t, dir) })
 
 	r := runCLI(t, "D6b.3", CLIOpts{}, "gctl", "ai", "apply", "-f", dir, "-o", "json")
-	if r.Code != 0 || wp6Result(t, r).Summary.Create != 3 {
+	if r.Code != 0 || declarativeResult(t, r).Summary.Create != 3 {
 		t.Fatalf("apply exit %d", r.Code)
 	}
 
-	if typ := wp6APIType(t, name+"-a2a"); typ != "A2A_PROXY" {
+	if typ := declarativeAPIType(t, name+"-a2a"); typ != "A2A_PROXY" {
 		t.Fatalf("v2 type = %q, want A2A_PROXY", typ)
 	}
 
-	if res := wp6DeleteBundle(t, "D6b.3", dir); res.Summary.Delete != 3 {
+	if res := declarativeDeleteBundle(t, "D6b.3", dir); res.Summary.Delete != 3 {
 		t.Fatalf("delete summary %+v", res.Summary)
 	}
 
-	if s := wp6RawStatus(t, autoBase+"/apis/"+name+"-a2a"); s != http.StatusNotFound {
+	if s := declarativeRawStatus(t, autoBase+"/apis/"+name+"-a2a"); s != http.StatusNotFound {
 		t.Fatalf("the A2A API survived: %d", s)
 	}
 
-	wp6NoBlocked(t)
+	declarativeNoBlocked(t)
 }
 
 // D6b.5 (G0-pat): export --from-console of an existing LLM proxy is
-// redacted, names what does not round-trip, and makes zero wp6Writes.
+// redacted, names what does not round-trip, and makes zero declarativeWrites.
 func TestD6b5_ExportFromConsole(t *testing.T) {
 	requireLive(t)
 
@@ -663,7 +663,7 @@ func TestD6b5_ExportFromConsole(t *testing.T) {
 		t.Fatal("no adoption warning")
 	}
 
-	// Review V-06: each masked secret is a valueFrom.env placeholder, so
+	// each masked secret is a valueFrom.env placeholder, so
 	// the export loads; with the named variables set it diffs (a create:
 	// Automation never adopts the console object) with exit 0.
 	out := filepath.Join(t.TempDir(), "export.yaml")
@@ -674,8 +674,8 @@ func TestD6b5_ExportFromConsole(t *testing.T) {
 	}
 
 	env := map[string]string{}
-	for _, m := range wp6PlaceholderRE.FindAllStringSubmatch(e.Stderr, -1) {
-		env[m[1]] = "dr-e2e-synthetic-" + wp6Itoa(len(env))
+	for _, m := range declarativePlaceholderRE.FindAllStringSubmatch(e.Stderr, -1) {
+		env[m[1]] = "dr-e2e-synthetic-" + declarativeItoa(len(env))
 	}
 
 	t.Logf("D6b.5: %d masked path(s) exported as valueFrom.env placeholders", len(env))
@@ -685,20 +685,20 @@ func TestD6b5_ExportFromConsole(t *testing.T) {
 		t.Fatalf("diff of the export: exit %d (%d placeholder(s))", d.Code, len(env))
 	}
 
-	if res := wp6Result(t, d); len(res.Items) != 1 || res.Items[0].Action != "create" {
+	if res := declarativeResult(t, d); len(res.Items) != 1 || res.Items[0].Action != "create" {
 		t.Fatalf("diff of the export: %+v", res.Summary)
 	}
 
 	assertNoSecrets(t, d.Stdout, d.Stderr)
 
-	if n := len(wp6Writes(t)); n != 0 {
+	if n := len(declarativeWrites(t)); n != 0 {
 		t.Fatalf("%d write(s) during an export", n)
 	}
 }
 
-var wp6PlaceholderRE = regexp.MustCompile(`valueFrom\.env (SECRET_[A-Z0-9_]+)`)
+var declarativePlaceholderRE = regexp.MustCompile(`valueFrom\.env (SECRET_[A-Z0-9_]+)`)
 
-// D6b.7 (review V-01/V-02, live regression): an ApiV4Definition PUT
+// D6b.7 (live regression): an ApiV4Definition PUT
 // replaces flows and plans whole. A manifest that leaves out the flow
 // holding an authz-pep step and the plans diffs /flows and /plans as
 // removals, plans dangerous, is refused without a token (zero writes), and
@@ -707,7 +707,7 @@ func TestD6b7_OmittedFlowsAndPlansAreDangerous(t *testing.T) {
 	requireWrite(t)
 
 	name := runPrefix() + "o"
-	dir := wp6Bundle(t, "D6b.7", "llm-proxy", name)
+	dir := declarativeBundle(t, "D6b.7", "llm-proxy", name)
 	api := filepath.Join(dir, "20-llm-proxy.yaml")
 
 	for _, f := range []string{"10-application.yaml", "30-subscription.yaml"} {
@@ -743,7 +743,7 @@ func TestD6b7_OmittedFlowsAndPlansAreDangerous(t *testing.T) {
 
 	t.Cleanup(func() {
 		if applied {
-			wp6CleanupBundle(t, dir)
+			declarativeCleanupBundle(t, dir)
 		}
 	})
 
@@ -755,7 +755,7 @@ func TestD6b7_OmittedFlowsAndPlansAreDangerous(t *testing.T) {
 	}
 
 	hrid := name + "-llm"
-	if n := wp6Count(t, hrid, "flows"); n != 1 {
+	if n := declarativeCount(t, hrid, "flows"); n != 1 {
 		t.Fatalf("flows after the first apply = %d", n)
 	}
 
@@ -771,7 +771,7 @@ func TestD6b7_OmittedFlowsAndPlansAreDangerous(t *testing.T) {
 		t.Fatalf("diff exit %d", d.Code)
 	}
 
-	res := wp6Result(t, d)
+	res := declarativeResult(t, d)
 
 	paths := map[string]bool{}
 	for _, c := range res.Items[0].Diff {
@@ -782,34 +782,34 @@ func TestD6b7_OmittedFlowsAndPlansAreDangerous(t *testing.T) {
 		t.Fatalf("diff paths %v tier %s", paths, res.Items[0].Tier)
 	}
 
-	wp6ConfirmedReplace(t, api, hrid)
+	declarativeConfirmedReplace(t, api, hrid)
 
-	wp6NoBlocked(t)
+	declarativeNoBlocked(t)
 }
 
-// wp6ConfirmedReplace: the dangerous plan is refused without a token (zero
+// declarativeConfirmedReplace: the dangerous plan is refused without a token (zero
 // writes, flows kept), applies with the dry-run token (flows and plans
 // gone), and the next apply is a noop.
-func wp6ConfirmedReplace(t *testing.T, api, hrid string) {
+func declarativeConfirmedReplace(t *testing.T, api, hrid string) {
 	t.Helper()
 
-	before := len(wp6Writes(t))
+	before := len(declarativeWrites(t))
 
 	if u := runCLI(t, "D6b.7", CLIOpts{}, "gctl", "ai", "apply", "-f", api, "-o", "json"); u.Code != 2 {
 		t.Fatalf("an unconfirmed dangerous apply: exit %d, want 2", u.Code)
 	}
 
-	if n := len(wp6Writes(t)) - before; n != 0 {
+	if n := len(declarativeWrites(t)) - before; n != 0 {
 		t.Fatalf("an unconfirmed dangerous apply sent %d write(s)", n)
 	}
 
-	if n := wp6Count(t, hrid, "flows"); n != 1 {
+	if n := declarativeCount(t, hrid, "flows"); n != 1 {
 		t.Fatalf("flows after the refusal = %d", n)
 	}
 
 	dry := runCLI(t, "D6b.7", CLIOpts{}, "gctl", "ai", "apply", "-f", api, "--dry-run", "-o", "json")
 
-	token := wp6TokenRE.FindString(dry.Stdout)
+	token := declarativeTokenRE.FindString(dry.Stdout)
 	if dry.Code != 0 || token == "" {
 		t.Fatalf("dry run exit %d", dry.Code)
 	}
@@ -818,17 +818,17 @@ func wp6ConfirmedReplace(t *testing.T, api, hrid string) {
 		t.Fatalf("confirmed apply exit %d", c.Code)
 	}
 
-	if f, p := wp6Count(t, hrid, "flows"), wp6Count(t, hrid, "plans"); f != 0 || p != 0 {
+	if f, p := declarativeCount(t, hrid, "flows"), declarativeCount(t, hrid, "plans"); f != 0 || p != 0 {
 		t.Fatalf("after the confirmed apply: flows %d plans %d", f, p)
 	}
 
-	if again := runCLI(t, "D6b.7", CLIOpts{}, "gctl", "ai", "apply", "-f", api, "-o", "json"); again.Code != 0 || wp6Result(t, again).Summary.Noop != 1 {
+	if again := runCLI(t, "D6b.7", CLIOpts{}, "gctl", "ai", "apply", "-f", api, "-o", "json"); again.Code != 0 || declarativeResult(t, again).Summary.Noop != 1 {
 		t.Fatalf("re-apply exit %d", again.Code)
 	}
 }
 
-// wp6Count returns the length of a list field of an Automation API.
-func wp6Count(t *testing.T, hrid, field string) int {
+// declarativeCount returns the length of a list field of an Automation API.
+func declarativeCount(t *testing.T, hrid, field string) int {
 	t.Helper()
 
 	status, body := rawGet(t, autoBase+"/apis/"+url.PathEscape(hrid))

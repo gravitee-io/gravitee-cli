@@ -20,8 +20,8 @@ import (
 	"testing"
 )
 
-// WP9-R1-09: link-local and metadata hosts are refused unless allowed;
-// loopback and private hosts are what local discovery is for.
+// Link-local and metadata hosts are refused unless allowed; loopback
+// and private hosts are what local discovery is for.
 func TestCheckHost(t *testing.T) {
 	for raw, refused := range map[string]bool{
 		"https://169.254.169.254/latest/meta-data": true, "https://[fe80::1]/mcp": true, "https://[fd00:ec2::254]/": true,

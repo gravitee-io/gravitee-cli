@@ -196,9 +196,9 @@ func TestL4b1_ProviderChain(t *testing.T) {
 	deletedAP = true
 }
 
-// authProfileCreateRerun (F1, wp4 completion r1): the create read back
-// equals the raw GET; a second create of the same name stops with exit 6
-// and forwards nothing, and the server still holds one profile of that name.
+// authProfileCreateRerun: the create read back
+// equals the raw GET; a second create of the same name stops with exit 6 and
+// forwards nothing, and the server still holds one profile of that name.
 func authProfileCreateRerun(t *testing.T, apID, name string, rerun func()) {
 	t.Helper()
 
@@ -214,7 +214,7 @@ func authProfileCreateRerun(t *testing.T, apID, name string, rerun func()) {
 	}
 }
 
-// authProfileDelete (F2): delete is refused without a token (no call), then
+// authProfileDelete: delete is refused without a token (no call), then
 // confirmed; the raw GET is 404 and a second run stops at the read (exit 5,
 // no call).
 func authProfileDelete(t *testing.T, id, apID string) {
@@ -258,7 +258,7 @@ func rawAuthProfilesNamed(t *testing.T, name string) int {
 	return n
 }
 
-// L4b.1a: auth-profile create from -f (F2): created, the raw GET holds the
+// L4b.1a: auth-profile create from -f: created, the raw GET holds the
 // file's name and strategy, a second run stops with exit 6 and forwards
 // nothing, then the delete sequence (refusal, 404, exit-5 rerun).
 func TestL4b1a_AuthProfileCreateFromFile(t *testing.T) {
@@ -351,7 +351,7 @@ func providerModels(t *testing.T, pid, pname string) {
 
 	priced := doc(t, gctl(t, "L4b.1", 0, "model", "price", pid, m1ID, "--input-per-1m", "1.5", "--output-per-1m", "2"))
 
-	// The after state equals the provider GET read-back (SB-LLM-3).
+	// The after state equals the provider GET read-back.
 	raw := rawObject(t, gammaBase+"/modules/aim/providers/"+url.PathEscape(pid))
 	for _, m := range listOf(raw["models"]) {
 		if mm := objOf(m); strOf(mm, "id") == m1ID {
@@ -445,7 +445,7 @@ func providerCredential(t *testing.T, pid, apID, secret string) {
 	before := rawObject(t, gammaBase+"/modules/aim/auth-profiles/"+url.PathEscape(apID))["credentialsRotatedAt"]
 	newSecret := secretValue(t)
 
-	// rotate is dangerous: refused without a token, no call (F2).
+	// rotate is dangerous: refused without a token, no call.
 	assertNoMutation(t, func() { gctlIn(t, "L4b.1", newSecret, 2, "auth-profile", "rotate", apID, "--secret-stdin") })
 
 	rot := confirmed(t, "L4b.1", newSecret, "auth-profile", "rotate", apID, "--secret-stdin")
@@ -460,7 +460,7 @@ func providerCredential(t *testing.T, pid, apID, secret string) {
 
 	gctl(t, "L4b.1", 7, "provider", "test", "--provider", pid) // example.com lists no models
 
-	// F2(c): the stored credential sent to another host is dangerous:
+	// the stored credential sent to another host is dangerous:
 	// refused without a token, no call.
 	assertNoMutation(t, func() {
 		gctl(t, "L4b.1", 2, "provider", "test", "--target-uri", "https://"+runPrefix()+"elsewhere.example.com/v1", "--auth-profile", apID)

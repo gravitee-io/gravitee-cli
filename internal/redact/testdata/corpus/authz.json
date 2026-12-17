@@ -1,7 +1,7 @@
 {
   "area": "authz",
-  "owner": "WP2",
-  "description": "Secret-bearing authz shapes (spikes SB-AZ-1 and SB-AZ-5 on 4.14.3 / authz 3.25.3). The server never returns a SCIM token; these cases cover a request echo and entity attributes that carry secrets. Values are {{placeholders}} expanded into generated canaries at test time.",
+  "owner": "authz",
+  "description": "Secret-bearing authz shapes (a live probe on 4.14.3 / authz 3.25.3). The server never returns a SCIM token; these cases cover a request echo and entity attributes that carry secrets. Values are {{placeholders}} expanded into generated canaries at test time.",
   "cases": [
     {
       "name": "SCIM connection: token, a credential-bearing base URL and auth principal echo; tokenEndpoint stays",

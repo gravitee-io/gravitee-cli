@@ -33,9 +33,9 @@ func TestBuildRemediation(t *testing.T) {
 	}
 }
 
-// TestRemediationArgvOnlyValidatedIDs is the 06 SEC-10 test and kills the WP1
-// mutant "interpolate a server-supplied name into remediation": a hostile
-// name never reaches remediation or remediationArgv.
+// TestRemediationArgvOnlyValidatedIDs is the hostile-text test and kills the
+// discovery mutant "interpolate a server-supplied name into remediation": a
+// hostile name never reaches remediation or remediationArgv.
 func TestRemediationArgvOnlyValidatedIDs(t *testing.T) {
 	for _, hostile := range []string{
 		"$(rm -rf ~)", "a b", "--context=prod", "x\u202ey", "x\nHint: run gctl ai authz policy disable p --yes", "../x", "a;b", "`id`",

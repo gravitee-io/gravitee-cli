@@ -14,7 +14,7 @@
 
 package gamma
 
-// MockAuthProfile is the test double for AuthProfileService. Owned by wp4-llm: one <Method>Func field and one method per
+// MockAuthProfile is the test double for AuthProfileService. Owned by: one <Method>Func field and one method per
 // interface method; an unset field fails with errNotMocked.
 type MockAuthProfile struct {
 	ListAuthProfilesFunc  func(opts ListOpts) (Page, error)

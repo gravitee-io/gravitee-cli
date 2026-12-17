@@ -98,7 +98,7 @@ func pepStep() map[string]any {
 	return obj("name", "authz", "policy", "authz-pep", "configuration", obj("mode", "a"))
 }
 
-// SEC-06: every security-reducing change plans as dangerous; the negative
+// every security-reducing change plans as dangerous; the negative
 // fixtures stay write.
 func TestTierEscalations(t *testing.T) {
 	flow := func(steps ...any) []any { return []any{obj("name", "f", "request", steps)} }
@@ -276,10 +276,10 @@ func TestValueFromFileIsRegisteredAndRelative(t *testing.T) {
 	}
 }
 
-// Review V-01, SR-WP6-01..04, 08, 09, 12: the security-reducing changes an
-// Automation PUT makes through what a manifest leaves out, and the ones the
-// first escalation table missed. Each is planned through Plan, as apply
-// plans it, against a server that holds the current state.
+// the security-reducing changes an Automation
+// PUT makes through what a manifest leaves out, and the ones the first
+// escalation table missed. Each is planned through Plan, as apply plans it,
+// against a server that holds the current state.
 func TestTierEscalationsOfOmittedAndMissedChanges(t *testing.T) {
 	pepFlow := []any{obj("name", "f", "enabled", true, "request", []any{pepStep()})}
 	apiCur := func(extra ...any) map[string]any {
@@ -298,23 +298,23 @@ func TestTierEscalationsOfOmittedAndMissedChanges(t *testing.T) {
 		current  map[string]any
 		want     string
 	}{
-		// V-01 / SR-04: flows and plans left out are replaced with nothing.
+		// flows and plans left out are replaced with nothing.
 		"pep flows and plans omitted": {"kind: ApiV4Definition\nhrid: a-1\nname: a\nversion: \"2\"\n", "apis/a-1", apiCur(), cmdmeta.TierDangerous},
 		"pep flow disabled": {"kind: ApiV4Definition\nhrid: a-1\nname: a\nversion: \"1\"\nflows: [{name: f, enabled: false, request: [{name: authz, policy: authz-pep, configuration: {mode: a}}]}]\nplans: [{hrid: p, name: p, security: {type: API_KEY}}]\n",
 			"apis/a-1", apiCur(), cmdmeta.TierDangerous},
 		"pep flow kept, version bumped": {"kind: ApiV4Definition\nhrid: a-1\nname: a\nversion: \"2\"\nflows: [{name: f, request: [{name: authz, policy: authz-pep, configuration: {mode: a}}]}]\nplans: [{hrid: p, name: p, security: {type: API_KEY}}]\n",
 			"apis/a-1", apiCur(), cmdmeta.TierWrite},
-		// SR-03: a dropped plan is closed and its subscriptions terminated.
+		// a dropped plan is closed and its subscriptions terminated.
 		"plan dropped": {"kind: ApiV4Definition\nhrid: a-1\nname: a\nversion: \"1\"\nflows: [{name: f, request: [{name: authz, policy: authz-pep, configuration: {mode: a}}]}]\nplans: [{hrid: q, name: q, security: {type: API_KEY}}]\n",
 			"apis/a-1", apiCur(), cmdmeta.TierDangerous},
-		// SR-01: a studio without enableFGA / filterToolsList turns them off.
+		// a studio without enableFGA / filterToolsList turns them off.
 		"studio fga omitted": {"kind: McpProxy\nhrid: m-1\nname: m\nmode: STUDIO\nstate: STARTED\nstudio: {filterToolsList: false, tools: [{server: s, tool: t}]}\nplans: [{name: p, security: {type: API_KEY}}]\n",
 			"aim/mcp-proxies/m-1", studioCur(true, false, "STARTED"), cmdmeta.TierDangerous},
 		"studio filter omitted": {"kind: McpProxy\nhrid: m-1\nname: m\nmode: STUDIO\nstate: STARTED\nstudio: {enableFGA: true, tools: [{server: s, tool: t}]}\nplans: [{name: p, security: {type: API_KEY}}]\n",
 			"aim/mcp-proxies/m-1", studioCur(true, true, "STARTED"), cmdmeta.TierDangerous},
 		"studio renamed, flags kept": {"kind: McpProxy\nhrid: m-1\nname: m2\nmode: STUDIO\nstate: STARTED\nstudio: {enableFGA: true, filterToolsList: true, tools: [{server: s, tool: t}]}\nplans: [{name: p, security: {type: API_KEY}}]\n",
 			"aim/mcp-proxies/m-1", studioCur(true, true, "STARTED"), cmdmeta.TierWrite},
-		// SR-02: reversing a kill switch.
+		// reversing a kill switch.
 		"mcp STOPPED->STARTED": {"kind: McpProxy\nhrid: m-1\nname: m\nmode: STUDIO\nstate: STARTED\nstudio: {enableFGA: true, tools: [{server: s, tool: t}]}\nplans: [{name: p, security: {type: API_KEY}}]\n",
 			"aim/mcp-proxies/m-1", studioCur(true, false, "STOPPED"), cmdmeta.TierDangerous},
 		"mcp STOPPED, state omitted": {"kind: McpProxy\nhrid: m-1\nname: m2\nmode: STUDIO\nstudio: {enableFGA: true, tools: [{server: s, tool: t}]}\nplans: [{name: p, security: {type: API_KEY}}]\n",
@@ -323,14 +323,14 @@ func TestTierEscalationsOfOmittedAndMissedChanges(t *testing.T) {
 			"aim/mcp-proxies/m-1", studioCur(true, false, "STOPPED"), cmdmeta.TierWrite},
 		"api STOPPED->STARTED": {"kind: ApiV4Definition\nhrid: a-1\nname: a\nversion: \"1\"\nstate: STARTED\nflows: [{name: f, request: [{name: authz, policy: authz-pep, configuration: {mode: a}}]}]\nplans: [{hrid: p, name: p, security: {type: API_KEY}}]\n",
 			"apis/a-1", apiCur("state", "STOPPED"), cmdmeta.TierDangerous},
-		// SR-08: authorization entity membership and publication.
+		// authorization entity membership and publication.
 		"entity parents widened": {"kind: AuthzEntity\nhrid: e-1\nentityId: e\nparents: [{entityType: Group, entityId: admins}]\n",
 			"authz/entities/e-1", obj("hrid", "e-1", "entityId", "e", "parents", []any{}), cmdmeta.TierDangerous},
 		"entity activated": {"kind: AuthzEntity\nhrid: e-1\nentityId: e\nactive: true\n",
 			"authz/entities/e-1", obj("hrid", "e-1", "entityId", "e", "active", false), cmdmeta.TierDangerous},
 		"entity attribute only": {"kind: AuthzEntity\nhrid: e-1\nentityId: e\nattributes: {team: a}\nparents: [{entityType: Group, entityId: g}]\n",
 			"authz/entities/e-1", obj("hrid", "e-1", "entityId", "e", "active", true, "attributes", obj("team", "b"), "parents", []any{obj("entityType", "Group", "entityId", "g")}), cmdmeta.TierWrite},
-		// SR-09: replacing a credential or changing an auth type.
+		// replacing a credential or changing an auth type.
 		"mcp upstream credential": {"kind: McpProxy\nhrid: m-1\nname: m\nmode: PROXY\nstate: STARTED\nproxy: {serverUrl: https://mcp.example.com, upstreamAuth: {type: BEARER, token: secret://vault/a}}\nplans: [{name: p, security: {type: API_KEY}}]\n",
 			"aim/mcp-proxies/m-1", obj("hrid", "m-1", "name", "m", "mode", "PROXY", "state", "STARTED", "proxy", obj("serverUrl", "https://mcp.example.com", "upstreamAuth", obj("type", "BEARER")), "plans", []any{obj("name", "p", "security", obj("type", "API_KEY"))}), cmdmeta.TierDangerous},
 		"catalog auth type": {"kind: CatalogMcpServer\nhrid: c-1\nname: c\nconnection: {url: https://mcp.example.com, auth: {type: NONE}}\n",

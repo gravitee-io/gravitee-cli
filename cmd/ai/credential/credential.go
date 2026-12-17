@@ -12,10 +12,9 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-// Package credential holds `gctl ai credential` (wp1-discovery): the Gamma
-// core credential vault ({GAMMA}/credentials). Secret values enter only on
-// stdin or in a -f file and never leave: every response masks
-// secretReferences whole.
+// Package credential holds `gctl ai credential`: the Gamma core credential
+// vault ({GAMMA}/credentials). Secret values enter only on stdin or in a
+// -f file and never leave: every response masks secretReferences whole.
 package credential
 
 import (
@@ -112,7 +111,7 @@ func target(f *factory.Factory) *aicmd.Target {
 }
 
 // registerValues registers every string below values, at any depth, with the
-// scrubber (SEC-03) and returns a copy with each value masked whole, for the
+// scrubber and returns a copy with each value masked whole, for the
 // plan digest: the digest keeps the set of value keys, never a value.
 func registerValues(values map[string]any) map[string]any {
 	masked := make(map[string]any, len(values))
@@ -396,9 +395,9 @@ func newUpdateCmd(f *factory.Factory) *cobra.Command {
 				return aicmd.PrintAction(f, aicmd.Action{ID: id, Status: "unchanged", Target: target(f)})
 			}
 
-			// T4 credential egress (WP9-R1-12): a configuration that may
-			// name where the stored secret is sent (token URL, endpoint)
-			// moving makes the update dangerous.
+			// T4 credential egress: a configuration that may name where
+			// the stored secret is sent (token URL, endpoint) moving
+			// makes the update dangerous.
 			for _, key := range movedEndpoints(cur["configuration"], body["configuration"]) {
 				plan.Tier = cmdmeta.TierDangerous
 				plan.Note("configuration." + key + " changes: the stored secret may be sent to another endpoint")
@@ -435,7 +434,7 @@ func newUpdateCmd(f *factory.Factory) *cobra.Command {
 	cmd.Flags().StringVarP(&file, "file", "f", "", "The change {name?, configuration?} as JSON; - for stdin")
 	aicmd.AddConfirmFlags(cmd, &opts)
 	cmdmeta.MarkWrite(cmd, cmdmeta.DryRunClient)
-	cmdmeta.MaxTier(cmd, cmdmeta.TierDangerous) // a moved endpoint (WP9-R1-12)
+	cmdmeta.MaxTier(cmd, cmdmeta.TierDangerous) // a moved endpoint
 	cmdmeta.Idempotent(cmd, true)
 	cmdmeta.Surfaces(cmd, cmdmeta.SurfaceGamma)
 

@@ -14,7 +14,7 @@
 
 //go:build e2e_gamma
 
-// Package aie2e is the live e2e layer (L7) for gctl ai against a local Gamma
+// Package aie2e is the live e2e layer for gctl ai against a local Gamma
 // stack. Credentials come ONLY from the environment (GCTL_APIM_URL,
 // GCTL_APIM_TOKEN); the harness never reads a .env file and never prints the
 // token. Every CLI run goes through the safety proxy (safetyproxy_test.go).
@@ -54,14 +54,15 @@ import (
 
 // Approvals recorded by the stack owner. Flip only with a written approval.
 //
-// Both were granted in the plan amendment of 2026-12-14 ("G0-write APPROVED",
-// "G0-nonpersist APPROVED"): live e2e may create, update, deploy and delete
-// objects whose name, hrid or context path starts with dr-e2e-<runid8>-,
-// fenced by the safety proxy and torn down by the run that created them, and
-// may make validate / evaluate / dryRun calls. Nothing else may change.
+// Both were granted in the project plan on 2026-12-14 ("G0-write
+// APPROVED", "G0-nonpersist APPROVED"): live e2e may create, update, deploy
+// and delete objects whose name, hrid or context path starts with
+// dr-e2e-<runid8>-, fenced by the safety proxy and torn down by the run that
+// created them, and may make validate / evaluate / dryRun calls. Nothing else
+// may change.
 const (
-	writeApprovalGranted      = true // G0-write, amendment 2026-12-14
-	nonpersistApprovalGranted = true // G0-nonpersist, amendment 2026-12-14
+	writeApprovalGranted      = true // G0-write, recorded approval
+	nonpersistApprovalGranted = true // G0-nonpersist, recorded approval
 )
 
 // CLIVersion is stamped into the e2e binaries.
@@ -90,8 +91,8 @@ var runIDRE = regexp.MustCompile(`^[0-9a-f]{8}$`)
 // newRunID returns E2E_RUN_ID when it is a valid run id AND the run is a
 // sweep (E2E_RUN_SWEEP=1, set by make e2e-gamma-sweep), to clean up what a
 // crashed run of yours left behind; else a fresh random one. A test run
-// never adopts a given run id (review V-07): its teardown would delete that
-// run's objects, and another work package may be running it live.
+// never adopts a given run id: its teardown would delete that
+// run's objects, and another area may be running it live.
 func newRunID() string {
 	if v := os.Getenv("E2E_RUN_ID"); v != "" {
 		if runIDRE.MatchString(v) && os.Getenv("E2E_RUN_SWEEP") == "1" {
@@ -113,15 +114,11 @@ func runPrefix() string {
 	return "dr-e2e-" + runID + "-"
 }
 
-// defaultEvidenceBase is the private evidence folder of the design workspace
-// (amendment 2026-12-14): $HOME/dream-room/evidence. It is outside the repo.
+// defaultEvidenceBase is where evidence goes when E2E_EVIDENCE_DIR is unset:
+// a folder under the system temp directory, outside the repo. Set
+// E2E_EVIDENCE_DIR to keep the evidence of a run somewhere else.
 func defaultEvidenceBase() string {
-	home, err := os.UserHomeDir()
-	if err != nil || home == "" {
-		return filepath.Join(os.TempDir(), "gctl-e2e-runs")
-	}
-
-	return filepath.Join(home, "dream-room", "evidence")
+	return filepath.Join(os.TempDir(), "gctl-e2e-runs")
 }
 
 // liveMode picks the fence mode. It is readonly unless the approval is
@@ -152,9 +149,8 @@ func TestMain(m *testing.M) {
 
 	setBases()
 
-	// Evidence goes to $E2E_EVIDENCE_DIR/<runId>; the default base is
-	// $HOME/dream-room/evidence (amendment 2026-12-14), private and outside
-	// the repo.
+	// Evidence goes to $E2E_EVIDENCE_DIR/<runId>; without the variable the
+	// base is defaultEvidenceBase (the system temp directory).
 	base := os.Getenv("E2E_EVIDENCE_DIR")
 	if base == "" {
 		base = defaultEvidenceBase()
@@ -219,7 +215,7 @@ func finish(code int) int {
 	// is left (dr-e2e-<runid8>- only; other runs are never touched), and
 	// fails when something it created survives.
 	// A target that cannot be listed leaves the count unknown, and an
-	// unknown count fails the run (review V-03).
+	// unknown count fails the run.
 	leftover := 0
 	if proxy.mode == modeWrite {
 		found, remaining, err := sweepRun(func(format string, args ...any) {
@@ -374,7 +370,7 @@ func writeEvidence(t *testing.T, acceptanceID, bin string, args []string, res Re
 
 // rawGet is the harness's independent cross-check client. It sends GET only
 // and never logs a body. Like every live request it goes through the safety
-// proxy, so it is fenced and recorded in requests.ndjson (review SEC3-R3-06).
+// proxy, so it is fenced and recorded in requests.ndjson.
 func rawGet(t *testing.T, path string) (int, []byte) {
 	t.Helper()
 
@@ -408,7 +404,7 @@ func rawDo(t *testing.T, method, path string) (int, []byte) {
 }
 
 // rawDoJSON sends one request with a JSON body through the safety proxy,
-// for e2e fixtures that another work package's leaf would create (07
+// for e2e fixtures that another area's leaf would create (07
 // P1b-11). The fence decides: outside write mode, or for an object that is
 // not this run's, it answers 403 and the run fails with a FENCE-VIOLATION.
 // The body is never logged.
@@ -484,16 +480,16 @@ func rawRequest(method, path string, body []byte, tag string) (int, []byte, erro
 }
 
 // fingerprint identifies a value in a failure message without printing it:
-// the raw side is unredacted, so it may hold a secret (review SR2-10).
+// the raw side is unredacted, so it may hold a secret.
 func fingerprint(v string) string {
 	sum := sha256.Sum256([]byte(v))
 
 	return fmt.Sprintf("sha256:%s len:%d", hex.EncodeToString(sum[:6]), len(v))
 }
 
-// sandwich implements the 05 §6.4 rule: raw A, CLI, raw B; pass when A == B
-// and the CLI equals A. Drift is retried 3 times, then skipped. Values are
-// reported as fingerprints only.
+// sandwich implements the rule: raw A, CLI, raw B; pass when A == B and the
+// CLI equals A. Drift is retried 3 times, then skipped. Values are reported
+// as fingerprints only.
 func sandwich(t *testing.T, raw, cli func() string) {
 	t.Helper()
 
@@ -537,7 +533,7 @@ func eventually(t *testing.T, deadline, interval time.Duration, fn func() (bool,
 // JSON document) a secret-keyed value must be masked or a single reference,
 // and no string may match a value pattern. On stderr no text may match a
 // value pattern. Neither stream may contain the live token. It reports
-// paths, lengths and rule names only, never values (review SR2-10).
+// paths, lengths and rule names only, never values.
 func assertNoSecrets(t *testing.T, stdout, stderr string) {
 	t.Helper()
 

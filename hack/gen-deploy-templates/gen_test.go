@@ -31,8 +31,8 @@ func licenceBlob() string {
 	return base64.StdEncoding.EncodeToString([]byte(raw))
 }
 
-// WP9-R1-03: a licence pasted as a docs example is redacted and recorded;
-// an ordinary long base64 value is kept.
+// A licence pasted as a docs example is redacted and recorded; an
+// ordinary long base64 value is kept.
 func TestRedactCredentialsLicence(t *testing.T) {
 	body := "# the licence of your account\n#example: " + licenceBlob() + "x\nlicense:\n  key: \"\"\n"
 

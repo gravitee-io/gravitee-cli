@@ -25,8 +25,8 @@ import (
 	"time"
 )
 
-// P11.2 (G0-write, SB-DEP-1): the settings and lifecycle of a run-owned MCP
-// proxy through `gctl ai deployable`, ending with its deletion.
+// P11.2 (G0-write): the settings and lifecycle of a run-owned MCP proxy
+// through `gctl ai deployable`, ending with its deletion.
 func TestP112_DeployableLifecycle(t *testing.T) {
 	requireWrite(t)
 
@@ -49,8 +49,8 @@ func TestP112_DeployableLifecycle(t *testing.T) {
 		map[string]any{"key": runPrefix() + "p", "value": "v1", "encrypted": false},
 	}})
 
-	if s := aiOK(t, "P11.2", "deployable", "set", apiID, "--section", "properties", "-f", props); wp11Str(s, "status") != "updated" {
-		t.Fatalf("set properties: %s", wp11Str(s, "status"))
+	if s := aiOK(t, "P11.2", "deployable", "set", apiID, "--section", "properties", "-f", props); platformStr(s, "status") != "updated" {
+		t.Fatalf("set properties: %s", platformStr(s, "status"))
 	}
 
 	noMutation(t, "P11.2", "deployable", "set", apiID, "--section", "properties", "-f", props)
@@ -66,11 +66,11 @@ func TestP112_DeployableLifecycle(t *testing.T) {
 	// stop on a stopped API sends nothing; start (D) and stop (D) confirm.
 	noMutation(t, "P11.2", "deployable", "stop", apiID)
 
-	if s := wp11Confirmed(t, "P11.2", "deployable", "start", apiID); s["started"] != true {
+	if s := platformConfirmed(t, "P11.2", "deployable", "start", apiID); s["started"] != true {
 		t.Fatal("start: not started on read-back")
 	}
 
-	if s := wp11Confirmed(t, "P11.2", "deployable", "stop", apiID); s["started"] != false {
+	if s := platformConfirmed(t, "P11.2", "deployable", "stop", apiID); s["started"] != false {
 		t.Fatal("stop: still started on read-back")
 	}
 
@@ -85,16 +85,16 @@ func TestP112_DeployableLifecycle(t *testing.T) {
 		"--from", strconv.FormatInt(now.Add(-time.Hour).UnixMilli(), 10), "--to", strconv.FormatInt(now.UnixMilli(), 10))
 
 	// Delete a started API: the server refuses to delete a running API, so
-	// the plan stops it first (V11-01): PATCH started=false, then DELETE.
-	if s := wp11Confirmed(t, "P11.2", "deployable", "start", apiID); s["started"] != true {
+	// the plan stops it first: PATCH started=false, then DELETE.
+	if s := platformConfirmed(t, "P11.2", "deployable", "start", apiID); s["started"] != true {
 		t.Fatal("second start: not started on read-back")
 	}
 
 	before := len(mutating(t))
 
-	d := wp11Confirmed(t, "P11.2", "deployable", "delete", apiID)
-	if wp11Str(d, "status") != "deleted" {
-		t.Fatalf("delete: %s", wp11Str(d, "status"))
+	d := platformConfirmed(t, "P11.2", "deployable", "delete", apiID)
+	if platformStr(d, "status") != "deleted" {
+		t.Fatalf("delete: %s", platformStr(d, "status"))
 	}
 
 	if m := mutating(t)[before:]; len(m) != 2 || m[0].Method != http.MethodPatch || m[1].Method != http.MethodDelete {
@@ -107,21 +107,21 @@ func TestP112_DeployableLifecycle(t *testing.T) {
 }
 
 // planSteps checks two plans live: making the API PUBLIC is dangerous and
-// refused without a token, nothing sent (WP11-SEC-07); the deployment plan
-// shows the state it publishes (WP11-SEC-06).
+// refused without a token, nothing sent; the deployment plan shows the
+// state it publishes.
 func planSteps(t *testing.T, apiID string) {
 	t.Helper()
 
 	// Making the API PUBLIC widens access: dangerous, refused without a
-	// token (WP11-SEC-07). Nothing is sent.
-	if g := aiOK(t, "P11.2", "deployable", "get", apiID); wp11Str(g, "visibility") != "PUBLIC" {
+	// token. Nothing is sent.
+	if g := aiOK(t, "P11.2", "deployable", "get", apiID); platformStr(g, "visibility") != "PUBLIC" {
 		pub := writeTemp(t, "public.json", map[string]any{"visibility": "PUBLIC"})
 		if plan := refused(t, "P11.2", "deployable", "set", apiID, "--section", "general", "-f", pub); asString(plan["tier"]) != "dangerous" {
 			t.Fatalf("set visibility PUBLIC: tier %s", asString(plan["tier"]))
 		}
 	}
 
-	// The deployment plan shows the state it publishes (WP11-SEC-06).
+	// The deployment plan shows the state it publishes.
 	dep := ai(t, "P11.2", "deployable", "request-deployment", apiID, "--dry-run")
 	if dep.Code != 0 || !strings.Contains(dep.Stdout, "deploymentState=") || !strings.Contains(dep.Stdout, "any author") {
 		t.Fatalf("request-deployment plan: exit %d", dep.Code)
@@ -133,14 +133,14 @@ func metadataSteps(t *testing.T, apiID string) {
 
 	key := runPrefix() + "m"
 
-	if m := aiOK(t, "P11.2", "deployable", "metadata", "set", apiID, key, "--value", "one"); wp11Str(m, "status") != "created" {
-		t.Fatalf("metadata set: %s", wp11Str(m, "status"))
+	if m := aiOK(t, "P11.2", "deployable", "metadata", "set", apiID, key, "--value", "one"); platformStr(m, "status") != "created" {
+		t.Fatalf("metadata set: %s", platformStr(m, "status"))
 	}
 
 	noMutation(t, "P11.2", "deployable", "metadata", "set", apiID, key, "--value", "one")
 
-	if m := aiOK(t, "P11.2", "deployable", "metadata", "set", apiID, key, "--value", "two"); wp11Str(m, "status") != "updated" {
-		t.Fatalf("metadata update: %s", wp11Str(m, "status"))
+	if m := aiOK(t, "P11.2", "deployable", "metadata", "set", apiID, key, "--value", "two"); platformStr(m, "status") != "updated" {
+		t.Fatalf("metadata update: %s", platformStr(m, "status"))
 	}
 
 	list := ai(t, "P11.2", "deployable", "metadata", "list", apiID, "--all")
@@ -148,7 +148,7 @@ func metadataSteps(t *testing.T, apiID string) {
 		t.Fatal("metadata list does not show the entry")
 	}
 
-	wp11Confirmed(t, "P11.2", "deployable", "metadata", "delete", apiID, key)
+	platformConfirmed(t, "P11.2", "deployable", "metadata", "delete", apiID, key)
 
 	if r := ai(t, "P11.2", "deployable", "metadata", "delete", apiID, key); r.Code != 5 {
 		t.Fatalf("deleting the deleted entry: exit %d, want 5", r.Code)

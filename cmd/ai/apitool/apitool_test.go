@@ -80,7 +80,7 @@ func TestGenerateIsAWriteTierPostThatPrintsTheResult(t *testing.T) {
 	}
 }
 
-// R2-C10: every result shows the target a studio calls; the placeholder
+// every result shows the target a studio calls; the placeholder
 // entrypoint is warned about in the plan and on stderr, and --gateway-url
 // replaces it (checked before any call).
 func TestGenerateTargetsAndThePlaceholderEntrypoint(t *testing.T) {
@@ -122,7 +122,7 @@ func TestGenerateTargetsAndThePlaceholderEntrypoint(t *testing.T) {
 		})
 	}
 
-	// SEC-WP3R2-03: the target drops user info, query and fragment.
+	// The target drops user info, query and fragment.
 	cred := generateServer("https://u:canarypw@gw.example.com")
 	ce := cred.Factory("json")
 

@@ -23,8 +23,7 @@ import (
 )
 
 // ErrLinkLocal refuses a link-local or cloud-metadata address: local
-// discovery would send the user's header credential there (SSRF, SEC-P2-1
-// rule 3). Loopback and private addresses stay allowed: reaching a server
+// discovery would send the user's header credential there (SSRF). Loopback and private addresses stay allowed: reaching a server
 // the control plane cannot reach is what local discovery is for.
 var ErrLinkLocal = errors.New("the MCP server URL is a link-local or cloud-metadata address, which local discovery refuses " +
 	"unless --allow-link-local is given")

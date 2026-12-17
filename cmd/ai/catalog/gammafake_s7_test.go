@@ -27,11 +27,11 @@ import (
 
 // TestCatalogS7SyncRunLeavesAgainstGammafake drives catalog sync-run
 // list|get over a real HTTP client against gammafake, whose sync runs keep
-// the live rules (WP5-R7): every example; then an agent-provider source
-// synced twice → list --source newest first, --status / --trigger / --q
-// filters on both routes, get of each run (position, total, the same id
-// back, records narrowed), an unknown run exit 5, a non-UUID run exit 7;
-// after the source delete both reads exit 5. No read writes.
+// the live rules: every example; then an agent-provider source synced
+// twice → list --source newest first, --status / --trigger / --q filters
+// on both routes, get of each run (position, total, the same id back,
+// records narrowed), an unknown run exit 5, a non-UUID run exit 7; after
+// the source delete both reads exit 5. No read writes.
 func TestCatalogS7SyncRunLeavesAgainstGammafake(t *testing.T) { //nolint:cyclop,funlen // one scenario, step by step
 	defer catalog.SetPollInterval(time.Millisecond)()
 

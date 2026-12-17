@@ -13,10 +13,10 @@
 // limitations under the License.
 
 // Package secretout carries secret values that gctl must hand to the user
-// without ever printing them (07 P1b-5, P1b-6). A Secret never renders its
+// without ever printing them. A Secret never renders its
 // value: fmt, JSON, YAML and text encodings all give "[secret]". The value
 // leaves the process only through WriteFile (a new 0600 file) or as a request
-// body field (UnsafeValue). Every Secret is registered with the SEC-03
+// body field (UnsafeValue). Every Secret is registered with the
 // known-secrets scrubber when it is made, so a server error that echoes it, or
 // a printer that receives it by mistake, writes the mask instead.
 package secretout

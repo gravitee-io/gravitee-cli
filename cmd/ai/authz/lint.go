@@ -80,8 +80,8 @@ func newLintCmd(f *factory.Factory) *cobra.Command {
 	cmd.Flags().BoolVar(&allDeployed, "all-deployed", false, "Lint every DEPLOYED policy")
 	cmd.Flags().StringSliceVar(&rules, "rules", nil, "Report only these rule ids (comma-separated)")
 
-	// The file form calls nothing, so it needs no context (02 §7); the
-	// stored forms read policies through the usual setup.
+	// The file form calls nothing, so it needs no context; the stored
+	// forms read policies through the usual setup.
 	cmdmeta.LocalUnless(cmd, "policy", "all-deployed")
 
 	return read(cmd)

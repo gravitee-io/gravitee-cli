@@ -47,10 +47,10 @@ type Context struct {
 	APIM   *ProductConfig `yaml:"apim,omitempty"   json:"apim,omitempty"`
 	AM     *ProductConfig `yaml:"am,omitempty"     json:"am,omitempty"`
 	// Protected makes gctl ai require a confirm token for write operations
-	// as well as dangerous ones (SEC-05). Additive; absent means false.
+	// as well as dangerous ones. Additive; absent means false.
 	Protected bool `yaml:"protected,omitempty" json:"protected,omitempty"`
 	// AllowInsecureHTTP lets gctl ai send the token over plain http to a
-	// non-loopback host (SEC-08). Refused on protected contexts.
+	// non-loopback host. Refused on protected contexts.
 	AllowInsecureHTTP bool `yaml:"allowInsecureHTTP,omitempty" json:"allowInsecureHTTP,omitempty"`
 }
 

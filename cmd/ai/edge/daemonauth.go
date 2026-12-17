@@ -200,7 +200,7 @@ func newSetMethodsCmd(f *factory.Factory) *cobra.Command {
 	cmdmeta.Idempotent(cmd, true)
 	cmdmeta.Surfaces(cmd, cmdmeta.SurfaceGamma)
 
-	cmdmeta.VerifiedOn(cmd, cmdmeta.VerifiedScratch) // drift check: proved on the scratch stack (07 P1b-8)
+	cmdmeta.VerifiedOn(cmd, cmdmeta.VerifiedScratch) // drift check: proved on the scratch stack
 
 	return cmd
 }
@@ -349,7 +349,7 @@ func newCertEnrolCmd(f *factory.Factory) *cobra.Command {
 	cmdmeta.Idempotent(cmd, true)
 	cmdmeta.Surfaces(cmd, cmdmeta.SurfaceGamma)
 
-	cmdmeta.VerifiedOn(cmd, cmdmeta.VerifiedScratch) // drift check: proved on the scratch stack (07 P1b-8)
+	cmdmeta.VerifiedOn(cmd, cmdmeta.VerifiedScratch) // drift check: proved on the scratch stack
 
 	return cmd
 }
@@ -422,7 +422,7 @@ func newCertRemoveCmd(f *factory.Factory) *cobra.Command {
 	cmdmeta.MarkDangerous(cmd, cmdmeta.DryRunClient)
 	cmdmeta.Surfaces(cmd, cmdmeta.SurfaceGamma)
 
-	cmdmeta.VerifiedOn(cmd, cmdmeta.VerifiedScratch) // drift check: proved on the scratch stack (07 P1b-8)
+	cmdmeta.VerifiedOn(cmd, cmdmeta.VerifiedScratch) // drift check: proved on the scratch stack
 
 	return cmd
 }
@@ -515,8 +515,8 @@ func listsCertificate(data []byte, id string) bool {
 }
 
 // pemThumbprint is the edge module's thumbprint of the first certificate of
-// a PEM: base64url (no padding) of the SHA-256 of its DER (live 4.14.3,
-// spikes.md WP1-R2S2). "" when the PEM does not decode.
+// a PEM: base64url (no padding) of the SHA-256 of its DER (live 4.14.3). ""
+// when the PEM does not decode.
 func pemThumbprint(text string) string {
 	block, _ := pem.Decode([]byte(text))
 	if block == nil || block.Type != "CERTIFICATE" {

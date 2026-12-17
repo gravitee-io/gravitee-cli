@@ -22,19 +22,18 @@ import (
 )
 
 // REST is the narrow module-API surface the client-reconcile kinds and
-// export --from-console use (07 §10.1). It lives here, next to the
-// Automation client, so commands never touch the raw client (SEC-09). Get
-// redacts; the …Unredacted methods return raw bodies and may only be called
-// from internal/apply (SEC-01 grep test).
+// export --from-console use. It lives here, next to the Automation client,
+// so commands never touch the raw client. Get redacts; the
+// …Unredacted methods return raw bodies and may only be called from
+// internal/apply (a grep test).
 type REST interface {
 	Get(path string) ([]byte, error)
 	GetUnredacted(path string) ([]byte, error)
 	PostUnredacted(path string, body any) ([]byte, error)
 	PutUnredacted(path string, body any) ([]byte, error)
 	// PutIfMatchUnredacted is a conditional PUT (If-Match: etag), for the
-	// objects whose update answers 428 without one (guardrails, WP11
-	// SB-GR-1). A client without If-Match support is an unsupported
-	// operation.
+	// objects whose update answers 428 without one (guardrails). A client
+	// without If-Match support is an unsupported operation.
 	PutIfMatchUnredacted(path string, body any, etag string) ([]byte, error)
 	Delete(path string) error
 	// Gamma is {GAMMA} = /gamma/organizations/{org}/environments/{env}.

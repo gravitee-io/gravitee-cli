@@ -29,7 +29,7 @@ import (
 const MinKnownLength = 6
 
 // MinInnerPrefix is the shortest prefix of a known secret that
-// MaskKnownPrefixes masks anywhere in a text (review V-06). It is longer than
+// MaskKnownPrefixes masks anywhere in a text. It is longer than
 // MinTrailingPrefix: a short run inside text is more likely to be a word.
 const MinInnerPrefix = 8
 
@@ -38,9 +38,9 @@ const MinInnerPrefix = 8
 const MinTrailingPrefix = 4
 
 // known is the per-process set of values gctl holds as secrets: the context
-// token and every value it sends in a secret-keyed field (SEC-03). It lives
+// token and every value it sends in a secret-keyed field. It lives
 // here, not in the printer, so that server text is scrubbed of them before
-// it is truncated (review SEC3-R3-01): a scrub that runs after a cut cannot
+// it is truncated: a scrub that runs after a cut cannot
 // match the cut half of a secret.
 var known = struct {
 	forms map[string]bool
@@ -196,7 +196,7 @@ func MaskTrailingKnownPrefix(s string, maxRunes int) string {
 // that is the start of a registered secret form, wherever it sits in s. A
 // server that echoes a cut token and then goes on ("token abcd1234… is
 // invalid for this org") leaves such a run mid-text, where neither the
-// whole-value scrub nor MaskTrailingKnownPrefix sees it (review V-06).
+// whole-value scrub nor MaskTrailingKnownPrefix sees it.
 func MaskKnownPrefixes(s string) string {
 	for _, f := range sortedKnown() {
 		if len(f) <= MinInnerPrefix {

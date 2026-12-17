@@ -108,7 +108,7 @@ func TestGroupWithoutArgsPrintsHelp(t *testing.T) {
 }
 
 // TestHouseBehaviourUnchanged pins that apim/am keep the upstream behaviour:
-// an unknown apim subcommand still prints help and exits 0 (D5, audit A1).
+// an unknown apim subcommand still prints help and exits 0.
 func TestHouseBehaviourUnchanged(t *testing.T) {
 	isolate(t)
 
@@ -146,7 +146,7 @@ func TestStubLeafIsUnsupported(t *testing.T) {
 	t.Setenv("GCTL_APIM_URL", "http://localhost:1")
 	t.Setenv("GCTL_APIM_TOKEN", "tok")
 
-	// Any leaf that is still a stub will do; area work packages replace
+	// Any leaf that is still a stub will do; area owners replace
 	// stubs over time, so the leaf is found, not named.
 	root := NewRootCmd("test")
 	ai, _, _ := root.Find([]string{"ai"})
@@ -187,7 +187,7 @@ func TestScanOutputArg(t *testing.T) {
 	}
 }
 
-// TestTargetIntegrityThroughRoot is acceptance 5 (SEC-07) end to end.
+// TestTargetIntegrityThroughRoot is acceptance 5 end to end.
 func TestTargetIntegrityThroughRoot(t *testing.T) {
 	isolate(t)
 	t.Setenv("GCTL_APIM_URL", "http://localhost:1")

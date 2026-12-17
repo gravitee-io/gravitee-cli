@@ -33,8 +33,8 @@ import (
 )
 
 // The sweeper finds the objects of ONE run: those whose identity field
-// starts with dr-e2e-<runid8>- for the current run id (amendment 2026-12-14:
-// several work packages run live e2e at the same time, so a run never
+// starts with dr-e2e-<runid8>- for the current run id (decision:
+// several live e2e runs run at the same time, so a run never
 // deletes another run's objects). The current run id is random, or
 // E2E_RUN_ID to clean up after a crashed run of your own.
 //
@@ -57,7 +57,7 @@ func sweepMatches(v, run string) bool {
 
 // sweepTarget is one collection to sweep. list and deleteFmt may start with
 // {GAMMA}, {V2} or {AUTO}, which expand to the org/env bases after TestMain
-// has read GCTL_ORG and GCTL_ENV, so area WPs can register targets from
+// has read GCTL_ORG and GCTL_ENV, so areas can register targets from
 // init().
 type sweepTarget struct {
 	name      string
@@ -68,9 +68,8 @@ type sweepTarget struct {
 }
 
 // sweepMatchers replace sweepMatches for the names of one target: a name
-// under a server namespace, such as custom.dr-e2e-<runid8>-… (wp12 metric
-// definitions, amendment 2026-12-15). A matcher must accept only names of
-// run.
+// under a server namespace, such as custom.dr-e2e-<runid8>-… (observe
+// metric definitions). A matcher must accept only names of run.
 var sweepMatchers = map[string]func(v, run string) bool{}
 
 // matches applies the target's matcher.
@@ -83,17 +82,17 @@ func (st sweepTarget) matches(v, run string) bool {
 }
 
 // sweepIDField names the item field a target's delete route takes when it
-// is not "id" (authz entities are addressed by entityId; WP2 amendment).
+// is not "id" (authz entities are addressed by entityId).
 var sweepIDField = map[string]string{"authz-entities": "entityId"}
 
-// extraSweepTargets are registered by area WPs (registerSweepTarget).
+// extraSweepTargets are registered by area test files (registerSweepTarget).
 var extraSweepTargets []sweepTarget
 
 // earlySweepTargets run before every other target, whatever file registered
-// them: a delete that must precede deletes of other areas (wp5: unlink the
-// identities of the run's agents before any source or application delete,
-// because a source delete cascades to a bound agent and leaves its identity
-// behind for good, PG-WP5-1).
+// them: a delete that must precede deletes of other areas (agent: unlink
+// the identities of the run's agents before any source or application
+// delete, because a source delete cascades to a bound agent and leaves its
+// identity behind for good).
 var earlySweepTargets []sweepTarget
 
 // registerEarlySweepTarget adds a target that is swept first.
@@ -154,7 +153,7 @@ type logFunc func(format string, args ...any)
 
 // find lists the target and returns the items of run. Listing goes through
 // the safety proxy (GET). A list that fails is an error, never "nothing
-// found" (review V-03).
+// found".
 func (st sweepTarget) find(run string) ([]sweepHit, error) {
 	fetch := func(q url.Values) ([]byte, error) {
 		status, body, err := rawRequest(http.MethodGet, st.list+"?"+q.Encode(), nil, "dr-e2e-"+runID+"-sweep")
@@ -164,7 +163,7 @@ func (st sweepTarget) find(run string) ([]sweepHit, error) {
 
 		if status >= 400 {
 			// An APIError, so FetchAll reads a 400 pagination.invalid past
-			// the last page as the end of the data (amendment wp4-llm).
+			// the last page as the end of the data.
 			return nil, client.MapHTTPError(status, body)
 		}
 
@@ -353,7 +352,7 @@ func TestSweepPatternMatchesOnlyRunPrefixes(t *testing.T) {
 	}
 }
 
-// Amendment 2026-12-14: a run sweeps only its own objects. An object of
+// A run sweeps only its own objects. An object of
 // another run (or a look-alike) never matches, whatever the current run is.
 func TestSweepMatchesOnlyTheCurrentRun(t *testing.T) {
 	const mine, theirs = "0a1b2c3d", "ffff0000"
@@ -471,7 +470,7 @@ func TestSweeperNeverDeletesAnotherRunsObject(t *testing.T) {
 	}
 }
 
-// Review V-03: a target that cannot be listed is an error, never "0
+// a target that cannot be listed is an error, never "0
 // remaining", and the teardown then fails the run.
 func TestSweepListFailureIsNotZeroRemaining(t *testing.T) {
 	withSweepFake(t, func(w http.ResponseWriter, _ *http.Request) {

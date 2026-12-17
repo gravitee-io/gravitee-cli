@@ -14,7 +14,7 @@
 
 package ai
 
-// L3 canary cases of the portal leaves (owner: wp6-declarative).
+// L3 canary cases of the portal leaves.
 func init() {
 	const v2 = `^/management/v2/organizations/[^/]+/environments/[^/]+`
 

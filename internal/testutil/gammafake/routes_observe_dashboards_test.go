@@ -22,8 +22,8 @@ import (
 	"testing"
 )
 
-// wp12Put is a dashboard PUT with If-Match.
-func wp12Put(t *testing.T, url, ifMatch, body string) (int, map[string]any) {
+// observePut is a dashboard PUT with If-Match.
+func observePut(t *testing.T, url, ifMatch, body string) (int, map[string]any) {
 	t.Helper()
 
 	req, err := http.NewRequest(http.MethodPut, url, bytes.NewReader([]byte(body))) //nolint:noctx // local test server
@@ -50,7 +50,7 @@ func wp12Put(t *testing.T, url, ifMatch, body string) (int, map[string]any) {
 	return resp.StatusCode, doc
 }
 
-// TestDashboardRules: the 4.14.3 dashboard rules (SB-OBS-2, WP12-R2S5).
+// TestDashboardRules: the 4.14.3 dashboard rules.
 func TestDashboardRules(t *testing.T) {
 	s := New(t)
 	base := s.URL + "/gamma/organizations/DEFAULT/environments/DEFAULT/observability/dashboards"
@@ -62,12 +62,12 @@ func TestDashboardRules(t *testing.T) {
 		`{"id":"x","title":"t","module":"aim","widgets":[{"a":1}]}`: http.StatusBadRequest,
 		`{"id":"d1","title":"t","module":"aim","foo":1,"filters":[{"name":"API","operator":"IN","value":["a"]}]}`: http.StatusCreated,
 	} {
-		if status, _ := wp12Do(t, http.MethodPost, base, body); status != want {
+		if status, _ := observeDo(t, http.MethodPost, base, body); status != want {
 			t.Errorf("POST %s: %d, want %d", body, status, want)
 		}
 	}
 
-	status, doc := wp12Do(t, http.MethodGet, base+"/d1", "")
+	status, doc := observeDo(t, http.MethodGet, base+"/d1", "")
 	f, _ := doc["filters"].([]any)
 
 	first := map[string]any{}
@@ -76,25 +76,25 @@ func TestDashboardRules(t *testing.T) {
 	}
 
 	if status != http.StatusOK || doc["foo"] != nil || doc["widgets"] != nil || len(f) != 1 || first["editable"] != false {
-		t.Fatalf("stored: %d %s", status, wp12AsJSON(doc))
+		t.Fatalf("stored: %d %s", status, observeAsJSON(doc))
 	}
 
-	if status, _ = wp12Do(t, http.MethodPost, base, `{"id":"d1","title":"t","module":"aim"}`); status != http.StatusInternalServerError {
+	if status, _ = observeDo(t, http.MethodPost, base, `{"id":"d1","title":"t","module":"aim"}`); status != http.StatusInternalServerError {
 		t.Errorf("second POST: %d, want 500", status)
 	}
 
-	if status, _ = wp12Do(t, http.MethodPost, base, `{"id":"d2","title":"t","module":"esm"}`); status != http.StatusCreated {
+	if status, _ = observeDo(t, http.MethodPost, base, `{"id":"d2","title":"t","module":"esm"}`); status != http.StatusCreated {
 		t.Fatalf("esm POST: %d", status)
 	}
 
 	for q, want := range map[string]int{"": 2, "?module=aim": 1, "?module=esm": 1, "?module=apim": 0} {
-		status, doc = wp12Do(t, http.MethodGet, base+q, "")
+		status, doc = observeDo(t, http.MethodGet, base+q, "")
 		if data, _ := doc["data"].([]any); status != http.StatusOK || len(data) != want {
 			t.Errorf("list%s: %d, %d items, want %d", q, status, len(data), want)
 		}
 	}
 
-	if status, _ = wp12Do(t, http.MethodGet, base+"?module=BOGUS", ""); status != http.StatusBadRequest {
+	if status, _ = observeDo(t, http.MethodGet, base+"?module=BOGUS", ""); status != http.StatusBadRequest {
 		t.Errorf("list of a bad module: %d", status)
 	}
 }
@@ -105,20 +105,20 @@ func TestDashboardPutRules(t *testing.T) {
 	s := New(t)
 	base := s.URL + "/gamma/organizations/DEFAULT/environments/DEFAULT/observability/dashboards"
 
-	if status, _ := wp12Do(t, http.MethodPost, base, `{"id":"d1","title":"t","module":"aim"}`); status != http.StatusCreated {
+	if status, _ := observeDo(t, http.MethodPost, base, `{"id":"d1","title":"t","module":"aim"}`); status != http.StatusCreated {
 		t.Fatalf("POST: %d", status)
 	}
 
-	if status, _ := wp12Put(t, base+"/d1", `"1"`, `{"module":"aim"}`); status != http.StatusBadRequest {
+	if status, _ := observePut(t, base+"/d1", `"1"`, `{"module":"aim"}`); status != http.StatusBadRequest {
 		t.Errorf("PUT without title: %d", status)
 	}
 
-	status, doc := wp12Put(t, base+"/d1", `"1"`, `{"title":"t2","module":"esm","description":""}`)
+	status, doc := observePut(t, base+"/d1", `"1"`, `{"title":"t2","module":"esm","description":""}`)
 	if status != http.StatusOK || doc["module"] != "aim" || doc["description"] != "" || doc["version"] != float64(2) {
-		t.Fatalf("PUT: %d %s", status, wp12AsJSON(doc))
+		t.Fatalf("PUT: %d %s", status, observeAsJSON(doc))
 	}
 
-	if status, _ := wp12Put(t, base+"/d1", `"1"`, `{"title":"t3"}`); status != http.StatusPreconditionFailed {
+	if status, _ := observePut(t, base+"/d1", `"1"`, `{"title":"t3"}`); status != http.StatusPreconditionFailed {
 		t.Errorf("stale PUT: %d", status)
 	}
 }

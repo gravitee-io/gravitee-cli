@@ -29,13 +29,13 @@ import (
 	"time"
 )
 
-// wp12-observe live tests (07 §16.4, O12.*). Reads run in every mode; the
-// N1 searches need nonpersist or write mode; writes need write mode and
-// touch only this run's dr-e2e-<runid8>- objects.
+// live tests (O12.*). Reads run in every mode; the N1 searches need
+// nonpersist or write mode; writes need write mode and touch only this
+// run's dr-e2e-<runid8>- objects.
 
-// wp12CLI runs gctl ai … -o json, requires exit 0 and scans the output for
+// observeCLI runs gctl ai … -o json, requires exit 0 and scans the output for
 // secrets.
-func wp12CLI(t *testing.T, id string, args ...string) (map[string]any, Result) {
+func observeCLI(t *testing.T, id string, args ...string) (map[string]any, Result) {
 	t.Helper()
 
 	r := runCLI(t, id, CLIOpts{}, "gctl", append(append([]string{"ai"}, args...), "-o", "json")...)
@@ -60,7 +60,7 @@ func firstLine(s string) string {
 }
 
 // requireN1 skips the read-only POST searches unless the fence allows them
-// (nonpersist or write mode; the owner's N1 decision, amendment 2026-12-14).
+// (nonpersist or write mode; the owner's N1 decision).
 func requireN1(t *testing.T) {
 	t.Helper()
 	requireLive(t)
@@ -116,7 +116,7 @@ func sandwichCount(t *testing.T, rawPath string, args ...string) {
 
 		return total(body)
 	}, func() string {
-		doc, _ := wp12CLI(t, "O12.1", args...)
+		doc, _ := observeCLI(t, "O12.1", args...)
 
 		return cliTotal(doc)
 	})
@@ -156,13 +156,13 @@ func TestO12_1_ReadOnlySandwich(t *testing.T) {
 
 			return keySet(body)
 		}, func() string {
-			_, r := wp12CLI(t, "O12.1", c.args...)
+			_, r := observeCLI(t, "O12.1", c.args...)
 
 			return keySet([]byte(r.Stdout))
 		})
 	}
 
-	wp12SchemaMatchesRaw(t)
+	observeSchemaMatchesRaw(t)
 
 	sandwichCount(t, obs+"/filters/AUTHZ_DECISION/values?page=1&perPage=10", "observe", "filter", "values", "AUTHZ_DECISION")
 	sandwichCount(t, obs+"/filters/values?name=API&page=1&perPage=10", "observe", "filter", "values", "--names", "API")
@@ -179,10 +179,10 @@ func TestO12_1_ReadOnlySandwich(t *testing.T) {
 
 	if json.Unmarshal(mbody, &metrics) == nil {
 		for _, m := range metrics.Data {
-			// A discovered metric has no record (GET …/record → 404,
-			// WP12-C6-1): only a declared one can be read back.
+			// A discovered metric has no record (GET …/record → 404):
+			// only a declared one can be read back.
 			if m.Origin == "DECLARED" {
-				doc, _ := wp12CLI(t, "O12.1", "observe", "metric", "get", m.Name)
+				doc, _ := observeCLI(t, "O12.1", "observe", "metric", "get", m.Name)
 				if doc["name"] != m.Name {
 					t.Fatalf("metric get: name matches %v", doc["name"] == m.Name)
 				}
@@ -199,7 +199,7 @@ func TestO12_1_ReadOnlySandwich(t *testing.T) {
 
 		return total(b)
 	}, func() string {
-		doc, _ := wp12CLI(t, "O12.1", "approval", "export", "-f", out, "--force")
+		doc, _ := observeCLI(t, "O12.1", "approval", "export", "-f", out, "--force")
 
 		return fmt.Sprint(doc["rows"])
 	})
@@ -208,7 +208,7 @@ func TestO12_1_ReadOnlySandwich(t *testing.T) {
 		t.Fatalf("gctl-ro approval export: exit %d, want 2 (not in the read-only tree)", r.Code)
 	}
 
-	wp12ExportChecks(t, aim)
+	observeExportChecks(t, aim)
 
 	// approval get of an existing approval, when there is one.
 	_, body := rawGet(t, aim+"/approvals?page=1&perPage=1")
@@ -229,7 +229,7 @@ func TestO12_1_ReadOnlySandwich(t *testing.T) {
 
 			return a.Status
 		}, func() string {
-			doc, _ := wp12CLI(t, "O12.1", "approval", "get", id)
+			doc, _ := observeCLI(t, "O12.1", "approval", "get", id)
 
 			return fmt.Sprint(doc["status"])
 		})
@@ -253,20 +253,20 @@ func keySet(body []byte) string {
 	return strings.Join(keys, ",")
 }
 
-// wp12Window is a fixed past window that ends 10 minutes ago (05 §6.4).
-func wp12Window() (from, to string) {
+// observeWindow is a fixed past window that ends 10 minutes ago.
+func observeWindow() (from, to string) {
 	end := time.Now().UTC().Add(-10 * time.Minute).Truncate(time.Minute)
 
 	return end.Add(-30 * 24 * time.Hour).Format(time.RFC3339), end.Format(time.RFC3339)
 }
 
 // TestO12_2_SearchesOnAnExistingAPI: logs, decisions, traces, analytics and
-// tokens over a fixed past window (N1); log and decision details of
+// tokens over a fixed past window; log and decision details of
 // returned ids carry no secret.
 func TestO12_2_SearchesOnAnExistingAPI(t *testing.T) {
 	requireN1(t)
 
-	from, to := wp12Window()
+	from, to := observeWindow()
 	obs := gammaBase + "/observability"
 	window := map[string]any{"from": from, "to": to}
 
@@ -283,12 +283,12 @@ func TestO12_2_SearchesOnAnExistingAPI(t *testing.T) {
 	sandwich(t, func() string {
 		return total(rawPost(obs+"/logs/search?page=1&perPage=5", map[string]any{"timeRange": window}))
 	}, func() string {
-		doc, _ := wp12CLI(t, "O12.2", "observe", "logs", "--from", from, "--to", to, "--per-page", "5")
+		doc, _ := observeCLI(t, "O12.2", "observe", "logs", "--from", from, "--to", to, "--per-page", "5")
 
 		return cliTotal(doc)
 	})
 
-	doc, _ := wp12CLI(t, "O12.2", "observe", "logs", "--from", from, "--to", to, "--per-page", "50")
+	doc, _ := observeCLI(t, "O12.2", "observe", "logs", "--from", from, "--to", to, "--per-page", "50")
 	items, _ := doc["data"].([]any)
 
 	var traced map[string]any
@@ -296,11 +296,11 @@ func TestO12_2_SearchesOnAnExistingAPI(t *testing.T) {
 	for i, it := range items {
 		m, _ := it.(map[string]any)
 		if i == 0 {
-			wp12CLI(t, "O12.2", "observe", "log", "get", fmt.Sprint(m["requestId"]), "--api", fmt.Sprint(m["apiId"]))
-			wp12CLI(t, "O12.2", "observe", "log", "messages", fmt.Sprint(m["requestId"]), "--api", fmt.Sprint(m["apiId"]))
+			observeCLI(t, "O12.2", "observe", "log", "get", fmt.Sprint(m["requestId"]), "--api", fmt.Sprint(m["apiId"]))
+			observeCLI(t, "O12.2", "observe", "log", "messages", fmt.Sprint(m["requestId"]), "--api", fmt.Sprint(m["apiId"]))
 
-			resolve := wp12File(t, map[string]any{"entries": []any{map[string]any{"filterName": "API", "ids": []any{m["apiId"]}}}})
-			if resolved, _ := wp12CLI(t, "O12.2", "observe", "filter", "resolve", "-f", resolve); resolved["entries"] == nil {
+			resolve := observeFile(t, map[string]any{"entries": []any{map[string]any{"filterName": "API", "ids": []any{m["apiId"]}}}})
+			if resolved, _ := observeCLI(t, "O12.2", "observe", "filter", "resolve", "-f", resolve); resolved["entries"] == nil {
 				t.Fatal("filter resolve: no entries")
 			}
 		}
@@ -315,26 +315,26 @@ func TestO12_2_SearchesOnAnExistingAPI(t *testing.T) {
 	sandwich(t, func() string {
 		return total(rawPost(obs+"/logs/search?page=1&perPage=5", decisionBody))
 	}, func() string {
-		d, _ := wp12CLI(t, "O12.2", "observe", "decisions", "--from", from, "--to", to, "--per-page", "5")
+		d, _ := observeCLI(t, "O12.2", "observe", "decisions", "--from", from, "--to", to, "--per-page", "5")
 
 		return cliTotal(d)
 	})
 
-	doc, _ = wp12CLI(t, "O12.2", "observe", "decisions", "--from", from, "--to", to, "--per-page", "1")
+	doc, _ = observeCLI(t, "O12.2", "observe", "decisions", "--from", from, "--to", to, "--per-page", "1")
 	if items, _ = doc["data"].([]any); len(items) == 1 {
 		m, _ := items[0].(map[string]any)
 		authz, _ := m["authz"].(map[string]any)
-		wp12CLI(t, "O12.2", "observe", "decision", fmt.Sprint(authz["eventId"]), "--api", fmt.Sprint(m["apiId"]))
+		observeCLI(t, "O12.2", "observe", "decision", fmt.Sprint(authz["eventId"]), "--api", fmt.Sprint(m["apiId"]))
 	}
 
 	// traces of an API that has them.
 	if traced != nil {
 		api := fmt.Sprint(traced["apiId"])
-		doc, _ = wp12CLI(t, "O12.2", "observe", "trace", "search", "--api", api, "--from", from, "--to", to, "--per-page", "1")
+		doc, _ = observeCLI(t, "O12.2", "observe", "trace", "search", "--api", api, "--from", from, "--to", to, "--per-page", "1")
 
 		if items, _ = doc["data"].([]any); len(items) == 1 {
 			m, _ := items[0].(map[string]any)
-			wp12CLI(t, "O12.2", "observe", "trace", "get", fmt.Sprint(m["traceId"]), "--api", api)
+			observeCLI(t, "O12.2", "observe", "trace", "get", fmt.Sprint(m["traceId"]), "--api", api)
 		}
 	}
 
@@ -343,15 +343,15 @@ func TestO12_2_SearchesOnAnExistingAPI(t *testing.T) {
 	sandwich(t, func() string {
 		return measureValue(rawPost(obs+"/analytics/measures", measures))
 	}, func() string {
-		_, r := wp12CLI(t, "O12.2", "observe", "analytics", "query", "--type", "measures", "--metric", "HTTP_REQUESTS:COUNT", "--from", from, "--to", to)
+		_, r := observeCLI(t, "O12.2", "observe", "analytics", "query", "--type", "measures", "--metric", "HTTP_REQUESTS:COUNT", "--from", from, "--to", to)
 
 		return measureValue([]byte(r.Stdout))
 	})
 
-	wp12CLI(t, "O12.2", "observe", "analytics", "query", "--type", "facets", "--metric", "HTTP_REQUESTS", "--by", "API", "--from", from, "--to", to)
+	observeCLI(t, "O12.2", "observe", "analytics", "query", "--type", "facets", "--metric", "HTTP_REQUESTS", "--by", "API", "--from", from, "--to", to)
 
-	wp12AnalyticsTables(t, from, to, window, rawPost)
-	wp12Tokens(t, from, to, window, rawPost)
+	observeAnalyticsTables(t, from, to, window, rawPost)
+	observeTokens(t, from, to, window, rawPost)
 }
 
 func measureValue(body []byte) string {
@@ -370,9 +370,9 @@ func measureValue(body []byte) string {
 	return fmt.Sprint(doc.Metrics[0].Measures[0].Value)
 }
 
-// wp12Tokens: observe tokens agrees with a raw v2 measures query over the
+// observeTokens: observe tokens agrees with a raw v2 measures query over the
 // same LLM proxies.
-func wp12Tokens(t *testing.T, from, to string, window map[string]any, rawPost func(string, map[string]any) []byte) {
+func observeTokens(t *testing.T, from, to string, window map[string]any, rawPost func(string, map[string]any) []byte) {
 	t.Helper()
 
 	_, body := rawGet(t, v2Base+"/apis?perPage=100")
@@ -407,7 +407,7 @@ func wp12Tokens(t *testing.T, from, to string, window map[string]any, rawPost fu
 	sandwich(t, func() string {
 		return measureValue(rawPost(v2Base+"/analytics/measures", raw))
 	}, func() string {
-		doc, _ := wp12CLI(t, "O12.2", args...)
+		doc, _ := observeCLI(t, "O12.2", args...)
 		totals, _ := json.Marshal(doc["totals"])
 
 		var metrics []struct {
@@ -429,8 +429,8 @@ func wp12Tokens(t *testing.T, from, to string, window map[string]any, rawPost fu
 	})
 }
 
-// wp12File writes a body file for a CLI -f flag.
-func wp12File(t *testing.T, v any) string {
+// observeFile writes a body file for a CLI -f flag.
+func observeFile(t *testing.T, v any) string {
 	t.Helper()
 
 	data, err := json.Marshal(v)
@@ -446,11 +446,11 @@ func wp12File(t *testing.T, v any) string {
 	return p
 }
 
-// wp12Token returns the confirm token of a --dry-run plan and its tier.
-func wp12Token(t *testing.T, id string, args ...string) (token, tier string) {
+// observeToken returns the confirm token of a --dry-run plan and its tier.
+func observeToken(t *testing.T, id string, args ...string) (token, tier string) {
 	t.Helper()
 
-	doc, _ := wp12CLI(t, id, append(args, "--dry-run")...)
+	doc, _ := observeCLI(t, id, append(args, "--dry-run")...)
 	token, _ = doc["confirmToken"].(string)
 	tier, _ = doc["tier"].(string)
 
@@ -484,8 +484,8 @@ func TestO12_3_DashboardRoundTrip(t *testing.T) {
 
 	id := runPrefix() + "1"
 	// The filter has no "editable": the server stores editable false, and
-	// the second create below must still be "exists" (r2s5).
-	file := wp12File(t, map[string]any{"id": id, "title": id, "description": "gctl ai e2e; deleted by its run", "widgets": []any{},
+	// the second create below must still be "exists".
+	file := observeFile(t, map[string]any{"id": id, "title": id, "description": "gctl ai e2e; deleted by its run", "widgets": []any{},
 		"filters": []any{map[string]any{"name": "API", "operator": "IN", "value": []any{}}}})
 	obsPath := gammaBase + "/observability/dashboards/" + url.PathEscape(id)
 
@@ -496,24 +496,24 @@ func TestO12_3_DashboardRoundTrip(t *testing.T) {
 		}
 	})
 
-	doc, _ := wp12CLI(t, "O12.3", "observe", "dashboard", "create", "-f", file, "--module", "aim")
+	doc, _ := observeCLI(t, "O12.3", "observe", "dashboard", "create", "-f", file, "--module", "aim")
 	if doc["status"] != "created" || doc["id"] != id || doc["title"] != id {
 		t.Fatalf("create result: status %v, id matches %v", doc["status"], doc["id"] == id)
 	}
 
-	got, _ := wp12CLI(t, "O12.3", "observe", "dashboard", "get", id)
+	got, _ := observeCLI(t, "O12.3", "observe", "dashboard", "get", id)
 	if got["title"] != id || got["module"] != "aim" {
 		t.Fatalf("read back: title matches %v, module %v", got["title"] == id, got["module"])
 	}
 
-	wp12DashboardGetMatchesRaw(t, got, obsPath)
-	wp12DashboardListed(t, id)
-	wp12DashboardListedUnfiltered(t, id)
+	observeDashboardGetMatchesRaw(t, got, obsPath)
+	observeDashboardListed(t, id)
+	observeDashboardListedUnfiltered(t, id)
 
 	// A second create of the same file finds the dashboard: "exists", no
-	// POST (the server would answer a second POST with a 500, SB-OBS-2).
+	// POST (the server would answer a second POST with a 500).
 	mark := len(requestsOf(t))
-	if doc, _ = wp12CLI(t, "O12.3", "observe", "dashboard", "create", "-f", file); doc["status"] != "exists" {
+	if doc, _ = observeCLI(t, "O12.3", "observe", "dashboard", "create", "-f", file); doc["status"] != "exists" {
 		t.Fatalf("second create: status %v, want exists", doc["status"])
 	}
 
@@ -522,7 +522,7 @@ func TestO12_3_DashboardRoundTrip(t *testing.T) {
 	}
 
 	// The same id with another title is a conflict (exit 6), no POST.
-	other := wp12File(t, map[string]any{"id": id, "title": id + "-other", "widgets": []any{}})
+	other := observeFile(t, map[string]any{"id": id, "title": id + "-other", "widgets": []any{}})
 
 	mark = len(requestsOf(t))
 	if r := runCLI(t, "O12.3", CLIOpts{}, "gctl", "ai", "observe", "dashboard", "create", "-f", other, "-o", "json"); r.Code != 6 {
@@ -533,8 +533,8 @@ func TestO12_3_DashboardRoundTrip(t *testing.T) {
 		t.Fatalf("conflicting create sent %d POSTs", n)
 	}
 
-	wp12DashboardEveryField(t, id, obsPath)
-	wp12DashboardUpdate(t, id, obsPath)
+	observeDashboardEveryField(t, id, obsPath)
+	observeDashboardUpdate(t, id, obsPath)
 
 	mark = len(requestsOf(t))
 	if r := runCLI(t, "O12.3", CLIOpts{}, "gctl", "ai", "observe", "dashboard", "delete", id, "-o", "json"); r.Code != 2 {
@@ -545,12 +545,12 @@ func TestO12_3_DashboardRoundTrip(t *testing.T) {
 		t.Fatalf("delete without a token sent %d DELETEs", n)
 	}
 
-	token, tier := wp12Token(t, "O12.3", "observe", "dashboard", "delete", id)
+	token, tier := observeToken(t, "O12.3", "observe", "dashboard", "delete", id)
 	if tier != "dangerous" {
 		t.Fatalf("delete tier %q", tier)
 	}
 
-	if doc, _ = wp12CLI(t, "O12.3", "observe", "dashboard", "delete", id, "--confirm", token); doc["status"] != "deleted" {
+	if doc, _ = observeCLI(t, "O12.3", "observe", "dashboard", "delete", id, "--confirm", token); doc["status"] != "deleted" {
 		t.Fatalf("delete result %v", doc["status"])
 	}
 
@@ -558,18 +558,18 @@ func TestO12_3_DashboardRoundTrip(t *testing.T) {
 		t.Fatalf("after delete: %d, want 404", status)
 	}
 
-	wp12DeleteAgain(t, "O12.3", "observe", "dashboard", "delete", id)
-	wp12DashboardDerivedID(t)
+	observeDeleteAgain(t, "O12.3", "observe", "dashboard", "delete", id)
+	observeDashboardDerivedID(t)
 
 	assertNoFenceBlocks(t)
 }
 
-// wp12DashboardUpdate: update (If-Match) → raw read-back → the same patch
+// observeDashboardUpdate: update (If-Match) → raw read-back → the same patch
 // again is "unchanged" with 0 PUT → an unknown key and a module change exit
 // 2 with 0 PUT → a concurrent change between the leaf's GET and its PUT is
 // not simulated live (unit: TestDashboardUpdateConflictsAndRefusals, 412 →
 // exit 6).
-func wp12DashboardUpdate(t *testing.T, id, obsPath string) {
+func observeDashboardUpdate(t *testing.T, id, obsPath string) {
 	t.Helper()
 
 	_, before := rawGet(t, obsPath)
@@ -580,15 +580,15 @@ func wp12DashboardUpdate(t *testing.T, id, obsPath string) {
 
 	_ = json.Unmarshal(before, &was)
 
-	patch := wp12File(t, map[string]any{"description": "gctl ai e2e; updated by its run", "timeRange": map[string]any{"type": "relative", "period": "1h"}})
+	patch := observeFile(t, map[string]any{"description": "gctl ai e2e; updated by its run", "timeRange": map[string]any{"type": "relative", "period": "1h"}})
 
-	token, tier := wp12Token(t, "O12.3", "observe", "dashboard", "update", id, "-f", patch)
+	token, tier := observeToken(t, "O12.3", "observe", "dashboard", "update", id, "-f", patch)
 	if tier != "write" {
 		t.Fatalf("update tier %q", tier)
 	}
 
 	mark := len(requestsOf(t))
-	if doc, _ := wp12CLI(t, "O12.3", "observe", "dashboard", "update", id, "-f", patch, "--confirm", token); doc["status"] != "updated" {
+	if doc, _ := observeCLI(t, "O12.3", "observe", "dashboard", "update", id, "-f", patch, "--confirm", token); doc["status"] != "updated" {
 		t.Fatalf("update result %v", doc["status"])
 	}
 
@@ -616,12 +616,12 @@ func wp12DashboardUpdate(t *testing.T, id, obsPath string) {
 	}
 
 	mark = len(requestsOf(t))
-	if doc, _ := wp12CLI(t, "O12.3", "observe", "dashboard", "update", id, "-f", patch); doc["status"] != "unchanged" {
+	if doc, _ := observeCLI(t, "O12.3", "observe", "dashboard", "update", id, "-f", patch); doc["status"] != "unchanged" {
 		t.Fatalf("second update: status %v, want unchanged", doc["status"])
 	}
 
 	for _, bad := range []map[string]any{{"titel": "x"}, {"module": "edge"}} {
-		if r := runCLI(t, "O12.3", CLIOpts{}, "gctl", "ai", "observe", "dashboard", "update", id, "-f", wp12File(t, bad), "-o", "json"); r.Code != 2 {
+		if r := runCLI(t, "O12.3", CLIOpts{}, "gctl", "ai", "observe", "dashboard", "update", id, "-f", observeFile(t, bad), "-o", "json"); r.Code != 2 {
 			t.Fatalf("update %v: exit %d, want 2", bad, r.Code)
 		}
 	}
@@ -637,7 +637,7 @@ func wp12DashboardUpdate(t *testing.T, id, obsPath string) {
 // 0 requests → update the label (1 PUT) → the same update again 0 PUT →
 // hide it: the label survives (the server's PUT is a full replace) → delete
 // needs its token → gone (raw GET 404). Live since the owned-write fence
-// rule (amendment 2026-12-15); before, unit-only.
+// rule; before, unit-only.
 func TestO12_7_MetricDefinitionRoundTrip(t *testing.T) {
 	requireWrite(t)
 
@@ -651,35 +651,35 @@ func TestO12_7_MetricDefinitionRoundTrip(t *testing.T) {
 		}
 	})
 
-	file := wp12File(t, map[string]any{"name": name, "label": "gctl ai e2e", "exposed": false})
+	file := observeFile(t, map[string]any{"name": name, "label": "gctl ai e2e", "exposed": false})
 
-	doc, _ := wp12CLI(t, "O12.7", "observe", "metric", "declare", "-f", file)
+	doc, _ := observeCLI(t, "O12.7", "observe", "metric", "declare", "-f", file)
 	if doc["status"] != "declared" || doc["id"] != name || doc["exposed"] != false {
 		t.Fatalf("declare: status %v, id matches %v, exposed %v", doc["status"], doc["id"] == name, doc["exposed"])
 	}
 
-	got, _ := wp12CLI(t, "O12.7", "observe", "metric", "get", name)
+	got, _ := observeCLI(t, "O12.7", "observe", "metric", "get", name)
 	if got["label"] != "gctl ai e2e" || got["valueType"] != "KEYWORD" {
 		t.Fatalf("get: label set %v, valueType %v", got["label"] == "gctl ai e2e", got["valueType"])
 	}
 
-	if raw := wp12Raw(t, http.MethodGet, record, nil); !wp12JSONEqual(got, raw) {
+	if raw := observeRaw(t, http.MethodGet, record, nil); !observeJSONEqual(got, raw) {
 		t.Fatal("metric get differs from the raw record")
 	}
 
-	wp12MetricListed(t, name)
+	observeMetricListed(t, name)
 
 	mark := len(requestsOf(t))
-	if doc, _ = wp12CLI(t, "O12.7", "observe", "metric", "declare", "-f", file); doc["status"] != "exists" {
+	if doc, _ = observeCLI(t, "O12.7", "observe", "metric", "declare", "-f", file); doc["status"] != "exists" {
 		t.Fatalf("second declare: status %v, want exists", doc["status"])
 	}
 
-	other := wp12File(t, map[string]any{"name": name, "label": "another"})
+	other := observeFile(t, map[string]any{"name": name, "label": "another"})
 	if r := runCLI(t, "O12.7", CLIOpts{}, "gctl", "ai", "observe", "metric", "declare", "-f", other, "-o", "json"); r.Code != 6 {
 		t.Fatalf("declare with another label: exit %d, want 6", r.Code)
 	}
 
-	refused := wp12File(t, map[string]any{"name": name, "valueType": "LONG"})
+	refused := observeFile(t, map[string]any{"name": name, "valueType": "LONG"})
 	if r := runCLI(t, "O12.7", CLIOpts{}, "gctl", "ai", "observe", "metric", "declare", "-f", refused, "-o", "json"); r.Code != 2 {
 		t.Fatalf("declare with valueType: exit %d, want 2", r.Code)
 	}
@@ -688,23 +688,23 @@ func TestO12_7_MetricDefinitionRoundTrip(t *testing.T) {
 		t.Fatalf("idempotent and refused declares sent %d POSTs", n)
 	}
 
-	wp12MetricDeclareDefaults(t, name, record, "gctl ai e2e")
-	wp12MetricUpdates(t, name)
-	wp12MetricDelete(t, name, record)
-	wp12DeleteAgain(t, "O12.7", "observe", "metric", "delete", name)
+	observeMetricDeclareDefaults(t, name, record, "gctl ai e2e")
+	observeMetricUpdates(t, name)
+	observeMetricDelete(t, name, record)
+	observeDeleteAgain(t, "O12.7", "observe", "metric", "delete", name)
 	assertNoFenceBlocks(t)
 }
 
-// wp12MetricListed: metric list holds the run's metric exactly once, as
+// observeMetricListed: metric list holds the run's metric exactly once, as
 // DECLARED.
-func wp12MetricListed(t *testing.T, name string) {
+func observeMetricListed(t *testing.T, name string) {
 	t.Helper()
 
-	doc, _ := wp12CLI(t, "O12.7", "observe", "metric", "list")
+	doc, _ := observeCLI(t, "O12.7", "observe", "metric", "list")
 
 	n := 0
 
-	for _, it := range wp12Items(doc) {
+	for _, it := range observeItems(doc) {
 		if it["name"] == name {
 			n++
 
@@ -719,19 +719,19 @@ func wp12MetricListed(t *testing.T, name string) {
 	}
 }
 
-// wp12MetricUpdates: relabel (1 PUT, exposed kept) → again 0 PUT → expose:
+// observeMetricUpdates: relabel (1 PUT, exposed kept) → again 0 PUT → expose:
 // the label is kept.
-func wp12MetricUpdates(t *testing.T, name string) {
+func observeMetricUpdates(t *testing.T, name string) {
 	t.Helper()
 
-	relabel := wp12File(t, map[string]any{"label": "gctl ai e2e, relabelled"})
+	relabel := observeFile(t, map[string]any{"label": "gctl ai e2e, relabelled"})
 
 	mark := len(requestsOf(t))
-	if doc, _ := wp12CLI(t, "O12.7", "observe", "metric", "update", name, "-f", relabel); doc["status"] != "updated" || doc["exposed"] != false {
+	if doc, _ := observeCLI(t, "O12.7", "observe", "metric", "update", name, "-f", relabel); doc["status"] != "updated" || doc["exposed"] != false {
 		t.Fatalf("update: status %v, exposed %v (a PUT without exposed would reset it to true)", doc["status"], doc["exposed"])
 	}
 
-	if doc, _ := wp12CLI(t, "O12.7", "observe", "metric", "update", name, "-f", relabel); doc["status"] != "unchanged" {
+	if doc, _ := observeCLI(t, "O12.7", "observe", "metric", "update", name, "-f", relabel); doc["status"] != "unchanged" {
 		t.Fatalf("second update: status %v", doc["status"])
 	}
 
@@ -739,13 +739,13 @@ func wp12MetricUpdates(t *testing.T, name string) {
 		t.Fatalf("updates sent %d PUTs, want 1", n)
 	}
 
-	if doc, _ := wp12CLI(t, "O12.7", "observe", "metric", "update", name, "-f", wp12File(t, map[string]any{"exposed": true})); doc["label"] != "gctl ai e2e, relabelled" || doc["exposed"] != true {
+	if doc, _ := observeCLI(t, "O12.7", "observe", "metric", "update", name, "-f", observeFile(t, map[string]any{"exposed": true})); doc["label"] != "gctl ai e2e, relabelled" || doc["exposed"] != true {
 		t.Fatalf("expose: the label was not kept (%v) or exposed %v", doc["label"] == "gctl ai e2e, relabelled", doc["exposed"])
 	}
 }
 
-// wp12MetricDelete: refused without its token (0 DELETE) → deleted → 404.
-func wp12MetricDelete(t *testing.T, name, record string) {
+// observeMetricDelete: refused without its token (0 DELETE) → deleted → 404.
+func observeMetricDelete(t *testing.T, name, record string) {
 	t.Helper()
 
 	mark := len(requestsOf(t))
@@ -757,12 +757,12 @@ func wp12MetricDelete(t *testing.T, name, record string) {
 		t.Fatalf("delete without a token sent %d DELETEs", n)
 	}
 
-	token, tier := wp12Token(t, "O12.7", "observe", "metric", "delete", name)
+	token, tier := observeToken(t, "O12.7", "observe", "metric", "delete", name)
 	if tier != "dangerous" {
 		t.Fatalf("delete tier %q", tier)
 	}
 
-	if doc, _ := wp12CLI(t, "O12.7", "observe", "metric", "delete", name, "--confirm", token); doc["status"] != "deleted" {
+	if doc, _ := observeCLI(t, "O12.7", "observe", "metric", "delete", name, "--confirm", token); doc["status"] != "deleted" {
 		t.Fatalf("delete result %v", doc["status"])
 	}
 

@@ -1,4 +1,4 @@
-# Routes used by the agent area (owner: wp5-agent), one "METHOD template"
+# Routes used by the agent area, one "METHOD template"
 # per line, pinned by the probe in routes_agent_test.go.
 DELETE /gamma/organizations/{org}/environments/{env}/modules/aim/catalog/agents/{id}
 DELETE /gamma/organizations/{org}/environments/{env}/modules/aim/catalog/agents/{id}/a2aCard

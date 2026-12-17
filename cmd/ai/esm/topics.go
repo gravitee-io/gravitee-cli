@@ -25,10 +25,9 @@ import (
 	"gravitee.io/gctl/internal/printer"
 )
 
-// Explorer technicalCodes of 4.14.3 for a topic the cluster does not have
-// (spike WP12-R2S4): browse-messages answers 502 TOPIC_NOT_FOUND,
-// describe-topic 502 CONNECTION_FAILED (the same answer as a broker it
-// cannot reach).
+// Explorer technicalCodes of 4.14.3 for a topic the cluster does not
+// have: browse-messages answers 502 TOPIC_NOT_FOUND, describe-topic 502
+// CONNECTION_FAILED (the same answer as a broker it cannot reach).
 const (
 	topicNotFound    = "TOPIC_NOT_FOUND"
 	connectionFailed = "CONNECTION_FAILED"
@@ -111,12 +110,12 @@ type browseEnvelope struct {
 }
 
 // printBrowse prints the messages as a list and warns on stderr when the
-// answer is not the window the flags describe (spike WP12-R2S4): with no
-// filter, fewer messages than the server read means it dropped some (with
-// several partitions it keeps the first --limit it reads, in partition
-// order, not the newest or oldest overall); in SPECIFIC mode, a message
-// before --offset means the offset was past the end of its partition and
-// the server read from the oldest message instead.
+// answer is not the window the flags describe: with no filter, fewer
+// messages than the server read means it dropped some (with several
+// partitions it keeps the first --limit it reads, in partition order, not
+// the newest or oldest overall); in SPECIFIC mode, a message before
+// --offset means the offset was past the end of its partition and the
+// server read from the oldest message instead.
 func printBrowse(f *factory.Factory, data []byte, b *browseFlags, mode string) error {
 	var ans browseAnswer
 	if err := json.Unmarshal(data, &ans); err != nil {

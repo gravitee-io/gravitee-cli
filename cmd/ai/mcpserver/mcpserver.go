@@ -12,8 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-// Package mcpserver holds `gctl ai mcp-server` (WP3): catalog MCP servers and
-// their tools, prompts and resources.
+// Package mcpserver holds `gctl ai mcp-server`: catalog MCP servers and their
+// tools, prompts and resources.
 package mcpserver
 
 import (
@@ -146,7 +146,7 @@ func newChildListCmd(f *factory.Factory, kind gamma.MCPChildKind) *cobra.Command
 			}
 
 			// AIM lists the children of a server that does not exist as an
-			// empty page (spike WP3-COMPL-11): read the server first.
+			// empty page: read the server first.
 			if err := requireServer(f, args[0]); err != nil {
 				return err
 			}
@@ -180,9 +180,8 @@ func newChildListCmd(f *factory.Factory, kind gamma.MCPChildKind) *cobra.Command
 }
 
 // apiToolsHint follows an empty tool list: tools imported from APIs are
-// catalog items of an apim.api source, never children of a server (spike
-// WP3-COMPL-12), so a user who imported them here finds none (rough2
-// acceptance R2-C10).
+// catalog items of an apim.api source, never children of a server, so a
+// user who imported them here finds none (seen in acceptance testing).
 const apiToolsHint = "Hint: tools made from APIs ('mcp-server tool import-from-apis') belong to an apim.api catalog " +
 	"source, not to a server: list them with 'gctl ai catalog item list --kind mcp-tool --source-kind apim.api'"
 
@@ -329,14 +328,13 @@ func newDeleteCmd(f *factory.Factory) *cobra.Command {
 }
 
 // deleteNotes are the cascade notes of a server delete. AIM deletes the
-// mcp.server catalog source of a server with it (spikes SB-MCP-6 and
-// WP3-COMPL-7); a manual source stays (WP3-COMPL-9).
+// mcp.server catalog source of a server with it; a manual source stays.
 func deleteNotes(srv, counts map[string]any) []string {
 	notes := []string{fmt.Sprintf("cascade: deletes %v tool(s), %v prompt(s) and %v resource(s)",
 		counts["tools"], counts["prompts"], counts["resources"])}
 
 	// An imported server's mcp.server source and an entry server's own
-	// mcp.manual source go with it (spikes WP3-COMPL-9, WP3-COMPL-13b).
+	// mcp.manual source go with it.
 	if kind := mcpcli.Str(srv, "sourceKind"); kind == "mcp.server" || kind == entrySourceKind {
 		notes = append(notes, "cascade: the server's "+kind+" catalog source "+mcpcli.Str(srv, "sourceId")+" is deleted with it")
 	}

@@ -154,9 +154,9 @@ func runCreate(f *factory.Factory, cmd *cobra.Command, o createOpts) error {
 		}
 
 		// Every field sent is read back (a secret the read-back masks
-		// matches; spikes.md WP11-C4). The error names the fields: the AIM
-		// plan route stores fewer keys than the plugin schema lists (live
-		// 4.14: followRedirects and connectTimeout on a JWT plan are dropped
+		// matches). The error names the fields: the AIM plan route stores
+		// fewer keys than the plugin schema lists (live 4.14:
+		// followRedirects and connectTimeout on a JWT plan are dropped
 		// although the JWT schema lists them).
 		if dropped, changed := aiop.SubsetDiff(body, plan); len(dropped)+len(changed) > 0 {
 			return aicmd.Action{}, aiop.CreatedDiffers(aiop.ReadbackDiff("plan "+id, dropped, changed, fmt.Sprintf(

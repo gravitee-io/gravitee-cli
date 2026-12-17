@@ -20,8 +20,8 @@ import (
 	"gravitee.io/gctl/internal/secretout"
 )
 
-// MockAgent is the test double for AgentService (owner: wp5-agent). An unset func field
-// makes the method fail with errNotMocked.
+// MockAgent is the test double for AgentService. An unset func field makes the method
+// fail with errNotMocked.
 type MockAgent struct {
 	ListAgentsFunc                func(opts ListOpts, filter url.Values) (Page, error)
 	GetAgentFunc                  func(id string) ([]byte, error)

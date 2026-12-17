@@ -12,9 +12,9 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-// Package agent holds `gctl ai agent` (owner: wp5-agent): catalog agents,
-// their catalog lifecycle, A2A cards, the kill switch, lineage, gateway
-// subscriptions and the identity binding.
+// Package agent holds `gctl ai agent`: catalog agents, their catalog
+// lifecycle, A2A cards, the kill switch, lineage, gateway subscriptions
+// and the identity binding.
 package agent
 
 import (

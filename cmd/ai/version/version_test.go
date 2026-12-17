@@ -157,7 +157,7 @@ func TestVersionYAMLEqualsJSON(t *testing.T) {
 	}
 }
 
-// SR2-02 / SR2-06: the four SEC-10 fixtures (plus a U+2028 line separator)
+// the four hostile-text fixtures (plus a U+2028 line separator)
 // as module ids and versions never reach the table raw: no escape, no
 // clipboard write, no bidi override, no extra line.
 func TestVersionTableSanitisesModuleIDs(t *testing.T) {
@@ -208,7 +208,7 @@ func TestVersionTableSanitisesModuleIDs(t *testing.T) {
 	}
 }
 
-// F8: -o id is a usage error, not a silent table.
+// -o id is a usage error, not a silent table.
 func TestVersionRejectsOutputID(t *testing.T) {
 	rec := client.NewRecordingClient(nil)
 	tc := testutil.NewFactory(rec)

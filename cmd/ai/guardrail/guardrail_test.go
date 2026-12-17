@@ -419,9 +419,9 @@ func deployedStore() *grStore {
 	return st
 }
 
-// WP11-SEC-03: deploy compares the draft with the deployed revision; a
-// draft that removes, disables or reconfigures an enabled policy, or changes
-// phase, API types or resources, is dangerous to deploy.
+// Deploy compares the draft with the deployed revision; a draft that
+// removes, disables or reconfigures an enabled policy, or changes phase, API
+// types or resources, is dangerous to deploy.
 func TestDeployOfAWeakeningDraftIsDangerous(t *testing.T) {
 	policy := func(g map[string]any, i int) map[string]any {
 		list, _ := g["policies"].([]any)
@@ -487,8 +487,8 @@ func TestDeployOfAWeakeningDraftIsDangerous(t *testing.T) {
 	}
 }
 
-// WP11-SEC-03: on a DEPLOYED guardrail, update escalates on every change
-// the deploy check sees, not only a removed or disabled policy.
+// On a DEPLOYED guardrail, update escalates on every change the deploy
+// check sees, not only a removed or disabled policy.
 func TestUpdateOfADeployedGuardrailSeesConfigurationAndPhase(t *testing.T) {
 	res := `"resources":[{"name":"model","type":"ai-model","configuration":{"apiKey":"new-file-key-0001"}}]`
 	for name, body := range map[string]string{

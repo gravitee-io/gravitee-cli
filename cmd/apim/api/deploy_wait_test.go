@@ -140,14 +140,14 @@ func TestDeployWaitTimesOut(t *testing.T) {
 		t.Errorf("polled %d times in 5s at 1s", n)
 	}
 
-	// Regression (review V15-3): the deploy was sent, so the timeout must not
+	// Regression: the deploy was sent, so the timeout must not
 	// invite a blind retry that records a second deployment.
 	if ce := clierr.Classify(err); ce.Retryable() || !strings.Contains(ce.Hint, "do not retry the deploy") {
 		t.Errorf("retryable = %v, hint %q", ce.Retryable(), ce.Hint)
 	}
 }
 
-// Regression (review V15-7): --timeout without --wait used to be ignored.
+// Regression: --timeout without --wait used to be ignored.
 func TestDeployTimeoutNeedsWait(t *testing.T) {
 	tc, r := newTC(t, map[string][]reply{deployP: ok("")}, "table")
 
@@ -210,7 +210,7 @@ func TestDeployWithoutWaitIsUnchanged(t *testing.T) {
 	}
 
 	// The only write is the deployment; the reads after it are the
-	// best-effort gateway tag check (wp15 round 2), never a wait.
+	// best-effort gateway tag check, never a wait.
 	if m := r.mutating(); len(m) != 1 || m[0] != deployP || r.count(latestQ) != 0 || !strings.Contains(tc.Out.String(), "deployment requested") {
 		t.Errorf("calls %v, out %q", r.calls, tc.Out.String())
 	}

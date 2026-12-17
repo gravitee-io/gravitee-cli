@@ -20,9 +20,9 @@ import (
 	"gravitee.io/gctl/internal/automation"
 )
 
-// Route probe of the Automation API (owner: wp6-declarative). The adapter
-// lives in internal/automation; it runs here on the service's recording
-// client so its routes are pinned with every other area's.
+// Route probe of the Automation API. The adapter lives in
+// internal/automation; it runs here on the service's recording client so
+// its routes are pinned with every other area's.
 func init() {
 	registerRouteProbe("automation", func(s Service) {
 		svc, _ := s.(*service)

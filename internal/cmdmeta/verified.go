@@ -12,8 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-// Code generated from the PASS rows of the WP8 per-leaf verification table
-// (three write and three readonly live runs, 06 §8.2). DO NOT EDIT by hand:
+// Code generated from the PASS rows of the verify per-leaf verification
+// table (three write and three readonly live runs). DO NOT EDIT by hand:
 // regenerate from the next verification round.
 
 package cmdmeta

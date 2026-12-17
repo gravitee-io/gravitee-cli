@@ -38,10 +38,9 @@ import (
 	"time"
 )
 
-// wp1-discovery edge live tests: W1b.1 (edge reads), W1b.2 and W1b.3
-// (nonpersist), W1b.4 (write). The singleton writes (config apply PUT,
-// set-methods, cert enrol/remove) are never sent live (07 P1b-8, W1b.8:
-// unit tests only).
+// edge live tests: W1b.1 (edge reads), W1b.2 and W1b.3 (nonpersist),
+// W1b.4 (write). The singleton writes (config apply PUT, set-methods,
+// cert enrol/remove) are never sent live (W1b.8: unit tests only).
 
 // w1RequireNonpersist skips unless the run may make non-persisting POSTs.
 func w1RequireNonpersist(t *testing.T) {

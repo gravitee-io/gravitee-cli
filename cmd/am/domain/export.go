@@ -261,7 +261,7 @@ func writeDocument(f *factory.Factory, doc *domainDocument, file string) error {
 	var data any = doc
 	if f.ReadOnly {
 		// gctl-ro: the file is output too, so it gets the same redaction as
-		// stdout (SEC-13 (a), review V-02/F2).
+		// stdout.
 		data, _ = printer.RedactForRO(doc)
 	}
 
@@ -294,8 +294,8 @@ func writeDocument(f *factory.Factory, doc *domainDocument, file string) error {
 }
 
 // writeExportFile writes the export with mode 0600. gctl-ro never replaces an
-// existing file (O_EXCL): a read-only binary must not clobber local files
-// (review F2). gctl keeps overwriting, as before.
+// existing file (O_EXCL): a read-only binary must not clobber local files.
+// gctl keeps overwriting, as before.
 func writeExportFile(path string, out []byte, readOnly bool) error {
 	if !readOnly {
 		return os.WriteFile(path, out, 0o600)

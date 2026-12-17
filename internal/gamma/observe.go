@@ -34,11 +34,10 @@ var AnalyticsKinds = []string{AnalyticsMeasures, AnalyticsFacets, AnalyticsTimeS
 
 // ObserveService covers logs, traces, decisions, analytics, dashboards and
 // custom metrics: the Gamma core {GAMMA}/observability routes and the
-// management v2 analytics queries (owner: wp12-observe).
+// management v2 analytics queries.
 //
-// Search and query routes are POSTs that read (SB-OBS-1, SEC-S2). Body
-// shapes are from the 4.14.3 console library and the live spikes
-// (spikes.md, WP12 lines).
+// Search and query routes are POSTs that read. Body shapes are
+// from the 4.14.3 console library and live probes.
 type ObserveService interface {
 	// ObservabilityCapabilities is GET {GAMMA}/observability/capabilities.
 	ObservabilityCapabilities() ([]byte, error)
@@ -50,7 +49,7 @@ type ObserveService interface {
 	SearchLogsFirstPage(body any) ([]byte, error)
 	// SearchEnvLogs is POST {V2}/logs/search with no paging query: the
 	// environment-wide v4 connection log search, first page (10 items on
-	// 4.14.3). A2A proxy requests are not in it on 4.14.3 (spike B1-1).
+	// 4.14.3). A2A proxy requests are not in it on 4.14.3 (observed live).
 	SearchEnvLogs(body any) ([]byte, error)
 	// GetLog is GET {GAMMA}/observability/logs/{requestId}?apiId=.
 	GetLog(requestID, apiID string) ([]byte, error)
@@ -78,7 +77,7 @@ type ObserveService interface {
 	FilterValues(name string, opts ListOpts) (Page, error)
 	// FilterValuesByName is GET …/filters/values?name=…&page&perPage. One
 	// name per call: the server answers only the first of several name
-	// parameters and ignores the rest (spike WP12-C5-1).
+	// parameters and ignores the rest.
 	FilterValuesByName(name string, opts ListOpts) (Page, error)
 	// ResolveFilters is POST …/filters/resolve.
 	ResolveFilters(body any) ([]byte, error)
@@ -89,15 +88,15 @@ type ObserveService interface {
 	// CreateDashboard is POST …/dashboards (the body carries the id).
 	CreateDashboard(body any) ([]byte, error)
 	// UpdateDashboard is PUT …/dashboards/{id} with If-Match: "<version>"
-	// (428 without it, 412 on a stale version; SB-OBS-2).
+	// (428 without it, 412 on a stale version).
 	UpdateDashboard(id string, body any, version int) ([]byte, error)
 	// DeleteDashboard is DELETE …/dashboards/{id}.
 	DeleteDashboard(id string) error
 	// ListMetricDefinitions is GET …/metric-definitions, with one origin
 	// query value per origin (BUILT_IN, DISCOVERED, DECLARED; the server
-	// ORs repeated values and refuses a comma list, spike WP12-C6-1).
+	// ORs repeated values and refuses a comma list).
 	ListMetricDefinitions(origins []string) ([]byte, error)
-	// GetMetricDefinition is GET …/metric-definitions/record?name= (SB-OBS-3).
+	// GetMetricDefinition is GET …/metric-definitions/record?name=.
 	GetMetricDefinition(name string) ([]byte, error)
 	// DeclareMetricDefinition is POST …/metric-definitions.
 	DeclareMetricDefinition(body any) ([]byte, error)
@@ -295,7 +294,7 @@ func (s *service) DeleteMetricDefinition(name string) error {
 	return s.observeDelete(s.metricRecord(name))
 }
 
-// observePut performs a PUT and redacts the response (wp12 areas).
+// observePut performs a PUT and redacts the response (observe areas).
 func (s *service) observePut(path string, err error, body any) ([]byte, error) {
 	if err != nil {
 		return nil, err
@@ -331,7 +330,7 @@ func (s *service) observePost(path string, err error, body any) ([]byte, error) 
 	return redact.JSON(resp)
 }
 
-// observeDelete performs a DELETE (wp12 areas).
+// observeDelete performs a DELETE (observe areas).
 func (s *service) observeDelete(path string, err error) error {
 	if err != nil {
 		return err

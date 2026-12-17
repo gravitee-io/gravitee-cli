@@ -14,7 +14,7 @@
 
 package gamma
 
-// Route probe of the portal area (owner: wp6-declarative).
+// Route probe of the portal area.
 func init() {
 	registerRouteProbe("portal", func(s Service) {
 		_, _ = s.ListPortals(ListOpts{Page: 1, PerPage: 10})

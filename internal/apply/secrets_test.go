@@ -27,7 +27,7 @@ import (
 	"gravitee.io/gctl/internal/redact"
 )
 
-// Review SR-WP6-05: valueFrom.env never reads gctl's own settings, and
+// valueFrom.env never reads gctl's own settings, and
 // valueFrom.file stays in the manifest's directory: no absolute path, no
 // ../ escape, no symlink. Each refusal is exit 2 before any request.
 func TestValueFromIsConfined(t *testing.T) {
@@ -108,8 +108,8 @@ func TestValueFromIsConfined(t *testing.T) {
 	}
 }
 
-// Review SR-WP6-06: a multi-line valueFrom.file value written to a field
-// that is not secret never reaches the diff in clear, in JSON or in YAML.
+// Review: a multi-line valueFrom.file value written to a field that is
+// not secret never reaches the diff in clear, in JSON or in YAML.
 func TestMultiLineValueFromNeverReachesTheDiff(t *testing.T) {
 	t.Cleanup(redact.ResetKnown)
 
@@ -152,9 +152,9 @@ func TestMultiLineValueFromNeverReachesTheDiff(t *testing.T) {
 	}
 }
 
-// Review SR-WP6-07: a ref that reads another object's secret (the
-// referenced object is read unredacted) is registered with the scrubber
-// and masked in the diff, wherever it is written.
+// Review: a ref that reads another object's secret (the referenced
+// object is read unredacted) is registered with the scrubber and masked
+// in the diff, wherever it is written.
 func TestARefThatReadsASecretIsMasked(t *testing.T) {
 	t.Cleanup(redact.ResetKnown)
 
@@ -187,8 +187,8 @@ func TestARefThatReadsASecretIsMasked(t *testing.T) {
 	}
 }
 
-// Review SR-WP6-10: a partly masked value from an export (userinfo, a
-// "Bearer ********" header) is refused like the bare mask (APPLY-002).
+// Review: a partly masked value from an export (userinfo, a "Bearer
+// ********" header) is refused like the bare mask (APPLY-002).
 func TestPartlyMaskedValuesAreRefused(t *testing.T) {
 	for _, v := range []string{"https://user:********@h.example.com", "Bearer ********", "********"} {
 		doc := "kind: McpProxy\nhrid: m-1\nproxy: {serverUrl: '" + v + "'}\n"
@@ -200,7 +200,7 @@ func TestPartlyMaskedValuesAreRefused(t *testing.T) {
 	}
 }
 
-// Review SR-WP6-11: a literal secret held under a secret-keyed ancestor
+// Review: a literal secret held under a secret-keyed ancestor
 // (Subscription apiKeys[].key) is APPLY-005, an error on a protected
 // context; a reference there is not.
 func TestLiteralSecretsUnderASecretAncestor(t *testing.T) {

@@ -27,7 +27,7 @@ import (
 )
 
 // guardrail list, get, deployments, deploy, undeploy, update and rollback
-// against the 05 §4.2 unit classes (wp11 completion r1 s4).
+// against the unit classes.
 
 // plainStore is a guardrail without resources (no masked secret), so an
 // update can merge over it.
@@ -392,10 +392,10 @@ func TestGuardrailLifecycleDoDReadBackMismatch(t *testing.T) {
 	}
 }
 
-// WP11-SEC-R1-03: resource secrets are redacted on both sides of the
-// rollback compare. A deployment that differs from the current version only
-// in a secret is not "unchanged": the rollback is planned with a note that
-// secrets cannot be compared, and its read-back skips the masked leaves.
+// Resource secrets are redacted on both sides of the rollback compare. A
+// deployment that differs from the current version only in a secret is not
+// "unchanged": the rollback is planned with a note that secrets cannot be
+// compared, and its read-back skips the masked leaves.
 func TestRollbackOfAMaskedSecretIsPlanned(t *testing.T) {
 	st := deployedStore()
 	st.g["lifecycleState"] = "PENDING"

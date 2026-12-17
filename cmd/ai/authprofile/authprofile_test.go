@@ -30,7 +30,7 @@ const (
 	aps  = kittest.AIM + "/auth-profiles"
 	ap   = aps + "/" + apid
 	// secret is a synthetic value used only by these tests.
-	secret = "synthetic-wp4-secret-000000001"
+	secret = "synthetic-llm-secret-000000001"
 )
 
 func stdin(s string) kittest.Opts { return kittest.Opts{Stdin: strings.NewReader(s)} }
@@ -91,7 +91,7 @@ func TestCreateReadsTheSecretFromStdin(t *testing.T) {
 
 const emptyList = `{"data":[],"pagination":{"page":1,"perPage":100,"totalCount":0}}`
 
-// F1 (wp4 completion r1): the server stores a second profile, and a second
+// the server stores a second profile, and a second
 // copy of the secret, under a taken name, so create lists every page first
 // and a rerun stops with exit 6 before any POST.
 func TestCreateRefusesATakenNameOnEveryPage(t *testing.T) {

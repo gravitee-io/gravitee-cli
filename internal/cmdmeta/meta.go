@@ -23,7 +23,7 @@ import (
 	"github.com/spf13/cobra"
 )
 
-// Annotation keys (01 §5.5, Rev 2).
+// Annotation keys (Rev 2).
 const (
 	KeyTier                  = "gctl.io/tier"
 	KeyMaxTier               = "gctl.io/max-tier"
@@ -107,7 +107,7 @@ func MarkDangerous(cmd *cobra.Command, dryRun string) *cobra.Command {
 	return mark(cmd, TierDangerous, false, dryRun)
 }
 
-// MaxTier records the highest tier the command can reach at runtime (SEC-06).
+// MaxTier records the highest tier the command can reach at runtime.
 // It never lowers the max tier below the base tier.
 func MaxTier(cmd *cobra.Command, tier string) *cobra.Command {
 	if TierRank(tier) < TierRank(Tier(cmd)) {
@@ -147,7 +147,7 @@ func Surfaces(cmd *cobra.Command, surfaces ...string) *cobra.Command {
 
 // VerifiedScratch is the verified-on value of a leaf whose confirmed write
 // was proved only on a disposable scratch stack built from the documented
-// template (the 07 P1b-8 singletons, never written on a shared stack).
+// template (the P1b-8 singletons, never written on a shared stack).
 const VerifiedScratch = "4.14.3 (scratch)"
 
 // VerifiedOn records where a leaf was proved (KeyVerifiedOn), for example
@@ -158,21 +158,21 @@ func VerifiedOn(cmd *cobra.Command, where string) *cobra.Command {
 	return cmd
 }
 
-// SecurityRelevant flags a cost- or governance-affecting command (R7).
+// SecurityRelevant flags a cost- or governance-affecting command.
 func SecurityRelevant(cmd *cobra.Command) *cobra.Command {
 	set(cmd, KeySecurityRelevant, "true")
 
 	return cmd
 }
 
-// UntrustedOutputFields lists third-party-controlled output fields (R8).
+// UntrustedOutputFields lists third-party-controlled output fields.
 func UntrustedOutputFields(cmd *cobra.Command, fields ...string) *cobra.Command {
 	set(cmd, KeyUntrustedOutputFields, strings.Join(fields, ","))
 
 	return cmd
 }
 
-// Output shapes of a list command's -o json (FB-16).
+// Output shapes of a list command's -o json.
 const (
 	// ShapeEnvelope is {"data": [...], "pagination": {...}, "truncated": ...}
 	// (every gctl ai list).
@@ -211,7 +211,7 @@ func ShapeOf(c *cobra.Command) string {
 }
 
 // SecretOutputFields lists the output fields that hold a secret the command
-// masks (FB-E6): paths in secretout.MaskValue syntax ("data[].key",
+// masks: paths in secretout.MaskValue syntax ("data[].key",
 // "settings.oauth.clientSecret"). `gctl commands --json` lists them as
 // {path, secret: true}.
 func SecretOutputFields(cmd *cobra.Command, paths ...string) *cobra.Command {
@@ -220,7 +220,7 @@ func SecretOutputFields(cmd *cobra.Command, paths ...string) *cobra.Command {
 	return cmd
 }
 
-// MarkStub marks a placeholder leaf that a later work package implements.
+// MarkStub marks a placeholder leaf that a later change implements.
 func MarkStub(cmd *cobra.Command) *cobra.Command {
 	set(cmd, KeyStub, "true")
 
@@ -239,7 +239,7 @@ func ExcludeFromRO(cmd *cobra.Command) *cobra.Command {
 // LocalUnless marks a leaf that runs locally, with no context and no
 // client, unless one of the named flags is set (for example `authz lint
 // <file>` versus `authz lint --policy <id>`). The ai setup hook then skips
-// context resolution for the local form (02 §7).
+// context resolution for the local form.
 func LocalUnless(cmd *cobra.Command, flags ...string) *cobra.Command {
 	set(cmd, KeyLocalUnless, strings.Join(flags, ","))
 

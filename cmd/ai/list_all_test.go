@@ -23,7 +23,7 @@ import (
 	"gravitee.io/gctl/internal/testutil"
 )
 
-// FB-09: every gctl ai list leaf accepts --all, in both binaries.
+// every gctl ai list leaf accepts --all, in both binaries.
 func TestEveryAIListLeafAcceptsAll(t *testing.T) {
 	f := testutil.NewFactory(nil).Factory
 

@@ -127,7 +127,7 @@ func newExportCmd(f *factory.Factory) *cobra.Command {
 			return data, err
 		}
 
-		// O-5: a new 0600 file created with O_EXCL; --force removes the
+		// a new 0600 file created with O_EXCL; --force removes the
 		// old file first, so its mode is not kept and a path planted after
 		// the check is never opened or truncated.
 		n, err := aiop.WriteNewFile(out, data, force)
@@ -139,8 +139,8 @@ func newExportCmd(f *factory.Factory) *cobra.Command {
 	})
 
 	// A proxy export carries the upstream credentials and is behind the
-	// gctl-ro aim-export deny rule (07 §11), so it leaves gctl-ro like the
-	// llm-proxy and mcp-proxy exports (amendments 2026-12-15, integrator).
+	// gctl-ro aim-export deny rule, so it leaves gctl-ro like the
+	// llm-proxy and mcp-proxy exports.
 	cmdmeta.ExcludeFromRO(cmd)
 
 	return cmd
@@ -148,8 +148,8 @@ func newExportCmd(f *factory.Factory) *cobra.Command {
 
 // defaultPlans is the plan a create sends when -f names none: an API key
 // plan (the key travels in a header), so a new proxy is never open to
-// anyone who reaches the gateway (SR-WP5-02). --keyless sends the console's
-// keyless plan instead, and the create plans as dangerous.
+// anyone who reaches the gateway. --keyless sends the console's keyless
+// plan instead, and the create plans as dangerous.
 var (
 	defaultPlans = []map[string]any{{"name": "Default API Key Plan", "security": map[string]any{"type": "API_KEY", "configuration": map[string]any{"source": "HEADER"}}}}
 	keylessPlans = []map[string]any{{"name": "Default Keyless Plan", "security": map[string]any{"type": "KEY_LESS"}}}
@@ -157,7 +157,7 @@ var (
 
 // keylessReasons lists the KEY_LESS plans of a document (its plans, or the
 // plans of an export's api): a published keyless plan lets anyone who
-// reaches the gateway call the proxy (07 T6/T7).
+// reaches the gateway call the proxy.
 func keylessReasons(doc map[string]any, what string) []string {
 	var out []string
 
@@ -333,11 +333,10 @@ func checkTarget(target string) error {
 // when target is empty.
 //
 // A stopped agent is refused (exit 6): the server accepts a new running
-// proxy for an agent whose kill switch is pulled (spike SB-A2A-1b), so a
-// write-tier create would quietly reverse a containment (07 T3,
-// SR-WP5-03). The other checks mirror the server's 400s with an exit-2 hint
-// (F5): the agent must declare an HTTP A2A endpoint, and the target must be
-// one of its endpoints.
+// proxy for an agent whose kill switch is pulled, so a write-tier create
+// would quietly reverse a containment. The other checks mirror the server's
+// 400s with an exit-2 hint: the agent must declare an HTTP A2A
+// endpoint, and the target must be one of its endpoints.
 func checkAgent(svc gamma.Service, agentID, target string) (string, error) {
 	sw, err := svc.AgentSwitch(agentID)
 	if err != nil {
@@ -505,8 +504,8 @@ func newReimportCmd(f *factory.Factory) *cobra.Command {
 	s.Example = "gctl ai a2a-proxy reimport <apiId> -f a2a-export.json --dry-run\n" +
 		"gctl ai a2a-proxy reimport <apiId> -f a2a-export.json --confirm <token>"
 	s.Long = "Replace the proxy's definition with an export document (-f). A whole replace can drop a policy step " +
-		"(an authz PEP, for one), so it is dangerous (07 T9). Planning sends the document to the server's " +
-		"import preview (which stores nothing; SEC-S2 evidence in spike SB-A2A-1b) and summarises it in the plan; " +
+		"(an authz PEP, for one), so it is dangerous. Planning sends the document to the server's " +
+		"import preview (which stores nothing; shown by a live probe) and summarises it in the plan; " +
 		"the proxy needs a deploy afterwards."
 
 	return leafkit.Mutate(f, s, func(cmd *cobra.Command) {
@@ -600,7 +599,7 @@ func newDuplicateCmd(f *factory.Factory) *cobra.Command {
 	})
 }
 
-// deployWait bounds the deploy read-back (30 s, 05 §6.5).
+// deployWait bounds the deploy read-back (30 s).
 var (
 	deployWait     = 30 * time.Second
 	deployInterval = time.Second
@@ -641,7 +640,7 @@ func newSetConnectionCmd(f *factory.Factory) *cobra.Command {
 	s := spec("set-connection", "Replace the upstream connection of an A2A proxy", []string{"apiId"}, cmdmeta.TierDangerous)
 	s.Idempotent = leafkit.True
 	s.Long = "Replace the proxy's target and upstream credentials with -f ({targetUrl, upstreamAuth?}), then deploy " +
-		"(unless --no-deploy). Replacing a credential is dangerous (07 T4). The plan shows the target host before " +
+		"(unless --no-deploy). Replacing a credential is dangerous. The plan shows the target host before " +
 		"and after and the upstreamAuth type change. Secrets enter through the file only and are never printed. " +
 		"A document without secrets that equals the stored connection sends nothing; a document with a secret is " +
 		"always sent. Without upstreamAuth, the server keeps the stored one. The target of a proxy that fronts a " +
@@ -702,7 +701,7 @@ func newSetConnectionCmd(f *factory.Factory) *cobra.Command {
 // connectionNotes shows where the traffic and the credentials go: the
 // target host before and after (host only, no userinfo) and the
 // upstreamAuth type change (the type only, never a value). Both are part
-// of the confirm-token digest (SR-WP5-06).
+// of the confirm-token digest.
 func connectionNotes(before, want map[string]any) []string {
 	notes := []string{fmt.Sprintf("target host: %s -> %s", leafkit.HostOf(leafkit.Str(before, "targetUrl")), leafkit.HostOf(leafkit.Str(want, "targetUrl")))}
 

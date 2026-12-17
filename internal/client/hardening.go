@@ -23,7 +23,7 @@ import (
 	"strings"
 )
 
-// InvocationIDHeader carries the per-process invocation id (SEC-12).
+// InvocationIDHeader carries the per-process invocation id.
 const InvocationIDHeader = "X-Gctl-Invocation-Id"
 
 var agentRE = regexp.MustCompile(`^[A-Za-z0-9._-]{1,32}$`)

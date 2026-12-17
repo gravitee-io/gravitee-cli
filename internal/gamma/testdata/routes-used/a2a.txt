@@ -1,4 +1,4 @@
-# Routes used by the a2a area (owner: wp5-agent), one "METHOD template"
+# Routes used by the a2a area, one "METHOD template"
 # per line, pinned by the probe in routes_a2a_test.go.
 DELETE /gamma/organizations/{org}/environments/{env}/modules/aim/a2a-proxies/{id}
 GET /gamma/organizations/{org}/environments/{env}/modules/aim/a2a-proxies/_agent-options

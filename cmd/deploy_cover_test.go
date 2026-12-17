@@ -60,7 +60,7 @@ func decodeCheck(t *testing.T, s string) checkDoc {
 	return d
 }
 
-// WP8R1-F5: --rules keeps only the named rules and recounts the severities.
+// --rules keeps only the named rules and recounts the severities.
 func TestDeployCheckRulesFilterGolden(t *testing.T) {
 	isolate(t)
 
@@ -86,8 +86,8 @@ func TestDeployCheckRulesFilterGolden(t *testing.T) {
 	}
 }
 
-// WP8R1-F5: the table diff lists each change, and a file equal to its
-// template reports a match.
+// The table diff lists each change, and a file equal to its template
+// reports a match.
 func TestDeployDiffTableGolden(t *testing.T) {
 	isolate(t)
 
@@ -123,7 +123,7 @@ func TestDeployDiffTableGolden(t *testing.T) {
 	}
 }
 
-// WP8R1-F5: -f - reads stdin and gives the same findings as the file.
+// -f - reads stdin and gives the same findings as the file.
 func TestDeployCheckAndDiffFromStdin(t *testing.T) {
 	isolate(t)
 
@@ -159,7 +159,7 @@ func TestDeployCheckAndDiffFromStdin(t *testing.T) {
 	}
 }
 
-// WP8R1-F5: --list-rules prints every rule in each format.
+// --list-rules prints every rule in each format.
 func TestDeployListRulesFormats(t *testing.T) {
 	isolate(t)
 

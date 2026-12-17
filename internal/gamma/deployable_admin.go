@@ -28,7 +28,7 @@ import (
 )
 
 // DeployableAdminService covers the settings and administration of any AI
-// proxy through {AIM}/deployable/{apiId} (wp11-platform).
+// proxy through {AIM}/deployable/{apiId}.
 type DeployableAdminService interface {
 	// DeployableSection is GET {AIM}/deployable/{id}/<section>; kind (LLM,
 	// MCP, A2A) is sent only for promotion-context, which requires it.
@@ -312,7 +312,7 @@ func redactEmbedded(data []byte) ([]byte, error) {
 
 // maskPatchOp masks the value of a JSON Patch operation ({op, path, value})
 // whose path names a secret field in any segment: the generic rules see
-// only the key "value" and cannot link it to the path (WP11-SEC-05).
+// only the key "value" and cannot link it to the path.
 func maskPatchOp(n map[string]any) {
 	op, _ := n["op"].(string)
 	p, _ := n["path"].(string)

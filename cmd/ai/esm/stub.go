@@ -12,9 +12,9 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-// Package esm holds `gctl ai esm` (wp12-observe): the ESM module's Kafka
-// explorer connections, their members and groups, and bounded explorer
-// reads (cluster, brokers, topics, consumer groups, messages).
+// Package esm holds `gctl ai esm`: the ESM module's Kafka explorer
+// connections, their members and groups, and bounded explorer reads
+// (cluster, brokers, topics, consumer groups, messages).
 package esm
 
 import (

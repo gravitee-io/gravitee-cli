@@ -1,4 +1,4 @@
-# Routes used by the llm area (owner: wp4-llm), one "METHOD template" per line.
+# Routes used by the llm area, one "METHOD template" per line.
 DELETE /gamma/organizations/{org}/environments/{env}/modules/aim/deployable/{id}?kind
 GET /gamma/organizations/{org}/environments/{env}/modules/aim/llm-proxies/_schema
 GET /gamma/organizations/{org}/environments/{env}/modules/aim/llm-proxies/catalog-schema?sourceId

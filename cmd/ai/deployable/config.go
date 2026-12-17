@@ -271,8 +271,8 @@ func sectionIDs(sec map[string]any, key string) []string {
 
 // checkNotificationRefs refuses a notifier or hook the API does not offer
 // (exit 2, after the section read only). The server stores any string
-// (spikes.md WP11 r1s2: unknown notifier and unknown hook → 200), and such
-// a notification never fires. A section that lists no notifiers or no
+// (unknown notifier and unknown hook → 200), and
+// such a notification never fires. A section that lists no notifiers or no
 // hooks is not checked for that key.
 func checkNotificationRefs(sec map[string]any, body map[string]any) error {
 	hint := "list them with 'gctl ai deployable get <apiId> --section notifications'"
@@ -280,7 +280,7 @@ func checkNotificationRefs(sec map[string]any, body map[string]any) error {
 	if ids := sectionIDs(sec, "notifiers"); len(ids) > 0 {
 		if n, _ := body["notifier"].(string); !contains(ids, n) {
 			// The offered ids are server data: they stay out of the
-			// gctl-authored message (SEC-03); the hint names the read.
+			// gctl-authored message; the hint names the read.
 			return clierr.Usage("notifier %q is not offered by this API", clierr.Sanitize(n)).WithHint(hint)
 		}
 	}

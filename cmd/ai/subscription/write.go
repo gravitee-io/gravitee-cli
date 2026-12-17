@@ -98,9 +98,9 @@ func runCreate(f *factory.Factory, cmd *cobra.Command, planID, appID string, con
 	}
 
 	// The server accepts at once a subscription its API owner or an admin
-	// makes, also on a MANUAL plan (spikes.md WP6C, WP11-C5): gctl cannot
-	// tell who the token belongs to, so a plan that is not AUTO makes the
-	// create dangerous (WP11-SEC-R1-01, the transfer rule).
+	// makes, also on a MANUAL plan : gctl cannot tell who
+	// the token belongs to, so a plan that is not AUTO makes the create
+	// dangerous (the transfer rule).
 	if !autoValidated(plan) {
 		w.Tier = cmdmeta.TierDangerous
 		w.Notes = append(w.Notes, "plan "+planID+" does not validate subscriptions automatically, but the server "+
@@ -158,8 +158,7 @@ func liveSubscription(items []json.RawMessage, planID, appID string) (map[string
 
 // planOpen checks, before any write, that planID is a PUBLISHED plan of the
 // API: 4.14.3 answers 400 plan.notPublished for a STAGING plan and a
-// misleading 404 plan.notFound for a DEPRECATED or CLOSED one (spikes.md
-// WP11-C5).
+// misleading 404 plan.notFound for a DEPRECATED or CLOSED one.
 func planOpen(f *factory.Factory, t gamma.ProxyType, apiID, planID string) (map[string]any, error) {
 	plans, err := proxyPlans(f, t, apiID)
 	if err != nil {
@@ -458,7 +457,7 @@ func parseAt(at string) (string, error) {
 
 // parseFutureAt is parseAt for a date that must be in the future: 4.14.3
 // stores a past end date on a subscription that stays ACCEPTED, and a past
-// key expiry expires the key at once, for good (spikes.md WP11-C5).
+// key expiry expires the key at once, for good.
 func parseFutureAt(at, hint string) (string, error) {
 	ts, err := parseAt(at)
 	if err != nil {
@@ -473,8 +472,8 @@ func parseFutureAt(at, hint string) (string, error) {
 }
 
 // movesLater reports whether want is after a set current instant: an end
-// date or key expiry moved later extends access that was set to end
-// (WP11-SEC-07). A first date (current empty) only shortens access.
+// date or key expiry moved later extends access that was set to end. A
+// first date (current empty) only shortens access.
 func movesLater(current, want string) bool {
 	if current == "" {
 		return false

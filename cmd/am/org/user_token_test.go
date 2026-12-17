@@ -42,7 +42,7 @@ func orgFactory(fc *client.FakeClient, format string) (*factory.Factory, *bytes.
 	}, out, errOut
 }
 
-// SEC-1: am org user-token create never prints the token (table, json,
+// am org user-token create never prints the token (table, json,
 // yaml); it goes to --secret-file. list masks a token value too.
 func TestOrgUserTokenNeverPrintsTheToken(t *testing.T) {
 	fake := &client.FakeClient{

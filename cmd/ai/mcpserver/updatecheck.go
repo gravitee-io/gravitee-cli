@@ -25,12 +25,11 @@ import (
 	"gravitee.io/gctl/internal/mcpcli"
 )
 
-// Completion r2s3 (spike WP3-R2S3-1): a catalog server PUT stores a transport
-// it does not know, a name another server uses and silently drops an
-// extensions key it does not know; a child PUT stores a name (uri) another
-// child of the server holds (PG-WP3-13, PG-WP3-14). These checks keep update
-// from writing what create and add refuse, and make the read-back say when
-// AIM dropped a key.
+// A catalog server PUT stores a transport it does not know,
+// a name another server uses and silently drops an extensions key it does not
+// know; a child PUT stores a name (uri) another child of the server holds.
+// These checks keep update from writing what create and add refuse, and make
+// the read-back say when AIM dropped a key.
 
 // serverName is the display name of a catalog server.
 func serverName(srv map[string]any) string {
@@ -97,7 +96,7 @@ func sectionsReadBack(patch, after map[string]any) error {
 
 // requireFreeRename refuses (exit 6, before any write) a child update whose
 // new name (uri for a resource) another child of the server holds: AIM would
-// store it (PG-WP3-13).
+// store it.
 func requireFreeRename(f *factory.Factory, id string, kind gamma.MCPChildKind, childID string, cur, merged map[string]any) error {
 	key := children[kind].nameKey
 

@@ -30,13 +30,13 @@ import (
 // AMAgentCredentialKinds are the credential sub-resources of an AM agent.
 var AMAgentCredentialKinds = []string{"identity", "jwks", "spiffe"}
 
-// AMAgentTypes are the agentType values the server accepts (SB-ID-1).
+// AMAgentTypes are the agentType values the server accepts.
 var AMAgentTypes = []string{"AUTONOMOUS", "HOSTED_DELEGATED", "USER_EMBEDDED"}
 
 // IdentityService covers agent identity: the AIM catalog agent identity
 // providers and the AM agents, trust domains, identity providers and CIMD
 // reached through AIM ({AIM}/identity/environments/{amEnv}/domains/{domain}).
-// Owned by wp1-discovery.
+// Owned by.
 type IdentityService interface {
 	// IdentityProviders is GET {AIM}/catalog/agent-identity-providers.
 	IdentityProviders(opts ListOpts) (Page, error)
@@ -56,7 +56,7 @@ type IdentityService interface {
 	AMAgent(amEnv, domain, agentID string) ([]byte, error)
 	// AMAgentCreate is POST …/agents. The one-time client secret is taken
 	// out of the response before it is redacted and returned as a
-	// OneTimeSecret, which never prints (07 P1b-6).
+	// OneTimeSecret, which never prints.
 	AMAgentCreate(amEnv, domain string, body any) ([]byte, OneTimeSecret, error)
 	// AMAgentUpdate is PATCH …/agents/{agentId}.
 	AMAgentUpdate(amEnv, domain, agentID string, body any) ([]byte, error)
@@ -213,7 +213,7 @@ func (s *service) AMCimdValidate(amEnv, domain string, body any) ([]byte, error)
 }
 
 // amItemsPage is the AIM identity envelope {items,page,perPage,total}. Its
-// page is 0-based (SB-ID-1: page=0 is the first page).
+// page is 0-based (page=0 is the first page).
 type amItemsPage struct{}
 
 // Query implements Adapter.
@@ -239,8 +239,8 @@ func (amItemsPage) Decode(body []byte) ([]json.RawMessage, int, int, error) {
 
 // OneTimeSecret holds a secret the server returns once (an AM client
 // secret). Its value never prints: String, GoString and MarshalJSON return
-// "[secret]"; WriteFile is the only way out (07 P1b-6). The value is also
-// registered with the known-secrets scrubber (SEC-03).
+// "[secret]"; WriteFile is the only way out. The value is also
+// registered with the known-secrets scrubber.
 type OneTimeSecret struct {
 	v []byte
 }

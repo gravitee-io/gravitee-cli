@@ -22,7 +22,7 @@ import (
 	"gravitee.io/gctl/internal/testutil"
 )
 
-// R2-C21: log list --status filters by HTTP status (repeatable).
+// log list --status filters by HTTP status (repeatable).
 func TestLogListStatus(t *testing.T) {
 	q := "GET /management/v2/environments/DEFAULT/apis/api-1/logs?page=1&perPage=10&statuses=500&statuses=502"
 	tc, r := apimtest.Context(map[string][]apimtest.Reply{q: apimtest.OK(apimtest.Page())}, "json")

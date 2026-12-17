@@ -23,10 +23,10 @@ import (
 	kit "gravitee.io/gctl/internal/aileaf/aileaftest"
 )
 
-// O-9: the PUT bodies of the edge singletons follow the request DTOs of the
+// the PUT bodies of the edge singletons follow the request DTOs of the
 // edge 3.0.1 module (JAX-RS resource and DTO classes of the jar on the 4.14.3
 // stack; the server ignores unknown keys, so a wrong key would be a silent
-// no-op). These singletons are never written live (07 P1b-8): this test
+// no-op). These singletons are never written live: this test
 // and the nonpersist _validate calls are their shape evidence.
 var edgeDTOs = map[string]struct {
 	allowed, required []string

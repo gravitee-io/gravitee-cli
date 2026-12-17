@@ -27,13 +27,13 @@ import (
 	"gravitee.io/gctl/internal/clierr"
 )
 
-// Per-leaf DoD classes (05 §4.2) of catalog model delete|update, price-list
-// list, skill delete|get|list and source create|delete|discover|get|list|sync
-// (completion r1 session 5). Live shapes: spikes WP5-R5.
+// Per-leaf DoD classes of catalog model delete|update, price-list list, skill
+// delete|get|list and source create|delete|discover|get|list|sync.
+// Live shapes: a live probe.
 
 // source get and skill get: one GET on the escaped id, json == yaml == the
 // server document, -o id / table, '/' refused with no call, HTTP errors to
-// 05 §7.3 with an envelope.
+// with an envelope.
 func TestS5GetLeavesRouteOutputAndErrors(t *testing.T) {
 	for _, c := range []struct{ leaf, coll, body string }{
 		{"source", "sources", `{"id":"i:1.a","sourceKind":"mcp.server","definition":{"type":"mcp-gateway","name":"n"}}`},
@@ -260,8 +260,8 @@ func TestSourceSyncOutcomeAndKind(t *testing.T) {
 }
 
 // A delete of an absent source or skill is exit 5 from its plan read with
-// nothing sent; the server's refusal of a planned write maps to 05 §7.3
-// after exactly one write.
+// nothing sent; the server's refusal of a planned write maps to after
+// exactly one write.
 func TestS5AbsentAndServerRefusals(t *testing.T) {
 	for _, leaf := range []struct{ group, coll string }{{"source", "sources"}, {"skill", "skills"}} {
 		fk := kt.New().On("GET", cat+"/"+leaf.coll+"/x1", kt.Status(404, `{"http_status":404,"message":"not found"}`))

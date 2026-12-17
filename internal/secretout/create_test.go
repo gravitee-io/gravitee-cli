@@ -20,7 +20,7 @@ import (
 	"testing"
 )
 
-// V11-04: the create step itself refuses a path that appeared after the
+// the create step itself refuses a path that appeared after the
 // prepare check (O_EXCL), so a file or link planted in between is never
 // opened or truncated.
 func TestCreateExclusiveRefusesAPathThatAppeared(t *testing.T) {

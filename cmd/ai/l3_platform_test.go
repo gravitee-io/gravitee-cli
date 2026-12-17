@@ -14,7 +14,7 @@
 
 package ai
 
-// L3 canary cases of the platform group (wp1-discovery).
+// L3 canary cases of the platform group.
 func init() {
 	const plat = `^/gamma/organizations/[^/]+/environments/[^/]+/modules/platform/am`
 

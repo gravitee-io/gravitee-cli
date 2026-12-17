@@ -23,7 +23,7 @@ import (
 
 const authzBase = "/gamma/organizations/DEFAULT/environments/DEFAULT/modules/authz"
 
-// testAllowList is a test-only allow-list for the RO-5 matrix (it admits
+// testAllowList is a test-only allow-list for the matrix (it admits
 // evaluate, which the shipped list does not).
 var testAllowList = []*regexp.Regexp{
 	regexp.MustCompile(`^/gamma/organizations/[^/]+/environments/[^/]+/modules/authz/(evaluate|policies/validate)$`),
@@ -31,10 +31,9 @@ var testAllowList = []*regexp.Regexp{
 
 const aimBase = "/gamma/organizations/DEFAULT/environments/DEFAULT/modules/aim"
 
-// N-6 (amendments, wp10-ro round 2): the shipped list admits exactly the four
-// text-checking reads with SEC-S2 evidence (spikes: WP2 SEC-S2 evidence, WP5
-// SB-AG-1, WP10 N-6) and the two B1 log searches (spikes B1-2), and nothing
-// else; evaluate (authz check) stays out, and so does a log search with a
+// The shipped list admits exactly the four text-checking reads with
+// evidence that they store nothing (proved live) and the two log searches
+// of ai explain, and nothing else; evaluate (authz check) stays out, and so does a log search with a
 // paging query.
 func TestShippedAllowListIsTheN6Set(t *testing.T) {
 	allowed := []string{
@@ -86,7 +85,7 @@ func TestShippedAllowListIsTheN6Set(t *testing.T) {
 	}
 
 	if len(ROPostAllowList) != 4 {
-		t.Fatalf("ROPostAllowList has %d entries, want the 2 N-6 and 2 B1 patterns; a new entry needs SEC-S2 evidence and an amendment", len(ROPostAllowList))
+		t.Fatalf("ROPostAllowList has %d entries, want the 2 text-check and 2 log-search patterns; a new entry needs evidence that it persists nothing and a review", len(ROPostAllowList))
 	}
 
 	rec := NewRecordingClient(nil)
@@ -110,7 +109,7 @@ func TestShippedAllowListIsTheN6Set(t *testing.T) {
 	}
 }
 
-// TestGuardMatrix is the RO-5 table (05 §8.1).
+// TestGuardMatrix is the guard decision table.
 func TestGuardMatrix(t *testing.T) {
 	allowed := []string{authzBase + "/evaluate", authzBase + "/policies/validate"}
 	refused := []string{
@@ -130,7 +129,7 @@ func TestGuardMatrix(t *testing.T) {
 		"/gamma/organizations/../environments/DEFAULT/modules/authz/evaluate",
 		"/gamma/organizations/DEFAULT/environments/./modules/authz/evaluate",
 		// Encoded dots and slashes in a segment the pattern accepts: only
-		// the encoded-character check refuses them (F3).
+		// the encoded-character check refuses them.
 		"/gamma/organizations/%2e%2e/environments/DEFAULT/modules/authz/evaluate",
 		"/gamma/organizations/a%2Fb/environments/DEFAULT/modules/authz/evaluate",
 		"/gamma/organizations/a%5Cb/environments/DEFAULT/modules/authz/evaluate",
@@ -196,7 +195,7 @@ func TestGuardRefusesWritesAndAllowsGet(t *testing.T) {
 	}
 }
 
-// F2: the allowed pattern embedded in a longer path, or extended after its
+// the allowed pattern embedded in a longer path, or extended after its
 // end, is refused. These cases kill an unanchored allow-list.
 func TestGuardRefusesPrefixAndSuffixExtensions(t *testing.T) {
 	g := NewReadOnlyGuard(NewRecordingClient(nil), testAllowList)
@@ -216,7 +215,7 @@ func TestGuardRefusesPrefixAndSuffixExtensions(t *testing.T) {
 	}
 }
 
-// F2: every allow-list entry, shipped or test, is anchored at both ends.
+// every allow-list entry, shipped or test, is anchored at both ends.
 func TestAllowListsAreAnchored(t *testing.T) {
 	for name, list := range map[string][]*regexp.Regexp{"ROPostAllowList": ROPostAllowList, "testAllowList": testAllowList} {
 		for _, re := range list {
@@ -227,7 +226,7 @@ func TestAllowListsAreAnchored(t *testing.T) {
 	}
 }
 
-// F2: the guard itself ignores an unanchored entry (fails closed).
+// the guard itself ignores an unanchored entry (fails closed).
 func TestGuardIgnoresUnanchoredPatterns(t *testing.T) {
 	loose := []*regexp.Regexp{
 		regexp.MustCompile(`/modules/authz/evaluate`),
@@ -242,7 +241,7 @@ func TestGuardIgnoresUnanchoredPatterns(t *testing.T) {
 	}
 }
 
-// SEC3-R3-08: an allow-list entry written as [^/]+ does not accept raw
+// an allow-list entry written as [^/]+ does not accept raw
 // spaces, non-ASCII look-alike dots, controls or a bad percent escape in a
 // segment; RFC 3986 path characters and valid escapes still match.
 func TestGuardRefusesNonRFC3986Segments(t *testing.T) {
@@ -261,7 +260,7 @@ func TestGuardRefusesNonRFC3986Segments(t *testing.T) {
 	}
 }
 
-// Review V-06: percent-escapes of C0 controls, DEL, ";", "?", "#" and of
+// percent-escapes of C0 controls, DEL, ";", "?", "#" and of
 // non-ASCII bytes are refused like their raw forms; escapes of ordinary
 // printable characters still match.
 func TestGuardRefusesUnsafePercentEscapes(t *testing.T) {

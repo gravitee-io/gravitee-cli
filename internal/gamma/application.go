@@ -16,9 +16,9 @@ package gamma
 
 import "net/url"
 
-// ApplicationService covers the AIM application picker (wp11-platform).
-// Applications are created with `gctl apim application create` or the
-// Application apply kind.
+// ApplicationService covers the AIM application picker. Applications
+// are created with `gctl apim application create` or the Application
+// apply kind.
 type ApplicationService interface {
 	// ListAIMApplications is GET {AIM}/applications (a bare array).
 	ListAIMApplications() (Page, error)

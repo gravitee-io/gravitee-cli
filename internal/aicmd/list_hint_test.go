@@ -20,7 +20,7 @@ import (
 	"testing"
 )
 
-// FB-42: one page of a longer list says so on stderr; a complete list, a
+// one page of a longer list says so on stderr; a complete list, a
 // truncated --all and -q say nothing more.
 func TestPrintListNamesAPartialPage(t *testing.T) {
 	items := []json.RawMessage{json.RawMessage(`{"id":"a"}`), json.RawMessage(`{"id":"b"}`)}

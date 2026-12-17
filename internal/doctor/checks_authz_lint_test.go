@@ -47,9 +47,9 @@ func policies(items ...string) func() (gamma.Page, error) {
 	}
 }
 
-// I1 (06 §7.7): AI-AUTHZ-003 reports the lint findings of DEPLOYED policies
-// only, one per finding, with the rule's severity, the rule id and position
-// as evidence and no policy text in the message.
+// AI-AUTHZ-003 reports the lint findings of DEPLOYED policies only, one
+// per finding, with the rule's severity, the rule id and position as
+// evidence and no policy text in the message.
 func TestAuthzLintCheckFindings(t *testing.T) {
 	f := healthy()
 	f.DoctorPoliciesFunc = policies(

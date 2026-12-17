@@ -12,10 +12,10 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-// Package guardrail holds `gctl ai guardrail` (wp11-platform): the shared,
-// env-scoped request/response guardrails. A guardrail reaches the APIs that
-// reference it (an LLM proxy's guardrails section); deploy and undeploy plans
-// list every API they reach.
+// Package guardrail holds `gctl ai guardrail`: the shared, env-scoped
+// request/response guardrails. A guardrail reaches the APIs that reference it
+// (an LLM proxy's guardrails section); deploy and undeploy plans list every
+// API they reach.
 package guardrail
 
 import (

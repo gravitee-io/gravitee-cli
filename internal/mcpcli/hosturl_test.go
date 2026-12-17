@@ -21,7 +21,7 @@ import (
 	"gravitee.io/gctl/internal/clierr"
 )
 
-// FB-37: a host with '_' is refused client-side with exit 2 and a hint.
+// a host with '_' is refused client-side with exit 2 and a hint.
 func TestCheckURLHost(t *testing.T) {
 	for raw, bad := range map[string]bool{
 		"http://mcp_tenant_a:8080/mcp":     true,

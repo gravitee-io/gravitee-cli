@@ -1,7 +1,7 @@
 {
   "area": "llm",
-  "owner": "wp4-llm",
-  "description": "LLM proxy shapes seen on 4.14.3 (04 §2.1, paths only; values synthetic).",
+  "owner": " ",
+  "description": "LLM proxy shapes seen on 4.14.3 (paths only; values synthetic).",
   "cases": [
     {
       "name": "AIM llm-proxies/{id}: provider keys",

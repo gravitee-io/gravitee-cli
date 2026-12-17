@@ -242,7 +242,7 @@ func TestCreateApplication(t *testing.T) {
 		if second["identity"] != "idp-b" || second["priority"] != float64(1) {
 			t.Errorf("expected idp-b at priority 1, got %v", second)
 		}
-		// FB-28: the initial secret goes to a 0600 file, never to stdout.
+		// the initial secret goes to a 0600 file, never to stdout.
 		assertSecretSaved(t, tc, "initial-secret")
 		testutil.AssertOutputContains(t, tc.Out, "idp-b")
 	})

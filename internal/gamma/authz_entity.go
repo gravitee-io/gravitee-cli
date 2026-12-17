@@ -28,15 +28,15 @@ type AuthzEntityService interface {
 	// GetAuthzEntity is GET {AUTHZ}/entities/{entityId}.
 	GetAuthzEntity(entityID string) ([]byte, error)
 	// UpsertAuthzEntity is POST {AUTHZ}/entities. The server REPLACES an
-	// existing entity in full (SB-AZ-1): callers that must not overwrite
-	// check for the entity first.
+	// existing entity in full: callers that must not overwrite check for
+	// the entity first.
 	UpsertAuthzEntity(body json.RawMessage) ([]byte, error)
 	// UpdateAuthzEntity reads the stored entity, applies the patch and PUTs
 	// attributes, parents, targets and active. The raw read never leaves the
 	// service, so a masked attribute is never written back.
 	UpdateAuthzEntity(entityID string, patch AuthzEntityPatch) ([]byte, error)
 	// DeleteAuthzEntity is DELETE {AUTHZ}/entities/{entityId}. It cascades
-	// to children that have no other parent (SB-AZ-1).
+	// to children that have no other parent.
 	DeleteAuthzEntity(entityID string) error
 	// AuthzEntityFacets is GET {AUTHZ}/entities/_facets.
 	AuthzEntityFacets() ([]byte, error)
@@ -46,7 +46,7 @@ type AuthzEntityService interface {
 	AuthzEntityImportLimits() ([]byte, error)
 	// ImportAuthzEntities is POST {AUTHZ}/entities/_import?dryRun=…: a
 	// preview (dryRun true, persists nothing) or a run bound to the
-	// preview's planHash (SB-AZ-4).
+	// preview's planHash.
 	ImportAuthzEntities(body json.RawMessage, dryRun bool) ([]byte, error)
 	// BulkUpsertAuthzEntities is POST {AUTHZ}/entities/_bulk.
 	BulkUpsertAuthzEntities(entities []json.RawMessage) ([]byte, error)

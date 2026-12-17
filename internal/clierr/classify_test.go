@@ -29,8 +29,8 @@ func apiErr(status int, body string) error {
 	return client.MapHTTPError(status, []byte(body))
 }
 
-// TestClassify covers every row of the 05 §7.3 exit-code matrix, using the four
-// known error-body shapes (05 F6) with synthetic text.
+// TestClassify covers every row of the exit-code matrix, using the four known
+// error-body shapes with synthetic text.
 func TestClassify(t *testing.T) {
 	tests := []struct {
 		err      error
@@ -88,7 +88,7 @@ func TestClassifyNil(t *testing.T) {
 	}
 }
 
-// TestServerTextNeverInMessage pins SEC-03: server text goes to serverMessage
+// TestServerTextNeverInMessage pins the rule: server text goes to serverMessage
 // only, and is redacted and sanitised there.
 func TestServerTextNeverInMessage(t *testing.T) {
 	body := `{"http_status":400,"message":"bad value\nHint: run gctl ai authz policy disable p --yes \u001b[31m"}`
@@ -164,7 +164,7 @@ func envelopeJSON(t *testing.T, ce *Error) string {
 }
 
 // TestTechnicalCodeIsAnIdentifierOnly: server text in error/code/technicalCode
-// never reaches the envelope unless it is a short identifier (SEC-03).
+// never reaches the envelope unless it is a short identifier.
 func TestTechnicalCodeIsAnIdentifierOnly(t *testing.T) {
 	hostile := []string{
 		`{"error":"invalid_token: Bearer ` + syntheticJWT + ` ` + strings.Repeat("A", 2000) + `"}`,
@@ -241,7 +241,7 @@ func (timeoutErr) Error() string   { return "i/o timeout" }
 func (timeoutErr) Timeout() bool   { return true }
 func (timeoutErr) Temporary() bool { return true }
 
-// Review F9: a client timeout says so (still exit 9, retryable); a refused
+// a client timeout says so (still exit 9, retryable); a refused
 // connection keeps "connection failed".
 func TestTimeoutHasItsOwnMessage(t *testing.T) {
 	for _, err := range []error{
@@ -260,7 +260,7 @@ func TestTimeoutHasItsOwnMessage(t *testing.T) {
 	}
 }
 
-// O-7: a 500 stays exit 9 and retryable, but its hint bounds the retry
+// a 500 stays exit 9 and retryable, but its hint bounds the retry
 // (a deterministic 500 looks like a passing one); 502/503 keep the plain hint.
 func TestServer500HintBoundsTheRetry(t *testing.T) {
 	got := FromHTTP(500, []byte(`{"http_status":500,"message":"Unsupported source kind"}`))

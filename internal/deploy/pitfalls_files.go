@@ -133,7 +133,7 @@ func (c *checkCtx) checkLicenceMounts(comp component) {
 }
 
 // licenceDocs points a licence finding on an AM component at the AM
-// licence page instead of the APIM one (R2-F7).
+// licence page instead of the APIM one.
 func licenceDocs(comp component, f Finding) Finding {
 	if f.Docs == docsLicence && (comp.role == roleAMGateway || comp.role == roleAMMgmt) {
 		f.Docs = docsAMLicence
@@ -252,8 +252,8 @@ func (c *checkCtx) checkComposeAdmin() {
 
 // composeLiteral is the value Compose hands the container for an
 // environment value: surrounding space trimmed and every $$ (the escape
-// Compose requires for a literal dollar, as in a bcrypt hash) read as $
-// (WP9-R2-02).
+// Compose requires for a literal dollar, as in a bcrypt hash) read as
+// $.
 func composeLiteral(v string) string {
 	return strings.ReplaceAll(strings.TrimSpace(v), "$$", "$")
 }
@@ -333,8 +333,8 @@ func (c *checkCtx) checkHelmInlineSecret(path, last string, s *yaml.Node) {
 	case (licence || redact.IsSecretKey(last)) && last != "adminPasswordBcrypt" && last != "jwtSecret" && !placeholderRE.MatchString(s.Value):
 		c.add(finding(RuleInlineSecret, path, s.Line, "%s holds its value inline", path))
 	case !underEnv(path) && uriPassword(s.Value):
-		// WP9-R2-03: the rule the Compose check applies to an environment
-		// value (env entries are checked there).
+		// The rule the Compose check applies to an environment value (env
+		// entries are checked there).
 		c.add(finding(RuleInlineSecret, path, s.Line, "%s carries a password in its URI", path))
 	}
 }

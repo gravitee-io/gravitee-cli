@@ -35,7 +35,7 @@ type DiscoveryService interface {
 	CheckRequires(reqs []string) error
 }
 
-// VerifiedMatrix is the server combination Phase 1 is verified on.
+// VerifiedMatrix is the server combination is verified on.
 var VerifiedMatrix = map[string]string{
 	"apim":  "4.14.3",
 	"aim":   "6.0.0",
@@ -66,7 +66,7 @@ func (s *service) CurrentUser() ([]byte, error) {
 }
 
 // Capabilities implements DiscoveryService. Modules are keyed by id, never by
-// their display name (05 F14).
+// their display name.
 func (s *service) Capabilities() (*Capabilities, error) {
 	s.capsOnce.Do(func() {
 		data, err := s.Modules()
@@ -107,7 +107,7 @@ func (s *service) Capabilities() (*Capabilities, error) {
 var gammaModules = []string{"aim", "authz", "edge"}
 
 // GammaDisabledHint is the remediation for a Gamma that is installed but
-// disabled (FB-02); the deploy check (DEP-P021) says the same.
+// disabled; the deploy check (DEP-P021) says the same.
 const GammaDisabledHint = "Gamma is installed but disabled (the aim, authz and edge modules are not loaded): set " +
 	"gravitee_gamma_enabled=true (Helm: gamma.enabled: true) on the management API and on every gateway, then restart them"
 

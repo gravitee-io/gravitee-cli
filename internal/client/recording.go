@@ -47,7 +47,7 @@ func (c Call) Mutating() bool {
 	return c.Method != http.MethodGet
 }
 
-// RecordingClient wraps any GraviteeClient and records every call (05 F13).
+// RecordingClient wraps any GraviteeClient and records every call.
 // It is safe for concurrent use.
 type RecordingClient struct {
 	Inner GraviteeClient

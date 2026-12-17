@@ -36,14 +36,14 @@ const (
 )
 
 // Target identifies where a command acts. It is printed in every write or
-// dangerous plan and result and is bound into confirm tokens (SEC-07).
+// dangerous plan and result and is bound into confirm tokens.
 type Target struct {
 	Context string `json:"context"`
 	Host    string `json:"host"`
 	// BasePath is the normalised path of the context URL ("" at the root).
 	// Two APIM instances served from one host under different paths are two
 	// targets, so a confirm token minted for one never validates on the
-	// other (review SEC3-R3-04).
+	// other.
 	BasePath  string `json:"basePath,omitempty"`
 	Org       string `json:"org"`
 	Env       string `json:"env"`
@@ -99,7 +99,7 @@ func basePath(raw string) string {
 	return p
 }
 
-// CheckTargetConflict enforces SEC-07 inside ai: env-var credentials ignore
+// CheckTargetConflict enforces the target-conflict rule inside ai: env-var credentials ignore
 // --context, and GCTL_ORG/GCTL_ENV silently beat --org/--env in the house
 // resolver, so an explicit conflicting flag is a usage error instead.
 func CheckTargetConflict(cmd *cobra.Command) error {

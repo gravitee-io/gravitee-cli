@@ -23,7 +23,7 @@ import (
 	"gravitee.io/gctl/internal/clierr"
 )
 
-// 07 §19 DoD for policy get|list|update|disable|validate, principals
+// DoD for policy get|list|update|disable|validate, principals
 // sync|sync-status and schema base get|create|get|list|validate.
 
 const schemaID = "55555555-5555-4555-8555-555555555555"
@@ -46,8 +46,8 @@ func policySchemaFake(t *testing.T, status string) *fakeAuthz {
 	})
 }
 
-// Escalation fixtures (07 §2): policy update escalates W→D on a DEPLOYED
-// policy and on --allow-broad-permit; a DRAFT or DISABLED update stays W
+// Escalation fixtures: policy update escalates W→D on a DEPLOYED policy
+// and on --allow-broad-permit; a DRAFT or DISABLED update stays W
 // (negative fixtures); disable and schema create are D; principals sync is
 // W. Every dry run sends no write; every D plan is refused without a token
 // and with --yes but no TTY, with zero writes.

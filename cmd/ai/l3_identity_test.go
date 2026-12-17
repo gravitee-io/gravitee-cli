@@ -14,7 +14,7 @@
 
 package ai
 
-// L3 canary cases of the identity group (wp1-discovery).
+// L3 canary cases of the identity group.
 func init() {
 	const idps = `^/gamma/organizations/[^/]+/environments/[^/]+/modules/aim/catalog/agent-identity-providers`
 

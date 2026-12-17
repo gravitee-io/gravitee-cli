@@ -46,7 +46,7 @@ func AddAPIFlag(cmd *cobra.Command, target *string) {
 	}
 
 	// A leaf that takes the API as --api rejects it as an argument with a
-	// hint instead of cobra's bare "unknown command" (R2-C15).
+	// hint instead of cobra's bare "unknown command".
 	if prevArgs := cmd.Args; prevArgs != nil {
 		cmd.Args = func(c *cobra.Command, args []string) error {
 			if err := prevArgs(c, args); err != nil {

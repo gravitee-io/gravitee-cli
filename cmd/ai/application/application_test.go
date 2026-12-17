@@ -66,9 +66,9 @@ func TestListErrorsMapToExitCodes(t *testing.T) {
 	}
 }
 
-// Output and refusal classes (wp11 completion r1 fixer, F1): json and yaml
-// carry the same data; an argument or an unknown flag is exit 2 before any
-// call; list is a read leaf.
+// Output and refusal classes: json and
+// yaml carry the same data; an argument or an unknown flag is exit 2
+// before any call; list is a read leaf.
 func TestListOutputsAndUsage(t *testing.T) {
 	srv := aioptest.New().JSON("GET", aioptest.AIMBase+"/applications", `[{"id":"app1","name":"one","ownerName":"o"}]`)
 

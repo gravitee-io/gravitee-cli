@@ -22,7 +22,7 @@ import (
 	"gravitee.io/gctl/internal/client"
 )
 
-// FB-33: am token list has -o json; the token value is masked, the
+// am token list has -o json; the token value is masked, the
 // metadata kept.
 func TestTokenListJSONMasksTheValue(t *testing.T) {
 	const value = "tok-value-must-not-print-123456"

@@ -19,11 +19,10 @@ import (
 	"testing"
 )
 
-// The fake am-config PUT follows the platform 4.14.3 save (spikes.md
-// WP1-R2S4): blank baseUrl or amOrganizationId -> 400; every field is
-// replaced (a missing one is cleared); trailing slashes of baseUrl are
-// stripped; a missing or null token keeps the stored one, a token without
-// text clears it.
+// The fake am-config PUT follows the platform 4.14.3 save: blank baseUrl
+// or amOrganizationId -> 400; every field is replaced (a missing one is
+// cleared); trailing slashes of baseUrl are stripped; a missing or null
+// token keeps the stored one, a token without text clears it.
 func TestAMConfigPutReplacesEveryField(t *testing.T) {
 	s := New(t)
 	cfg := "/gamma/organizations/DEFAULT/environments/DEFAULT/modules/platform/am/am-config"

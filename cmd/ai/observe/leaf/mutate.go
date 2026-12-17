@@ -35,14 +35,14 @@ type Mutation struct {
 	Notes []string
 	Opts  aicmd.ConfirmOpts
 	// Body is the request body the mutation sends (nil when none). Run
-	// refuses it when it holds the redaction mask outside MaskOK (SEC-02).
+	// refuses it when it holds the redaction mask outside MaskOK.
 	Body any
 	// MaskOK lists the body paths where the server documents that a masked
 	// value sent back keeps the stored one (RefuseMask path syntax).
 	MaskOK []string
 }
 
-// Run builds the plan, applies the confirmation model (SEC-05: --dry-run
+// Run builds the plan, applies the confirmation model (--dry-run
 // prints the plan and token, a dangerous plan or a protected context needs
 // --confirm <token>, --yes only on a terminal) and, once confirmed, makes
 // the calls and prints the observed result. Every refusal happens before
@@ -121,7 +121,7 @@ func IDOf(data []byte) string {
 }
 
 // CheckReadBack fails with exit 6 when an observed field differs from the
-// intended one (05 §4.2 Read-back).
+// intended one (Read-back).
 func CheckReadBack(observed, want map[string]any) error {
 	var diff []string
 

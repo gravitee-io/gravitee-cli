@@ -19,9 +19,9 @@ import (
 	"strings"
 )
 
-// Key rule (SEC-02 §1). Keys are normalised (lowercase, "-", "_" and "."
-// removed) and matched exactly or by suffix, never by substring, so that
-// non-secrets such as apiKeyHeader, tokenUrl or rate.key stay visible (05 F5).
+// Key rule (SEC-). Keys are normalised (lowercase, "-", "_" and "." removed)
+// and matched exactly or by suffix, never by substring, so that non-secrets
+// such as apiKeyHeader, tokenUrl or rate.key stay visible.
 
 var exactSecretKeys = map[string]bool{
 	"authorization":      true,
@@ -33,12 +33,12 @@ var exactSecretKeys = map[string]bool{
 	"clientassertion":    true,
 	// The Azure APIM subscription header, also seen as a header-map key.
 	"ocpapimsubscriptionkey": true,
-	// Short password spellings (review SR2-07).
+	// Short password spellings.
 	"pwd":    true,
 	"pass":   true,
 	"passwd": true,
 	// The stored upstream header credential of an AIM catalog MCP server
-	// (extensions.authHeaderValue; WP3 L3 canary finding). authHeaderName
+	// (extensions.authHeaderValue; mcp L3 canary finding). authHeaderName
 	// stays visible.
 	"authheadervalue": true,
 }
@@ -66,23 +66,23 @@ var secretSuffixes = []string{
 	"encryptionkey",
 	"hmackey",
 	"subscriptionkey",
-	// A secret noun followed by "value" or an encoding (review SR2-07).
+	// A secret noun followed by "value" or an encoding.
 	"tokenvalue",
 	"secretvalue",
 	"apikeyvalue",
 	"passwordvalue",
 	"privatekeypem",
-	// A signature's value, never its algorithm name (WP9-R2-05).
+	// A signature's value, never its algorithm name.
 	"signaturevalue",
 	// Review F7. "signature" is not added: it names the algorithm in the
 	// JWT policy configuration ("signature": "RSA_RS256").
 	"sessionid",
 	"basicauth",
 	// Kafka JAAS login module text: sasl.jaas.config holds the SASL
-	// password or OAuth secret inline (wp12-observe, ESM connections).
+	// password or OAuth secret inline (ESM connections).
 	"jaasconfig",
-	// Storage, cache and licence keys (WP9-R1-06): Azure AccountKey and
-	// SharedKey, a master or client key, a licence key (license.key).
+	// Storage, cache and licence keys: Azure AccountKey and SharedKey,
+	// a master or client key, a licence key (license.key).
 	"accountkey",
 	"sharedkey",
 	"sharedaccesskey",
@@ -91,7 +91,7 @@ var secretSuffixes = []string{
 	"licensekey",
 	"licencekey",
 	// Keystore passwords (AM java keystore certificate: storepass,
-	// keypass), first masked by the gctl-ro printer only (WP9-R3-02).
+	// keypass), first masked by the gctl-ro printer only.
 	"storepass",
 	"keypass",
 }
@@ -117,20 +117,19 @@ var safeKeys = map[string]bool{
 	"pagetoken":                   true,
 	"nextpagetoken":               true,
 	"continuationtoken":           true,
-	// gctl's own SEC-05 confirm token: an unkeyed digest of a plan, not a
+	// gctl's own confirm token: an unkeyed digest of a plan, not a
 	// credential. It must survive redaction of the error envelope details.
 	"confirmtoken": true,
 }
 
 // passKeyRE is "pass" as the last word of a key: DB_PASS, db-pass, smtp.pass,
-// dbPass (review V-05). It is matched on the raw key, so that "bypass" and
+// dbPass. It is matched on the raw key, so that "bypass" and
 // "compass" stay visible.
 var passKeyRE = regexp.MustCompile(`(?:(?i:(?:^|[_.-])pass(?:es)?)|[a-z0-9]Pass(?:es)?)$`)
 
 // isSessionKey reports whether a key names a session (session, mcpSession,
 // user_session). A string under it is a session id and is masked; an
-// object under it is configuration (timeouts, flags) and is not (review
-// V-05).
+// object under it is configuration (timeouts, flags) and is not.
 func isSessionKey(k string) bool {
 	return strings.HasSuffix(NormalizeKey(k), "session")
 }
@@ -138,7 +137,7 @@ func isSessionKey(k string) bool {
 // isAuthKey reports whether a key is "auth" or ends with it (auth,
 // registryAuth). A string under it is masked only when it is a Basic
 // credential (base64 of user:password, as in a Docker config); "oauth2" or
-// "none" stay (review V-05).
+// "none" stay.
 func isAuthKey(k string) bool {
 	return strings.HasSuffix(NormalizeKey(k), "auth")
 }
@@ -167,7 +166,7 @@ func IsSecretKey(k string) bool {
 	}
 
 	// A secret noun followed by an encoding: hmacSecretBase64,
-	// clientSecretB64 (WP9-R2-05).
+	// clientSecretB64.
 	for _, enc := range []string{"base64", "b64"} {
 		if base, ok := strings.CutSuffix(n, enc); ok && base != "" {
 			n = base
@@ -205,7 +204,7 @@ func isJWKPrivateMember(k string) bool {
 
 // isKeyStoreKey reports whether a key holds a key store (keyStore,
 // ssl.keystore, clientKeyStore). Its content is a PKCS12/JKS/PEM bundle that
-// holds a private key (WP9-R1-02).
+// holds a private key.
 func isKeyStoreKey(k string) bool {
 	return strings.HasSuffix(NormalizeKey(k), "keystore")
 }

@@ -16,8 +16,8 @@ package gammafake
 
 import "net/http"
 
-// edge routes (owner: wp1-discovery). Recorded 4.14.3 fixtures where one
-// exists; synthetic bodies (no secret, no customer data) otherwise.
+// edge routes. Recorded 4.14.3 fixtures where one exists; synthetic
+// bodies (no secret, no customer data) otherwise.
 func init() {
 	register("edge", func(s *Server) {
 		const edge = "/gamma/organizations/{org}/environments/{env}/modules/edge"

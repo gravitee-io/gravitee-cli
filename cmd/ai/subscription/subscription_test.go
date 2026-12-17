@@ -169,7 +169,7 @@ func (s *subStore) server() *aioptest.Server {
 		defer s.mu.Unlock()
 
 		// 4.14.3: the application's PENDING/ACCEPTED/PAUSED subscription
-		// on the target plan refuses the transfer (spikes.md WP11-R2S6).
+		// on the target plan refuses the transfer.
 		for _, o := range append(append([]map[string]any{}, s.others...), s.hidden...) {
 			if o["planId"] == b["planId"] && o["applicationId"] == s.sub["applicationId"] &&
 				slices.Contains([]any{"PENDING", "ACCEPTED", "PAUSED"}, o["status"]) {
@@ -199,7 +199,7 @@ func (s *subStore) server() *aioptest.Server {
 	return srv
 }
 
-// keyRoutes serves the key routes of s1 (4.14.3 rules, spikes.md WP11-C5).
+// keyRoutes serves the key routes of s1 (4.14.3 rules).
 func (s *subStore) keyRoutes(srv *aioptest.Server) {
 	srv.Handle("POST", subsP+"/s1/api-keys/_renew", func(string, []byte) (int, string) {
 		s.mu.Lock()
@@ -358,7 +358,7 @@ func TestTransitions(t *testing.T) {
 		t.Fatal("pausing a paused subscription must send nothing")
 	}
 
-	// Resume is dangerous (T3): refused without a token, zero writes.
+	// Resume is dangerous: refused without a token, zero writes.
 	srv = st.server()
 	r = aioptest.Run(t, srv, "subscription", "resume", "--api", api, "s1", "-o", "json")
 
@@ -397,9 +397,9 @@ func TestTransitions(t *testing.T) {
 	}
 }
 
-// N-8 default (amendments 2026-12-15): accept is dangerous, it is the
-// approval gate of a MANUAL plan. Without a token: exit 2, no write, and the
-// plan carries the note; with the token it accepts.
+// N-8 default: accept is dangerous, it is the approval gate of a MANUAL
+// plan. Without a token: exit 2, no write, and the plan carries the note;
+// with the token it accepts.
 func TestAcceptIsDangerous(t *testing.T) {
 	pend := newStore("PENDING")
 	srv := pend.server()
@@ -509,7 +509,7 @@ func TestRevealWritesAPrivateFileOnly(t *testing.T) {
 		t.Fatalf("result %v", res)
 	}
 
-	// stdout carries only the path and the byte count (07 P1b-6), not a
+	// stdout carries only the path and the byte count, not a
 	// masked key: the scrubber is a second line of defence, not the rule.
 	for k := range res {
 		if k != "id" && k != "status" && k != "path" && k != "bytes" && k != "target" && k != "invocationId" {
@@ -556,9 +556,9 @@ func TestExportWritesAFileAndIsNotReadOnly(t *testing.T) {
 	}
 }
 
-// WP11-SEC-07: moving an end date or a key expiry later extends access that
-// was set to end (it reverses a containment), so it is dangerous; setting a
-// first date or an earlier one stays a write.
+// Moving an end date or a key expiry later extends access that was set to
+// end (it reverses a containment), so it is dangerous; setting a first date
+// or an earlier one stays a write.
 func TestExtendingAnEndDateOrExpiryIsDangerous(t *testing.T) {
 	st := newStore("ACCEPTED")
 	st.sub["endingAt"] = "2030-01-31T00:00:00.000Z"
@@ -616,7 +616,7 @@ func TestExtendingAnEndDateOrExpiryIsDangerous(t *testing.T) {
 	}
 }
 
-// WP11-SEC-09: ids sent in request bodies are validated like path ids.
+// Ids sent in request bodies are validated like path ids.
 func TestBodyIDsAreValidated(t *testing.T) {
 	for _, args := range [][]string{
 		{"subscription", "create", "--api", api, "--plan", "p/1", "--application", "app1"},
@@ -632,7 +632,7 @@ func TestBodyIDsAreValidated(t *testing.T) {
 	}
 }
 
-// FB-13: reveal works on any v4 API (a plain PROXY API from 'ai bundle init
+// reveal works on any v4 API (a plain PROXY API from 'ai bundle init
 // --template proxy'), not only on an AI proxy, and refuses a v2 API with a
 // hint before any key is read.
 func TestRevealWorksOnAnyV4API(t *testing.T) {

@@ -110,8 +110,8 @@ func priceFake(initial string) *kittest.Fake {
 		})
 }
 
-// Read-back: the after state is the provider GET's models[].pricingOverride
-// (SB-LLM-3), and a second identical run makes no PUT.
+// Read-back: the after state is the provider GET's
+// models[].pricingOverride, and a second identical run makes no PUT.
 func TestPriceReadBackAndIdempotence(t *testing.T) {
 	fk := priceFake("")
 

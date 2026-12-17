@@ -24,7 +24,7 @@ import (
 )
 
 // describe-topic and browse-messages follow the 4.14.3 rules recorded in
-// spike WP12-R2S4.
+// a live probe.
 func TestESMTopicRules(t *testing.T) {
 	s := New(t)
 	base := s.URL + "/gamma/organizations/DEFAULT/environments/DEFAULT/modules/esm/kafka-explorer"

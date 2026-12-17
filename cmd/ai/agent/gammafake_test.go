@@ -25,14 +25,14 @@ import (
 	"gravitee.io/gctl/internal/testutil/gammafake"
 )
 
-// TestWP5LeavesAgainstGammafake runs every wp5 read leaf (card parse
+// TestAgentLeavesAgainstGammafake runs every agent read leaf (card parse
 // included), the confirmed form of representative writes (set-connection
 // through its deploy and DEPLOYED read-back included) and the whole identity
 // cycle (link, link-am, create-am, unlink), over a real HTTP client against the
 // gammafake replay server (recorded 4.14.3 fixtures plus the synthetic SB
 // shapes in routes_{agent,catalog,a2a}.go): the routes, the bearer header and
 // the response shapes line up end to end.
-func TestWP5LeavesAgainstGammafake(t *testing.T) {
+func TestAgentLeavesAgainstGammafake(t *testing.T) {
 	srv := gammafake.New(t)
 	c := client.NewHTTPClient(client.HTTPClientConfig{BaseURL: srv.URL, Token: gammafake.DefaultToken, Version: "test", Hardened: true})
 
@@ -64,7 +64,7 @@ func TestWP5LeavesAgainstGammafake(t *testing.T) {
 		{"catalog", "item", "list", "--kind", "mcp-tool"}, {"catalog", "item", "get", agentID},
 		{"catalog", "source", "list"}, {"catalog", "source", "get", sourceID}, {"catalog", "source", "templates"},
 		{"catalog", "source", "settings"}, {"catalog", "source", "discovered-agents", sourceID},
-		{"catalog", "sync-run", "list"}, {"catalog", "sync-run", "list", "--source", sourceID}, {"catalog", "sync-run", "get", sourceID, gammafake.WP5SyntheticRunID},
+		{"catalog", "sync-run", "list"}, {"catalog", "sync-run", "list", "--source", sourceID}, {"catalog", "sync-run", "get", sourceID, gammafake.AgentSyntheticRunID},
 		{"catalog", "model", "list"}, {"catalog", "model", "list", "--all-providers"}, {"catalog", "model", "list", "--providers"},
 		{"catalog", "model", "get", "m-1"}, {"catalog", "price-list", "list"}, {"catalog", "skill", "list"},
 		{"catalog", "knowledge", "list"}, {"catalog", "knowledge", "get", "k-1"},
@@ -116,11 +116,11 @@ func TestWP5LeavesAgainstGammafake(t *testing.T) {
 }
 
 // identityCycleAgainstGammafake drives every identity write over HTTP
-// against the stateful identity routes of the fake (live 4.14.3 shapes,
-// spikes WP5-R2): link, link-am and create-am bind and read back, a second
-// bind and a delete of the bound agent exit 6 with nothing sent, unlink
-// needs a token and is a no-op once unbound. The one-time secret of
-// create-am reaches only its 0600 file.
+// against the stateful identity routes of the fake (live 4.14.3 shapes):
+// link, link-am and create-am bind and read back, a second bind and a
+// delete of the bound agent exit 6 with nothing sent, unlink needs a token
+// and is a no-op once unbound. The one-time secret of create-am reaches
+// only its 0600 file.
 func identityCycleAgainstGammafake(t *testing.T, c client.GraviteeClient, agentID, secretFile string) {
 	t.Helper()
 
@@ -330,7 +330,7 @@ func lifecycleAgainstGammafake(t *testing.T, srv *gammafake.Server, c client.Gra
 	silent(6, "agent", "update", agentID, "-f", patchFile)
 
 	// The identity suggestion of an imported agent, and the 204 of others.
-	if doc := run(0, "agent", "identity", "suggest", gammafake.WP5SuggestedAgent); doc["clientId"] != "client-5" || field(doc, "provider", "id") != "idp-5" {
+	if doc := run(0, "agent", "identity", "suggest", gammafake.AgentSuggestedAgent); doc["clientId"] != "client-5" || field(doc, "provider", "id") != "idp-5" {
 		t.Fatalf("suggest: %v", doc)
 	}
 
@@ -345,11 +345,11 @@ func lifecycleAgainstGammafake(t *testing.T, srv *gammafake.Server, c client.Gra
 	run(5, "agent", "get", agentID)
 }
 
-// TestAgentItemsAgainstGammafake (V-WP5R1-06): the fake answers an agent on
-// the generic item route as the live server does (kind agent, same id,
-// K5b.7), a created agent reads back the sourceId asked for, and the item
-// delete guard on a bound agent runs over HTTP: exit 6, nothing sent, also
-// on --dry-run; once unbound the item delete plans the agent.
+// TestAgentItemsAgainstGammafake: the fake answers an agent on the generic
+// item route as the live server does (kind agent, same id, K5b.7), a
+// created agent reads back the sourceId asked for, and the item delete
+// guard on a bound agent runs over HTTP: exit 6, nothing sent, also on
+// --dry-run; once unbound the item delete plans the agent.
 func TestAgentItemsAgainstGammafake(t *testing.T) {
 	srv := gammafake.New(t)
 	c := client.NewHTTPClient(client.HTTPClientConfig{BaseURL: srv.URL, Token: gammafake.DefaultToken, Version: "test", Hardened: true})

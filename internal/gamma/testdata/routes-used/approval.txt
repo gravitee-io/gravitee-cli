@@ -1,4 +1,4 @@
-# METHOD path-template used by the approval area (owner: wp12-observe). Probe: routes_wp12_test.go.
+# METHOD path-template used by the approval area. Probe: routes_observe_test.go.
 DELETE /gamma/organizations/{org}/environments/{env}/modules/aim/approval-notifications/{id}
 DELETE /gamma/organizations/{org}/environments/{env}/modules/aim/approval-rules/{id}
 GET /gamma/organizations/{org}/environments/{env}/modules/aim/approval-notifications/_capabilities

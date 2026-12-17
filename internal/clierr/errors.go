@@ -21,13 +21,13 @@ import (
 
 // Error is the typed error carried through the ai subtree. Message and Hint
 // are written by gctl only and never interpolate server text; server text goes
-// to ServerMessage, which is untrusted (SEC-03).
+// to ServerMessage, which is untrusted.
 type Error struct {
 	cause   error
 	Details any
 	// TextDetails are gctl-built lines that text mode prints between the
 	// "Error:" and "Hint:" lines (for example the plan of a refused
-	// dangerous command, SEC-05). Each line is sanitised when printed.
+	// dangerous command). Each line is sanitised when printed.
 	// Structured formats ignore them: Details carries the same data.
 	TextDetails   []string
 	Message       string

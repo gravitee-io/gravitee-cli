@@ -33,7 +33,7 @@ func NewCommands(f *factory.Factory) []*cobra.Command {
 	return []*cobra.Command{newVersionCmd(f), newCapabilitiesCmd(f)}
 }
 
-// Output is the `ai version -o json` document (01 §5.4).
+// Output is the `ai version -o json` document.
 type Output struct {
 	CLI struct {
 		Version string `json:"version"`
@@ -67,7 +67,7 @@ func newVersionCmd(f *factory.Factory) *cobra.Command {
 
 func runVersion(f *factory.Factory) error {
 	// The version document has no id to print; refuse -o id before any
-	// call instead of silently printing the table (review F8).
+	// call instead of silently printing the table.
 	if aicmd.NewPrinter(f).Format() == printer.FormatID {
 		return clierr.Usage("-o id is not supported by %q: it has no id", "ai version").
 			WithHint("use -o table, json or yaml")
@@ -101,7 +101,7 @@ func printVersionTable(f *factory.Factory, out Output) error {
 	var b strings.Builder
 
 	// Both cells are untrusted: a module id (the label) comes from the
-	// server as much as its version does (SEC-10).
+	// server as much as its version does.
 	row := func(label, value string) {
 		fmt.Fprintf(&b, "%-10s %s\n", aicmd.Cell(label), aicmd.Cell(value))
 	}

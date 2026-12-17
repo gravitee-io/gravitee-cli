@@ -71,7 +71,7 @@ func load(f *factory.Factory, id string) (*guardrail, error) {
 func (g *guardrail) state() string { return aiop.Str(g.m, "lifecycleState") }
 
 // live reports whether a revision of the guardrail is deployed: DEPLOYED,
-// or PENDING (deployed, with a draft that differs; spikes.md WP11-C4).
+// or PENDING (deployed, with a draft that differs).
 func (g *guardrail) live() bool { return g.state() != stateUndeployed && g.state() != "" }
 
 func fields(m map[string]any) map[string]any {
@@ -86,7 +86,7 @@ func path(segs ...string) string {
 }
 
 // reachNotes lists every API the guardrail reaches, for deploy and
-// undeploy plans (07 §12.1: the plan lists the reach).
+// undeploy plans (the plan lists the reach).
 func reachNotes(f *factory.Factory, id, verb string) ([]string, error) {
 	p, err := f.AI().GuardrailAPIs(id)
 	if err != nil {
@@ -428,10 +428,10 @@ func runUpdate(f *factory.Factory, cmd *cobra.Command, id, file string, confirm 
 }
 
 // weakenings lists the changes from before to after that can weaken a
-// guardrail (WP11-SEC-03): an enabled policy removed, disabled or changed in
-// any way (its configuration decides what is caught: BLOCK to LOG, a pattern
-// that matches nothing), and any change of phase, API types or resources.
-// Policies are matched by policy and name; adding a policy is not listed.
+// guardrail: an enabled policy removed, disabled or changed in any way (its
+// configuration decides what is caught: BLOCK to LOG, a pattern that matches
+// nothing), and any change of phase, API types or resources. Policies are
+// matched by policy and name; adding a policy is not listed.
 func weakenings(before, after map[string]any) []string {
 	key := func(p map[string]any) string { return aiop.Str(p, "policy") + "/" + aiop.Str(p, "name") }
 	enabled := func(p map[string]any) bool { return aiop.Str(p, "enabled") != "false" }

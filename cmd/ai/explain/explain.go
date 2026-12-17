@@ -12,7 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-// Package explain holds `gctl ai explain` (B1): what happened to one gateway
+// Package explain holds `gctl ai explain`: what happened to one gateway
 // request. It joins the management v2 environment log search (by transaction
 // id, then by request id) with the Gamma authorization decision records of
 // that request id, and adds a likely cause from a constant table. It reads
@@ -44,7 +44,7 @@ import (
 // Polling and search bounds.
 const (
 	// DefaultWait is how long the log is polled for: ingestion lags about 6 s
-	// on 4.14.3 (spike B1-1).
+	// on 4.14.3 (observed live).
 	DefaultWait = 15 * time.Second
 	// MaxWait caps --wait.
 	MaxWait = 60 * time.Second
@@ -57,7 +57,7 @@ const (
 	decisionSlack = 5 * time.Minute
 	// MaxDecisions is the most decision records the result lists.
 	MaxDecisions = 20
-	// maxIDLength bounds an id (SEC-09).
+	// maxIDLength bounds an id.
 	maxIDLength = 128
 )
 
@@ -76,8 +76,8 @@ var (
 	sleep = time.Sleep
 )
 
-// idRE is a safe id: a UUID or a short token of letters, digits and . _ : -
-// (SEC-09). It is checked before any call.
+// idRE is a safe id: a UUID or a short token of letters, digits and the
+// characters "._:-". It is checked before any call.
 var idRE = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._:-]*$`)
 
 // ValidID reports whether id is a safe id to search or print in a command.
@@ -209,7 +209,7 @@ func NewCommands(f *factory.Factory) []*cobra.Command {
 	cmdmeta.Surfaces(cmd, cmdmeta.SurfaceManagement, cmdmeta.SurfaceGamma)
 	cmdmeta.VerifiedOn(cmd, "4.14.3")
 	// Names, rule text and keys are written by API publishers and policy
-	// authors, or echo what a client sent (04 R8, SEC-10).
+	// authors, or echo what a client sent.
 	cmdmeta.UntrustedOutputFields(cmd, "log.apiName", "log.plan.name", "log.application.name", "log.errorKey",
 		"log.errorComponentName", "log.warnings", "log.mcpMethod", "log.endpoint", "log.gateway",
 		"authz.decisions.matchedRules", "authz.decisions.reasons", "authz.decisions.action",
@@ -492,7 +492,7 @@ func primary(ds []Decision) int {
 	return 0
 }
 
-// clean is SEC-10 for a server string: controls, escapes and bidi
+// clean is the hostile-text rule for a server string: controls, escapes and bidi
 // characters removed, line breaks shown as one symbol, secrets redacted.
 func clean(v any) string {
 	var s string

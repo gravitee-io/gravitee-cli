@@ -296,7 +296,7 @@ gctl ai diff -f stack/ --exit-code`,
 
 	addFileFlag(cmd, &opts.files)
 
-	// gctl-ro has no --server at all (RO-4): it would send dry-run PUTs.
+	// gctl-ro has no --server at all: it would send dry-run PUTs.
 	if !f.ReadOnly {
 		cmd.Flags().BoolVar(&opts.server, "server", false, "Also run the server dry run")
 	}

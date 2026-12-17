@@ -307,7 +307,7 @@ gctl ai a2a-proxy list --page 2 --per-page 20
 
 Replace the whole definition of an A2A proxy
 
-Replace the proxy's definition with an export document (-f). A whole replace can drop a policy step (an authz PEP, for one), so it is dangerous (07 T9). Planning sends the document to the server's import preview (which stores nothing; SEC-S2 evidence in spike SB-A2A-1b) and summarises it in the plan; the proxy needs a deploy afterwards.
+Replace the proxy's definition with an export document (-f). A whole replace can drop a policy step (an authz PEP, for one), so it is dangerous. Planning sends the document to the server's import preview (which stores nothing; shown by a live probe) and summarises it in the plan; the proxy needs a deploy afterwards.
 
 ```text
 gctl ai a2a-proxy reimport <apiId>
@@ -339,7 +339,7 @@ gctl ai a2a-proxy reimport <apiId> -f a2a-export.json --confirm <token>
 
 Replace the upstream connection of an A2A proxy
 
-Replace the proxy's target and upstream credentials with -f ({targetUrl, upstreamAuth?}), then deploy (unless --no-deploy). Replacing a credential is dangerous (07 T4). The plan shows the target host before and after and the upstreamAuth type change. Secrets enter through the file only and are never printed. A document without secrets that equals the stored connection sends nothing; a document with a secret is always sent. Without upstreamAuth, the server keeps the stored one. The target of a proxy that fronts a catalog agent cannot change: gctl refuses it (exit 2), like the server.
+Replace the proxy's target and upstream credentials with -f ({targetUrl, upstreamAuth?}), then deploy (unless --no-deploy). Replacing a credential is dangerous. The plan shows the target host before and after and the upstreamAuth type change. Secrets enter through the file only and are never printed. A document without secrets that equals the stored connection sends nothing; a document with a secret is always sent. Without upstreamAuth, the server keeps the stored one. The target of a proxy that fronts a catalog agent cannot change: gctl refuses it (exit 2), like the server.
 
 ```text
 gctl ai a2a-proxy set-connection <apiId>

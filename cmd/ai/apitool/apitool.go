@@ -12,9 +12,9 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-// Package apitool holds `gctl ai api-tool` (wp3-mcp): the API proxies that
-// can become MCP tools, and the tool definitions generated from their
-// OpenAPI pages.
+// Package apitool holds `gctl ai api-tool`: the API proxies that can
+// become MCP tools, and the tool definitions generated from their OpenAPI
+// pages.
 package apitool
 
 import (
@@ -160,7 +160,7 @@ func newGenerateCmd(f *factory.Factory) *cobra.Command {
 }
 
 // targetBase is the base of the API tool targets: --gateway-url, else the
-// environment entrypoint (R2-C10, spike WP3-R2-1), with the plan notes.
+// environment entrypoint, with the plan notes.
 func targetBase(f *factory.Factory, gatewayURL string) (string, []string, error) {
 	if gatewayURL != "" {
 		u, err := mcpcli.CheckGatewayURL(gatewayURL)
@@ -204,7 +204,7 @@ func addTargets(f *factory.Factory, doc map[string]any, base string) error {
 		}
 
 		if p := contextPath(mcpcli.Object(raw)); p != "" && base != "" {
-			// Endpoint drops user info, query and fragment (review SEC-WP3R2-03).
+			// Endpoint drops user info, query and fragment.
 			m["target"] = mcpcli.Endpoint(base + strings.TrimRight(p, "/"))
 		}
 	}

@@ -22,8 +22,8 @@ import (
 )
 
 // The server answers a second add of an entry, and a PUT of its current
-// role, with 400 api.exists (spikes WP12 SB-ESM-2): the leaves read the
-// list first, so a re-run sends nothing.
+// role, with 400 api.exists: the leaves read the list first, so a
+// re-run sends nothing.
 func TestAddAndUpdateAreIdempotent(t *testing.T) {
 	groups := `[{"id":"g1","name":"ops","roleName":"USER"}]`
 
@@ -84,7 +84,7 @@ func asList(v any) []any {
 }
 
 // TestConsumerGroupColumns: the table reads the live keys (membersCount,
-// totalLag; spikes WP12 SB-ESM-2).
+// totalLag).
 func TestConsumerGroupColumns(t *testing.T) {
 	s := leaftest.New(leaftest.R("POST", `list-consumer-groups\?page=1&perPage=10$`,
 		`{"data":[{"groupId":"billing","state":"EMPTY","membersCount":3,"totalLag":7}],"pagination":{"page":1,"perPage":25,"totalCount":1}}`))

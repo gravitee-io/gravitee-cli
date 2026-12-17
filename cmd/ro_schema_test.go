@@ -21,16 +21,16 @@ import (
 	"testing"
 )
 
-// fb25JWTSchema is the shape of the live jwt policy schema of FB-25.
-const fb25JWTSchema = `{"definitions":{"authConfigurationToken":{"title":"Token","type":"object","required":["value"],
+// liveJWTSchema is the shape of the live jwt policy schema as observed live.
+const liveJWTSchema = `{"definitions":{"authConfigurationToken":{"title":"Token","type":"object","required":["value"],
 "properties":{"value":{"type":"string","title":"Token value","format":"password","default":"tok-default-1234567"}}}},
 "properties":{"revocationCheck":{"properties":{"auth":{"oneOf":[{"properties":{"token":{"$ref":"#/definitions/authConfigurationToken"},
 "type":{"const":"token"}}}]}}}}}`
 
-// TestFB25SchemaVocabularyOnGctlRO: every schema leaf prints the schema
+// TestSchemaVocabularyOnGctlRO: every schema leaf prints the schema
 // rule in gctl-ro as in gctl: the token property keeps its $ref, the
 // secret-named definition its title and format; only the default is masked.
-func TestFB25SchemaVocabularyOnGctlRO(t *testing.T) {
+func TestSchemaVocabularyOnGctlRO(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodGet || !strings.HasSuffix(r.URL.Path, "/schema") && !strings.HasSuffix(r.URL.Path, "/_schema") {
 			http.Error(w, `{"message":"no fake route"}`, http.StatusNotFound)
@@ -39,7 +39,7 @@ func TestFB25SchemaVocabularyOnGctlRO(t *testing.T) {
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		_, _ = w.Write([]byte(fb25JWTSchema))
+		_, _ = w.Write([]byte(liveJWTSchema))
 	}))
 	t.Cleanup(srv.Close)
 	roEnv(t, srv.URL)

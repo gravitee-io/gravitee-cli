@@ -12,10 +12,10 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-// Package aioptest is the command-test kit of the wp11-platform leaves: a
-// routing fake server behind a RecordingClient, and a runner that executes a
-// leaf through the whole `gctl ai` tree (so the setup hook, the output flags
-// and the leaf tier apply exactly as in production).
+// Package aioptest is the command-test kit of the leaves: a routing fake
+// server behind a RecordingClient, and a runner that executes a leaf through
+// the whole `gctl ai` tree (so the setup hook, the output flags and the leaf
+// tier apply exactly as in production).
 package aioptest
 
 import (

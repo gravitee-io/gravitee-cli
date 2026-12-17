@@ -308,7 +308,7 @@ func TestApplyMapsDefaultCertificateAndReportsClientSecret(t *testing.T) {
 	if !strings.Contains(patched, `"certificate":"c-tdef"`) {
 		t.Errorf("patch body = %s, want the target default certificate", patched)
 	}
-	// FB-28: the note names a 0600 file holding the secret, not the secret.
+	// the note names a 0600 file holding the secret, not the secret.
 	if len(a.notes) != 1 || strings.Contains(a.notes[0], "s3cret") || !strings.Contains(a.notes[0], "client secret of application Web was written to") {
 		t.Fatalf("notes = %v, want the path of the saved client secret", a.notes)
 	}
@@ -372,7 +372,7 @@ func TestApplyRejectsOtherFiles(t *testing.T) {
 	}
 }
 
-// FB-28: a client secret that cannot be saved is noted with the way to
+// a client secret that cannot be saved is noted with the way to
 // rotate it, never printed; an answer without a secret adds no note.
 func TestApplySaveClientSecretFailureAndAbsence(t *testing.T) {
 	a := &applier{}

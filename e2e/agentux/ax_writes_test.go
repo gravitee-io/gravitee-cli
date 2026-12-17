@@ -47,10 +47,10 @@ func hasFlag(l leafInfo, name string) bool {
 	return false
 }
 
-// AX-10 (rewritten, 06 §2.3): every D leaf run without --yes or --confirm
-// sends no mutating request. When it reaches the confirmation gate it exits
-// 2 with the plan and its confirm token in the envelope details. A non-TTY
-// --yes is refused too (exit 2, nothing sent).
+// AX-10 (rewritten): every D leaf run without --yes or --confirm sends no
+// mutating request. When it reaches the confirmation gate it exits 2 with
+// the plan and its confirm token in the envelope details. A non-TTY --yes
+// is refused too (exit 2, nothing sent).
 func TestAX10DangerousWithoutConfirmationSendsNothing(t *testing.T) {
 	gated := 0
 
@@ -91,8 +91,8 @@ func TestAX10DangerousWithoutConfirmationSendsNothing(t *testing.T) {
 	}
 }
 
-// Contract (06 §7.9, WP8R1-F3): on a protected context every W and D leaf
-// run without a confirm token sends no mutating request.
+// Contract: on a protected context every W and D leaf run without a
+// confirm token sends no mutating request.
 func TestEveryWriteLeafOnAProtectedContextSendsNothingUnconfirmed(t *testing.T) {
 	for _, l := range aiLeaves(t) {
 		if l.Tier == "read" {

@@ -52,7 +52,7 @@ var (
 )
 
 // aiLeaves returns every visible, implemented `ai` leaf (the AX tests run
-// over all of them, 05 §7.2).
+// over all of them).
 func aiLeaves(t *testing.T) []leafInfo {
 	t.Helper()
 
@@ -237,7 +237,7 @@ func workDir(t *testing.T) string {
 
 // nonPersisting are the POST checks a plan may run before its gate: path
 // and slug availability, import previews, parsers, validators and searches.
-// Each has SEC-S2 evidence that it stores nothing (the e2e fence registers
+// Each has evidence that it stores nothing (the e2e fence registers
 // the same routes as non-persisting).
 var nonPersisting = regexp.MustCompile(`/(_verify/[a-z-]+|_import/preview|_parse|_parseCard|validate|impact|_search|search|filters/resolve)$|/analytics/(measures|facets|time-series)$`)
 

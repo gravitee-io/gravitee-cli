@@ -30,7 +30,7 @@ import (
 )
 
 // TestMarkKeepsIdempotent: an idempotent declaration made before MarkWrite
-// or MarkDangerous survives them (review F1: the catalogue said false).
+// or MarkDangerous survives them (the catalogue said false).
 func TestMarkKeepsIdempotent(t *testing.T) {
 	for name, mark := range map[string]func(*cobra.Command, *aicmd.ConfirmOpts){
 		"write":     func(c *cobra.Command, o *aicmd.ConfirmOpts) { MarkWrite(c, cmdmeta.TierDangerous, o) },
@@ -56,7 +56,7 @@ func TestMarkKeepsIdempotent(t *testing.T) {
 }
 
 // TestWriteFileForceResetsMode: --force over a world-readable file leaves a
-// 0600 file (review SEC-WP12-05).
+// 0600 file.
 func TestWriteFileForceResetsMode(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("POSIX modes")
@@ -92,7 +92,7 @@ func TestWriteFileForceResetsMode(t *testing.T) {
 }
 
 // TestRefuseMask: a body with the redaction mask is a usage error naming
-// the paths; an allowed path passes (review SEC-WP12-02).
+// the paths; an allowed path passes.
 func TestRefuseMask(t *testing.T) {
 	body := map[string]any{
 		"name":     "n",
@@ -128,7 +128,7 @@ func TestRefuseMask(t *testing.T) {
 }
 
 // TestRefuseUnknown: a typo is refused, read-only fields of the GET shape
-// are tolerated (review F3).
+// are tolerated.
 func TestRefuseUnknown(t *testing.T) {
 	writable, readOnly := []string{"enabled", "name"}, []string{"id", "version"}
 

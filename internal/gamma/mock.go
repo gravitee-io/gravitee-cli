@@ -15,7 +15,7 @@
 package gamma
 
 // MockService implements Service for command tests. It embeds one mock per
-// area file, so each work package edits only its own mock_<area>.go. An unset
+// area file, so each area edits only its own mock_<area>.go. An unset
 // func field makes the method fail with errNotMocked.
 type MockService struct {
 	MockDiscovery

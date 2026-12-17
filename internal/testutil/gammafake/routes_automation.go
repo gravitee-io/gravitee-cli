@@ -19,9 +19,9 @@ import (
 	"net/http"
 )
 
-// Automation API routes (owner: wp6-declarative). Reads answer with the
-// recorded 4.14.3 errors (hrid.notFound, kind.notFound, the collection
-// GET); a PUT echoes its body as the state with empty findings (spike S3).
+// Automation API routes. Reads answer with the recorded 4.14.3 errors
+// (hrid.notFound, kind.notFound, the collection GET); a PUT echoes its
+// body as the state with empty findings.
 func init() {
 	register("automation", func(s *Server) {
 		const auto = "/automation/organizations/{org}/environments/{env}"

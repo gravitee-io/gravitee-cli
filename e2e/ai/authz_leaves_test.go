@@ -28,9 +28,9 @@ import (
 )
 
 // A2b.10: policy get|list|update|disable|validate and schema base
-// get|create|get|list|validate end to end on objects of this run (07 §19
-// DoD): create -> read-back -> idempotent rerun -> refusal without a token
-// -> confirmed -> rerun -> gone (exit 5) -> teardown.
+// get|create|get|list|validate end to end on objects of this run (DoD):
+// create -> read-back -> idempotent rerun -> refusal without a token ->
+// confirmed -> rerun -> gone (exit 5) -> teardown.
 func TestA2b_10_PolicyAndSchemaLeaves(t *testing.T) {
 	requireWrite(t)
 

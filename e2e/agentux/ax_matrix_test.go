@@ -35,8 +35,8 @@ const (
 	axProxyID = "600c04be-e2f4-5d1e-b27c-914c8a67bb75"
 )
 
-// AX-05: the exit-code matrix (05 §7.3) through the real binary: each
-// server answer gives exactly its exit code and envelope code.
+// AX-05: the exit-code matrix through the real binary: each server
+// answer gives exactly its exit code and envelope code.
 func TestAX05ExitCodeMatrix(t *testing.T) {
 	cases := []struct {
 		name   string
@@ -111,8 +111,8 @@ func normalise(s string) string {
 	return s
 }
 
-// AX-12 (rewritten, 06 §2.3): -o beats GCTL_OUTPUT; inside ai a GCTL_ORG
-// that conflicts with --org exits 2, and equal values pass.
+// AX-12 (rewritten): -o beats GCTL_OUTPUT; inside ai a GCTL_ORG that
+// conflicts with --org exits 2, and equal values pass.
 func TestAX12Precedence(t *testing.T) {
 	fake := gammafake.New(t)
 

@@ -25,7 +25,7 @@ import (
 	"gravitee.io/gctl/internal/clierr"
 )
 
-// TestScrubServerEcho is the SEC-03 echo test: a value gctl sent in a
+// TestScrubServerEcho is the server-echo test: a value gctl sent in a
 // secret-keyed field comes back in a 400 body plain, JSON-escaped and
 // URL-encoded, and none of the three forms reaches the output streams in any
 // format.
@@ -83,7 +83,7 @@ func TestCellSanitises(t *testing.T) {
 	}
 }
 
-// F3: a server value that already holds the JSON-escaped echo is escaped
+// a server value that already holds the JSON-escaped echo is escaped
 // again by gctl's JSON output; that double-escaped form is scrubbed too.
 func TestScrubDoubleEscapedEcho(t *testing.T) {
 	t.Cleanup(ResetSecrets)

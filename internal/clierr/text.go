@@ -20,7 +20,7 @@ import (
 	"gravitee.io/gctl/internal/redact"
 )
 
-// MaxServerMessage caps the untrusted serverMessage field (SEC-03).
+// MaxServerMessage caps the untrusted serverMessage field.
 const MaxServerMessage = 500
 
 // Sanitize strips control, escape and bidi characters from untrusted text.
@@ -37,10 +37,10 @@ func Sanitize(s string) string {
 // a secret that a control, escape or zero-width character had split and that
 // sanitising reassembled. The known-secrets scrub (the context token, values
 // gctl sent) runs on the whole text too. Truncation comes last, so it never
-// cuts a secret in half before a rule sees it (review SEC3-R3-01); and a
+// cuts a secret in half before a rule sees it; and a
 // trailing run that is the start of a known secret (text the server already
 // cut) is masked after it. A run of 8 or more characters that starts a known
-// secret is masked wherever it sits (review V-06: a server that echoes a cut
+// secret is masked wherever it sits (a server that echoes a cut
 // token and goes on writing).
 func cleanServerText(s string) string {
 	if s == "" {
@@ -61,7 +61,7 @@ func cleanLocalText(s string) string {
 }
 
 // technicalCodeRE is the shape of a server technical code: a short
-// identifier. Anything else is server prose and is dropped (SEC-03).
+// identifier. Anything else is server prose and is dropped.
 var technicalCodeRE = regexp.MustCompile(`^[A-Za-z0-9._-]{1,128}$`)
 
 func cleanTechnicalCode(s string) string {

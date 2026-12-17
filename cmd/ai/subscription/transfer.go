@@ -76,7 +76,7 @@ func securityType(p map[string]any) string {
 // autoValidated reports whether plan p accepts subscriptions without an
 // approval. Only an explicit AUTO counts: a missing or unknown validation
 // is treated as MANUAL (the server stores a plan created without one as
-// MANUAL), so the approval escalations fail closed (WP11-SEC-R1-05).
+// MANUAL), so the approval escalations fail closed.
 func autoValidated(p map[string]any) bool {
 	return strings.EqualFold(aiop.Str(p, "validation"), "AUTO")
 }
@@ -122,11 +122,11 @@ func runTransfer(f *factory.Factory, cmd *cobra.Command, subID, planID string, c
 }
 
 // transferTarget returns the target plan once every 4.14.3 refusal is ruled
-// out (spikes.md WP11-C6, WP11-R2S6): a plan that is not PUBLISHED, of
-// another security type or of another API is 400 plan.transferNotAllowed,
-// an unknown one 404, a plan the application already holds (PENDING,
-// ACCEPTED or PAUSED there) 400 plan.subscribed; a CLOSED or REJECTED
-// subscription is moved (200), which gctl refuses.
+// out: a plan that is not PUBLISHED, of another security type or of another
+// API is 400 plan.transferNotAllowed, an unknown one 404, a plan the
+// application already holds (PENDING, ACCEPTED or PAUSED there) 400
+// plan.subscribed; a CLOSED or REJECTED subscription is moved (200), which
+// gctl refuses.
 func transferTarget(f *factory.Factory, s *sub, planID string) (map[string]any, error) {
 	if status := aiop.Str(s.m, "status"); status == statusClosed || status == statusRejected {
 		return nil, clierr.Conflict("subscription %q is %s: it cannot move to another plan", clierr.Sanitize(s.id), clierr.Sanitize(status)).
@@ -188,7 +188,7 @@ const techPlanSubscribed = "plan.subscribed"
 // subscription's application already holds: 4.14.3 answers 400
 // plan.subscribed when it has a PENDING, ACCEPTED or PAUSED subscription
 // there and moves the subscription when the one there is CLOSED or
-// REJECTED (spikes.md WP11-R2S6). One list read (every page).
+// REJECTED. One list read (every page).
 func notHeld(f *factory.Factory, s *sub, planID string) error {
 	all, err := f.AI().ListProxySubscriptions(s.t, s.apiID, gamma.ListOpts{All: true}, "")
 	if err != nil {

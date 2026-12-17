@@ -124,7 +124,7 @@ func checkTemplateFiles(t *testing.T, out string, idx deploy.Index) {
 	}
 }
 
-// R2-F3: the whole generator, flags to files, over a synthetic checkout.
+// the whole generator, flags to files, over a synthetic checkout.
 func TestRunMainBuildsTheCatalogue(t *testing.T) {
 	docs, chart := syntheticDocs(t)
 	out := t.TempDir()

@@ -1,7 +1,7 @@
 {
   "area": "plugin",
-  "owner": "wp1-discovery",
-  "description": "Shapes of the plugin catalogue (4.14.3, spikes.md WP1-C9). No live plugin read carries a secret: list and get items, schemas and pages are plugin metadata. The cases pin that this metadata survives redaction and that a secret, if a plugin ever ships one as a schema default or in its page, is masked.",
+  "owner": " ",
+  "description": "Shapes of the plugin catalogue (4.14.3). No live plugin read carries a secret: list and get items, schemas and pages are plugin metadata. The cases pin that this metadata survives redaction and that a secret, if a plugin ever ships one as a schema default or in its page, is masked.",
   "cases": [
     {
       "name": "policy, resource and agent-provider items (live keys): every field is kept, an icon data URI included",

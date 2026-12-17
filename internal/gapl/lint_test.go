@@ -159,9 +159,9 @@ func TestFindingsAreSorted(t *testing.T) {
 	}
 }
 
-// Review F2/SR-WP2-04: a block comment is skipped (its text is no policy and
-// the position of what follows is kept), and an always-true condition does
-// not hide an unconditional permit.
+// a block comment is skipped (its text is no policy and the
+// position of what follows is kept), and an always-true condition does not
+// hide an unconditional permit.
 func TestBlockCommentsAndAlwaysTrueConditions(t *testing.T) {
 	toks := lex("/* a\n * permit(principal, action, resource); */ forbid")
 	if len(toks) != 1 || toks[0].Text != "forbid" || toks[0].Line != 2 || toks[0].Col != 44 {

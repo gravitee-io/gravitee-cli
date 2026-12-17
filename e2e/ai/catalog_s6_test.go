@@ -27,17 +27,17 @@ import (
 	"time"
 )
 
-// Live tests of completion r1 session 6 (spikes WP5-R6): catalog source
-// templates / settings against the raw reads, source test and
-// azure-deployments (nothing stored; no third-party call), discover-agents /
-// discovered-agents / import-agents on a run-owned google-agent source whose
-// jobs fail before any outbound call, and the T7 escalation of source update.
+// Live tests of catalog source templates / settings
+// against the raw reads, source test and azure-deployments (nothing stored;
+// no third-party call), discover-agents / discovered-agents / import-agents
+// on a run-owned google-agent source whose jobs fail before any outbound
+// call, and the T7 escalation of source update.
 
 // K5b.12 (G0-write): the google-agent plugin refuses any service account
-// token_uri but Google's before it calls anything (WP5-R5), so the
-// connection test, the discovery and the import jobs end deterministically
-// and the in-test token endpoint counts zero hits.
-func TestK5b12_AgentProviderJobsAndTests(t *testing.T) { //nolint:cyclop,funlen // one live scenario, checked step by step (05 §6)
+// token_uri but Google's before it calls anything, so the connection test,
+// the discovery and the import jobs end deterministically and the in-test
+// token endpoint counts zero hits.
+func TestK5b12_AgentProviderJobsAndTests(t *testing.T) { //nolint:cyclop,funlen // one live scenario, checked step by step
 	requireWrite(t)
 
 	p := runPrefix()
@@ -51,7 +51,7 @@ func TestK5b12_AgentProviderJobsAndTests(t *testing.T) { //nolint:cyclop,funlen 
 	}))
 	defer tok.Close()
 
-	tokenURI := strings.Replace(tok.URL, "127.0.0.1", wp5StackHost(), 1) + "/token"
+	tokenURI := strings.Replace(tok.URL, "127.0.0.1", agentStackHost(), 1) + "/token"
 	runSources := func() int { return totalCount(t, cat+"sources?perPage=1&q="+url.QueryEscape(p)) }
 
 	k5b12Reads(t, cat)
@@ -66,10 +66,10 @@ func TestK5b12_AgentProviderJobsAndTests(t *testing.T) { //nolint:cyclop,funlen 
 	def, _ := doc["definition"].(map[string]any)
 	cfg, _ := def["configuration"].(string)
 	testDoc, _ := json.Marshal(map[string]any{"providerId": "google-agent", "configuration": cfg})
-	testFile := wp5File(t, "test.json", string(testDoc))
+	testFile := agentFile(t, "test.json", string(testDoc))
 	stored := runSources()
 
-	tested := wp5Confirmed(t, "K5b.12", 0, "catalog", "source", "test", "-f", testFile)
+	tested := agentConfirmed(t, "K5b.12", 0, "catalog", "source", "test", "-f", testFile)
 	if tested["success"] != false || !strings.Contains(str(tested, "message"), "token_uri") || runSources() != stored {
 		t.Fatalf("source test: success %v, reason named %t, run sources %d → %d", tested["success"], strings.Contains(str(tested, "message"), "token_uri"), stored, runSources())
 	}
@@ -79,8 +79,8 @@ func TestK5b12_AgentProviderJobsAndTests(t *testing.T) { //nolint:cyclop,funlen 
 		"agent-provider.not-found":             `{"providerId":"` + p + `none","configuration":"{}"}`,
 		"agent-provider.configuration.invalid": `{"providerId":"google-agent","configuration":"{}"}`,
 	} {
-		f := wp5File(t, "t.json", body)
-		k5b12Refused(t, code, 7, 1, "catalog", "source", "test", "-f", f, "--confirm", wp5Token(t, "catalog", "source", "test", "-f", f))
+		f := agentFile(t, "t.json", body)
+		k5b12Refused(t, code, 7, 1, "catalog", "source", "test", "-f", f, "--confirm", agentToken(t, "catalog", "source", "test", "-f", f))
 	}
 
 	// azure-deployments: every request the server refuses before it signs
@@ -91,8 +91,8 @@ func TestK5b12_AgentProviderJobsAndTests(t *testing.T) { //nolint:cyclop,funlen 
 		"llm-provider.azure-token-required": coords,
 		"llm-provider.credential.not-found": coords + "discoveryCredentialId: " + p + "cred\n",
 	} {
-		f := wp5File(t, "az.yaml", body)
-		k5b12Refused(t, code, 7, 1, "catalog", "source", "azure-deployments", "-f", f, "--confirm", wp5Token(t, "catalog", "source", "azure-deployments", "-f", f))
+		f := agentFile(t, "az.yaml", body)
+		k5b12Refused(t, code, 7, 1, "catalog", "source", "azure-deployments", "-f", f, "--confirm", agentToken(t, "catalog", "source", "azure-deployments", "-f", f))
 	}
 
 	if runSources() != stored {
@@ -100,7 +100,7 @@ func TestK5b12_AgentProviderJobsAndTests(t *testing.T) { //nolint:cyclop,funlen 
 	}
 
 	// A run-owned google-agent source: discovery and import jobs.
-	src := wp5Run(t, "K5b.12", "catalog", "source", "create", "-f", wp5File(t, "gp.json", k5b11SourceDoc(t, p+"gs12", p+"proj", tokenURI)))
+	src := agentRun(t, "K5b.12", "catalog", "source", "create", "-f", agentFile(t, "gp.json", k5b11SourceDoc(t, p+"gs12", p+"proj", tokenURI)))
 	id := str(src, "id")
 
 	if str(src, "status") != "created" || id == "" || str(src, "name") != p+"gs12" {
@@ -108,18 +108,18 @@ func TestK5b12_AgentProviderJobsAndTests(t *testing.T) { //nolint:cyclop,funlen 
 	}
 
 	t.Cleanup(func() {
-		if wp5Code(t, "K5b.12", "catalog", "source", "get", id) == 0 {
-			_ = wp5Code(t, "K5b.12", "catalog", "source", "delete", id, "--confirm", wp5Token(t, "catalog", "source", "delete", id))
+		if agentCode(t, "K5b.12", "catalog", "source", "get", id) == 0 {
+			_ = agentCode(t, "K5b.12", "catalog", "source", "delete", id, "--confirm", agentToken(t, "catalog", "source", "delete", id))
 		}
 	})
 
-	discovery := str(wp5Confirmed(t, "K5b.12", 0, "catalog", "source", "discover-agents", id), "jobId")
+	discovery := str(agentConfirmed(t, "K5b.12", 0, "catalog", "source", "discover-agents", id), "jobId")
 	if job := k5b12Job(t, id, discovery); str(job, "type") != "AIM_AGENT_DISCOVERY" || str(job, "status") != "ERROR" ||
 		!strings.Contains(str(job, "errorMessage"), "token_uri") {
 		t.Fatalf("discovery job: type %q, status %q", str(job, "type"), str(job, "status"))
 	}
 
-	found := wp5Run(t, "K5b.12", "catalog", "source", "discovered-agents", id, "--job", discovery, "--q", p)
+	found := agentRun(t, "K5b.12", "catalog", "source", "discovered-agents", id, "--job", discovery, "--q", p)
 	raw := rawJSON(t, cat+"sources/"+url.PathEscape(id)+"/discovered-agents?jobId="+url.QueryEscape(discovery))
 
 	if pg, _ := found["pagination"].(map[string]any); pg["totalCount"] != float64(0) || k5b12Total(raw) != 0 {
@@ -128,7 +128,7 @@ func TestK5b12_AgentProviderJobsAndTests(t *testing.T) { //nolint:cyclop,funlen 
 
 	agents := func() int { return totalCount(t, cat+"agents?perPage=1&sourceId="+url.QueryEscape(id)) }
 
-	imported := str(wp5Confirmed(t, "K5b.12", 0, "catalog", "source", "import-agents", id, "--agent", p+"agent"), "jobId")
+	imported := str(agentConfirmed(t, "K5b.12", 0, "catalog", "source", "import-agents", id, "--agent", p+"agent"), "jobId")
 	if job := k5b12Job(t, id, imported); str(job, "type") != "AIM_AGENT_IMPORT" || str(job, "status") != "ERROR" || agents() != 0 {
 		t.Fatalf("import job: type %q, status %q, %d agent(s) of the source", str(job, "type"), str(job, "status"), agents())
 	}
@@ -139,14 +139,14 @@ func TestK5b12_AgentProviderJobsAndTests(t *testing.T) { //nolint:cyclop,funlen 
 
 	k5b12UpdateEscalates(t, p, cat)
 
-	if del := wp5Confirmed(t, "K5b.12", 0, "catalog", "source", "delete", id); str(del, "status") != "deleted" {
+	if del := agentConfirmed(t, "K5b.12", 0, "catalog", "source", "delete", id); str(del, "status") != "deleted" {
 		t.Fatalf("source delete: %v", del["status"])
 	}
 
-	wp5Gone(t, cat+"sources/"+url.PathEscape(id))
+	agentGone(t, cat+"sources/"+url.PathEscape(id))
 
 	before := len(requestsOf(t))
-	if code := wp5Code(t, "K5b.12", "catalog", "source", "discovered-agents", id); code != 5 || nonGET(t, before) != 0 {
+	if code := agentCode(t, "K5b.12", "catalog", "source", "discovered-agents", id); code != 5 || nonGET(t, before) != 0 {
 		t.Fatalf("discovered-agents of the deleted source: exit %d", code)
 	}
 }
@@ -162,24 +162,24 @@ func k5b12Reads(t *testing.T, cat string) {
 		t.Fatalf("raw templates: %d", status)
 	}
 
-	data, _ := wp5Run(t, "K5b.12", "catalog", "source", "templates")["data"].([]any)
+	data, _ := agentRun(t, "K5b.12", "catalog", "source", "templates")["data"].([]any)
 	if first, _ := firstOf(data); len(data) != len(raw) || str(first, "id") != str(raw[0], "id") || str(first, "sourceKind") != str(raw[0], "sourceKind") {
 		t.Fatalf("templates: %d, raw %d", len(data), len(raw))
 	}
 
-	if got, want := wp5Run(t, "K5b.12", "catalog", "source", "settings"), rawJSON(t, cat+"sources/_settings"); got["remoteEnabled"] != want["remoteEnabled"] {
+	if got, want := agentRun(t, "K5b.12", "catalog", "source", "settings"), rawJSON(t, cat+"sources/_settings"); got["remoteEnabled"] != want["remoteEnabled"] {
 		t.Fatalf("settings remoteEnabled %v, raw %v", got["remoteEnabled"], want["remoteEnabled"])
 	}
 }
 
 // k5b12UpdateEscalates: on a run-owned custom LLM source, a patch that
-// moves the base URL plans dangerous (07 T7): no token exit 2 and nothing
-// sent, confirmed → updated and read back, a rerun sends nothing; a rename
-// plans as a write.
+// moves the base URL plans dangerous: no token exit 2 and nothing sent,
+// confirmed → updated and read back, a rerun sends nothing; a rename plans
+// as a write.
 func k5b12UpdateEscalates(t *testing.T, p, cat string) {
 	t.Helper()
 
-	src := wp5Run(t, "K5b.12", "catalog", "source", "create", "-f", wp5File(t, "custom.yaml", "sourceKind: llm.provider.custom\ndefinition:\n"+
+	src := agentRun(t, "K5b.12", "catalog", "source", "create", "-f", agentFile(t, "custom.yaml", "sourceKind: llm.provider.custom\ndefinition:\n"+
 		"  type: llm-provider\n  name: "+p+"c12\n  baseUrl: https://example.com/v1\n  format: OPEN_AI_COMPATIBLE\n  authMethod:\n    type: NONE\n"))
 	id := str(src, "id")
 
@@ -188,32 +188,32 @@ func k5b12UpdateEscalates(t *testing.T, p, cat string) {
 	}
 
 	t.Cleanup(func() {
-		if wp5Code(t, "K5b.12", "catalog", "source", "get", id) == 0 {
-			_ = wp5Code(t, "K5b.12", "catalog", "source", "delete", id, "--confirm", wp5Token(t, "catalog", "source", "delete", id))
+		if agentCode(t, "K5b.12", "catalog", "source", "get", id) == 0 {
+			_ = agentCode(t, "K5b.12", "catalog", "source", "delete", id, "--confirm", agentToken(t, "catalog", "source", "delete", id))
 		}
 	})
 
-	move := wp5File(t, "move.yaml", "definition:\n  baseUrl: https://api.example.com/v1\n")
+	move := agentFile(t, "move.yaml", "definition:\n  baseUrl: https://api.example.com/v1\n")
 	args := []string{"catalog", "source", "update", id, "-f", move}
 
-	if plan := wp5Run(t, "K5b.12", append(args, "--dry-run")...); plan["tier"] != "dangerous" {
+	if plan := agentRun(t, "K5b.12", append(args, "--dry-run")...); plan["tier"] != "dangerous" {
 		t.Fatalf("a base URL move plans as %v", plan["tier"])
 	}
 
 	before := len(requestsOf(t))
-	if code := wp5Code(t, "K5b.12", args...); code != 2 || nonGET(t, before) != 0 {
+	if code := agentCode(t, "K5b.12", args...); code != 2 || nonGET(t, before) != 0 {
 		t.Fatalf("escalated update without a token: exit %d, %d non-GET", code, nonGET(t, before))
 	}
 
-	if up := wp5Confirmed(t, "K5b.12", 0, args...); str(up, "status") != "updated" ||
+	if up := agentConfirmed(t, "K5b.12", 0, args...); str(up, "status") != "updated" ||
 		nested(rawJSON(t, cat+"sources/"+url.PathEscape(id)), "definition", "baseUrl") != "https://api.example.com/v1" {
 		t.Fatalf("escalated update: status %q, base URL not read back", str(up, "status"))
 	}
 
-	wp5Unchanged(t, "K5b.12", args...)
+	agentUnchanged(t, "K5b.12", args...)
 
-	rename := []string{"catalog", "source", "update", id, "-f", wp5File(t, "rename.yaml", "definition:\n  description: "+p+"d\n"), "--dry-run"}
-	if plan := wp5Run(t, "K5b.12", rename...); plan["tier"] != "write" {
+	rename := []string{"catalog", "source", "update", id, "-f", agentFile(t, "rename.yaml", "definition:\n  description: "+p+"d\n"), "--dry-run"}
+	if plan := agentRun(t, "K5b.12", rename...); plan["tier"] != "write" {
 		t.Fatalf("a description change plans as %v", plan["tier"])
 	}
 }

@@ -34,7 +34,7 @@ import (
 // carries, the same call promote makes to an existing target, so it is
 // dangerous: gctl reads the API's export, lists what changes (API
 // fields, plans removed or with another security type, pages, metadata)
-// and needs a confirmation (SEC-06).
+// and needs a confirmation.
 func runEnvelopeUpdate(f *factory.Factory, c *cobra.Command, apiID string, body []byte, doc map[string]any, opts aicmd.ConfirmOpts) error {
 	exported, err := f.APIM().ExportAPI(apiID, nil)
 	if err != nil {
@@ -104,7 +104,7 @@ func quotedName(api map[string]any) string {
 
 // envelopeDiff lists, as plan notes, how the plans, pages and metadata of
 // the file differ from the API's current export. Server and file strings
-// are sanitised (SEC-10).
+// are sanitised.
 func envelopeDiff(current, next map[string]any) []string {
 	var notes []string
 

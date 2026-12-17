@@ -12,9 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-// Package edge holds `gctl ai edge` (wp1-discovery): the edge module's
-// configuration, validation, daemon, daemon authentication, agent templates
-// and edge APIs.
+// Package edge holds `gctl ai edge`: the edge module's configuration,
+// validation, daemon, daemon authentication, agent templates and edge APIs.
 package edge
 
 import (

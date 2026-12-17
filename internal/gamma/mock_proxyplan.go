@@ -14,8 +14,8 @@
 
 package gamma
 
-// MockProxyPlan is the test double for ProxyPlanService (wp11-platform). An unset func field
-// makes the method fail with errNotMocked.
+// MockProxyPlan is the test double for ProxyPlanService. An unset func field makes the
+// method fail with errNotMocked.
 type MockProxyPlan struct {
 	ResolveProxyTypeFunc func(apiID string) (ProxyType, error)
 	ListProxyPlansFunc   func(t ProxyType, apiID string) ([]byte, error)

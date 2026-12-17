@@ -33,17 +33,16 @@ var agentCosmeticKeys = map[string]bool{"name": true, "description": true}
 // agentPatchKeys are the fields the AIM agent PATCH applies: its request DTO
 // (UpdateAgentRequest, aim 6.0.0) holds name and description only, and the
 // server answers 200 while it drops every other key, or 400 when no key is
-// left (spikes.md WP1-FIX, WP1-R2S3). A change to any other field is refused
-// before the PATCH, so a partly applied update cannot happen. Keys that
-// keep their current value are allowed (a get, edit, update round trip) and
-// are not sent. If the DTO grows, add the key here: agentUpdateTier already
-// classifies it.
+// left. A change to any other field is refused before the PATCH, so a partly
+// applied update cannot happen. Keys that keep their current value are
+// allowed (a get, edit, update round trip) and are not sent. If the DTO
+// grows, add the key here: agentUpdateTier already classifies it.
 var agentPatchKeys = map[string]bool{"name": true, "description": true}
 
 // providerUpdateKeys are the fields of AgentIdentityProviderRequest (aim
 // 6.0.0), the body of the provider PUT. The server ignores any other key, so
 // a change to another field would be reported as unchanged (or as a rename
-// only) while it is never applied (spikes.md WP1-R2S4).
+// only) while it is never applied.
 var providerUpdateKeys = map[string]bool{"name": true, "issuerUrl": true}
 
 // providerOutputKeys are the server-owned fields of a provider answer
@@ -56,7 +55,7 @@ var providerOutputKeys = []string{"agentCount", "createdAt", "updatedAt"}
 // agentOutputKeys are the server-owned timestamps of an AM agent answer
 // (AgentResponse, aim 6.0.0). updatedAt moves on every PATCH, so a re-run of
 // an edited get output would otherwise read as a change the PATCH drops
-// (exit 2) instead of unchanged: agentChange drops them (review r2s4).
+// (exit 2) instead of unchanged: agentChange drops them.
 var agentOutputKeys = []string{"createdAt", "updatedAt"}
 
 // providerChange is the change of a provider update file without the
@@ -144,14 +143,13 @@ func droppedAgentFieldsUsage(keys []string) *clierr.Error {
 			"change other agent settings in the AM console")
 }
 
-// agentUpdateTier is the runtime tier of an am-agent update (07 T3/T6/T7):
-// write when every changed field is cosmetic (name, description) or the
-// agent is being disabled (a containment); dangerous when the change
-// re-enables the agent (reverses a containment) or touches anything else
-// (redirectUris, grant types, scopes, token exchange, identity providers,
-// settings: how the agent authenticates and what it may access). Unknown
-// fields count as dangerous. The notes name the escalating fields only,
-// never a value.
+// agentUpdateTier is the runtime tier of an am-agent update: write when
+// every changed field is cosmetic (name, description) or the agent is
+// being disabled (a containment); dangerous when the change re-enables the
+// agent (reverses a containment) or touches anything else (redirectUris,
+// grant types, scopes, token exchange, identity providers, settings: how
+// the agent authenticates and what it may access). Unknown fields count as
+// dangerous. The notes name the escalating fields only, never a value.
 func agentUpdateTier(cur, change map[string]any) (string, []string) {
 	keys := make([]string, 0, len(change))
 	for k := range change {
@@ -226,7 +224,7 @@ func checkIssuerChange(change map[string]any) error {
 }
 
 // providerUpdateTier is the runtime tier of a provider update: a new issuer
-// URL replaces the trust anchor of the provider's agents (T4) and is
+// URL replaces the trust anchor of the provider's agents and is
 // dangerous; a rename stays write.
 func providerUpdateTier(cur, change map[string]any) (string, []string) {
 	iss, ok := change["issuerUrl"].(string)

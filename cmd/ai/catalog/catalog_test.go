@@ -27,8 +27,8 @@ import (
 	"gravitee.io/gctl/cmd/ai/catalog"
 )
 
-// Fixture shapes follow the live keys recorded by spikes SB-AG-1 and
-// SB-CAT-1 (design/spikes.md); every value is synthetic.
+// Fixture shapes follow the live keys recorded by a live probe;
+// every value is synthetic.
 
 const (
 	cat     = kt.AIM + "/catalog"
@@ -101,8 +101,8 @@ func TestItemListAllCrossesPages(t *testing.T) {
 	}
 }
 
-// SR-WP5-04: an MCP-server item's stored header credential
-// (extensions.authHeaderValue) never reaches the output, in gctl or gctl-ro.
+// An MCP-server item's stored header credential (extensions.authHeaderValue)
+// never reaches the output, in gctl or gctl-ro.
 func TestItemGetRedactsTheMCPHeaderCredential(t *testing.T) {
 	const secret = "mcp-header-cred-Wq3zR8tY5uIo1"
 
@@ -163,8 +163,8 @@ func TestSourceCreateReportsAnExistingSingleton(t *testing.T) {
 	kt.WantCalls(t, fk, "GET "+sources+"?page=1&perPage=100&q=mine", "POST "+sources, "GET "+sources+"/s-1")
 
 	// A manual source is an environment singleton: the server answers the
-	// existing one under another name (SB-AG-1). The lookup finds it, so
-	// nothing is sent.
+	// existing one under another name. The lookup finds it, so nothing is
+	// sent.
 	existing := sourceJSON("manual", "Manual agents", "2026-01-01T00:00:00Z")
 
 	fk = setup(existing, existing)()
@@ -221,14 +221,14 @@ func planTier(t *testing.T, fk *kt.Fake, args ...string) (string, string) {
 	return tier, fmt.Sprint(doc["notes"])
 }
 
-// SR-WP5-01 (07 T7): the server re-sends the stored credential with the
-// merged definition, so a source update that moves an endpoint, sets a
-// secret, swaps a credential reference or changes the kind plans as
-// dangerous; a plain rename stays a write.
+// The server re-sends the stored credential with the merged
+// definition, so a source update that moves an endpoint, sets a secret,
+// swaps a credential reference or changes the kind plans as dangerous;
+// a plain rename stays a write.
 func TestSourceUpdateEscalatesWhenItCanRedirectACredential(t *testing.T) {
 	current := `{"id":"s-1","sourceKind":"llm.provider.custom","creationDate":"2026-01-01T00:00:00Z","definition":{"type":"llm-provider",
 		"name":"p","description":"d","baseUrl":"https://api.example.com/v1","credentialId":"c-1","apiKey":"stored-raw-key-1"}}`
-	// The read-back (second GET) holds the patched value (05 §4.2).
+	// The read-back (second GET) holds the patched value.
 	after := func(old, applied string) string { return strings.Replace(current, old, applied, 1) }
 
 	for name, c := range map[string]struct{ patch, note, after string }{
@@ -302,10 +302,10 @@ func TestSourceUpdateAndDelete(t *testing.T) {
 // agentsOfS1 matches only the agent list filtered by source s-1.
 const agentsOfS1 = cat + `/agents\?(.*&)?sourceId=s-1(&.*)?`
 
-// PG-WP5-1 (live 4.14.3, spikes WP5-R2): the source delete cascades to an
-// agent with an identity and leaves the identity behind. The leaf lists the
-// source's agents and refuses (exit 6, nothing sent, also with a token)
-// while one is bound; a failing list refuses too.
+// (live 4.14.3): the source delete cascades to an agent with an identity
+// and leaves the identity behind. The leaf lists the source's agents and
+// refuses (exit 6, nothing sent, also with a token) while one is bound; a
+// failing list refuses too.
 func TestSourceDeleteRefusesWhileAnAgentHasAnIdentity(t *testing.T) {
 	current := sourceJSON("mcp.server", "old", "2026-01-01T00:00:00Z")
 	bound := func() *kt.Fake {
@@ -351,7 +351,7 @@ func TestSourceSyncWaitsForTheRun(t *testing.T) {
 	}
 }
 
-// The outbound and job-starting writes (07 T8): plan, confirm, then the
+// The outbound and job-starting writes: plan, confirm, then the
 // server's answer is printed.
 func TestOutboundSourceLeaves(t *testing.T) {
 	doc := writeFile(t, "doc.yaml", "endpoint: https://mcp.example.com\ntransport: http\n")
@@ -400,7 +400,7 @@ func TestOutboundSourceLeaves(t *testing.T) {
 		t.Fatalf("import-candidates on an mcp.server source: exit %d, mutating %v", res.Code, fk.Mutating())
 	}
 
-	// WP5-R1: a custom LLM provider has no template, and the server answers
+	// A custom LLM provider has no template, and the server answers
 	// import-candidates and import-models with a 500 ("No template for
 	// sourceKind"): both are refused on the client, before the POST.
 	for _, args := range [][]string{

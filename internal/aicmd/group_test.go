@@ -22,9 +22,9 @@ import (
 	"gravitee.io/gctl/internal/cmdmeta"
 )
 
-// F6: ReadOnlyTree prunes by max tier, not base tier. A leaf whose base tier
+// ReadOnlyTree prunes by max tier, not base tier. A leaf whose base tier
 // is read but whose max tier is write (a future "diff --server") is pruned;
-// pruning by base tier would let it into gctl-ro (SEC-06).
+// pruning by base tier would let it into gctl-ro.
 func TestReadOnlyTreePrunesByMaxTier(t *testing.T) {
 	root := GroupCmd("ai", "x")
 	grp := GroupCmd("thing", "x")
@@ -61,7 +61,7 @@ func TestReadOnlyTreePrunesByMaxTier(t *testing.T) {
 	}
 }
 
-// F8: ROHelp replaces a group's help in the RO tree only.
+// ROHelp replaces a group's help in the RO tree only.
 func TestROHelpAppliesOnlyToTheROTree(t *testing.T) {
 	mk := func() *cobra.Command {
 		g := GroupCmd("agent", "Inspect agents and operate their kill switch")

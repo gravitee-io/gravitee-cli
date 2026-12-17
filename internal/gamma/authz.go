@@ -26,12 +26,12 @@ import (
 
 // AuthzService covers the authz module ({AUTHZ}): GAPL policies, entities,
 // PDPs and their AuthZEN endpoints, schemas, evaluate, AM principal sync and
-// SCIM directory sync. Owned by WP2. The area is split over authz.go
+// SCIM directory sync. Owned by authz. The area is split over authz.go
 // (policies, evaluate, principal sync), authz_entity.go, authz_pdp.go,
 // authz_schema.go and authz_scim.go.
 //
-// Request and response shapes: the authz module spec v3.1.1 plus the WP2
-// spikes on 4.14.3 / authz 3.25.3 (SB-AZ-1…5, S5, S9 in spikes.md).
+// Request and response shapes: the authz module spec v3.1.1 plus the
+// authz live probes on 4.14.3 / authz 3.25.3 .
 type AuthzService interface {
 	AuthzPolicyService
 	AuthzEntityService
@@ -44,7 +44,7 @@ type AuthzService interface {
 type AuthzPolicyService interface {
 	// ListAuthzPolicies is GET {AUTHZ}/policies (1-based; page=0 is a 400).
 	// status filters on the server; the policy type has no working server
-	// filter (05 F3), so callers filter it on the client.
+	// filter, so callers filter it on the client.
 	ListAuthzPolicies(opts ListOpts, status string) (Page, error)
 	// GetAuthzPolicy is GET {AUTHZ}/policies/{id}.
 	GetAuthzPolicy(id string) ([]byte, error)
@@ -287,8 +287,8 @@ func decodeObject(raw []byte) (map[string]any, error) {
 // mergeBaseUnredacted reads the stored object of a read-merge-PUT raw (a
 // redacted read would write the mask back over its secrets) and registers
 // every secret it holds with the known-secrets scrubber before the PUT
-// sends them, so a server error that echoes the request is scrubbed
-// (SEC-03, review SR-WP2-02). The raw body never leaves the service.
+// sends them, so a server error that echoes the request is scrubbed.
+// The raw body never leaves the service.
 func (s *service) mergeBaseUnredacted(path string, err error) ([]byte, error) {
 	raw, err := s.getUnredacted(path, err)
 	if err != nil {

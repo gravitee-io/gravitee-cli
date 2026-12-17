@@ -46,7 +46,7 @@ type HTTPClientConfig struct {
 	DebugOut io.Writer
 	BaseURL  string
 	Token    string
-	// Version, when set, sends "User-Agent: gctl/<Version>" (SEC-12).
+	// Version, when set, sends "User-Agent: gctl/<Version>".
 	Version string
 	// Agent is appended to the User-Agent as " (agent=<Agent>)" when it
 	// matches ^[A-Za-z0-9._-]{1,32}$; any other value is dropped.
@@ -54,7 +54,7 @@ type HTTPClientConfig struct {
 	// InvocationID, when set, is sent as X-Gctl-Invocation-Id.
 	InvocationID string
 	Debug        bool
-	// Hardened pins the bearer to the context host (SEC-08): proxy
+	// Hardened pins the bearer to the context host: proxy
 	// environment variables are ignored, redirects are refused, bodies are capped at MaxResponseBytes, plain http is refused
 	// for non-loopback hosts unless AllowInsecureHTTP, and the --debug token
 	// mask has a constant length.
@@ -83,7 +83,7 @@ func NewHTTPClient(cfg HTTPClientConfig) *HTTPClient {
 		// Never use a proxy from HTTP_PROXY/HTTPS_PROXY: it would receive
 		// the bearer (in clear text for an http:// context such as
 		// *.localhost, which Go does not exempt) and could answer as the
-		// server. The context host is the only outbound host (SEC-08, SEC-12).
+		// server. The context host is the only outbound host.
 		c.httpClient.Transport = directTransport()
 
 		// Never follow a redirect: Go re-sends Authorization when only the

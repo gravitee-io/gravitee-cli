@@ -25,15 +25,14 @@ import (
 	"time"
 )
 
-// B1 `ai explain` live acceptance (12-proposals-vetting, "Approved build
-// list"). B1.1 makes its own refused call: a keyless call to a dr-e2e LLM
+// `ai explain` live tests. B1.1 makes its own refused call: a keyless call to a dr-e2e LLM
 // proxy that has only an API-key plan (401), then explains it with gctl-ro.
 // B1.2 reads only: it explains an FGA-denied MCP request already in the
 // decision log (setting up FGA on a dr-e2e proxy is not cheap: a studio, a
 // GAPL policy, a PDP commit and a user token), and skips when there is none.
 
 func init() {
-	// The environment log search reads only (SEC-S2 evidence: spikes B1-2).
+	// The environment log search reads only (proved live: it stores nothing).
 	registerNonpersist(http.MethodPost, `^/management/v2/organizations/[^/]+/environments/[^/]+/logs/search$`)
 }
 
@@ -120,7 +119,7 @@ func TestB1_1_ExplainKeylessCall(t *testing.T) {
 		t.Fatalf("B1.1: deploy: %v", dep["deploymentState"])
 	}
 
-	wp11Confirmed(t, "B1.1", "deployable", "start", id)
+	platformConfirmed(t, "B1.1", "deployable", "start", id)
 
 	path := "/" + p + "/chat/completions"
 	body := map[string]any{"model": p + "-m", "messages": []any{map[string]any{"role": "user", "content": "hi"}}}
@@ -178,7 +177,7 @@ func b11Check(t *testing.T, id, tx, req string) {
 }
 
 // b11ByRequestIDAndUnknown explains the call by its request id with the
-// write binary, then an id that is never indexed (AC3 live: exit 5).
+// write binary, then an id that is never indexed (live: exit 5).
 func b11ByRequestIDAndUnknown(t *testing.T, tx, req string) {
 	t.Helper()
 

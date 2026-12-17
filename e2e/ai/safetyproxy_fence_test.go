@@ -144,13 +144,13 @@ func TestSafetyProxyWriteModeFence(t *testing.T) {
 		{http.MethodPut, tAuto + "/aim/mcp-proxies", `{"hrid":"demo-proxy"}`},
 		{http.MethodPut, tAuto + "/aim/mcp-proxies", `{"hrid":"dr-e2e-ffffffff-1"}`},
 		{http.MethodDelete, tAIM + "/agents/someone-elses-id", ""},
-		// Dot segments after a prefixed or registered segment (review E2E-fence).
+		// Dot segments after a prefixed or registered segment.
 		{http.MethodDelete, tV2 + "/apis/dr-e2e-abcd1234-1/../victim", ""},
 		{http.MethodDelete, tV2 + "/apis/dr-e2e-abcd1234-1/%2e%2e/victim", ""},
 		{http.MethodDelete, tV2 + "/apis/dr-e2e-abcd1234-1/..;/victim", ""},
 		{http.MethodDelete, tAIM + "/agents/11111111-2222-4333-8444-555555555555/..;/victim", ""},
 		{http.MethodDelete, tAIM + "/..", ""},
-		// The prefix in a body never allows a write to someone else's object (F10).
+		// The prefix in a body never allows a write to someone else's object.
 		{http.MethodPut, tV2 + "/apis/victim", `{"description":"dr-e2e-abcd1234-x"}`},
 		{http.MethodPut, tAuto + "/aim/mcp-proxies", `{"hrid":"demo-proxy","description":"dr-e2e-abcd1234-x"}`},
 		{http.MethodPut, tAuto + "/aim/mcp-proxies", `{"hrid":"demo-proxy","name":"dr-e2e-abcd1234-x"}`},
@@ -179,7 +179,7 @@ func TestSafetyProxyWriteModeFence(t *testing.T) {
 	}
 }
 
-// Review V-01: ownership is positional. A segment of this run (or a
+// ownership is positional. A segment of this run (or a
 // registered id) anywhere in the path does not open a sub-resource of a
 // demo object, and a create on a nested collection needs an owned parent.
 func TestSafetyProxyWriteFenceIsPositional(t *testing.T) {
@@ -190,7 +190,7 @@ func TestSafetyProxyWriteFenceIsPositional(t *testing.T) {
 	const mine, reg = "dr-e2e-abcd1234-api", "11111111-2222-4333-8444-555555555555"
 
 	refused := []struct{ method, path, body string }{
-		// The verifier's four probes.
+		// Four probes.
 		{http.MethodPost, tV2 + "/apis/demo-id/plans", `{"name":"dr-e2e-abcd1234-p"}`},
 		{http.MethodPut, tV2 + "/apis/demo-id/metadata/dr-e2e-abcd1234-k", `{}`},
 		{http.MethodDelete, tV2 + "/apis/demo-id/dr-e2e-abcd1234-x", ""},
@@ -232,7 +232,7 @@ func TestSafetyProxyWriteFenceIsPositional(t *testing.T) {
 	}
 }
 
-// Review V-04: a create never names an existing object by id or crossId,
+// a create never names an existing object by id or crossId,
 // and a create response cannot register a route word or the org/env id.
 func TestSafetyProxyCreateNeverNamesAnotherObject(t *testing.T) {
 	answer := `{"id":"DEFAULT"}`
@@ -302,7 +302,7 @@ func TestSafetyProxyCreateNeverNamesAnotherObject(t *testing.T) {
 	}
 }
 
-// Review V-02: the Automation dry-run rule needs a clean path and exactly
+// the Automation dry-run rule needs a clean path and exactly
 // one dryRun=true, in nonpersist and write mode.
 func TestSafetyProxyDryRunNeedsACleanPath(t *testing.T) {
 	up, hits := fenceUpstream(t)
@@ -342,8 +342,7 @@ func TestSafetyProxyDryRunNeedsACleanPath(t *testing.T) {
 	}
 }
 
-// A method override is refused in every mode, also on GET, in any spelling
-// (review V-07).
+// A method override is refused in every mode, also on GET, in any spelling.
 func TestSafetyProxyRefusesMethodOverride(t *testing.T) {
 	up, hits := fenceUpstream(t)
 
@@ -424,11 +423,11 @@ func TestSafetyProxyNonpersistMode(t *testing.T) {
 	}
 }
 
-// The approvals are recorded (amendment 2026-12-14), but a run is still
-// readonly unless it asks for a mode AND sets that mode's switch.
+// The approvals are recorded, but a run is still readonly unless it
+// asks for a mode AND sets that mode's switch.
 func TestLiveModeNeedsTheModeAndItsSwitch(t *testing.T) {
 	if !writeApprovalGranted || !nonpersistApprovalGranted {
-		t.Fatal("G0-write and G0-nonpersist are approved (amendment 2026-12-14)")
+		t.Fatal("G0-write and G0-nonpersist are approved")
 	}
 
 	for _, tc := range []struct {
@@ -454,7 +453,7 @@ func TestLiveModeNeedsTheModeAndItsSwitch(t *testing.T) {
 	}
 }
 
-// Review V-07: a test run never adopts a given run id; only the sweep does.
+// a test run never adopts a given run id; only the sweep does.
 func TestRunIDIsAdoptedOnlyBySweep(t *testing.T) {
 	const given = "0a1b2c3d"
 
@@ -478,9 +477,9 @@ func TestRunIDIsAdoptedOnlyBySweep(t *testing.T) {
 	}
 }
 
-// 07 §3.2 hooks: a registered collection's nested identity pointer allows
-// this run's create and refuses a foreign one; every identity field must
-// carry the prefix; the id of an allowed create is registered.
+// hooks: a registered collection's nested identity pointer allows this
+// run's create and refuses a foreign one; every identity field must carry
+// the prefix; the id of an allowed create is registered.
 func TestSafetyProxyCreateCollectionHook(t *testing.T) {
 	t.Cleanup(func() { delete(createCollections, "dr-test-things") })
 
@@ -579,7 +578,7 @@ func TestSafetyProxyNonpersistHook(t *testing.T) {
 	registerNonpersist(http.MethodPost, `/x`)
 }
 
-// Review SEC3-R3-06: the raw client ignores HTTP(S)_PROXY and goes through
+// the raw client ignores HTTP(S)_PROXY and goes through
 // the safety proxy, where its requests are logged under the test's name.
 func TestRawClientGoesThroughTheSafetyProxy(t *testing.T) {
 	tr, ok := rawClient.Transport.(*http.Transport)
@@ -670,9 +669,9 @@ func TestSweepLogDoesNotOverwriteTheRunLog(t *testing.T) {
 	}
 }
 
-// SR-WP5-08 / incident N-1: a 200 that answers a create with an EXISTING
-// object (the manual catalog source singleton) does not make that object
-// this run's; a 201, a 200 that names this run, and an Automation upsert
+// / an earlier incident: a 200 that answers a create with an EXISTING object
+// (the manual catalog source singleton) does not make that object this
+// run's; a 201, a 200 that names this run, and an Automation upsert
 // (keyed by this run's hrid) do.
 func TestSafetyProxyRegistersOnlyNewOrRunNamedObjects(t *testing.T) {
 	registerCreateCollection("dr-test-things", "/definition/name")

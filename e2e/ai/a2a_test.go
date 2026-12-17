@@ -22,16 +22,16 @@ import (
 	"testing"
 )
 
-// K5b.2 (G0-write + SB-A2A-1): create → get → set-connection (twice: the
-// second sends nothing) → DEPLOYED → deploy (no-op) → export (redacted) →
+// K5b.2 (G0-write +): create → get → set-connection (twice: the second
+// sends nothing) → DEPLOYED → deploy (no-op) → export (redacted) →
 // duplicate → import / reimport from the export → delete everything.
-func TestK5b2_A2AProxyLifecycle(t *testing.T) { //nolint:cyclop // one live scenario, checked step by step (05 §6)
+func TestK5b2_A2AProxyLifecycle(t *testing.T) { //nolint:cyclop // one live scenario, checked step by step
 	requireWrite(t)
 
 	p := runPrefix()
 	base := gammaBase + "/modules/aim/a2a-proxies/"
 
-	created := wp5Run(t, "K5b.2", "a2a-proxy", "create", "--name", p+"a2a1", "--context-path", "/"+p+"a2a1",
+	created := agentRun(t, "K5b.2", "a2a-proxy", "create", "--name", p+"a2a1", "--context-path", "/"+p+"a2a1",
 		"--target-url", "https://example.com/.well-known/agent-card.json")
 	id := str(created, "id")
 
@@ -39,14 +39,14 @@ func TestK5b2_A2AProxyLifecycle(t *testing.T) { //nolint:cyclop // one live scen
 		t.Fatalf("create: %v %v", created["status"], created["contextPath"])
 	}
 
-	t.Cleanup(func() { wp5DeleteProxy(t, id) })
+	t.Cleanup(func() { agentDeleteProxy(t, id) })
 
-	got := wp5Run(t, "K5b.2", "a2a-proxy", "get", id)
+	got := agentRun(t, "K5b.2", "a2a-proxy", "get", id)
 	if str(got, "name") != p+"a2a1" {
 		t.Fatal("get")
 	}
 
-	// SR-WP5-02: without -f the proxy gets an API key plan, never a keyless one.
+	// Without -f the proxy gets an API key plan, never a keyless one.
 	for _, pl := range asSlice(got["plans"]) {
 		if m, _ := pl.(map[string]any); m != nil {
 			if sec, _ := m["security"].(map[string]any); str(sec, "type") != "API_KEY" {
@@ -58,21 +58,21 @@ func TestK5b2_A2AProxyLifecycle(t *testing.T) { //nolint:cyclop // one live scen
 	// A synthetic credential: it must never come back in any output.
 	const secret = "dr-e2e-synthetic-upstream-token"
 
-	conn := wp5File(t, "conn.yaml", "targetUrl: https://example.com/a2a/"+p+"v2\nupstreamAuth:\n  type: bearer\n  bearer:\n    token: "+secret+"\n")
-	set := wp5Confirmed(t, "K5b.2", 0, "a2a-proxy", "set-connection", id, "-f", conn)
+	conn := agentFile(t, "conn.yaml", "targetUrl: https://example.com/a2a/"+p+"v2\nupstreamAuth:\n  type: bearer\n  bearer:\n    token: "+secret+"\n")
+	set := agentConfirmed(t, "K5b.2", 0, "a2a-proxy", "set-connection", id, "-f", conn)
 
 	if str(set, "status") != "connection-set" || str(set, "deploymentState") != "DEPLOYED" || str(set, "upstreamAuthType") != "bearer" {
 		t.Fatalf("set-connection read-back: %v %v %v", set["status"], set["deploymentState"], set["upstreamAuthType"])
 	}
 
 	// The same document again carries a secret: it is planned again (never
-	// "unchanged", SR-WP5-07), so without a token it exits 2 and sends nothing.
+	// "unchanged"), so without a token it exits 2 and sends nothing.
 	before := len(requestsOf(t))
-	if code := wp5Code(t, "K5b.2", "a2a-proxy", "set-connection", id, "-f", conn); code != 2 || nonGET(t, before) != 0 {
+	if code := agentCode(t, "K5b.2", "a2a-proxy", "set-connection", id, "-f", conn); code != 2 || nonGET(t, before) != 0 {
 		t.Fatalf("set-connection re-run with a secret: exit %d, non-GET %d; want 2 and none", code, nonGET(t, before))
 	}
 
-	wp5Unchanged(t, "K5b.2", "a2a-proxy", "deploy", id)
+	agentUnchanged(t, "K5b.2", "a2a-proxy", "deploy", id)
 
 	exported := runCLI(t, "K5b.2", CLIOpts{}, "gctl", "ai", "a2a-proxy", "export", id, "-o", "json")
 	if exported.Code != 0 || strings.Contains(exported.Stdout, secret) || !strings.Contains(exported.Stdout, "********") {
@@ -82,10 +82,10 @@ func TestK5b2_A2AProxyLifecycle(t *testing.T) { //nolint:cyclop // one live scen
 	assertNoSecrets(t, exported.Stdout, exported.Stderr)
 
 	// The masked export cannot be re-imported as is (exit 2, nothing sent).
-	maskedFile := wp5File(t, "masked.json", exported.Stdout)
+	maskedFile := agentFile(t, "masked.json", exported.Stdout)
 	before = len(requestsOf(t))
 
-	if code := wp5Code(t, "K5b.2", "a2a-proxy", "import", "-f", maskedFile); code != 2 || len(requestsOf(t)) != before {
+	if code := agentCode(t, "K5b.2", "a2a-proxy", "import", "-f", maskedFile); code != 2 || len(requestsOf(t)) != before {
 		t.Fatalf("import of a masked export: exit %d", code)
 	}
 
@@ -123,27 +123,27 @@ func TestK5b2_A2AProxyLifecycle(t *testing.T) { //nolint:cyclop // one live scen
 	}
 
 	importDoc, _ := json.Marshal(doc)
-	importFile := wp5File(t, "import.json", string(importDoc))
+	importFile := agentFile(t, "import.json", string(importDoc))
 
-	imported := wp5Confirmed(t, "K5b.2", 1, "a2a-proxy", "import", "-f", importFile)
+	imported := agentConfirmed(t, "K5b.2", 1, "a2a-proxy", "import", "-f", importFile)
 	importedID := str(imported, "id")
 
 	if str(imported, "status") != "imported" || str(imported, "name") != p+"a2a3" {
 		t.Fatalf("import: %v %v", imported["status"], imported["name"])
 	}
 
-	t.Cleanup(func() { wp5DeleteProxy(t, importedID) })
+	t.Cleanup(func() { agentDeleteProxy(t, importedID) })
 
 	cfg["target"] = "https://example.com/a2a/" + p + "reimported"
 	reimportDoc, _ := json.Marshal(doc)
-	reimportFile := wp5File(t, "reimport.json", string(reimportDoc))
+	reimportFile := agentFile(t, "reimport.json", string(reimportDoc))
 
-	re := wp5Confirmed(t, "K5b.2", 1, "a2a-proxy", "reimport", importedID, "-f", reimportFile)
+	re := agentConfirmed(t, "K5b.2", 1, "a2a-proxy", "reimport", importedID, "-f", reimportFile)
 	if str(re, "status") != "reimported" || str(re, "targetUrl") != "https://example.com/a2a/"+p+"reimported" {
 		t.Fatalf("reimport read-back: %v %v", re["status"], re["targetUrl"])
 	}
 
-	dup := wp5Confirmed(t, "K5b.2", 1, "a2a-proxy", "duplicate", id, "--context-path", "/"+p+"a2a1dup")
+	dup := agentConfirmed(t, "K5b.2", 1, "a2a-proxy", "duplicate", id, "--context-path", "/"+p+"a2a1dup")
 	dupID := str(dup, "id")
 
 	// The copy is this run's (it keeps the source's prefixed name): let the
@@ -153,14 +153,14 @@ func TestK5b2_A2AProxyLifecycle(t *testing.T) { //nolint:cyclop // one live scen
 	}
 
 	proxy.Register(dupID)
-	t.Cleanup(func() { wp5DeleteProxy(t, dupID) })
+	t.Cleanup(func() { agentDeleteProxy(t, dupID) })
 
 	for _, pid := range []string{dupID, importedID, id} {
-		if del := wp5Confirmed(t, "K5b.2", 0, "a2a-proxy", "delete", pid); str(del, "status") != "deleted" {
+		if del := agentConfirmed(t, "K5b.2", 0, "a2a-proxy", "delete", pid); str(del, "status") != "deleted" {
 			t.Fatalf("delete: %v", del["status"])
 		}
 
-		wp5Gone(t, base+url.PathEscape(pid))
+		agentGone(t, base+url.PathEscape(pid))
 	}
 }
 
@@ -170,13 +170,13 @@ func asSlice(v any) []any {
 	return s
 }
 
-// wp5DeleteProxy is a cleanup: deletes the proxy when it still exists.
-func wp5DeleteProxy(t *testing.T, id string) {
+// agentDeleteProxy is a cleanup: deletes the proxy when it still exists.
+func agentDeleteProxy(t *testing.T, id string) {
 	t.Helper()
 
-	if id == "" || wp5Code(t, "cleanup", "a2a-proxy", "get", id) != 0 {
+	if id == "" || agentCode(t, "cleanup", "a2a-proxy", "get", id) != 0 {
 		return
 	}
 
-	_ = wp5Code(t, "cleanup", "a2a-proxy", "delete", id, "--confirm", wp5Token(t, "a2a-proxy", "delete", id))
+	_ = agentCode(t, "cleanup", "a2a-proxy", "delete", id, "--confirm", agentToken(t, "a2a-proxy", "delete", id))
 }

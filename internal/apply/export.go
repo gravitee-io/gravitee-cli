@@ -75,7 +75,7 @@ func strip(m map[string]any, keys ...string) map[string]any {
 // maskedWarnings replaces every masked value of body (the mask, or a value
 // that contains it, or the bullets of an encrypted value) with a
 // valueFrom.env placeholder, so the export loads and applies once that
-// variable is set (review V-06), and names each one in a warning.
+// variable is set, and names each one in a warning.
 func maskedWarnings(body map[string]any) []string {
 	var out []string
 
@@ -146,8 +146,8 @@ func replaceOne(c any, p string, fn func(path, value string) any) (any, bool) {
 }
 
 // stateWarning names the lifecycle state an export carries: re-applying an
-// old export sets it again, restarting a proxy someone stopped since
-// (review SR-WP6-02; the STOPPED→STARTED change plans dangerous).
+// old export sets it again, restarting a proxy someone stopped since (the
+// STOPPED→STARTED change plans dangerous).
 func stateWarning(body map[string]any) []string {
 	st, _ := body["state"].(string)
 	if st == "" {
@@ -218,7 +218,7 @@ func redactMap(m map[string]any) map[string]any {
 }
 
 // reconcileFields are the fields a reconcile export keeps (the create
-// bodies of the area spikes and specs).
+// bodies of live probes and specs).
 var reconcileFields = map[string][]string{
 	"AuthProfile":  {"name", "strategy", "serviceId"},
 	"Provider":     {"name", "slug", "visibility", "connection", "models", "authProfileId"},
@@ -323,8 +323,8 @@ const adoptWarning = "Automation never adopts a console-made object: applying th
 	"Automation-managed object (read-only in the console); delete or rename the original first"
 
 // FromConsole reads a console-made object by type and id with redacted
-// module GETs and translates it into a best-effort manifest (07 §10.2).
-// Every field that cannot round-trip is named in Warnings.
+// module GETs and translates it into a best-effort manifest. Every
+// field that cannot round-trip is named in Warnings.
 func FromConsole(auto automation.Client, typ, id, hrid string) (*Export, error) {
 	if err := client.ValidateID(id); err != nil {
 		return nil, clierr.Usage("invalid id")

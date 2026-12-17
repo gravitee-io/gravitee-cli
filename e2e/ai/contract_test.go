@@ -96,11 +96,11 @@ func ctrArgv(l ctrLeaf) []string {
 // non-persisting routes the fence admits in nonpersist mode).
 var ctrNonPersisting = regexp.MustCompile(`/(_verify/[a-z-]+|_import/preview|_parse|_parseCard|validate|impact|_search|search|filters/resolve)$|/analytics/(measures|facets|time-series)$`)
 
-// TestContractEveryWriteLeafUnconfirmedSendsNothing (06 §7.9, WP8R1-F3):
-// against the live stack, on a protected context, every visible W and D ai
-// leaf run with its documented example and no confirm token sends no
-// mutating request (blocked or forwarded). Only server dry runs and the
-// non-persisting checks may be POSTed; a success must be a no-op.
+// TestContractEveryWriteLeafUnconfirmedSendsNothing: against the live
+// stack, on a protected context, every visible W and D ai leaf run with
+// its documented example and no confirm token sends no mutating request
+// (blocked or forwarded). Only server dry runs and the non-persisting
+// checks may be POSTed; a success must be a no-op.
 func TestContractEveryWriteLeafUnconfirmedSendsNothing(t *testing.T) {
 	requireLive(t)
 

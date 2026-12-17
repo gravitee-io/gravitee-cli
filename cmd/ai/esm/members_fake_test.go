@@ -50,11 +50,11 @@ func confirmed(t *testing.T, c client.GraviteeClient, args ...string) map[string
 	return leaftest.JSON(t, r)
 }
 
-// TestMemberLifeCycleAgainstTheFake follows the live O12.10 flow against
-// the fake, which keeps the 4.14.3 member rules (spikes WP12-C3-1): add →
-// re-add exists → another role exit 6 → PRIMARY_OWNER refused (exit 2) →
-// update → unchanged → the owner's role and removal refused (exit 6) →
-// transfer → re-run unchanged → transfer back → remove → remove again exit 5.
+// TestMemberLifeCycleAgainstTheFake follows the live O12.10 flow against the
+// fake, which keeps the 4.14.3 member rules: add → re-add exists → another
+// role exit 6 → PRIMARY_OWNER refused (exit 2) → update → unchanged → the
+// owner's role and removal refused (exit 6) → transfer → re-run unchanged →
+// transfer back → remove → remove again exit 5.
 func TestMemberLifeCycleAgainstTheFake(t *testing.T) {
 	fake, c := fakeClient(t)
 
@@ -199,7 +199,7 @@ func TestGroupLifeCycleAgainstTheFake(t *testing.T) {
 // TestExplorerAgainstTheFake: every explorer read and the connection test
 // exit 0 against the fake's live-shaped answers through a connection of
 // the fake; an unknown connection is exit 5 and an unknown broker id exit
-// 7 with a hint naming cluster describe (live answers, spike WP12-R2S2).
+// 7 with a hint naming cluster describe (live answers).
 func TestExplorerAgainstTheFake(t *testing.T) {
 	_, c := fakeClient(t)
 

@@ -35,7 +35,7 @@ type PlanItem struct {
 	Kind   string `json:"kind,omitempty"`
 	ID     string `json:"id,omitempty"`
 	// Name is the object's display name, when the command knows it, so an
-	// approver can tell the items of a plan apart (FB-11).
+	// approver can tell the items of a plan apart.
 	Name         string `json:"name,omitempty"`
 	Description  string `json:"description,omitempty"`
 	BeforeDigest string `json:"beforeDigest,omitempty"`
@@ -45,7 +45,7 @@ type PlanItem struct {
 }
 
 // Plan describes what a write or dangerous command is about to do. It is
-// what an agent (or human) reads before confirming (SEC-05).
+// what an agent (or human) reads before confirming.
 type Plan struct {
 	APIVersion   string     `json:"apiVersion"`
 	Kind         string     `json:"kind"`
@@ -139,7 +139,7 @@ func BodyDigest(body any) string {
 
 // canonical is the deterministic encoding hashed into confirm tokens. Notes
 // are included: they can carry the text that differs between two plans for
-// the same path (review SR2-05).
+// the same path.
 func (p *Plan) canonical() []byte {
 	type canon struct {
 		Command string     `json:"command"`
@@ -155,7 +155,7 @@ func (p *Plan) canonical() []byte {
 }
 
 // TextLines renders the plan for text mode, one line per entry. Every
-// server-derived string goes through Cell (SEC-10).
+// server-derived string goes through Cell.
 func (p *Plan) TextLines() []string {
 	t := p.Target
 

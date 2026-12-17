@@ -37,7 +37,7 @@ func col(name, key string) aicmd.Column {
 }
 
 // readLeaf marks a read leaf on the management surface. Server-supplied
-// strings in the listed fields are untrusted (SEC-10).
+// strings in the listed fields are untrusted.
 func readLeaf(cmd *cobra.Command, untrusted ...string) *cobra.Command {
 	cmdmeta.MarkRead(cmd)
 	cmdmeta.Surfaces(cmd, cmdmeta.SurfaceManagement)

@@ -21,7 +21,7 @@ import (
 	"gravitee.io/gctl/internal/client"
 )
 
-// ESM explorer operations: POST {ESM}/<op>, each a read (07 P1b-7).
+// ESM explorer operations: POST {ESM}/<op>, each a read.
 const (
 	ESMDescribeCluster       = "describe-cluster"
 	ESMDescribeBroker        = "describe-broker"
@@ -45,10 +45,10 @@ var ESMExplorerOps = map[string]bool{
 	ESMDescribeTopic: true, ESMListConsumerGroups: true, ESMDescribeConsumerGroup: true,
 }
 
-// ESMService covers the ESM module: Kafka explorer connections, their
-// members and groups, and the explorer reads (spec: esm-2.0.2
-// openapi-kafka-explorer.yaml). The base is {GAMMA}/modules/esm/kafka-explorer
-// (SB-ESM-1).
+// ESMService covers the ESM module: Kafka explorer connections, their members
+// and groups, and the explorer reads (spec: esm-2.0.2
+// openapi-kafka-explorer.yaml). The base is
+// {GAMMA}/modules/esm/kafka-explorer.
 type ESMService interface {
 	// ListESMConnections is GET {ESM}/connections.
 	ListESMConnections(search string, opts ListOpts) (Page, error)
@@ -120,9 +120,8 @@ func (s *service) GetESMConnection(id string) ([]byte, error) {
 // ESMConnectionSchema implements ESMService. The schema names the SASL
 // and SSL secret fields (password, clientSecret, token, keystore
 // passwords); the generic key rule would mask their type, title and
-// description and rename their $ref keys (live 4.14.3, spike WP12-R2S3),
-// so it gets the plugin-schema redaction (RedactSchema), as plugin
-// schemas do.
+// description and rename their $ref keys (live 4.14.3), so it gets the
+// plugin-schema redaction (RedactSchema), as plugin schemas do.
 func (s *service) ESMConnectionSchema(target string) ([]byte, error) {
 	raw, err := s.esmConnectionSchemaUnredacted(target)
 	if err != nil {

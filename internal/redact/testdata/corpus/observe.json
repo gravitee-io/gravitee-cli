@@ -1,7 +1,7 @@
 {
   "area": "observe",
-  "owner": "wp12-observe",
-  "description": "Secret-bearing shapes of observability logs, decisions and traces (07 §16.2). Values are placeholders expanded at test time.",
+  "owner": " ",
+  "description": "Secret-bearing shapes of observability logs, decisions and traces. Values are placeholders expanded at test time.",
   "cases": [
     {
       "name": "log detail: request and response headers and payloads",

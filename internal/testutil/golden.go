@@ -39,7 +39,7 @@ var normalisers = []struct {
 }
 
 // Normalise replaces volatile values (timestamps, confirm tokens, invocation
-// and run ids) with stable placeholders (05 §5.2). Nothing else is touched.
+// and run ids) with stable placeholders. Nothing else is touched.
 func Normalise(b []byte) []byte {
 	for _, n := range normalisers {
 		b = n.re.ReplaceAll(b, []byte(n.repl))

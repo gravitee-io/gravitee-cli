@@ -63,7 +63,7 @@ func TestTiers(t *testing.T) {
 		"cimd status": "read", "idp list": "read",
 	}
 
-	// provider update and am-agent update escalate at runtime (SR-WP1-03/04).
+	// provider update and am-agent update escalate at runtime.
 	maxTier := map[string]string{"provider update": "dangerous", "am-agent update": "dangerous"}
 
 	for path, tier := range want {
@@ -309,7 +309,7 @@ func TestAMAgentUpdatePatchesOnlyOnChange(t *testing.T) {
 }
 
 // agentWithJWKS is the agent after PUT …/jwks {enabled:true, jwksUri}
-// (spikes.md WP1-C3: AM switches the client to private_key_jwt).
+// (a live probe: AM switches the client to private_key_jwt).
 const agentWithJWKS = `{"id":"g1","name":"dr-agent","clientId":"cid","settings":{"agent":{"agentType":"AUTONOMOUS"},` +
 	`"oauth":{"clientId":"cid","jwksUri":"https://keys.example.com/jwks.json","tokenEndpointAuthMethod":"private_key_jwt"}}}`
 
@@ -411,7 +411,7 @@ func TestAMAgentSetCredentialUnchangedSendsNoPUT(t *testing.T) {
 	}
 }
 
-// SR-WP1C-04: "unchanged" needs every field of the kind's DTO to match. A
+// "unchanged" needs every field of the kind's DTO to match. A
 // field the agent holds and the body omits is a change (the PUT is planned),
 // except subjectMatchMode, whose omitted value AIM stores as EXACT (live).
 func TestAMAgentSetCredentialUnchangedComparesEveryField(t *testing.T) {
@@ -446,7 +446,7 @@ func TestAMAgentSetCredentialUnchangedComparesEveryField(t *testing.T) {
 	}
 }
 
-// SR-WP1C-03: a JWKS with a private key member is refused before any call,
+// a JWKS with a private key member is refused before any call,
 // and the private value never reaches the output.
 func TestAMAgentSetCredentialRefusesPrivateJWKMembers(t *testing.T) {
 	const priv = "synthetic-private-d-member-0123456789"
@@ -464,7 +464,7 @@ func TestAMAgentSetCredentialRefusesPrivateJWKMembers(t *testing.T) {
 	}
 }
 
-// F3: set-credential has an "unchanged" branch (no PUT on a re-run), so a
+// set-credential has an "unchanged" branch (no PUT on a re-run), so a
 // retry after exit 9 is safe: the leaf is idempotent.
 func TestAMAgentSetCredentialIsIdempotent(t *testing.T) {
 	_, root := newEnv(kit.NewServer())
@@ -498,7 +498,7 @@ func TestAMAgentSetCredentialReadBackMismatchExits6(t *testing.T) {
 	}
 }
 
-// O-9: the DTOs read an explicit primitive "enabled" and ignore unknown
+// the DTOs read an explicit primitive "enabled" and ignore unknown
 // keys, so both are refused before any call.
 func TestAMAgentSetCredentialRefusesBodiesTheDTOMisreads(t *testing.T) {
 	cases := map[string][]string{
@@ -527,8 +527,8 @@ func TestTrustDomainCreate(t *testing.T) {
 		On("POST", dom+"/trust-domains", kit.OK(td))
 	args := append([]string{"trust-domain", "create", "-f", file(t, in)}, am...)
 
-	// WP9-R1-04: a trust anchor with no delete route is dangerous: unconfirmed
-	// it exits 2 and sends nothing, even on an unprotected context.
+	// A trust anchor with no delete route is dangerous: unconfirmed it exits 2
+	// and sends nothing, even on an unprotected context.
 	e0, root0 := newEnv(kit.NewServer().On("GET", dom+"/trust-domains", kit.OK(`[]`)))
 	if code := e0.Run(t, root0(), args...); code != 2 || len(e0.Mutating()) != 0 {
 		t.Fatalf("unconfirmed: exit %d calls %v", code, e0.Calls())

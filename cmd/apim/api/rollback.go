@@ -124,7 +124,7 @@ func checkRollbackFlags(cmd *cobra.Command, to, eventID string) error {
 }
 
 // runRollbackTo reads the deployment and the API, plans the rollback and
-// sends it only once confirmed (SEC-05 model, internal/aicmd).
+// sends it only once confirmed (confirmation model, internal/aicmd).
 func runRollbackTo(f *factory.Factory, cmd *cobra.Command, apiID, to string, confirm aicmd.ConfirmOpts) error {
 	if err := client.ValidateID(to); err != nil {
 		return clierr.Usage("--to: %s", err.Error())

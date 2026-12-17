@@ -13,8 +13,8 @@
 // limitations under the License.
 
 // Package authstate remembers which contexts were last refused with HTTP
-// 401, so `gctl context list` can mark a context whose token no longer works
-// (acceptance gap F-C1). The file sits next to the config file, holds only
+// 401, so `gctl context list` can mark a context whose token no longer works.
+// The file sits next to the config file, holds only
 // context names, products and times (never a URL or token) and is written
 // with mode 0600.
 package authstate

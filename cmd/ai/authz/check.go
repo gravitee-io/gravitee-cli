@@ -32,7 +32,7 @@ import (
 	"gravitee.io/gctl/internal/printer"
 )
 
-// Decisions the evaluate API returns (S5: default-deny is FORBID too, with
+// Decisions the evaluate API returns (default-deny is FORBID too, with
 // no reason). The gateway's decision log records a default deny as
 // NOT_APPLICABLE.
 const (

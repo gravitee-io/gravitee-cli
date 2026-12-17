@@ -14,7 +14,7 @@
 
 package ai
 
-// L3 canary cases for `ai deployable` (wp11-platform).
+// L3 canary cases for `ai deployable`.
 
 const l3Dep = `^/gamma/organizations/[^/]+/environments/[^/]+/modules/aim/deployable/a1`
 

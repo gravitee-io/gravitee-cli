@@ -14,7 +14,7 @@
 
 package ai
 
-// L3 canary cases of capabilities, status and doctor (wp1-discovery).
+// L3 canary cases of capabilities, status and doctor.
 func init() {
 	const gamma = `^/gamma/organizations/[^/]+/environments/[^/]+`
 

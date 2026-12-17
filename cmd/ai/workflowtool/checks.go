@@ -26,10 +26,10 @@ import (
 	"gravitee.io/gctl/internal/mcpcli"
 )
 
-// Completion r1s5 checks (spikes WP3-COMPL-17/18): AIM answers a malformed
-// id with 400, refuses a create whose entityId another tool holds (409) but
-// lets a PUT give a tool the name or entityId of another one, lets a PUT set
-// status ACTIVE on a tool that was never published, and stores an empty
+// Completion r1s5 checks (a live probe): AIM answers a malformed id with
+// 400, refuses a create whose entityId another tool holds (409) but lets a
+// PUT give a tool the name or entityId of another one, lets a PUT set status
+// ACTIVE on a tool that was never published, and stores an empty
 // draftArazzo.
 
 const entityPrefix = "workflow-tool."
@@ -45,10 +45,9 @@ func checkID(id string) error {
 	return nil
 }
 
-// entitySlug is the entityId AIM derives from a name on create
-// (WP3-COMPL-17): lower case, trimmed, every run of characters other than
-// a-z, 0-9, '_' and '-' becomes one '-'. A miss here is still caught by the
-// server's 409.
+// entitySlug is the entityId AIM derives from a name on create: lower case,
+// trimmed, every run of characters other than a-z, 0-9, '_' and '-' becomes
+// one '-'. A miss here is still caught by the server's 409.
 func entitySlug(name string) string {
 	var b strings.Builder
 
@@ -74,7 +73,7 @@ func entitySlug(name string) string {
 }
 
 // catalogEntity is the entityId of the catalog tool a publish mints from a
-// workflow tool's entityId (mcp-tool.<suffix>, WP3-COMPL-18).
+// workflow tool's entityId (mcp-tool.<suffix>).
 func catalogEntity(entityID string) string {
 	return "mcp-tool." + strings.TrimPrefix(entityID, entityPrefix)
 }
@@ -138,8 +137,8 @@ func refuseClash(f *factory.Factory, self, name, entityID string) error {
 }
 
 // checkKeys refuses (exit 2) a body that sets status (only publish makes a
-// tool ACTIVE: a PUT would mark an unpublished tool ACTIVE, PG-WP3-9), a
-// blank name or an empty or non-string draftArazzo.
+// tool ACTIVE: a PUT would mark an unpublished tool ACTIVE), a blank name
+// or an empty or non-string draftArazzo.
 func checkKeys(body map[string]any, needDraft bool) error {
 	if _, ok := body["status"]; ok {
 		return clierr.Usage("status cannot be set: it follows publish").

@@ -14,11 +14,11 @@
 
 //go:build agentux
 
-// Package agentux is the black-box agent-UX layer (L6, 05 §7): the real gctl
-// and gctl-ro binaries run as subprocesses against the gammafake replay
-// server. It needs no stack and no licence, so it can run in public CI
-// (make test-agentux). WP0 owns this harness; WP8 adds the AX-01…AX-17 tests
-// in their own files.
+// Package agentux is the black-box agent-UX layer: the real gctl and
+// gctl-ro binaries run as subprocesses against the gammafake replay server.
+// It needs no stack and no licence, so it can run in public CI (make
+// test-agentux). foundation owns this harness; verify adds the AX-01…AX-17
+// tests in their own files.
 package agentux
 
 import (
@@ -161,8 +161,8 @@ func Envelope(t *testing.T, stderr string) map[string]any {
 	return env["error"]
 }
 
-// The harness self-tests below prove the plumbing end to end; WP8 owns the
-// full AX suite.
+// The harness self-tests below prove the plumbing end to end; verify owns
+// the full AX suite.
 
 func TestHarnessVersionAgainstFake(t *testing.T) {
 	fake := gammafake.New(t)

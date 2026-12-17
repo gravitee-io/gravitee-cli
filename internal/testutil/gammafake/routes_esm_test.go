@@ -21,8 +21,8 @@ import (
 	"testing"
 )
 
-// Like 4.14.3 (spike WP12-C2-1), a second ESM connection with a name is
-// 409 CONFLICT and a second DELETE is 404.
+// Like 4.14.3, a second ESM connection with a name is 409 CONFLICT and
+// a second DELETE is 404.
 func TestESMConnectionNamesAreUnique(t *testing.T) {
 	s := New(t)
 	base := s.URL + "/gamma/organizations/DEFAULT/environments/DEFAULT/modules/esm/kafka-explorer/connections"
@@ -64,10 +64,10 @@ func TestESMConnectionNamesAreUnique(t *testing.T) {
 	}
 }
 
-// Like 4.14.3 (spike WP12-C3-1, a SASL Kafka fixture with a control): a
-// PUT whose security block lacks the password keeps the stored one, so the
-// explorer still authenticates; a PUT without a security block drops it.
-// Control: a SASL connection whose secret is gone answers 502.
+// Like 4.14.3 (a SASL Kafka fixture with a control): a PUT whose security
+// block lacks the password keeps the stored one, so the explorer still
+// authenticates; a PUT without a security block drops it. Control: a SASL
+// connection whose secret is gone answers 502.
 func TestESMConnectionPUTKeepsTheSecret(t *testing.T) {
 	s := New(t)
 	base := s.URL + "/gamma/organizations/DEFAULT/environments/DEFAULT/modules/esm/kafka-explorer"
@@ -119,7 +119,7 @@ func TestESMConnectionPUTKeepsTheSecret(t *testing.T) {
 	}
 }
 
-// The member rules of 4.14.3 (spike WP12-C3-1).
+// The member rules of 4.14.3.
 func TestESMMemberRules(t *testing.T) {
 	s := New(t)
 	members := s.URL + "/gamma/organizations/DEFAULT/environments/DEFAULT/modules/esm/kafka-explorer/connections/c1/members"
@@ -176,9 +176,9 @@ func TestESMMemberRules(t *testing.T) {
 	}
 }
 
-// Like 4.14.3 (spike WP12-R2S2): the explorer answers a connection id it
-// does not have 404 NOT_FOUND and a broker id the cluster does not have
-// 400 INVALID_PARAMETERS.
+// Like 4.14.3: the explorer answers a connection id it does not have 404
+// NOT_FOUND and a broker id the cluster does not have 400
+// INVALID_PARAMETERS.
 func TestESMExplorerUnknowns(t *testing.T) {
 	s := New(t)
 	base := s.URL + "/gamma/organizations/DEFAULT/environments/DEFAULT/modules/esm/kafka-explorer"

@@ -75,7 +75,7 @@ func lacks(t *testing.T, tc *testutil.TestContext, value string) {
 	}
 }
 
-// FB-28: am app create never prints the client secret, in any format; it
+// am app create never prints the client secret, in any format; it
 // goes to --secret-file or to an automatic 0600 file.
 func TestCreateNeverPrintsTheClientSecret(t *testing.T) {
 	for _, format := range []string{"table", "json", "yaml"} {
@@ -121,7 +121,7 @@ func TestCreateNeverPrintsTheClientSecret(t *testing.T) {
 	}
 }
 
-// FB-28: --client-secret-stdin sends the piped value; --client-secret still
+// --client-secret-stdin sends the piped value; --client-secret still
 // works but warns; the two are exclusive; a chosen secret is not written to
 // an automatic file.
 func TestCreateClientSecretStdin(t *testing.T) {
@@ -179,7 +179,7 @@ func TestCreateClientSecretStdin(t *testing.T) {
 	}
 }
 
-// FB-28: get, update, settings and secret list mask the client secret.
+// get, update, settings and secret list mask the client secret.
 func TestReadsAndUpdatesMaskTheClientSecret(t *testing.T) {
 	var patched map[string]any
 
@@ -280,7 +280,7 @@ func TestSettingsViewAndUpdateMaskTheClientSecret(t *testing.T) {
 	}
 }
 
-// FB-28: secret create and renew write the new value to a file only; a
+// secret create and renew write the new value to a file only; a
 // renew answer without a value is an error.
 func TestSecretCreateAndRenewWriteAFileOnly(t *testing.T) {
 	mock := &am.MockService{

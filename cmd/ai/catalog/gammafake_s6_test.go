@@ -24,7 +24,7 @@ import (
 	"gravitee.io/gctl/internal/testutil/gammafake"
 )
 
-// s6Leaves are the catalog source leaves of completion r1 session 6.
+// s6Leaves are a batch of catalog source leaves.
 var s6Leaves = []string{
 	"source templates", "source settings", "source test", "source update", "source add-models", "source azure-deployments",
 	"source discover-agents", "source discovered-agents", "source import-agents", "source import-candidates",
@@ -32,13 +32,13 @@ var s6Leaves = []string{
 }
 
 // TestCatalogS6LeavesAgainstGammafake drives the session-6 leaves over a
-// real HTTP client against gammafake, whose connection tests, agent jobs
-// and Azure listing keep the live rules (WP5-R6): every example of the
-// twelve leaves (an agent-provider or template LLM source is seeded where
-// the example needs one), then the server's refusals of source test and
-// azure-deployments (exit 7), a discovery and an import on an agent-provider
-// source (jobId) with its discovered agents read back, the same on an MCP
-// source (400, exit 7) and on a deleted source (exit 5).
+// real HTTP client against gammafake, whose connection tests, agent jobs and
+// Azure listing keep the live rules: every example of the twelve leaves (an
+// agent-provider or template LLM source is seeded where the example needs
+// one), then the server's refusals of source test and azure-deployments
+// (exit 7), a discovery and an import on an agent-provider source (jobId)
+// with its discovered agents read back, the same on an MCP source (400, exit
+// 7) and on a deleted source (exit 5).
 func TestCatalogS6LeavesAgainstGammafake(t *testing.T) { //nolint:cyclop,funlen // one scenario, step by step
 	srv := gammafake.New(t)
 	c := client.NewHTTPClient(client.HTTPClientConfig{BaseURL: srv.URL, Token: gammafake.DefaultToken, Version: "test", Hardened: true})

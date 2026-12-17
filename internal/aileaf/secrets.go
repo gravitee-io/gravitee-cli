@@ -25,7 +25,7 @@ import (
 
 // MaskedPath returns the path ("configuration.tokenUrl", "routes[2].url") of
 // the first string or map key in v that contains the redaction mask anywhere
-// (redact.ContainsMask, SEC-02 §4: a partly masked value such as
+// (redact.ContainsMask, SEC-: a partly masked value such as
 // "https://********@host" or "Bearer ********" counts), or "" when none does.
 // Map keys are visited in sorted order so the answer is stable. The path is
 // built from key names only, never from a value, and is sanitised for a
@@ -88,15 +88,15 @@ func findInMap(m map[string]any, at string, keyHit, strHit func(string) bool) st
 
 // MaskedValueError is the exit-2 refusal of a write whose body holds a
 // masked value: sending it would overwrite the real stored value with the
-// mask (SEC-02 §4). Nothing has been sent.
+// mask (SEC-). Nothing has been sent.
 func MaskedValueError(path, hint string) *clierr.Error {
 	return clierr.Usage("the request would write a masked value (%s) at %s: it would overwrite the real value; nothing was sent",
 		redact.Mask, path).WithHint(hint)
 }
 
-// jwkPrivateMembers are the private members of a JSON Web Key (RFC 7518
-// §6.2.2, §6.3.2, §6.4.1), the same list internal/redact masks inside an
-// object that has "kty".
+// jwkPrivateMembers are the private members of a JSON Web Key (RFC
+// 7518), the same list internal/redact masks inside an object that has
+// "kty".
 var jwkPrivateMembers = map[string]bool{
 	"d": true, "p": true, "q": true, "dp": true, "dq": true, "qi": true, "k": true,
 }
@@ -151,7 +151,7 @@ func jwkPrivateInMap(m map[string]any, at string) string {
 	return ""
 }
 
-// RegisterSecrets registers with the known-secrets scrubber (SEC-03) every
+// RegisterSecrets registers with the known-secrets scrubber every
 // string in v, at any depth, that sits under a secret key (redact.IsSecretKey)
 // or under a private member of a JSON Web Key (an object with "kty"), or,
 // when all is true, every string in v. It returns the number registered.

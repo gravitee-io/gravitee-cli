@@ -24,10 +24,10 @@ import (
 	"gravitee.io/gctl/internal/testutil/mcpfake"
 )
 
-// Regression tests for the WP3 review findings (V-02, SEC-WP3-01/02/03/06/07/09).
+// Regression tests for the mcp review.
 
-// V-02 / SEC-WP3-03: discovery is an outbound call, so it never runs on
-// --dry-run or before a refused confirmation.
+// discovery is an outbound call, so it never runs on --dry-run
+// or before a refused confirmation.
 func TestImportDiscoversOnlyAfterConfirmation(t *testing.T) {
 	cp := func() *mcpclitest.Server {
 		return importServer().On("POST", aimP+"/catalog/sources/_discover", `{"serverInfo":{"name":"weather"},"tools":[],"prompts":[],"resources":[]}`)
@@ -77,7 +77,7 @@ func TestImportDiscoversOnlyAfterConfirmation(t *testing.T) {
 	})
 }
 
-// V-02 / SEC-WP3-03: local discovery contacts the upstream (with the header
+// local discovery contacts the upstream (with the header
 // credential) only after confirmation.
 func TestLocalImportDiscoversOnlyAfterConfirmation(t *testing.T) {
 	for _, protected := range []bool{false, true} {
@@ -111,8 +111,8 @@ func TestLocalImportDiscoversOnlyAfterConfirmation(t *testing.T) {
 	}
 }
 
-// SEC-WP3-07: setting a credential or repointing is dangerous; a
-// description change stays write.
+// Setting a credential or repointing is dangerous; a description change
+// stays write.
 func TestUpdateEscalatesOnCredentialOrEndpoint(t *testing.T) {
 	t.Cleanup(aicmd.ResetSecrets)
 
@@ -143,8 +143,8 @@ func TestUpdateEscalatesOnCredentialOrEndpoint(t *testing.T) {
 	}
 }
 
-// SEC-WP3-02 (b): a tool parameter named like a credential reads back
-// masked; the update refuses instead of writing the mask back.
+// (b): a tool parameter named like a credential reads back masked; the
+// update refuses instead of writing the mask back.
 func TestChildUpdateRefusesAMaskedReadBack(t *testing.T) {
 	tool := `{"id":"t1","sourceId":"src1","parentId":"s1","definition":{"name":"call","description":"old","inputSchema":{"type":"object",` +
 		`"properties":{"api_key":{"type":"string","description":"the caller's key"}}}}}`
@@ -164,7 +164,7 @@ func TestChildUpdateRefusesAMaskedReadBack(t *testing.T) {
 	}
 }
 
-// SEC-WP3-09: a hostile source id is sanitised in the cleanup warning.
+// A hostile source id is sanitised in the cleanup warning.
 func TestImportCleanupWarningSanitisesTheSourceID(t *testing.T) {
 	s := lists(mcpclitest.New()).
 		On("POST", aimP+"/catalog/sources/_discover", `{"serverInfo":{"name":"weather"},"tools":[],"prompts":[],"resources":[]}`).
@@ -180,7 +180,7 @@ func TestImportCleanupWarningSanitisesTheSourceID(t *testing.T) {
 	}
 }
 
-// V-06 / SEC-WP3-06: export is not offered in gctl-ro.
+// export is not offered in gctl-ro.
 func TestExportIsExcludedFromRO(t *testing.T) {
 	root := NewMCPServerCmd(mcpclitest.New().Factory("json").F)
 

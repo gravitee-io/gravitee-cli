@@ -35,8 +35,8 @@ func ruleServer(after string) *leaftest.Server {
 	)
 }
 
-// TestRuleUpdateEscalation: each change that can remove protection plans
-// as dangerous (07 T7); a harmless change stays a write (negative fixture).
+// TestRuleUpdateEscalation: each change that can remove protection plans as
+// dangerous; a harmless change stays a write (negative fixture).
 func TestRuleUpdateEscalation(t *testing.T) {
 	cases := []struct {
 		patch string

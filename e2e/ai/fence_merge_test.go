@@ -19,8 +19,8 @@ package aie2e
 import "testing"
 
 // Route words registered by more than one area keep every area's identity
-// pointers (integration amendment 2026-12-15): before the merge the later
-// init() replaced the earlier one, so the authz entity import (`_import`,
+// pointers (integration decision): before the merge the later
+// init replaced the earlier one, so the authz entity import (`_import`,
 // /content/*/entityId) was fenced with the MCP import pointer and refused.
 func TestFenceMergesSharedCollectionWords(t *testing.T) {
 	const prefix = "dr-e2e-0a1b2c3d-"

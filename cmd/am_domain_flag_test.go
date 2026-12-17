@@ -30,7 +30,7 @@ var amOrgScoped = map[string]bool{
 	"data-plane": true, "diff": true, "token": true,
 }
 
-// FB-33: every domain-scoped am leaf takes --domain, in both binaries, so
+// every domain-scoped am leaf takes --domain, in both binaries, so
 // no command needs 'gctl am set domain' first.
 func TestEveryDomainScopedAMLeafHasDomain(t *testing.T) {
 	for name, root := range map[string]*cobra.Command{"gctl": NewRootCmd("t"), "gctl-ro": NewRootCmdRO("t")} {
@@ -60,7 +60,7 @@ func TestEveryDomainScopedAMLeafHasDomain(t *testing.T) {
 			}
 		}
 
-		// am token is organization-scoped (V-GA-03): no --domain that
+		// am token is organization-scoped: no --domain that
 		// would do nothing.
 		list, _, err := root.Find([]string{"am", "token", "list"})
 		if err != nil || list.Flags().Lookup("domain") != nil {
@@ -95,7 +95,7 @@ func TestAMDomainFlagWithEnvCredentials(t *testing.T) {
 	t.Setenv("GCTL_AM_URL", srv.URL)
 	t.Setenv("GCTL_AM_TOKEN", "fake-token")
 
-	// am token is organization-scoped (no --domain, V-GA-03): a domain
+	// am token is organization-scoped (no --domain): a domain
 	// leaf shows the override.
 	if _, stderr, code := execRoot(t, false, "am", "user", "list", "--domain", "d-flag", "-o", "json"); code != 0 {
 		t.Fatalf("exit %d: %s (paths %v)", code, stderr, paths)

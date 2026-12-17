@@ -29,7 +29,7 @@ import (
 )
 
 // securitySections change who can reach the API or what is recorded about
-// its traffic (07 §12.1: securityRelevant for cors, analytics and general).
+// its traffic (securityRelevant for cors, analytics and general).
 var securitySections = []string{"cors", "analytics", "general"}
 
 func newGetCmd(f *factory.Factory) *cobra.Command {
@@ -184,10 +184,10 @@ func runSet(f *factory.Factory, cmd *cobra.Command, id, section, file string, co
 var loggedContent = []string{"headers", "messageHeaders", "payload", "messagePayload", "messageMetadata"}
 
 // widenings lists the changes of a section document that widen access or
-// what is recorded, each of which makes the set dangerous (WP11-SEC-07):
-// TLS checks turned off anywhere (trustAll true, verifyHostname or the v4
-// hostnameVerifier false), the
-// API made PUBLIC, and analytics starting to log headers or payloads.
+// what is recorded, each of which makes the set dangerous: TLS checks
+// turned off anywhere (trustAll true, verifyHostname or the v4
+// hostnameVerifier false), the API made PUBLIC, and analytics starting to
+// log headers or payloads.
 func widenings(section string, before, after map[string]any) []string {
 	var out []string
 

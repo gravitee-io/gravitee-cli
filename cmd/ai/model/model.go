@@ -12,8 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-// Package model holds `gctl ai model` (wp4-llm): the models of the AIM
-// providers, their task type and their negotiated price.
+// Package model holds `gctl ai model`: the models of the AIM providers,
+// their task type and their negotiated price.
 package model
 
 import (

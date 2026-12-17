@@ -27,7 +27,7 @@ import (
 )
 
 // -o id is piped into xargs: ids that would be read as a flag or split into
-// words are not printed (SEC-09).
+// words are not printed.
 func TestIDOutputRefusesShellUnsafeIDs(t *testing.T) {
 	f, s := testFactory(nil, "c", false)
 	f.OutputFormat = "id"
@@ -55,12 +55,12 @@ func TestIDOutputRefusesShellUnsafeIDs(t *testing.T) {
 }
 
 // bidiAndInvisible also holds DEL and C1 controls, among them the 8-bit OSC,
-// ST and CSI (review SEC3-R3-02).
+// ST and CSI.
 var bidiAndInvisible = []string{"\u202a", "\u202b", "\u202c", "\u202d", "\u202e", "\u2066", "\u2067", "\u2068", "\u2069", "\u200e", "\u200f", "\u061c", "\u200b", "\u2028", "\u2029", "\u007f", "\u0080", "\u0085", "\u009b", "\u009c", "\u009d", "\u009f"}
 
 // JSON and YAML output escape bidi, zero-width, line-separator, DEL and C1
-// characters instead of emitting them raw, and still decode to the same value
-// (SEC-10). Before SEC3-R3-03, DEL or C1 made -o yaml fail outright.
+// characters instead of emitting them raw, and still decode to the same value.
+// Before this rule, DEL or C1 made -o yaml fail outright.
 func TestStructuredOutputEscapesBidi(t *testing.T) {
 	name := "a" + strings.Join(bidiAndInvisible, "x") + "b"
 	doc := map[string]any{"name": name, "nested": []any{map[string]any{name: name}}}
@@ -130,7 +130,7 @@ func helpTree() (root *cobra.Command, out *bytes.Buffer) {
 }
 
 // --help after an unknown (or gctl-ro pruned) subcommand is a usage error,
-// not the parent's help with exit 0 (05 RO-7).
+// not the parent's help with exit 0 .
 func TestGroupHelpAfterUnknownSubcommandIsUsage(t *testing.T) {
 	for _, args := range [][]string{
 		{"ai", "agent", "stop", "--help"},

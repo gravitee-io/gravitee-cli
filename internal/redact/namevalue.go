@@ -19,18 +19,17 @@ import (
 	"strings"
 )
 
-// Name/value rule (SEC-02 §2): any object with both "name" and "value", at any
+// Name/value rule (SEC-): any object with both "name" and "value", at any
 // depth (headers[], addHeaders[], properties[] …), has its value masked when
-// the name looks like a credential-bearing header or property. An object
-// with "key" and "value" (APIM v4 API properties: key/value/encrypted) is
-// treated the same way, "key" being the name (review SR2-07). A name that the
-// key rule treats as secret (password, db.password, pwd, credentials,
-// DB_PASSWORD …) is secret here too (review F1). A JSON Patch operation
-// (RFC 6902: "op", "path", "value"), as audit logs store them, counts too
-// when the last segment of its path names a secret ("/proxy/password").
-// A headerName/headerValue pair (a stored header credential) is a name/value
-// pair too (WP9-R1-06). A name with "auth" as a word (X-Authorization-Extra)
-// counts too (shapes.go, WP9-R3-02).
+// the name looks like a credential-bearing header or property. An object with
+// "key" and "value" (APIM v4 API properties: key/value/encrypted) is treated
+// the same way, "key" being the name. A name that the key rule
+// treats as secret (password, db.password, pwd, credentials, DB_PASSWORD …) is
+// secret here too. A JSON Patch operation (RFC 6902: "op", "path",
+// "value"), as audit logs store them, counts too when the last segment of its
+// path names a secret ("/proxy/password"). A headerName/headerValue pair (a
+// stored header credential) is a name/value pair too. A name with "auth" as a
+// word (X-Authorization-Extra) counts too (shapes.go).
 var secretNameRE = regexp.MustCompile(
 	`(?i)^(authorization|proxy-authorization|cookie|set-cookie|x-api-key|api-key|x-goog-api-key|` +
 		`ocp-apim-subscription-key|x-auth-token|x-auth|` +

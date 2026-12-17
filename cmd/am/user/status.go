@@ -95,7 +95,7 @@ type revokedConsent struct {
 	ClientID string `json:"clientId,omitempty"`
 }
 
-// disableResult is the output of disable --revoke-tokens (FB-33).
+// disableResult is the output of disable --revoke-tokens.
 type disableResult struct {
 	ID              string           `json:"id"`
 	Status          string           `json:"status"`

@@ -34,10 +34,10 @@ const (
 const deployLabel = "gctl ai plan publish"
 
 // redeploy is the deploy decision of a plan publish: on 4.14.3 publishing a
-// plan leaves a DEPLOYED proxy NEED_REDEPLOY (spikes.md WP11-R2S1), so the
-// gateway serves the plan only after a deploy. --deploy deploys afterwards,
-// but only when the proxy was DEPLOYED before (SEC-06: a deploy publishes
-// every pending change, not only this one).
+// plan leaves a DEPLOYED proxy NEED_REDEPLOY, so the gateway serves the
+// plan only after a deploy. --deploy deploys afterwards, but only when the
+// proxy was DEPLOYED before (a deploy publishes every pending
+// change, not only this one).
 type redeploy struct {
 	f      *factory.Factory
 	t      gamma.ProxyType

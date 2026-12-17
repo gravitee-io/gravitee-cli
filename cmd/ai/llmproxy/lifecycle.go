@@ -73,7 +73,7 @@ func newImportCmd(f *factory.Factory) *cobra.Command {
 	kit.AddWriteFlags(cmd, &fl.confirm)
 	cmdmeta.MarkWrite(cmd, cmdmeta.DryRunClient)
 	cmdmeta.MaxTier(cmd, cmdmeta.TierDangerous)
-	cmdmeta.SecurityRelevant(cmd) // a copy or an import is a create (T7, like create)
+	cmdmeta.SecurityRelevant(cmd) // a copy or an import is a create (like create)
 	cmdmeta.Surfaces(cmd, cmdmeta.SurfaceGamma)
 
 	return cmd
@@ -116,7 +116,7 @@ func runImport(f *factory.Factory, cmd *cobra.Command, fl *importFlags) error {
 }
 
 // keylessPlan starts a create-type plan: a write, or dangerous with one
-// note per KEY_LESS plan (07 T7).
+// note per KEY_LESS plan.
 func keylessPlan(f *factory.Factory, cmd *cobra.Command, reasons []string, prefix string) *aicmd.Plan {
 	tier := cmdmeta.TierWrite
 	if len(reasons) > 0 {
@@ -148,7 +148,7 @@ func newReimportCmd(f *factory.Factory) *cobra.Command {
 		Use:   "reimport <apiId>",
 		Short: "Replace an LLM proxy's whole definition from an export envelope",
 		Long: "Overwrite the proxy with the envelope (PUT …/_import/definition). A whole replace can drop a policy " +
-			"step, a plan or a guardrail, so it is dangerous (T9). The proxy then needs a deploy. An envelope equal " +
+			"step, a plan or a guardrail, so it is dangerous. The proxy then needs a deploy. An envelope equal " +
 			"to the stored export (server ids, timestamps and derived names aside) changes nothing: no call, no token. " +
 			"After the write the export is read back and must hold the envelope (exit 6 otherwise).",
 		Example: `  gctl ai llm-proxy reimport 9f0a1b2c-3d4e-4f50-8a6b-7c8d9e0f1a2b -f proxy.json --confirm <token>`,
@@ -251,7 +251,7 @@ func newDuplicateCmd(f *factory.Factory) *cobra.Command {
 	kit.AddWriteFlags(cmd, &fl.confirm)
 	cmdmeta.MarkWrite(cmd, cmdmeta.DryRunClient)
 	cmdmeta.MaxTier(cmd, cmdmeta.TierDangerous)
-	cmdmeta.SecurityRelevant(cmd) // a copy or an import is a create (T7, like create)
+	cmdmeta.SecurityRelevant(cmd) // a copy or an import is a create (like create)
 	cmdmeta.Surfaces(cmd, cmdmeta.SurfaceGamma)
 
 	return cmd

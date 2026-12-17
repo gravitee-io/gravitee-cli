@@ -55,7 +55,7 @@ type GroupAvailability struct {
 	Reason    string `json:"reason,omitempty"`
 }
 
-// CapabilitiesOutput is the `ai capabilities` document (01 §5.4).
+// CapabilitiesOutput is the `ai capabilities` document.
 type CapabilitiesOutput struct {
 	Output
 	LicensedFeatures []string            `json:"licensedFeatures"`
@@ -65,7 +65,7 @@ type CapabilitiesOutput struct {
 	Notes            []string            `json:"notes"`
 	// GammaDisabled is set when the server answers but none of the Gamma
 	// modules (aim, authz, edge) is loaded: Gamma is installed but
-	// disabled (FB-02).
+	// disabled.
 	GammaDisabled bool `json:"gammaDisabled,omitempty"`
 }
 
@@ -156,7 +156,7 @@ func gammaNotFound(err error) error {
 }
 
 // markGammaDisabled sets gammaDisabled, the note and the group reasons
-// when no Gamma module is loaded (FB-02).
+// when no Gamma module is loaded.
 func markGammaDisabled(out *CapabilitiesOutput, modules map[string]string) {
 	if !gamma.GammaDisabled(modules) {
 		return

@@ -144,7 +144,7 @@ func TestStatusTypeIsCaseInsensitive(t *testing.T) {
 	}
 }
 
-// R8: status marks the API name as third-party text.
+// status marks the API name as third-party text.
 func TestStatusMarksTheAPINameUntrusted(t *testing.T) {
 	_, root := newEnv(server())
 	if got := root().Annotations[cmdmeta.KeyUntrustedOutputFields]; got != "name" {

@@ -41,8 +41,8 @@ func mgmtCompose(env ...string) []byte {
 		strings.Join(env, "\n      - ") + "\n")
 }
 
-// WP9-R1-07: the Compose checks compare overrides against the documented
-// defaults (fingerprints read from the catalogued chart).
+// The Compose checks compare overrides against the documented defaults
+// (fingerprints read from the catalogued chart).
 func TestComposeDocumentedDefaultsAreReported(t *testing.T) {
 	hash, secret := syntheticDefaults(t)
 	opts := CheckOptions{Kind: KindCompose, Version: "4.14"}
@@ -69,8 +69,8 @@ func TestComposeDocumentedDefaultsAreReported(t *testing.T) {
 	}
 }
 
-// WP9-R2-02: Compose needs $$ for a literal dollar, so the documented
-// default hash written as Compose requires it is still the default.
+// Compose needs $$ for a literal dollar, so the documented default hash
+// written as Compose requires it is still the default.
 func TestComposeEscapedDefaultHashIsReported(t *testing.T) {
 	hash, secret := syntheticDefaults(t)
 	escaped := strings.ReplaceAll(hash, "$", "$$")
@@ -92,8 +92,8 @@ func TestComposeEscapedDefaultHashIsReported(t *testing.T) {
 	}
 }
 
-// WP9-R2-04: the catalogue holds fingerprints of the chart defaults, never
-// the defaults themselves.
+// The catalogue holds fingerprints of the chart defaults, never the
+// defaults themselves.
 func TestCatalogueDefaultsAreFingerprints(t *testing.T) {
 	d := apimDefaults("4.14")
 	if len(d) != len(defaultKeys) {
@@ -120,7 +120,7 @@ func TestCatalogueDefaultsAreFingerprints(t *testing.T) {
 	}
 }
 
-// WP9-R1-07: an inline licence key is an inline secret (Compose and Helm).
+// An inline licence key is an inline secret (Compose and Helm).
 func TestInlineLicenceKeyIsReported(t *testing.T) {
 	rep := Check("x", []byte("services:\n  gateway:\n    image: graviteeio/apim-gateway:4.14.3\n    environment:\n"+
 		"      - GRAVITEE_LICENSE_KEY=SWM1T1hnQUFBQ0FBQUFBQ0FBQUFEQUFB\n"), CheckOptions{Kind: KindCompose, Version: "4.14"})
@@ -151,8 +151,8 @@ func TestTLSVerifyOff(t *testing.T) {
 	}
 }
 
-// WP9-R2-03: a listening JDWP agent beyond loopback is reported; a client
-// agent, a bare port and loopback hosts are not.
+// A listening JDWP agent beyond loopback is reported; a client agent, a
+// bare port and loopback hosts are not.
 func TestRemoteDebugAgent(t *testing.T) {
 	for v, want := range map[string]bool{
 		"-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005":       true,
@@ -171,7 +171,7 @@ func TestRemoteDebugAgent(t *testing.T) {
 	}
 }
 
-// WP9-R2-03: CORS * is reported on the management API only.
+// CORS * is reported on the management API only.
 func TestCORSAnyOriginOnManagementAPIOnly(t *testing.T) {
 	opts := CheckOptions{Kind: KindCompose, Version: "4.14"}
 	gw := []byte("services:\n  gateway:\n    image: graviteeio/apim-gateway:4.14.3\n    environment:\n      - gravitee_http_cors_allow-origin=*\n")
@@ -187,8 +187,8 @@ func TestCORSAnyOriginOnManagementAPIOnly(t *testing.T) {
 	}
 }
 
-// WP9-R2-03: a Helm scalar with a password in its URI is reported once, and
-// never quotes the value; an env entry is reported by the env check only.
+// A Helm scalar with a password in its URI is reported once, and never
+// quotes the value; an env entry is reported by the env check only.
 func TestHelmURIPassword(t *testing.T) {
 	opts := CheckOptions{Kind: KindHelm, Product: ProductAPIM, Version: "4.14"}
 	lit := "helm-literal-" + "pw"

@@ -173,7 +173,7 @@ func merge(current, changes map[string]any) (map[string]any, error) {
 }
 
 // weakenings lists the changes of an update that can widen access, each of
-// which makes the update dangerous (SEC-06, T7): a new security type, any
+// which makes the update dangerous: a new security type, any
 // other change of the security block (its configuration decides who can
 // authenticate, e.g. a JWT key or resolver), and subscription validation
 // going from MANUAL to AUTO (the human review is removed).
@@ -249,8 +249,8 @@ func checkChanges(changes map[string]any) error {
 // sameValues reports whether every field of body is already in the current
 // plan (JSON-normalised), so an idempotent re-run sends nothing. Objects may
 // hold more keys than the body: the server adds defaults to a security
-// configuration (apiKeyHeaderPresentWhenCustomEnabled, spikes.md WP11-C4).
-// Strings compare exactly, so a new secret never matches a masked one.
+// configuration (apiKeyHeaderPresentWhenCustomEnabled). Strings compare
+// exactly, so a new secret never matches a masked one.
 func sameValues(current, body map[string]any) bool {
 	for k, v := range body {
 		if !holds(normal(current[k]), normal(v)) {

@@ -27,11 +27,11 @@ import (
 	"testing"
 )
 
-// P11.5 (G0-write, SB-DEP-1, O-10 default 2026-12-15): the administration
-// leaves of `gctl ai deployable` on a run-owned MCP proxy, with a disposable
-// second user and environment group of this run: alerts, notifications,
-// members, groups, a real redeploy, a rollback to a PUBLISH_API event, the
-// scoring evaluation and the transfer of ownership, ending with the delete.
+// P11.5 (G0-write, O-10 default 2026-12-15): the administration leaves of
+// `gctl ai deployable` on a run-owned MCP proxy, with a disposable second
+// user and environment group of this run: alerts, notifications, members,
+// groups, a real redeploy, a rollback to a PUBLISH_API event, the scoring
+// evaluation and the transfer of ownership, ending with the delete.
 func TestP115_DeployableAdmin(t *testing.T) {
 	requireWrite(t)
 
@@ -49,15 +49,15 @@ func TestP115_DeployableAdmin(t *testing.T) {
 
 	// Transfer the primary ownership to the run user (D); the PAT owner
 	// stays an OWNER member. The re-run sends nothing.
-	if tr := wp11Confirmed(t, "P11.5", "deployable", "transfer-ownership", apiID, "--user", userID); wp11Str(tr, "primaryOwner") != userID {
-		t.Fatalf("transfer-ownership: primary owner %s", wp11Str(tr, "primaryOwner"))
+	if tr := platformConfirmed(t, "P11.5", "deployable", "transfer-ownership", apiID, "--user", userID); platformStr(tr, "primaryOwner") != userID {
+		t.Fatalf("transfer-ownership: primary owner %s", platformStr(tr, "primaryOwner"))
 	}
 
 	noMutation(t, "P11.5", "deployable", "transfer-ownership", apiID, "--user", userID)
 
 	// The PAT owner (an OWNER member now) still deletes the API (D).
-	if d := wp11Confirmed(t, "P11.5", "deployable", "delete", apiID); wp11Str(d, "status") != "deleted" {
-		t.Fatalf("delete: %s", wp11Str(d, "status"))
+	if d := platformConfirmed(t, "P11.5", "deployable", "delete", apiID); platformStr(d, "status") != "deleted" {
+		t.Fatalf("delete: %s", platformStr(d, "status"))
 	}
 }
 
@@ -76,15 +76,15 @@ func alertSteps(t *testing.T, apiID string) {
 	al := writeTemp(t, "alert.json", body)
 
 	created := aiOK(t, "P11.5", "deployable", "alert", "create", apiID, "-f", al)
-	alertID := wp11Str(created, "id")
+	alertID := platformStr(created, "id")
 
-	if wp11Str(created, "status") != "created" || alertID == "" {
-		t.Fatalf("alert create: %s", wp11Str(created, "status"))
+	if platformStr(created, "status") != "created" || alertID == "" {
+		t.Fatalf("alert create: %s", platformStr(created, "status"))
 	}
 
 	proxy.Register(alertID)
 
-	if again := noMutation(t, "P11.5", "deployable", "alert", "create", apiID, "-f", al); wp11Str(again, "id") != alertID {
+	if again := noMutation(t, "P11.5", "deployable", "alert", "create", apiID, "-f", al); platformStr(again, "id") != alertID {
 		t.Fatal("alert create re-run did not return the existing alert")
 	}
 
@@ -92,8 +92,8 @@ func alertSteps(t *testing.T, apiID string) {
 		t.Fatalf("alert list: exit %d, alert listed %v", l.Code, strings.Contains(l.Stdout, alertID))
 	}
 
-	if g := aiOK(t, "P11.5", "deployable", "alert", "get", apiID, alertID); wp11Str(g, "name") != name || wp11Str(g, "severity") != "INFO" {
-		t.Fatalf("alert get: %s %s", wp11Str(g, "name"), wp11Str(g, "severity"))
+	if g := aiOK(t, "P11.5", "deployable", "alert", "get", apiID, alertID); platformStr(g, "name") != name || platformStr(g, "severity") != "INFO" {
+		t.Fatalf("alert get: %s %s", platformStr(g, "name"), platformStr(g, "severity"))
 	}
 
 	// The raw alert holds every field sent (read by the test, not the CLI).
@@ -105,8 +105,8 @@ func alertSteps(t *testing.T, apiID string) {
 	body["conditions"] = []any{map[string]any{"type": "MISSING_DATA", "duration": 10, "timeUnit": "MINUTES"}}
 	al2 := writeTemp(t, "alert2.json", body)
 
-	if u := aiOK(t, "P11.5", "deployable", "alert", "update", apiID, alertID, "-f", al2); wp11Str(u, "status") != "updated" || wp11Str(u, "severity") != "WARNING" {
-		t.Fatalf("alert update: %s %s", wp11Str(u, "status"), wp11Str(u, "severity"))
+	if u := aiOK(t, "P11.5", "deployable", "alert", "update", apiID, alertID, "-f", al2); platformStr(u, "status") != "updated" || platformStr(u, "severity") != "WARNING" {
+		t.Fatalf("alert update: %s %s", platformStr(u, "status"), platformStr(u, "severity"))
 	}
 
 	p115AlertHolds(t, rawAlert, body)
@@ -116,8 +116,8 @@ func alertSteps(t *testing.T, apiID string) {
 		t.Fatal("alert events: no data")
 	}
 
-	if d := wp11Confirmed(t, "P11.5", "deployable", "alert", "delete", apiID, alertID); wp11Str(d, "status") != "deleted" {
-		t.Fatalf("alert delete: %s", wp11Str(d, "status"))
+	if d := platformConfirmed(t, "P11.5", "deployable", "alert", "delete", apiID, alertID); platformStr(d, "status") != "deleted" {
+		t.Fatalf("alert delete: %s", platformStr(d, "status"))
 	}
 
 	if r := ai(t, "P11.5", "deployable", "alert", "get", apiID, alertID); r.Code != 5 {
@@ -129,7 +129,7 @@ func alertSteps(t *testing.T, apiID string) {
 	}
 
 	// The re-run of delete: exit 5, no write.
-	wp11Exit(t, "P11.5", 5, "", "deployable", "alert", "delete", apiID, alertID)
+	platformExit(t, "P11.5", 5, "", "deployable", "alert", "delete", apiID, alertID)
 }
 
 // p115AlertHolds reads the alert raw and fails unless it holds every field
@@ -138,7 +138,7 @@ func p115AlertHolds(t *testing.T, path string, want map[string]any) {
 	t.Helper()
 
 	var got map[string]any
-	wp11RawJSON(t, path, &got)
+	platformRawJSON(t, path, &got)
 
 	for k, v := range want {
 		var w any
@@ -192,10 +192,10 @@ func notificationSteps(t *testing.T, apiID string) {
 	n1 := writeTemp(t, "notification.json", body)
 
 	added := aiOK(t, "P11.5", "deployable", "notification", "add", apiID, "-f", n1)
-	nid := wp11Str(added, "id")
+	nid := platformStr(added, "id")
 
-	if wp11Str(added, "status") != "added" || nid == "" {
-		t.Fatalf("notification add: %s", wp11Str(added, "status"))
+	if platformStr(added, "status") != "added" || nid == "" {
+		t.Fatalf("notification add: %s", platformStr(added, "status"))
 	}
 
 	proxy.Register(nid)
@@ -204,14 +204,14 @@ func notificationSteps(t *testing.T, apiID string) {
 	body["hooks"] = []any{"API_STARTED", "API_STOPPED"}
 	n2 := writeTemp(t, "notification2.json", body)
 
-	if u := aiOK(t, "P11.5", "deployable", "notification", "update", apiID, nid, "-f", n2); wp11Str(u, "status") != "updated" {
-		t.Fatalf("notification update: %s", wp11Str(u, "status"))
+	if u := aiOK(t, "P11.5", "deployable", "notification", "update", apiID, nid, "-f", n2); platformStr(u, "status") != "updated" {
+		t.Fatalf("notification update: %s", platformStr(u, "status"))
 	}
 
 	noMutation(t, "P11.5", "deployable", "notification", "update", apiID, nid, "-f", n2)
 
-	if r := wp11Confirmed(t, "P11.5", "deployable", "notification", "remove", apiID, nid); wp11Str(r, "status") != "removed" {
-		t.Fatalf("notification remove: %s", wp11Str(r, "status"))
+	if r := platformConfirmed(t, "P11.5", "deployable", "notification", "remove", apiID, nid); platformStr(r, "status") != "removed" {
+		t.Fatalf("notification remove: %s", platformStr(r, "status"))
 	}
 
 	if g := ai(t, "P11.5", "deployable", "get", apiID, "--section", "notifications"); g.Code != 0 || strings.Contains(g.Stdout, nid) {
@@ -224,14 +224,14 @@ func notificationSteps(t *testing.T, apiID string) {
 func memberSteps(t *testing.T, apiID, userID string) {
 	t.Helper()
 
-	if a := aiOK(t, "P11.5", "deployable", "member", "add", apiID, "--user", userID, "--role", "USER"); wp11Str(a, "status") != "added" {
-		t.Fatalf("member add: %s", wp11Str(a, "status"))
+	if a := aiOK(t, "P11.5", "deployable", "member", "add", apiID, "--user", userID, "--role", "USER"); platformStr(a, "status") != "added" {
+		t.Fatalf("member add: %s", platformStr(a, "status"))
 	}
 
 	noMutation(t, "P11.5", "deployable", "member", "add", apiID, "--user", userID, "--role", "USER")
 
-	if u := aiOK(t, "P11.5", "deployable", "member", "update", apiID, userID, "--role", "REVIEWER"); wp11Str(u, "role") != "REVIEWER" {
-		t.Fatalf("member update: role %s", wp11Str(u, "role"))
+	if u := aiOK(t, "P11.5", "deployable", "member", "update", apiID, userID, "--role", "REVIEWER"); platformStr(u, "role") != "REVIEWER" {
+		t.Fatalf("member update: role %s", platformStr(u, "role"))
 	}
 
 	noMutation(t, "P11.5", "deployable", "member", "update", apiID, userID, "--role", "REVIEWER")
@@ -240,8 +240,8 @@ func memberSteps(t *testing.T, apiID, userID string) {
 		t.Fatalf("member list: role %q", role)
 	}
 
-	if r := wp11Confirmed(t, "P11.5", "deployable", "member", "remove", apiID, userID); wp11Str(r, "status") != "removed" {
-		t.Fatalf("member remove: %s", wp11Str(r, "status"))
+	if r := platformConfirmed(t, "P11.5", "deployable", "member", "remove", apiID, userID); platformStr(r, "status") != "removed" {
+		t.Fatalf("member remove: %s", platformStr(r, "status"))
 	}
 
 	if role := memberRole(t, apiID, userID); role != "" {
@@ -263,8 +263,8 @@ func memberRole(t *testing.T, apiID, userID string) string {
 	}
 
 	for _, m := range env.Data {
-		if wp11Str(m, "id") == userID {
-			return wp11Str(m, "roleName")
+		if platformStr(m, "id") == userID {
+			return platformStr(m, "roleName")
 		}
 	}
 
@@ -275,8 +275,8 @@ func memberRole(t *testing.T, apiID, userID string) string {
 func groupSteps(t *testing.T, apiID, groupID string) {
 	t.Helper()
 
-	if s := aiOK(t, "P11.5", "deployable", "group", "set", apiID, "--group", groupID); wp11Str(s, "status") != "updated" {
-		t.Fatalf("group set: %s", wp11Str(s, "status"))
+	if s := aiOK(t, "P11.5", "deployable", "group", "set", apiID, "--group", groupID); platformStr(s, "status") != "updated" {
+		t.Fatalf("group set: %s", platformStr(s, "status"))
 	}
 
 	noMutation(t, "P11.5", "deployable", "group", "set", apiID, "--group", groupID)
@@ -292,7 +292,7 @@ func groupSteps(t *testing.T, apiID, groupID string) {
 			Data []any `json:"data"`
 		}
 
-		wp11RawJSON(t, gammaBase+"/modules/aim/deployable/"+url.PathEscape(apiID)+"/groups/"+url.PathEscape(groupID)+"/members", &raw)
+		platformRawJSON(t, gammaBase+"/modules/aim/deployable/"+url.PathEscape(apiID)+"/groups/"+url.PathEscape(groupID)+"/members", &raw)
 
 		return strings.Repeat("m", len(raw.Data))
 	}, func() string {
@@ -313,8 +313,8 @@ func groupSteps(t *testing.T, apiID, groupID string) {
 func deploymentSteps(t *testing.T, apiID string) {
 	t.Helper()
 
-	if d := aiOK(t, "P11.5", "deployable", "request-deployment", apiID); wp11Str(d, "deploymentState") != "DEPLOYED" {
-		t.Fatalf("request-deployment: deploymentState %s", wp11Str(d, "deploymentState"))
+	if d := aiOK(t, "P11.5", "deployable", "request-deployment", apiID); platformStr(d, "deploymentState") != "DEPLOYED" {
+		t.Fatalf("request-deployment: deploymentState %s", platformStr(d, "deploymentState"))
 	}
 
 	noMutation(t, "P11.5", "deployable", "request-deployment", apiID)
@@ -332,19 +332,19 @@ func deploymentSteps(t *testing.T, apiID string) {
 		} `json:"data"`
 	}
 
-	wp11RawJSON(t, v2Base+"/apis/"+url.PathEscape(apiID)+"/events?types=PUBLISH_API&perPage=10", &events)
+	platformRawJSON(t, v2Base+"/apis/"+url.PathEscape(apiID)+"/events?types=PUBLISH_API&perPage=10", &events)
 
 	if len(events.Data) < 2 {
 		t.Fatalf("PUBLISH_API events: %d, want 2", len(events.Data))
 	}
 
 	first := events.Data[len(events.Data)-1].ID
-	if r := wp11Confirmed(t, "P11.5", "deployable", "rollback", apiID, "--to", first); wp11Str(r, "status") != "rolled-back" {
-		t.Fatalf("rollback: %s", wp11Str(r, "status"))
+	if r := platformConfirmed(t, "P11.5", "deployable", "rollback", apiID, "--to", first); platformStr(r, "status") != "rolled-back" {
+		t.Fatalf("rollback: %s", platformStr(r, "status"))
 	}
 
 	// Scoring is disabled on this environment: the documented refusal, and
-	// nothing stored (product gap PG-WP11-SCORE, claims.yaml).
+	// nothing stored (a product gap).
 	// Exit 9 scoring_unavailable is the stack, not gctl: the installation
 	// cannot reach the API Score service (as in AF.2).
 	if r := ai(t, "P11.5", "deployable", "score", apiID); r.Code != 0 {
@@ -359,12 +359,11 @@ func deploymentSteps(t *testing.T, apiID string) {
 	}
 }
 
-// P11.6 (G0-write, SB-SUB-1, O-10 default 2026-12-15): approval of
-// subscriptions on a MANUAL plan. The PAT owner's own subscribe auto-accepts
-// (spikes.md WP11), so a PENDING subscription is made from the application
-// side (management v1 POST …/applications/{appId}/subscriptions?plan=), as
-// a consumer does. Then accept (D) / reject (W), transfer, export and
-// plan reorder.
+// P11.6 (G0-write, O-10 default 2026-12-15): approval of subscriptions on a
+// MANUAL plan. The PAT owner's own subscribe auto-accepts, so a PENDING
+// subscription is made from the application side (management v1 POST
+// …/applications/{appId}/subscriptions?plan=), as a consumer does. Then
+// accept (D) / reject (W), transfer, export and plan reorder.
 func TestP116_SubscriptionApproval(t *testing.T) {
 	requireWrite(t)
 
@@ -373,35 +372,35 @@ func TestP116_SubscriptionApproval(t *testing.T) {
 	app2 := appFixture(t, "p116-a2")
 
 	manual := aiOK(t, "P11.6", "plan", "create", "--api", apiID, "--name", runPrefix()+"p116-man", "--security", "api-key", "--validation", "manual")
-	planID := wp11Str(manual, "id")
+	planID := platformStr(manual, "id")
 	aiOK(t, "P11.6", "plan", "publish", "--api", apiID, planID)
 
 	// accept (D: the approval gate of a MANUAL plan); the re-run sends
 	// nothing.
 	sub1 := pendingSubscription(t, app1, planID)
-	if a := wp11Confirmed(t, "P11.6", "subscription", "accept", "--api", apiID, sub1, "--reason", "gctl ai e2e"); wp11Str(a, "state") != "ACCEPTED" {
-		t.Fatalf("accept: %s", wp11Str(a, "state"))
+	if a := platformConfirmed(t, "P11.6", "subscription", "accept", "--api", apiID, sub1, "--reason", "gctl ai e2e"); platformStr(a, "state") != "ACCEPTED" {
+		t.Fatalf("accept: %s", platformStr(a, "state"))
 	}
 
 	noMutation(t, "P11.6", "subscription", "accept", "--api", apiID, sub1)
 
 	// reject (W) needs a reason; the re-run sends nothing.
 	sub2 := pendingSubscription(t, app2, planID)
-	if r := aiOK(t, "P11.6", "subscription", "reject", "--api", apiID, sub2, "--reason", "gctl ai e2e"); wp11Str(r, "state") != "REJECTED" {
-		t.Fatalf("reject: %s", wp11Str(r, "state"))
+	if r := aiOK(t, "P11.6", "subscription", "reject", "--api", apiID, sub2, "--reason", "gctl ai e2e"); platformStr(r, "state") != "REJECTED" {
+		t.Fatalf("reject: %s", platformStr(r, "state"))
 	}
 
 	noMutation(t, "P11.6", "subscription", "reject", "--api", apiID, sub2, "--reason", "gctl ai e2e")
 
 	// transfer the accepted subscription to the fixture's first plan.
 	var plans []map[string]any
-	wp11RawJSON(t, gammaBase+"/modules/aim/mcp-proxies/"+url.PathEscape(apiID)+"/plans", &plans)
+	platformRawJSON(t, gammaBase+"/modules/aim/mcp-proxies/"+url.PathEscape(apiID)+"/plans", &plans)
 
 	other, manualTarget := "", false
 
 	for _, p := range plans {
-		if id := wp11Str(p, "id"); id != planID && wp11Str(p, "status") == "PUBLISHED" {
-			other, manualTarget = id, wp11Str(p, "validation") == "MANUAL"
+		if id := platformStr(p, "id"); id != planID && platformStr(p, "status") == "PUBLISHED" {
+			other, manualTarget = id, platformStr(p, "validation") == "MANUAL"
 		}
 	}
 
@@ -410,16 +409,16 @@ func TestP116_SubscriptionApproval(t *testing.T) {
 	}
 
 	// An ACCEPTED subscription moved to a MANUAL plan keeps its access
-	// without that plan's approval: dangerous (wp11 r1s6).
+	// without that plan's approval: dangerous.
 	t.Logf("transfer: target plan validation MANUAL=%v", manualTarget)
 
 	transfer := aiOK
 	if manualTarget {
-		transfer = wp11Confirmed
+		transfer = platformConfirmed
 	}
 
-	if tr := transfer(t, "P11.6", "subscription", "transfer", "--api", apiID, sub1, "--plan", other); wp11Str(tr, "planId") != other {
-		t.Fatalf("transfer: plan %s", wp11Str(tr, "planId"))
+	if tr := transfer(t, "P11.6", "subscription", "transfer", "--api", apiID, sub1, "--plan", other); platformStr(tr, "planId") != other {
+		t.Fatalf("transfer: plan %s", platformStr(tr, "planId"))
 	}
 
 	noMutation(t, "P11.6", "subscription", "transfer", "--api", apiID, sub1, "--plan", other)
@@ -428,12 +427,12 @@ func TestP116_SubscriptionApproval(t *testing.T) {
 
 	// reorder (W): move the manual plan, the re-run sends nothing.
 	order := "1"
-	if wp11Str(manual, "order") == "1" {
+	if platformStr(manual, "order") == "1" {
 		order = "2"
 	}
 
-	if o := aiOK(t, "P11.6", "plan", "reorder", "--api", apiID, planID, "--order", order); wp11Str(o, "status") != "reordered" {
-		t.Fatalf("reorder: %s", wp11Str(o, "status"))
+	if o := aiOK(t, "P11.6", "plan", "reorder", "--api", apiID, planID, "--order", order); platformStr(o, "status") != "reordered" {
+		t.Fatalf("reorder: %s", platformStr(o, "status"))
 	}
 
 	noMutation(t, "P11.6", "plan", "reorder", "--api", apiID, planID, "--order", order)
@@ -468,8 +467,8 @@ func exportSteps(t *testing.T, apiID string) {
 	out := filepath.Join(t.TempDir(), "subscriptions.csv")
 
 	e := aiOK(t, "P11.6", "subscription", "export", "--api", apiID, "-f", out)
-	if wp11Str(e, "status") != "exported" {
-		t.Fatalf("export: %s", wp11Str(e, "status"))
+	if platformStr(e, "status") != "exported" {
+		t.Fatalf("export: %s", platformStr(e, "status"))
 	}
 
 	info, err := os.Stat(out)

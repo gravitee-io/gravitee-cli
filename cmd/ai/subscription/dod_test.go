@@ -28,7 +28,7 @@ import (
 )
 
 // subscription accept, change-end-date, close, create, export, get and key
-// reveal|renew|revoke|set-expiry against the 05 §4.2 unit classes (wp11
+// reveal|renew|revoke|set-expiry against the unit classes (platform
 // completion r1 s5).
 
 const (
@@ -392,8 +392,8 @@ func TestSubscriptionDoDReadBackMismatch(t *testing.T) {
 	}
 }
 
-// State pre-checks (spikes.md WP11-C5): each stops before any write where
-// 4.14.3 would refuse, answer misleadingly, or do something else.
+// State pre-checks: each stops before any write where 4.14.3 would
+// refuse, answer misleadingly, or do something else.
 func TestSubscriptionStateIsCheckedBeforeAnyWrite(t *testing.T) {
 	for name, c := range map[string]struct {
 		status string

@@ -43,10 +43,10 @@ func envelopePaths(env map[string]any) []string {
 	return out
 }
 
-// Keys the server writes itself on every import and export (spikes SB-LLM-5,
-// WP4-C2): a request never sets them, so they are left out of the envelope
-// comparison. Endpoint group names and the gamma entity id are derived from
-// the proxy's own name; ids and timestamps are the server's.
+// Keys the server writes itself on every import and export: a request never
+// sets them, so they are left out of the envelope comparison. Endpoint group
+// names and the gamma entity id are derived from the proxy's own name; ids
+// and timestamps are the server's.
 var (
 	envelopeTopServerKeys  = []string{"export"}
 	envelopeAPIServerKeys  = []string{"id", "createdAt", "updatedAt", "deployedAt"}

@@ -22,8 +22,8 @@ import (
 )
 
 // AuthzScimService covers SCIM directory connections, syncs and sync runs.
-// The server never returns a connection's token (SB-AZ-5); responses are
-// redacted all the same.
+// The server never returns a connection's token; responses are redacted
+// all the same.
 type AuthzScimService interface {
 	// ListScimConnections is GET {AUTHZ}/scim/connections (bare array).
 	ListScimConnections() (Page, error)

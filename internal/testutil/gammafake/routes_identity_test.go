@@ -21,7 +21,7 @@ import (
 
 // The fake AM agent PATCH follows aim 6.0.0: name and description are
 // applied, any other key is dropped with a 200, and a body with neither
-// answers 400 (spikes.md WP1-FIX, WP1-R2S3).
+// answers 400.
 func TestAgentPatchAppliesOnlyNameAndDescription(t *testing.T) {
 	s := New(t)
 

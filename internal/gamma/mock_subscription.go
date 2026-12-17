@@ -16,8 +16,8 @@ package gamma
 
 import "gravitee.io/gctl/internal/secretout"
 
-// MockSubscription is the test double for SubscriptionService (wp11-platform). An unset func field
-// makes the method fail with errNotMocked.
+// MockSubscription is the test double for SubscriptionService. An unset func field makes the
+// method fail with errNotMocked.
 type MockSubscription struct {
 	ListProxySubscriptionsFunc     func(t ProxyType, apiID string, opts ListOpts, status string) (Page, error)
 	GetProxySubscriptionFunc       func(t ProxyType, apiID, subID string) ([]byte, error)

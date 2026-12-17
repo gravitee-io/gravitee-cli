@@ -24,12 +24,12 @@ import (
 	kt "gravitee.io/gctl/cmd/ai/agent/leafkit/leafkittest"
 )
 
-// Per-leaf DoD classes (05 §4.2) of catalog source templates|settings|
-// discovered-agents|test|discover-agents|import-agents|azure-deployments
-// (completion r1 session 6). Live shapes: spikes WP5-R6.
+// Per-leaf DoD classes of catalog source templates|settings|
+// discovered-agents|test|discover-agents|import-agents|azure-deployments.
+// Live shapes: a live probe.
 
 // templates (a bare array, not paged) and settings (one document): one GET,
-// json == yaml == the server's data, table prints, HTTP errors to 05 §7.3.
+// json == yaml == the server's data, table prints, HTTP errors to.
 func TestS6TemplatesAndSettings(t *testing.T) {
 	templates := `[{"id":"openai","name":"OpenAI","sourceKind":"llm.provider.openai","authType":"BEARER","models":[{"id":"m"}]},` +
 		`{"id":"anthropic","name":"Anthropic","sourceKind":"llm.provider.anthropic","authType":"API_KEY","models":[]}]`
@@ -138,8 +138,8 @@ func TestS6DiscoveredAgentsFiltersAndErrors(t *testing.T) {
 
 // The outbound leaves print the server's answer: a connection test that
 // fails at the provider is a 200 {success:false} (exit 0, the reason
-// printed); the server's refusals map to 05 §7.3 after exactly one POST
-// (WP5-R6 codes); the secrets of -f (a service account key in the
+// printed); the server's refusals map to after exactly one POST
+// (codes); the secrets of -f (a service account key in the
 // configuration string, an azureToken) appear in no plan, output or
 // error stream.
 func TestS6OutboundAnswersRefusalsAndSecrets(t *testing.T) {

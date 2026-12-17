@@ -16,7 +16,7 @@ package gammafake
 
 import "net/http"
 
-// Guardrail routes (owner: wp11-platform).
+// Guardrail routes.
 func init() {
 	register("guardrail", func(s *Server) {
 		gr := gammaEnv + "/guardrails"

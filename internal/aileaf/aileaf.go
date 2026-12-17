@@ -13,10 +13,10 @@
 // limitations under the License.
 
 // Package aileaf holds the leaf builders and input helpers shared by the
-// wp1-discovery groups (edge, platform, plugin, credential, identity): one
-// redacted object, one normalised list, a JSON input file, a secret read
-// from stdin, and the plan / confirm / read-back steps of a write. It only
-// composes internal/aicmd (WP0); every output still goes through the aicmd
+// groups (edge, platform, plugin, credential, identity): one redacted
+// object, one normalised list, a JSON input file, a secret read from
+// stdin, and the plan / confirm / read-back steps of a write. It only
+// composes internal/aicmd; every output still goes through the aicmd
 // printer and envelopes.
 package aileaf
 
@@ -82,8 +82,8 @@ func PrintObject(f *factory.Factory, data []byte) error {
 	return p.Value(v)
 }
 
-// PrintSchema prints a schema document (raw JSON) through the schema rule
-// (FB-25): see printer.PrintSchema.
+// PrintSchema prints a schema document (raw JSON) through the schema rule:
+// see printer.PrintSchema.
 func PrintSchema(f *factory.Factory, data []byte) error {
 	v, err := printer.SchemaDocument(data)
 	if err != nil {
@@ -227,8 +227,8 @@ func ReadJSONObject(f *factory.Factory, path string) (map[string]any, error) {
 }
 
 // ReadSecretStdin reads one secret from stdin (trailing newlines removed),
-// registers it with the known-secrets scrubber before any call (SEC-03,
-// 07 P1b-5) and returns it. An empty secret is a usage error.
+// registers it with the known-secrets scrubber before any call (
+// P1b-5) and returns it. An empty secret is a usage error.
 func ReadSecretStdin(f *factory.Factory, flag string) (string, error) {
 	data, err := io.ReadAll(io.LimitReader(f.IOStreams.In, MaxInputBytes+1))
 	if err != nil {
@@ -255,7 +255,7 @@ func NewPlan(f *factory.Factory, cmd *cobra.Command, tier string) *aicmd.Plan {
 }
 
 // ReadBackMismatch is the exit-6 error of a write whose observed state
-// differs from the intended one (05 §4.2 read-back).
+// differs from the intended one (read-back).
 func ReadBackMismatch(what string) *clierr.Error {
 	return clierr.Conflict("the read-back after the write does not match: %s", what).
 		WithHint("read the object again; another writer may have changed it")

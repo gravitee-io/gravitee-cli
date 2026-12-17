@@ -13,9 +13,8 @@
 // limitations under the License.
 package ai
 
-// L3 canary cases of `gctl ai a2a-proxy` (owner: wp5-agent). An A2A proxy
-// and its export carry the upstream credentials in plaintext on the wire
-// (spike SB-A2A-1).
+// L3 canary cases of `gctl ai a2a-proxy`. An A2A proxy and its export
+// carry the upstream credentials in plaintext on the wire.
 
 const (
 	a2aBase = `^/gamma/organizations/[^/]+/environments/[^/]+/modules/aim/a2a-proxies`

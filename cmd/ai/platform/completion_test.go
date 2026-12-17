@@ -26,7 +26,7 @@ import (
 )
 
 // am403 is the platform module's relay of AM's 403 for an environment or
-// domain id AM does not hold (live 4.14.3, spikes.md WP1-C8).
+// domain id AM does not hold (live 4.14.3).
 const am403 = `{"code":"am_upstream_error","message":"Permission denied","upstreamStatus":403}`
 
 const (
@@ -63,8 +63,8 @@ func norm(v any) any {
 	return out
 }
 
-// Output class (05 §4.2): json and yaml carry equal data, -o id prints only
-// the ids of a list, the table has its header.
+// Output class: json and yaml carry equal data, -o id prints only the ids
+// of a list, the table has its header.
 func TestPlatformReadsOutputFormats(t *testing.T) {
 	for name, rc := range platformReads() {
 		run := func(format string) string {
@@ -172,11 +172,10 @@ func TestPlatformReadsRefuseBadIDsWithoutACall(t *testing.T) {
 	}
 }
 
-// Product gap (spikes.md WP1-C8): the platform module answers an AM
-// environment or domain id that AM does not hold with 403 am_upstream_error.
-// The leaf lists the environments (and the domains): an id they do not hold
-// exits 5; a listed id, a list that cannot be read, or another 403 keeps the
-// 403 (exit 4).
+// Product gap: the platform module answers an AM environment or domain id
+// that AM does not hold with 403 am_upstream_error. The leaf lists the
+// environments (and the domains): an id they do not hold exits 5; a listed
+// id, a list that cannot be read, or another 403 keeps the 403 (exit 4).
 func TestPlatformUnknownIDIsNotFound(t *testing.T) {
 	envList := kit.OK(`[{"id":"e1","name":"Default"}]`)
 	domList := kit.OK(`[` + domain1 + `]`)
@@ -258,7 +257,7 @@ func TestAMTestDryRunSendsNothing(t *testing.T) {
 	}
 }
 
-// ---- am set: full replace, unchanged, value rules (WP1-R2S4) -------------
+// ---- am set: full replace, unchanged, value rules -------------
 
 // cfgFull is a stored connection with every field set.
 const cfgFull = `{"baseUrl":"https://am.example.com","amOrganizationId":"o","environmentId":"e","defaultDomainId":"d1",` +

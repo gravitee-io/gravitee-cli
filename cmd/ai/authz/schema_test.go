@@ -85,7 +85,7 @@ func TestSchemaValidateAndImpact(t *testing.T) {
 		t.Fatalf("impact without target: %v", r.code())
 	}
 
-	// N-6: both POSTs are on the read-only allow-list, so gctl-ro sends them.
+	// both POSTs are on the read-only allow-list, so gctl-ro sends them.
 	if r = runWith(t, fk, runOpts{ro: true}, "authz", "schema", "validate", "-f", text); r.err != nil || strings.Join(r.calls(), ",") != "POST /schema/validate" {
 		t.Fatalf("gctl-ro validate: %v %v", r.err, r.calls())
 	}
@@ -95,7 +95,7 @@ func TestSchemaValidateAndImpact(t *testing.T) {
 	}
 }
 
-// schema create is D (SEC-06: AuthzSchema), with the impact in the plan.
+// schema create is D (AuthzSchema), with the impact in the plan.
 func TestSchemaCreate(t *testing.T) {
 	text := writeFile(t, "s.txt", "entity A;")
 	fk := newFake(t, map[string][]reply{

@@ -49,7 +49,7 @@ func authGatewayServer(before, after, afterAuth string) *mcpclitest.Server {
 		On("GET", aimP+"/deployable/st1/general", deployed)
 }
 
-// FB-36: set-upstream-auth keeps the API tool targets on the gateway URL
+// set-upstream-auth keeps the API tool targets on the gateway URL
 // they use now: the plan says so and adds the v2 rewrite; the run rewrites
 // them back before the deploy and reads them back.
 func TestSetUpstreamAuthKeepsTheAPIToolTargets(t *testing.T) {
@@ -90,7 +90,7 @@ func TestSetUpstreamAuthKeepsTheAPIToolTargets(t *testing.T) {
 	}
 }
 
-// FB-36: a new credential is stored in the API definition, which gctl
+// a new credential is stored in the API definition, which gctl
 // reads masked: the plan says the targets reset to the entrypoint (no v2
 // rewrite), and --gateway-url is refused before any write (exit 8).
 func TestSetUpstreamAuthSaysWhenTargetsReset(t *testing.T) {

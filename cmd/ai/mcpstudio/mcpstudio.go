@@ -12,10 +12,10 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-// Package mcpstudio holds `gctl ai mcp-studio` (wp3-mcp): create a curated
-// MCP studio from catalog tools, change its tool set, and replace the
-// upstream credential of one of its servers. A studio is read, deployed,
-// governed (fga) and deleted with `gctl ai mcp-proxy`.
+// Package mcpstudio holds `gctl ai mcp-studio`: create a curated MCP
+// studio from catalog tools, change its tool set, and replace the upstream
+// credential of one of its servers. A studio is read, deployed, governed
+// (fga) and deleted with `gctl ai mcp-proxy`.
 package mcpstudio
 
 import (
@@ -200,7 +200,7 @@ func newCreateCmd(f *factory.Factory) *cobra.Command {
 	cmdmeta.FlagEnum(cmd, "plan-security", "api-key", "keyless")
 	cmdmeta.MarkWrite(cmd, cmdmeta.DryRunClient)
 	cmdmeta.MaxTier(cmd, cmdmeta.TierDangerous)
-	cmdmeta.SecurityRelevant(cmd) // --gateway-url sets where every API tool call goes (review SEC-WP3R2-01)
+	cmdmeta.SecurityRelevant(cmd) // --gateway-url sets where every API tool call goes
 	cmdmeta.Surfaces(cmd, cmdmeta.SurfaceGamma)
 
 	return cmd
@@ -247,9 +247,9 @@ func runCreate(f *factory.Factory, c *cobra.Command, opts aicmd.ConfirmOpts, o *
 		notes = append(notes, "FGA is off: every caller with a subscription can call every tool (pass --fga, or run 'gctl ai mcp-proxy fga enable')")
 	}
 
-	// 07 T7 (review SEC-WP3-04): the studio is deployed on create, so a
-	// keyless plan opens its tools, with their stored upstream
-	// credentials, to any caller that reaches the gateway.
+	// The studio is deployed on create, so a keyless plan opens its
+	// tools, with their stored upstream credentials, to any caller that
+	// reaches the gateway.
 	if mcpcli.HasKeylessPlan(doc) {
 		tier = cmdmeta.TierDangerous
 		notes = append(notes, mcpcli.KeylessNote)
@@ -450,11 +450,11 @@ func sameIDs(a, b []string) bool {
 
 // requireCatalogTools refuses (exit 2, before any write) a tool id that is
 // not a catalog MCP tool: AIM 4.14.3 stores a studio, or a specification,
-// that names a tool the catalog does not hold (201/200, spike WP3-COMPL-14b,
-// product gap PG-WP3-7), and the read-back would then show the id as served.
-// It returns how many of the tools were made from APIs (sourceKind
-// apim.api): their endpoint target comes from the environment entrypoint;
-// and each tool's name (the duplicate-name check).
+// that names a tool the catalog does not hold (201/200, product gap), and
+// the read-back would then show the id as served. It returns how many of the
+// tools were made from APIs (sourceKind apim.api): their endpoint target
+// comes from the environment entrypoint; and each tool's name (the
+// duplicate-name check).
 func requireCatalogTools(f *factory.Factory, ids []string) (int, map[string]string, error) {
 	items, err := requireCatalogItems(f, ids, kindTool)
 	if err != nil {
@@ -583,7 +583,7 @@ func newComposeCmd(f *factory.Factory) *cobra.Command {
 	cmd.Flags().StringVar(&gatewayURL, "gateway-url", "", "URL the studio calls the APIs of its API tools at (AIM resets it on every compose)")
 	cmdmeta.MarkWrite(cmd, cmdmeta.DryRunClient)
 	cmdmeta.MaxTier(cmd, cmdmeta.TierDangerous)
-	cmdmeta.SecurityRelevant(cmd) // --gateway-url sets where every API tool call goes (review SEC-WP3R2-01)
+	cmdmeta.SecurityRelevant(cmd) // --gateway-url sets where every API tool call goes
 	cmdmeta.Idempotent(cmd, true)
 	cmdmeta.Surfaces(cmd, cmdmeta.SurfaceManagement, cmdmeta.SurfaceGamma)
 
@@ -622,8 +622,8 @@ func composePlan(f *factory.Factory, id string, data []byte, body map[string]any
 
 // composeChange returns the tools a compose adds and removes; every added
 // tool must be a catalog MCP tool, and no two tools of the next set may
-// share an effective name (AIM 400, spike WP3-R2S4-1).
-// It also reports whether an added tool was made from an API.
+// share an effective name (AIM 400). It also reports whether an added
+// tool was made from an API.
 func composeChange(f *factory.Factory, proxy map[string]any, cur, next []string) ([]string, []string, bool, error) {
 	if len(next) == 0 {
 		return nil, nil, false, clierr.Usage("the studio would serve no tool")
@@ -794,8 +794,8 @@ func newSetUpstreamAuthCmd(f *factory.Factory) *cobra.Command {
 			cur := endpointAuth(proxy, served)
 			items, notes := upstreamAuthPlan(id, server, authTransition(cur.own, authObj), srv, data, body, len(cur.others))
 
-			// The specification PUT also sets the API tool targets anew
-			// (R2-C10): keep them (FB-36).
+			// The specification PUT also sets the API tool targets anew:
+			// keep them.
 			gw, err := upstreamGateway(f, id, gatewayURL, proxy, authObj)
 			if err != nil {
 				return err
@@ -837,7 +837,7 @@ func newSetUpstreamAuthCmd(f *factory.Factory) *cobra.Command {
 
 // readUpstreamAuth reads the upstream auth file and refuses (exit 2, before
 // any call) a masked value, a missing type and a shape its type does not
-// take (spike WP3-COMPL-16).
+// take.
 func readUpstreamAuth(file string) (json.RawMessage, map[string]any, error) {
 	auth, err := mcpcli.ReadDocument(file)
 	if err != nil {
@@ -923,9 +923,9 @@ func endpointAuth(proxy map[string]any, served []string) studioAuth {
 var secretKeys = []string{"token", "apiKey", "password", "clientSecret"}
 
 // endpointAuthType is the upstream auth type of an endpoint. The endpoint of
-// a workflow tool carries the credentials of its sourceAuth in stepAuth
-// (spike WP3-R2S5-1): their types, and whether each holds a secret, are
-// added, so a write that drops one is seen.
+// a workflow tool carries the credentials of its sourceAuth in stepAuth:
+// their types, and whether each holds a secret, are added, so a write that
+// drops one is seen.
 func endpointAuthType(cfg map[string]any) string {
 	stored, _ := cfg["upstreamAuth"].(map[string]any)
 	t := mcpcli.AuthType(stored)
@@ -972,13 +972,12 @@ func endpointKey(cfg map[string]any) string {
 }
 
 // studioServer reads the catalog MCP server named by --server and requires
-// that the studio serves at least one of its tools (review SEC-WP3-01): a
-// wrong id would attach the credential to another server's endpoint.
+// that the studio serves at least one of its tools: a wrong id would
+// attach the credential to another server's endpoint.
 func studioServer(f *factory.Factory, flag, server string, studioTools []string) (map[string]any, []string, error) {
 	data, err := f.AI().GetMCPServer(server)
 	if err != nil {
-		// 404 for an unknown id, 400 for one that is not an id at all (spike
-		// WP3-FIX-1).
+		// 404 for an unknown id, 400 for one that is not an id at all.
 		var apiErr *client.APIError
 		if errors.As(err, &apiErr) && (apiErr.Status == 404 || apiErr.Status == 400) {
 			return nil, nil, clierr.Usage("%s %s is not a catalog MCP server", flag, aicmd.Cell(server)).
@@ -1011,7 +1010,7 @@ func studioServer(f *factory.Factory, flag, server string, studioTools []string)
 }
 
 // withStateNote appends the current deployment state to the notes of a plan
-// that redeploys (SEC-06).
+// that redeploys.
 func withStateNote(f *factory.Factory, id string, notes []string) ([]string, error) {
 	state, err := f.AI().DeploymentState(id)
 	if err != nil {
@@ -1039,7 +1038,7 @@ func applyUpstreamAuth(f *factory.Factory, w upstreamAuthWrite) (aicmd.Action, e
 
 	fields := map[string]any{}
 
-	// Rewrites the API tool targets back (FB-36), deploys, reads them back.
+	// Rewrites the API tool targets back, deploys, reads them back.
 	state, err := w.gw.apply(f, w.id, w.noDeploy, w.label, fields)
 	if err != nil {
 		return aicmd.Action{}, err

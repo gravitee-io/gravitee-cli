@@ -24,11 +24,11 @@ import (
 	"gravitee.io/gctl/internal/redact"
 )
 
-// DiscoveryExt holds the reads that `ai capabilities` and `ai doctor` (WP1)
-// need from areas other work packages own (authz, mcp, llm, observe). They
-// are read-only and live here, owned by WP1, so WP1 never edits another
-// area's file (amendment 2026-12-14). It is not part of Service (service.go
-// is WP0's): callers get it with ExtOf.
+// DiscoveryExt holds the reads that `ai capabilities` and `ai doctor` need
+// from areas other areas own (authz, mcp, llm, observe). They are
+// read-only and live here, owned by discovery, so discovery never edits
+// another area's file. It is not part of Service (service.go is
+// foundation's): callers get it with ExtOf.
 type DiscoveryExt interface {
 	// ObservabilityCapabilities is GET {GAMMA}/observability/capabilities.
 	ObservabilityCapabilities() ([]byte, error)
@@ -69,7 +69,8 @@ func ExtOf(s Service) (DiscoveryExt, bool) {
 }
 
 // ObservabilityCapabilities (DiscoveryExt) is implemented once, in
-// observe.go (wp12): the same GET {GAMMA}/observability/capabilities.
+// observe.go (observe): the same GET
+// {GAMMA}/observability/capabilities.
 
 // DoctorPDPs implements DiscoveryExt.
 func (s *service) DoctorPDPs() ([]byte, error) {
@@ -119,8 +120,9 @@ func (s *service) DoctorPublishEvents(from, to int64, page int) ([]byte, error) 
 		Query("page", strconv.Itoa(page)).Query("size", strconv.Itoa(DoctorEventPageSize)).Build())
 }
 
-// The write helpers of the WP1 areas. They are prefixed (w1…) so they never
-// clash with helpers another work package adds to the shared service type.
+// The write helpers of the discovery areas. They are prefixed (w1…) so they
+// never clash with helpers another area adds to the shared service
+// type.
 
 // w1Put performs a PUT and redacts the response.
 func (s *service) w1Put(path string, err error, body any) ([]byte, error) {
@@ -167,4 +169,4 @@ func errUnknownSection(section string) error {
 }
 
 // ErrNoDiscoveryExt is returned when a test double lacks DiscoveryExt.
-var ErrNoDiscoveryExt = errors.New("the Gamma service does not provide the WP1 discovery reads")
+var ErrNoDiscoveryExt = errors.New("the Gamma service does not provide the discovery discovery reads")

@@ -49,7 +49,7 @@ func TestPolicyListRouteAndPageBase(t *testing.T) {
 	}
 }
 
-// 05 F3: the server ignores a policy-type filter (recorded fixture: every
+// the server ignores a policy-type filter (recorded fixture: every
 // type comes back). --type therefore filters on the client and is never
 // sent; totals are the filtered count.
 func TestPolicyListTypeFiltersOnTheClient(t *testing.T) {
@@ -152,7 +152,7 @@ func TestPolicyValidate(t *testing.T) {
 		t.Fatalf("syntax error: %v %s", r.code(), r.out)
 	}
 
-	// N-6: the read-only POST allow-list admits policies/validate, so
+	// the read-only POST allow-list admits policies/validate, so
 	// gctl-ro sends it (and only it) through the guard.
 	r = runWith(t, fk, runOpts{ro: true}, "authz", "policy", "validate", "--text-file", file)
 	if r.err != nil || decodeOut(t, r)["valid"] != true || strings.Join(r.calls(), ",") != "POST /policies/validate" {

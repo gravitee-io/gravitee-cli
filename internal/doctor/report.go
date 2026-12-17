@@ -16,7 +16,7 @@ package doctor
 
 import "sort"
 
-// APIVersion marks the DoctorReport envelope (01 §5.4).
+// APIVersion marks the DoctorReport envelope.
 const APIVersion = "gctl.gravitee.io/v1alpha1"
 
 // Severities.
@@ -34,7 +34,7 @@ const (
 )
 
 // Resource names the object a finding is about. Name is server text: it is
-// carried as data, never interpolated into Message or Remediation (SEC-10).
+// carried as data, never interpolated into Message or Remediation.
 type Resource struct {
 	Kind string `json:"kind"`
 	ID   string `json:"id,omitempty"`
@@ -86,7 +86,7 @@ type Report struct {
 }
 
 // NewReport builds a report from findings, sorted by check id, then
-// resource id, so the output is byte-stable (05 §5.2).
+// resource id, so the output is byte-stable.
 func NewReport(server Server, findings []Finding, strict bool) Report {
 	if findings == nil {
 		findings = []Finding{}

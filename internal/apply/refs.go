@@ -31,7 +31,7 @@ import (
 // maxValueFileBytes caps a valueFrom.file secret.
 const maxValueFileBytes = 64 << 10
 
-// A value may be given indirectly (07 §10.1):
+// A value may be given indirectly:
 //
 //	{valueFrom: {ref: {kind, name, field}}}  a field of another document's
 //	                                         object, known once it is applied
@@ -42,7 +42,7 @@ const maxValueFileBytes = 64 << 10
 //	                                         GCTL_*), a secret
 //
 // Every file and env value is registered with the known-secrets scrubber
-// (SEC-03) before any HTTP call.
+// before any HTTP call.
 
 // refTarget names the object a ref reads.
 type refTarget struct {
@@ -321,9 +321,9 @@ func fieldOf(state map[string]any, field string) any {
 }
 
 // reservedEnvPrefix names gctl's own settings, the context token among
-// them: a manifest never reads them (review SR-WP6-05), since a dry run
-// sends the resolved body to the server and the server may send it on to
-// an upstream the manifest chose.
+// them: a manifest never reads them, since a dry run sends the resolved
+// body to the server and the server may send it on to an upstream the
+// manifest chose.
 const reservedEnvPrefix = "GCTL_"
 
 func secretValue(d *Doc, vf map[string]any) (string, error) {
@@ -373,8 +373,8 @@ func secretValue(d *Doc, vf map[string]any) (string, error) {
 
 // confinedFile resolves a valueFrom.file path inside the manifest's
 // directory (the working directory for stdin): a relative path that stays
-// inside it, naming a regular file reached through no symlink (review
-// SR-WP6-05). A manifest cannot read an arbitrary local file.
+// inside it, naming a regular file reached through no symlink. A manifest
+// cannot read an arbitrary local file.
 func confinedFile(d *Doc, p string) (string, error) {
 	refuse := func(why string) (string, error) {
 		return "", clierr.Usage("%s: valueFrom.file %s", d.Source, why).
@@ -433,8 +433,7 @@ const minLineSecret = 8
 
 // registerValue registers a secret with the known-secrets scrubber, and
 // each line of a multi-line one: YAML prints a multi-line string as a block
-// scalar, one indented line at a time, where the whole value never appears
-// (review SR-WP6-06).
+// scalar, one indented line at a time, where the whole value never appears.
 func registerValue(v string) {
 	redact.RegisterKnown(v)
 
@@ -461,7 +460,7 @@ func registerLeaves(v any) {
 // sensitiveRef holds when a ref reads a secret: a secret path of the
 // referenced object, or a value the redactor would mask. The objects refs
 // read are unredacted (they are compared and sent), so such a value is
-// registered with the scrubber and masked in the diff (review SR-WP6-07).
+// registered with the scrubber and masked in the diff.
 func sensitiveRef(field string, v any) bool {
 	if secretPath("/" + strings.TrimPrefix(field, "/")) {
 		return true

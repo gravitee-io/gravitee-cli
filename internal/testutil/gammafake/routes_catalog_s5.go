@@ -29,8 +29,8 @@ import (
 	"time"
 )
 
-// Catalog sources, sync runs and skills of one fake (owner: wp5-agent),
-// with the live 4.14.3 rules of spikes SB-CAT-1, WP5-R1 and WP5-R5:
+// Catalog sources, sync runs and skills of one fake, with the live
+// 4.14.3 rules of a live probe:
 //   - sources are keyed by definition.name and the manual source is a
 //     singleton: a create naming an existing one answers THAT source (200);
 //   - a sync of a source that is not agent.provider.* is a 400
@@ -42,18 +42,18 @@ import (
 //     {http_status, message}; skills are catalog items of kind skill;
 //   - a deleted or never-created source answers the recorded fixture until
 //     deleted, then 404 {http_status, message}; an unknown skill is a 404.
-type wp5SourceStore struct {
+type agentSourceStore struct {
 	base    []map[string]any // the recorded sources (fixture)
 	objs    map[string]map[string]any
 	gone    map[string]bool
 	runs    map[string][]map[string]any // by source id, newest last
-	catalog *wp5CatalogStore
+	catalog *agentCatalogStore
 	next    int
 	mu      sync.Mutex
 }
 
-func newWP5SourceStore(catalog *wp5CatalogStore) *wp5SourceStore {
-	st := &wp5SourceStore{objs: map[string]map[string]any{}, gone: map[string]bool{}, runs: map[string][]map[string]any{}, catalog: catalog}
+func newAgentSourceStore(catalog *agentCatalogStore) *agentSourceStore {
+	st := &agentSourceStore{objs: map[string]map[string]any{}, gone: map[string]bool{}, runs: map[string][]map[string]any{}, catalog: catalog}
 
 	if resp, err := LoadFixture("aim.catalog.sources"); err == nil {
 		var pg struct {
@@ -70,7 +70,7 @@ func newWP5SourceStore(catalog *wp5CatalogStore) *wp5SourceStore {
 
 // all returns the recorded and created sources that are not deleted; the
 // caller holds st.mu.
-func (st *wp5SourceStore) all() []map[string]any {
+func (st *agentSourceStore) all() []map[string]any {
 	out := []map[string]any{}
 
 	for _, s := range st.base {
@@ -93,7 +93,7 @@ func (st *wp5SourceStore) all() []map[string]any {
 	return out
 }
 
-func (st *wp5SourceStore) list(r *http.Request) Response {
+func (st *agentSourceStore) list(r *http.Request) Response {
 	q := r.URL.Query()
 
 	st.mu.Lock()
@@ -107,39 +107,38 @@ func (st *wp5SourceStore) list(r *http.Request) Response {
 			continue
 		}
 
-		if text := q.Get("q"); text != "" && !strings.Contains(strings.ToLower(wp5Def(s, "name")), strings.ToLower(text)) {
+		if text := q.Get("q"); text != "" && !strings.Contains(strings.ToLower(agentDef(s, "name")), strings.ToLower(text)) {
 			continue
 		}
 
 		data = append(data, s)
 	}
 
-	return wp5JSON(http.StatusOK, map[string]any{"data": data, "pagination": map[string]any{"page": 1, "perPage": max(len(data), 10), "totalCount": len(data)}})
+	return agentJSON(http.StatusOK, map[string]any{"data": data, "pagination": map[string]any{"page": 1, "perPage": max(len(data), 10), "totalCount": len(data)}})
 }
 
-func (st *wp5SourceStore) create(r *http.Request) Response {
-	body := wp5Body(r)
+func (st *agentSourceStore) create(r *http.Request) Response {
+	body := agentBody(r)
 	kind, _ := body["sourceKind"].(string)
-	name := wp5Def(body, "name")
+	name := agentDef(body, "name")
 
 	// No kind or a definition without its type: 400 with the server's
-	// misleading message (WP5-R8).
-	if kind == "" || wp5Def(body, "type") == "" {
-		return wp5JSON(http.StatusBadRequest, map[string]any{"code": "source.input.invalid", "message": "sourceKind and definition are required"})
+	// misleading message.
+	if kind == "" || agentDef(body, "type") == "" {
+		return agentJSON(http.StatusBadRequest, map[string]any{"code": "source.input.invalid", "message": "sourceKind and definition are required"})
 	}
 
 	st.mu.Lock()
 	defer st.mu.Unlock()
 
 	for _, s := range st.all() {
-		if (kind == "manual" && s["sourceKind"] == "manual") || (kind != "manual" && name != "" && wp5Def(s, "name") == name) {
-			return wp5JSON(http.StatusOK, s)
+		if (kind == "manual" && s["sourceKind"] == "manual") || (kind != "manual" && name != "" && agentDef(s, "name") == name) {
+			return agentJSON(http.StatusOK, s)
 		}
 	}
 
-	// An LLM provider source gets a slug (WP5-R1); its models' slugs start
-	// with it (WP5-R13).
-	if def, ok := body["definition"].(map[string]any); ok && strings.HasPrefix(kind, "llm.provider.") && wp5Def(body, "slug") == "" {
+	// An LLM provider source gets a slug; its models' slugs start with it.
+	if def, ok := body["definition"].(map[string]any); ok && strings.HasPrefix(kind, "llm.provider.") && agentDef(body, "slug") == "" {
 		def["slug"] = strings.ToLower(name)
 	}
 
@@ -152,11 +151,11 @@ func (st *wp5SourceStore) create(r *http.Request) Response {
 	}
 	st.objs[id] = o
 
-	return wp5JSON(http.StatusCreated, o)
+	return agentJSON(http.StatusCreated, o)
 }
 
 // find returns a live source by id; the caller holds st.mu.
-func (st *wp5SourceStore) find(id string) (map[string]any, bool) {
+func (st *agentSourceStore) find(id string) (map[string]any, bool) {
 	if st.gone[id] {
 		return nil, false
 	}
@@ -175,32 +174,32 @@ func (st *wp5SourceStore) find(id string) (map[string]any, bool) {
 }
 
 // get answers a source; an id the fake never saw keeps the recorded answer.
-func (st *wp5SourceStore) get(r *http.Request) Response {
-	id := wp5LastSeg(r)
+func (st *agentSourceStore) get(r *http.Request) Response {
+	id := agentLastSeg(r)
 
 	st.mu.Lock()
 	defer st.mu.Unlock()
 
 	if o, ok := st.find(id); ok {
-		return wp5JSON(http.StatusOK, o)
+		return agentJSON(http.StatusOK, o)
 	}
 
 	if st.gone[id] {
-		return wp5Plain(http.StatusNotFound, "not found")
+		return agentPlain(http.StatusNotFound, "not found")
 	}
 
 	return Fixture("aim.catalog.source")(r)
 }
 
-func (st *wp5SourceStore) remove(r *http.Request) Response {
-	id := wp5LastSeg(r)
+func (st *agentSourceStore) remove(r *http.Request) Response {
+	id := agentLastSeg(r)
 
 	st.mu.Lock()
 
 	if st.gone[id] {
 		st.mu.Unlock()
 
-		return wp5Plain(http.StatusNotFound, "not found")
+		return agentPlain(http.StatusNotFound, "not found")
 	}
 
 	delete(st.objs, id)
@@ -208,8 +207,8 @@ func (st *wp5SourceStore) remove(r *http.Request) Response {
 	st.gone[id] = true
 	st.mu.Unlock()
 
-	// A source delete removes its models (WP5-R1); lock order: catalog,
-	// then sources, so the source lock is released first.
+	// A source delete removes its models; lock order: catalog, then
+	// sources, so the source lock is released first.
 	c := st.catalog
 	c.mu.Lock()
 	defer c.mu.Unlock()
@@ -224,7 +223,7 @@ func (st *wp5SourceStore) remove(r *http.Request) Response {
 	return Response{Status: http.StatusNoContent}
 }
 
-func (st *wp5SourceStore) sync(r *http.Request) Response {
+func (st *agentSourceStore) sync(r *http.Request) Response {
 	segs := split(r.URL.EscapedPath())
 	id := segs[len(segs)-2]
 
@@ -234,14 +233,14 @@ func (st *wp5SourceStore) sync(r *http.Request) Response {
 	s, ok := st.find(id)
 	if !ok {
 		if st.gone[id] {
-			return wp5Plain(http.StatusNotFound, "not found")
+			return agentPlain(http.StatusNotFound, "not found")
 		}
 
 		return Response{Status: http.StatusAccepted, Body: []byte(`{"runId":"9a1c7e52-0000-4000-8000-0000000000bb"}`)}
 	}
 
 	if kind, _ := s["sourceKind"].(string); !strings.HasPrefix(kind, "agent.provider.") {
-		return wp5Error(http.StatusBadRequest, "source.not-agent-provider", "the source is not an agent-provider source")
+		return agentError(http.StatusBadRequest, "source.not-agent-provider", "the source is not an agent-provider source")
 	}
 
 	st.next++
@@ -252,14 +251,14 @@ func (st *wp5SourceStore) sync(r *http.Request) Response {
 		"failureMessage": "synthetic: the fake reaches no agent provider",
 	})
 
-	return wp5JSON(http.StatusAccepted, map[string]any{"runId": runID})
+	return agentJSON(http.StatusAccepted, map[string]any{"runId": runID})
 }
 
 // uploadSkill creates a skill from a multipart package upload.
-func (st *wp5SourceStore) uploadSkill(r *http.Request) Response {
-	name, desc, content, ok := wp5SkillManifest(r)
+func (st *agentSourceStore) uploadSkill(r *http.Request) Response {
+	name, desc, content, ok := agentSkillManifest(r)
 	if !ok {
-		return wp5Error(http.StatusBadRequest, "skill.package.invalid", "the package needs one SKILL.md with a name")
+		return agentError(http.StatusBadRequest, "skill.package.invalid", "the package needs one SKILL.md with a name")
 	}
 
 	c := st.catalog
@@ -268,7 +267,7 @@ func (st *wp5SourceStore) uploadSkill(r *http.Request) Response {
 	defer c.mu.Unlock()
 
 	if c.taken("skill", "", name) {
-		return wp5Plain(http.StatusInternalServerError, "duplicate key")
+		return agentPlain(http.StatusInternalServerError, "duplicate key")
 	}
 
 	c.next++
@@ -281,12 +280,12 @@ func (st *wp5SourceStore) uploadSkill(r *http.Request) Response {
 	}
 	c.objs[id] = o
 
-	return wp5JSON(http.StatusCreated, o)
+	return agentJSON(http.StatusCreated, o)
 }
 
-// wp5SkillManifest reads the name, description and body of the one
+// agentSkillManifest reads the name, description and body of the one
 // SKILL.md of a multipart skill upload.
-func wp5SkillManifest(r *http.Request) (name, desc, content string, ok bool) {
+func agentSkillManifest(r *http.Request) (name, desc, content string, ok bool) {
 	_, params, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
 	if err != nil {
 		return "", "", "", false
@@ -344,7 +343,7 @@ func wp5SkillManifest(r *http.Request) (name, desc, content string, ok bool) {
 
 // SkillUpload builds the multipart body of a skill upload (part "file", a
 // zip with one SKILL.md naming the skill) and its Content-Type, for tests
-// that seed a skill into the fake (gctl ships no skill upload, 07 §14).
+// that seed a skill into the fake (gctl ships no skill upload).
 func SkillUpload(name, description, body string) (contentType string, payload []byte) {
 	var pkg bytes.Buffer
 

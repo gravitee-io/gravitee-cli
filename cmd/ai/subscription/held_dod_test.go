@@ -26,12 +26,12 @@ import (
 	"gravitee.io/gctl/internal/factory"
 )
 
-// The held-plan check of transfer and the --status of export (wp11
-// completion r2 s6, spikes.md WP11-R2S6): 4.14.3 refuses a transfer onto a
-// plan where the application has a PENDING, ACCEPTED or PAUSED subscription
-// (400 plan.subscribed) and moves it when the one there is CLOSED or
-// REJECTED; the list and the export leave CLOSED and REJECTED out unless
-// ?status names one.
+// The held-plan check of transfer and the --status of export (platform
+// completion r2 s6): 4.14.3 refuses a transfer onto a plan where the
+// application has a PENDING, ACCEPTED or PAUSED subscription (400
+// plan.subscribed) and moves it when the one there is CLOSED or REJECTED;
+// the list and the export leave CLOSED and REJECTED out unless ?status
+// names one.
 
 // held is s2, another subscription of the API.
 func held(app, plan, status string) map[string]any {

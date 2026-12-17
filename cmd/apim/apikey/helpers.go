@@ -23,8 +23,8 @@ import (
 )
 
 // keyField is the field of an APIM API key that holds the key itself. Every
-// api-key command masks it, in every -o format and in gctl and gctl-ro alike
-// (FB-13, FB-E6); --secret-file is the only way out.
+// api-key command masks it, in every -o format and in gctl and gctl-ro alike;
+// --secret-file is the only way out.
 const keyField = "key"
 
 // maskKey masks the key of one API key object.

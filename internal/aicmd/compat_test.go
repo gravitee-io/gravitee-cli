@@ -24,7 +24,7 @@ import (
 )
 
 // compatEnvelopes maps each output envelope of the agent contract to the
-// committed goldens that show it (05 §5.2 rule 4).
+// committed goldens that show it (rule 4).
 var compatEnvelopes = map[string][]string{
 	"error": {
 		"../clierr/testdata/1-error-unclassify.golden.json", "../clierr/testdata/2-usage.golden.json",

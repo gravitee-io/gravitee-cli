@@ -16,7 +16,7 @@ package gammafake
 
 import "net/http"
 
-// gammaEnv and v2Env are the env-scoped bases of the wp11 routes.
+// gammaEnv and v2Env are the env-scoped bases of the platform routes.
 const (
 	gammaEnv = "/gamma/organizations/{org}/environments/{env}"
 	v2Env    = "/management/v2/organizations/{org}/environments/{env}"
@@ -26,9 +26,9 @@ const (
 // subscription routes.
 var aiCollections = []string{"llm-proxies", "mcp-proxies", "a2a-proxies"}
 
-// Plan routes and the v2 API detail used for proxy-type resolution (owner:
-// wp11-platform). Reads serve the recorded fixtures; writes answer with the
-// recorded plan so a read-back finds it.
+// Plan routes and the v2 API detail used for proxy-type resolution. Reads
+// serve the recorded fixtures; writes answer with the recorded plan so a
+// read-back finds it.
 func init() {
 	register("proxyplan", func(s *Server) {
 		s.Handle(http.MethodGet, v2Env+"/apis/{id}", Fixture("v2.api.mcp-proxy"))

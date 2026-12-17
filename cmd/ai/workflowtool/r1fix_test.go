@@ -21,8 +21,8 @@ import (
 	"gravitee.io/gctl/internal/clierr"
 )
 
-// SEC-WP3C1-02: server-supplied ids that are unsafe to paste into a shell
-// never reach a suggested command line; plain ids still do.
+// Server-supplied ids that are unsafe to paste into a shell never reach a
+// suggested command line; plain ids still do.
 func TestHintsNeverCarryAnUnsafeServerID(t *testing.T) {
 	const bad = `x'; rm -rf ~ #`
 

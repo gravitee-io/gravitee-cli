@@ -20,56 +20,55 @@ import (
 	"sync"
 )
 
-// agent routes (owner: wp5-agent). Reads serve the recorded 4.14.3
-// fixtures; the other answers are synthetic bodies with the keys spike
-// SB-AG-1 recorded live (design/spikes.md).
+// agent routes. Reads serve the recorded 4.14.3 fixtures; the other
+// answers are synthetic bodies with the keys recorded live.
 
-const wp5Agents = "/gamma/organizations/{org}/environments/{env}/modules/aim/catalog/agents"
+const agentAgents = "/gamma/organizations/{org}/environments/{env}/modules/aim/catalog/agents"
 
 func init() {
 	register("agent", func(s *Server) {
-		s.Handle(http.MethodGet, wp5Agents, Fixture("aim.catalog.agents"))
-		s.Handle(http.MethodPost, wp5Agents, func(r *http.Request) Response { return wp5LifecycleOf(s).create(r) })
-		s.Handle(http.MethodGet, wp5Agents+"/_filterValues", func(*http.Request) Response { return wp5LifecycleOf(s).filterValues(s) })
-		s.Handle(http.MethodPost, wp5Agents+"/_parseCard", JSON(`{"name":"card","description":"synthetic","version":"1.0.0","capabilities":[],"entrypoints":[{"protocol":"A2A","name":"JSONRPC","transport":"JSONRPC","url":"https://agents.example.com/a"}],"metadata":{},"models":[],"tools":[],"a2aCard":"{}"}`))
-		s.Handle(http.MethodPost, wp5Agents+"/_fetchCard", wp5FetchCard)
+		s.Handle(http.MethodGet, agentAgents, Fixture("aim.catalog.agents"))
+		s.Handle(http.MethodPost, agentAgents, func(r *http.Request) Response { return agentLifecycleOf(s).create(r) })
+		s.Handle(http.MethodGet, agentAgents+"/_filterValues", func(*http.Request) Response { return agentLifecycleOf(s).filterValues(s) })
+		s.Handle(http.MethodPost, agentAgents+"/_parseCard", JSON(`{"name":"card","description":"synthetic","version":"1.0.0","capabilities":[],"entrypoints":[{"protocol":"A2A","name":"JSONRPC","transport":"JSONRPC","url":"https://agents.example.com/a"}],"metadata":{},"models":[],"tools":[],"a2aCard":"{}"}`))
+		s.Handle(http.MethodPost, agentAgents+"/_fetchCard", agentFetchCard)
 		// The catalog lifecycle, the kill switch and the stored request
-		// fields are stateful per fake (live rules: spikes SB-AG-1, WP5-R3).
-		ids := &wp5Identities{bound: map[string]map[string]any{}}
-		lc := wp5LifecycleOf(s)
+		// fields are stateful per fake (live rules: A live probe).
+		ids := &agentIdentities{bound: map[string]map[string]any{}}
+		lc := agentLifecycleOf(s)
 		lc.ids = ids
-		s.Handle(http.MethodGet, wp5Agents+"/{id}", lc.get)
-		s.Handle(http.MethodPut, wp5Agents+"/{id}", lc.put)
-		s.Handle(http.MethodDelete, wp5Agents+"/{id}", lc.deleteAgent)
-		s.Handle(http.MethodGet, wp5Agents+"/{id}/switch", lc.getSwitch)
-		s.Handle(http.MethodPost, wp5Agents+"/{id}/_stop", lc.kill("STOP", "STOPPED"))
-		s.Handle(http.MethodPost, wp5Agents+"/{id}/_start", lc.kill("START", "RUNNING"))
-		s.Handle(http.MethodPost, wp5Agents+"/{id}/_publish", lc.move("PUBLISHED", "REGISTERED"))
-		s.Handle(http.MethodPost, wp5Agents+"/{id}/_unpublish", lc.move("REGISTERED", "PUBLISHED"))
-		s.Handle(http.MethodPost, wp5Agents+"/{id}/_retire", lc.move("RETIRED", "REGISTERED", "PUBLISHED", "DEPRECATED"))
+		s.Handle(http.MethodGet, agentAgents+"/{id}", lc.get)
+		s.Handle(http.MethodPut, agentAgents+"/{id}", lc.put)
+		s.Handle(http.MethodDelete, agentAgents+"/{id}", lc.deleteAgent)
+		s.Handle(http.MethodGet, agentAgents+"/{id}/switch", lc.getSwitch)
+		s.Handle(http.MethodPost, agentAgents+"/{id}/_stop", lc.kill("STOP", "STOPPED"))
+		s.Handle(http.MethodPost, agentAgents+"/{id}/_start", lc.kill("START", "RUNNING"))
+		s.Handle(http.MethodPost, agentAgents+"/{id}/_publish", lc.move("PUBLISHED", "REGISTERED"))
+		s.Handle(http.MethodPost, agentAgents+"/{id}/_unpublish", lc.move("REGISTERED", "PUBLISHED"))
+		s.Handle(http.MethodPost, agentAgents+"/{id}/_retire", lc.move("RETIRED", "REGISTERED", "PUBLISHED", "DEPRECATED"))
 
-		s.Handle(http.MethodPut, wp5Agents+"/{id}/a2aCard", lc.setCard)
-		s.Handle(http.MethodDelete, wp5Agents+"/{id}/a2aCard", lc.removeCard)
-		s.Handle(http.MethodGet, wp5Agents+"/{id}/lineage", wp5Lineage)
-		s.Handle(http.MethodGet, wp5Agents+"/{id}/gateway-subscriptions", JSON(`{"subscriptions":[]}`))
-		// The identity binding is stateful per fake (spikes WP5-R2): link,
-		// link-am and create-am answer 201 once and 409 while bound; unlink
-		// answers 204, then 404; an agent with an identity is not deleted.
-		s.Handle(http.MethodGet, wp5Agents+"/{id}/identity", ids.get)
-		s.Handle(http.MethodPost, wp5Agents+"/{id}/identity", ids.link)
-		s.Handle(http.MethodDelete, wp5Agents+"/{id}/identity", ids.unlink)
-		s.Handle(http.MethodGet, wp5Agents+"/{id}/identity/suggestion", ids.suggestion)
-		s.Handle(http.MethodPost, wp5Agents+"/{id}/identity/access-management/_link", ids.linkAM)
+		s.Handle(http.MethodPut, agentAgents+"/{id}/a2aCard", lc.setCard)
+		s.Handle(http.MethodDelete, agentAgents+"/{id}/a2aCard", lc.removeCard)
+		s.Handle(http.MethodGet, agentAgents+"/{id}/lineage", agentLineage)
+		s.Handle(http.MethodGet, agentAgents+"/{id}/gateway-subscriptions", JSON(`{"subscriptions":[]}`))
+		// The identity binding is stateful per fake: link, link-am and
+		// create-am answer 201 once and 409 while bound; unlink answers
+		// 204, then 404; an agent with an identity is not deleted.
+		s.Handle(http.MethodGet, agentAgents+"/{id}/identity", ids.get)
+		s.Handle(http.MethodPost, agentAgents+"/{id}/identity", ids.link)
+		s.Handle(http.MethodDelete, agentAgents+"/{id}/identity", ids.unlink)
+		s.Handle(http.MethodGet, agentAgents+"/{id}/identity/suggestion", ids.suggestion)
+		s.Handle(http.MethodPost, agentAgents+"/{id}/identity/access-management/_link", ids.linkAM)
 		// create-am answers the client secret once (aim 6.0.0
 		// AccessManagementAgentIdentity); the value is synthetic.
-		s.Handle(http.MethodPost, wp5Agents+"/{id}/identity/access-management", ids.createAM)
-		s.Handle(http.MethodGet, wp5Agents+"/{id}/identity/access-management/clients", JSON(`[{"identityId":"am-1","name":"client","description":"synthetic"}]`))
+		s.Handle(http.MethodPost, agentAgents+"/{id}/identity/access-management", ids.createAM)
+		s.Handle(http.MethodGet, agentAgents+"/{id}/identity/access-management/clients", JSON(`[{"identityId":"am-1","name":"client","description":"synthetic"}]`))
 	})
 }
 
-// wp5Lineage requires the window, as the server does (400
+// agentLineage requires the window, as the server does (400
 // agent.lineage.window.invalid without from and to).
-func wp5Lineage(r *http.Request) Response {
+func agentLineage(r *http.Request) Response {
 	q := r.URL.Query()
 	if q.Get("from") == "" || q.Get("to") == "" {
 		return Response{Status: http.StatusBadRequest, Body: []byte(`{"code":"agent.lineage.window.invalid","message":"from and to are required"}`)}
@@ -78,8 +77,8 @@ func wp5Lineage(r *http.Request) Response {
 	return Response{Status: http.StatusOK, Body: []byte(`{"trafficKnown":true,"proxiesWithheld":false,"truncated":false,"nodes":[{"id":"agent:x","kind":"AGENT"}],"edges":[],"window":{}}`)}
 }
 
-// wp5Status serves a fixed body with a status (an empty body when body is "").
-func wp5Status(code int, body string) Handler {
+// agentStatus serves a fixed body with a status (an empty body when body is "").
+func agentStatus(code int, body string) Handler {
 	return func(*http.Request) Response {
 		if body == "" {
 			return Response{Status: code}
@@ -89,17 +88,17 @@ func wp5Status(code int, body string) Handler {
 	}
 }
 
-// wp5FakeAMSecret is the synthetic one-time secret create-am answers.
-const wp5FakeAMSecret = "fake-one-time-secret-0123456789" //nolint:gosec // synthetic test value, not a credential
+// agentFakeAMSecret is the synthetic one-time secret create-am answers.
+const agentFakeAMSecret = "fake-one-time-secret-0123456789" //nolint:gosec // synthetic test value, not a credential
 
-// wp5Identities holds the identity bindings of one fake, keyed by agent id.
-// The answers carry the keys recorded live on 4.14.3 (spikes WP5-R2).
-type wp5Identities struct {
+// agentIdentities holds the identity bindings of one fake, keyed by agent id.
+// The answers carry the keys recorded live on 4.14.3.
+type agentIdentities struct {
 	bound map[string]map[string]any
 	mu    sync.Mutex
 }
 
-func wp5AgentID(r *http.Request) string {
+func agentAgentID(r *http.Request) string {
 	segs := split(r.URL.EscapedPath())
 	for i, seg := range segs {
 		if seg == "agents" && i+1 < len(segs) {
@@ -110,13 +109,13 @@ func wp5AgentID(r *http.Request) string {
 	return ""
 }
 
-func wp5Error(status int, code, msg string) Response {
+func agentError(status int, code, msg string) Response {
 	b, _ := json.Marshal(map[string]any{"code": code, "message": msg})
 
 	return Response{Status: status, Body: b}
 }
 
-func wp5Body(r *http.Request) map[string]any {
+func agentBody(r *http.Request) map[string]any {
 	var m map[string]any
 
 	data, _ := io.ReadAll(io.LimitReader(r.Body, 1<<20))
@@ -125,15 +124,15 @@ func wp5Body(r *http.Request) map[string]any {
 	return m
 }
 
-func wp5App(agentID string) map[string]any {
+func agentApp(agentID string) map[string]any {
 	return map[string]any{"id": "app-" + agentID, "name": "fake"}
 }
 
-func (ids *wp5Identities) get(r *http.Request) Response {
+func (ids *agentIdentities) get(r *http.Request) Response {
 	ids.mu.Lock()
 	defer ids.mu.Unlock()
 
-	if cur, ok := ids.bound[wp5AgentID(r)]; ok {
+	if cur, ok := ids.bound[agentAgentID(r)]; ok {
 		b, _ := json.Marshal(cur)
 
 		return Response{Status: http.StatusOK, Body: b}
@@ -144,13 +143,13 @@ func (ids *wp5Identities) get(r *http.Request) Response {
 
 // bind stores identity for the agent of r and answers it (201), or 409
 // when the agent is bound already.
-func (ids *wp5Identities) bind(r *http.Request, identity map[string]any, answer any) Response {
+func (ids *agentIdentities) bind(r *http.Request, identity map[string]any, answer any) Response {
 	ids.mu.Lock()
 	defer ids.mu.Unlock()
 
-	id := wp5AgentID(r)
+	id := agentAgentID(r)
 	if _, ok := ids.bound[id]; ok {
-		return wp5Error(http.StatusConflict, "agent.identity.present", "the agent already has an identity")
+		return agentError(http.StatusConflict, "agent.identity.present", "the agent already has an identity")
 	}
 
 	ids.bound[id] = identity
@@ -159,56 +158,56 @@ func (ids *wp5Identities) bind(r *http.Request, identity map[string]any, answer 
 	return Response{Status: http.StatusCreated, Body: b}
 }
 
-func (ids *wp5Identities) link(r *http.Request) Response {
-	body := wp5Body(r)
+func (ids *agentIdentities) link(r *http.Request) Response {
+	body := agentBody(r)
 
 	provider, _ := body["providerId"].(string)
 	clientID, _ := body["clientId"].(string)
 
 	if provider == "" || clientID == "" {
-		return wp5Error(http.StatusBadRequest, "agent.identity.invalid", "providerId and clientId are required")
+		return agentError(http.StatusBadRequest, "agent.identity.invalid", "providerId and clientId are required")
 	}
 
 	identity := map[string]any{
-		"source": "EXTERNAL_PROVIDER", "clientId": clientID, "application": wp5App(wp5AgentID(r)),
+		"source": "EXTERNAL_PROVIDER", "clientId": clientID, "application": agentApp(agentAgentID(r)),
 		"provider": map[string]any{"id": provider, "name": "provider", "issuerUrl": "https://idp.example.com"},
 	}
 
 	return ids.bind(r, identity, identity)
 }
 
-func (ids *wp5Identities) linkAM(r *http.Request) Response {
-	identityID, _ := wp5Body(r)["identityId"].(string)
+func (ids *agentIdentities) linkAM(r *http.Request) Response {
+	identityID, _ := agentBody(r)["identityId"].(string)
 	if identityID == "" {
-		return wp5Error(http.StatusBadRequest, "agent.identity.invalid", "identityId is required")
+		return agentError(http.StatusBadRequest, "agent.identity.invalid", "identityId is required")
 	}
 
 	identity := map[string]any{
 		"source": "ACCESS_MANAGEMENT", "accessManagementClient": "LINKED", "accessManagementClientReachable": true,
 		"accessManagementIdentityId": identityID, "accessManagementUrl": "https://am.example.com", "clientId": "client-1",
-		"application": wp5App(wp5AgentID(r)),
+		"application": agentApp(agentAgentID(r)),
 	}
 
 	return ids.bind(r, identity, identity)
 }
 
-func (ids *wp5Identities) createAM(r *http.Request) Response {
+func (ids *agentIdentities) createAM(r *http.Request) Response {
 	identity := map[string]any{
 		"source": "ACCESS_MANAGEMENT", "accessManagementClient": "CREATED", "accessManagementClientReachable": true,
-		"accessManagementIdentityId": "am-" + wp5AgentID(r), "accessManagementUrl": "https://am.example.com",
-		"clientId": "client-1", "application": wp5App(wp5AgentID(r)),
+		"accessManagementIdentityId": "am-" + agentAgentID(r), "accessManagementUrl": "https://am.example.com",
+		"clientId": "client-1", "application": agentApp(agentAgentID(r)),
 	}
 
-	return ids.bind(r, identity, map[string]any{"identity": identity, "clientSecret": wp5FakeAMSecret})
+	return ids.bind(r, identity, map[string]any{"identity": identity, "clientSecret": agentFakeAMSecret})
 }
 
-func (ids *wp5Identities) unlink(r *http.Request) Response {
+func (ids *agentIdentities) unlink(r *http.Request) Response {
 	ids.mu.Lock()
 	defer ids.mu.Unlock()
 
-	id := wp5AgentID(r)
+	id := agentAgentID(r)
 	if _, ok := ids.bound[id]; !ok {
-		return wp5Error(http.StatusNotFound, "agent.identity.not_found", "the agent has no identity")
+		return agentError(http.StatusNotFound, "agent.identity.not_found", "the agent has no identity")
 	}
 
 	delete(ids.bound, id)
@@ -216,29 +215,29 @@ func (ids *wp5Identities) unlink(r *http.Request) Response {
 	return Response{Status: http.StatusNoContent}
 }
 
-func (ids *wp5Identities) deleteAgent(r *http.Request) Response {
+func (ids *agentIdentities) deleteAgent(r *http.Request) Response {
 	ids.mu.Lock()
 	defer ids.mu.Unlock()
 
-	if _, ok := ids.bound[wp5AgentID(r)]; ok {
-		return wp5Error(http.StatusConflict, "agent.identity.present", "the agent has an identity, which must be deleted first")
+	if _, ok := ids.bound[agentAgentID(r)]; ok {
+		return agentError(http.StatusConflict, "agent.identity.present", "the agent has an identity, which must be deleted first")
 	}
 
 	return Response{Status: http.StatusNoContent}
 }
 
-// WP5SuggestedAgent is the agent whose identity suggestion is a body (an
+// AgentSuggestedAgent is the agent whose identity suggestion is a body (an
 // import found one: aim 6.0.0 AgentIdentitySuggestion, live keys
 // blueprintId, clientId, issuerUrl, provider); every other agent answers
 // 204, like a bound one (spec: 204 once the agent has an identity).
-const WP5SuggestedAgent = "9a1c7e52-0000-4000-8000-000000000005"
+const AgentSuggestedAgent = "9a1c7e52-0000-4000-8000-000000000005"
 
-func (ids *wp5Identities) suggestion(r *http.Request) Response {
+func (ids *agentIdentities) suggestion(r *http.Request) Response {
 	ids.mu.Lock()
 	defer ids.mu.Unlock()
 
-	id := wp5AgentID(r)
-	if _, bound := ids.bound[id]; bound || id != WP5SuggestedAgent {
+	id := agentAgentID(r)
+	if _, bound := ids.bound[id]; bound || id != AgentSuggestedAgent {
 		return Response{Status: http.StatusNoContent}
 	}
 
@@ -247,15 +246,15 @@ func (ids *wp5Identities) suggestion(r *http.Request) Response {
 		`"issuerUrl":"https://login.example.com/tenant-5/v2.0"}}`)}
 }
 
-// wp5AgentRequestFields are the editable keys a PUT replaces (aim 6.0.0
-// AgentRequest; SB-AG-1: an omitted one is cleared).
-var wp5AgentRequestFields = []string{
+// agentAgentRequestFields are the editable keys a PUT replaces (aim 6.0.0
+// AgentRequest; an omitted one is cleared).
+var agentAgentRequestFields = []string{
 	"sourceId", "entityId", "definition", "metadata", "applicationId", "state",
 	"ownerId", "riskClassification", "origin", "sponsorId",
 }
 
-// wp5AgentState is what the fake keeps about one agent.
-type wp5AgentState struct {
+// agentAgentState is what the fake keeps about one agent.
+type agentAgentState struct {
 	request map[string]any // the fields of the last PUT (nil: the recorded agent)
 	catalog string         // catalogState
 	stored  string         // switchState (what the last stop/start asked for)
@@ -264,30 +263,30 @@ type wp5AgentState struct {
 	card    *string // nil: the recorded definition; "": card removed; else the card set
 }
 
-// wp5Lifecycle keeps the agents of one fake.
-type wp5Lifecycle struct {
-	ids    *wp5Identities
-	agents map[string]*wp5AgentState
+// agentLifecycle keeps the agents of one fake.
+type agentLifecycle struct {
+	ids    *agentIdentities
+	agents map[string]*agentAgentState
 	mu     sync.Mutex
 }
 
-var wp5Lifecycles sync.Map // *Server → *wp5Lifecycle
+var agentLifecycles sync.Map // *Server → *agentLifecycle
 
-// wp5LifecycleOf returns the agent state of a fake, shared by the agent and
+// agentLifecycleOf returns the agent state of a fake, shared by the agent and
 // the a2a routes (an A2A proxy created for an agent fronts it).
-func wp5LifecycleOf(s *Server) *wp5Lifecycle {
-	v, _ := wp5Lifecycles.LoadOrStore(s, &wp5Lifecycle{agents: map[string]*wp5AgentState{}})
+func agentLifecycleOf(s *Server) *agentLifecycle {
+	v, _ := agentLifecycles.LoadOrStore(s, &agentLifecycle{agents: map[string]*agentAgentState{}})
 
-	lc, _ := v.(*wp5Lifecycle) // only this type is stored
+	lc, _ := v.(*agentLifecycle) // only this type is stored
 
 	return lc
 }
 
 // state returns the agent's state; the caller holds lc.mu.
-func (lc *wp5Lifecycle) state(id string) *wp5AgentState {
+func (lc *agentLifecycle) state(id string) *agentAgentState {
 	st, ok := lc.agents[id]
 	if !ok {
-		st = &wp5AgentState{catalog: "REGISTERED", stored: "RUNNING"}
+		st = &agentAgentState{catalog: "REGISTERED", stored: "RUNNING"}
 		lc.agents[id] = st
 	}
 
@@ -295,17 +294,17 @@ func (lc *wp5Lifecycle) state(id string) *wp5AgentState {
 }
 
 // front marks the agent as fronted by an A2A proxy.
-func (lc *wp5Lifecycle) front(agentID string) {
+func (lc *agentLifecycle) front(agentID string) {
 	lc.mu.Lock()
 	defer lc.mu.Unlock()
 
 	lc.state(agentID).fronted = true
 }
 
-var wp5NotFound = wp5Error(http.StatusNotFound, "agent.not_found", "agent not found")
+var agentNotFound = agentError(http.StatusNotFound, "agent.not_found", "agent not found")
 
 // view renders the agent: the recorded envelope with the fake's state.
-func (lc *wp5Lifecycle) view(id string, st *wp5AgentState) Response {
+func (lc *agentLifecycle) view(id string, st *agentAgentState) Response {
 	base, err := LoadFixture("aim.agent")
 	if err != nil {
 		return Response{Status: http.StatusInternalServerError, Body: []byte(`{"message":"missing fixture"}`)}
@@ -317,7 +316,7 @@ func (lc *wp5Lifecycle) view(id string, st *wp5AgentState) Response {
 	}
 
 	if st.request != nil {
-		for _, k := range wp5AgentRequestFields {
+		for _, k := range agentAgentRequestFields {
 			if v, ok := st.request[k]; ok {
 				m[k] = v
 			} else {
@@ -327,7 +326,7 @@ func (lc *wp5Lifecycle) view(id string, st *wp5AgentState) Response {
 	}
 
 	if def, ok := m["definition"].(map[string]any); ok && st.card != nil {
-		// SB-AG-1: a card brings its endpoints; its removal takes them away.
+		// A card brings its endpoints; its removal takes them away.
 		delete(def, "a2aCard")
 		def["entrypoints"] = []any{}
 
@@ -343,39 +342,39 @@ func (lc *wp5Lifecycle) view(id string, st *wp5AgentState) Response {
 	return Response{Status: http.StatusOK, Body: b}
 }
 
-func (lc *wp5Lifecycle) get(r *http.Request) Response {
+func (lc *agentLifecycle) get(r *http.Request) Response {
 	lc.mu.Lock()
 	defer lc.mu.Unlock()
 
-	id := wp5AgentID(r)
+	id := agentAgentID(r)
 	if st := lc.state(id); !st.deleted {
 		return lc.view(id, st)
 	}
 
-	return wp5NotFound
+	return agentNotFound
 }
 
-// put replaces the editable fields (SB-AG-1); a retired agent is read-only
-// (409 agent.retired).
-func (lc *wp5Lifecycle) put(r *http.Request) Response {
-	body := wp5Body(r)
+// put replaces the editable fields; a retired agent is read-only (409
+// agent.retired).
+func (lc *agentLifecycle) put(r *http.Request) Response {
+	body := agentBody(r)
 
 	lc.mu.Lock()
 	defer lc.mu.Unlock()
 
-	id := wp5AgentID(r)
+	id := agentAgentID(r)
 	st := lc.state(id)
 
 	switch {
 	case st.deleted:
-		return wp5NotFound
+		return agentNotFound
 	case st.catalog == "RETIRED":
-		return wp5Error(http.StatusConflict, "agent.retired", "a retired agent is read-only")
+		return agentError(http.StatusConflict, "agent.retired", "a retired agent is read-only")
 	}
 
 	st.request = map[string]any{}
 
-	for _, k := range wp5AgentRequestFields {
+	for _, k := range agentAgentRequestFields {
 		if v, ok := body[k]; ok {
 			st.request[k] = v
 		}
@@ -386,17 +385,17 @@ func (lc *wp5Lifecycle) put(r *http.Request) Response {
 
 // move is a catalog transition to target from one of the from states;
 // any other start answers 409 agent.catalog_state.transition_not_allowed
-// (SB-AG-1: _publish after retire).
-func (lc *wp5Lifecycle) move(target string, from ...string) Handler {
+// (_publish after retire).
+func (lc *agentLifecycle) move(target string, from ...string) Handler {
 	return func(r *http.Request) Response {
 		lc.mu.Lock()
 		defer lc.mu.Unlock()
 
-		id := wp5AgentID(r)
+		id := agentAgentID(r)
 
 		st := lc.state(id)
 		if st.deleted {
-			return wp5NotFound
+			return agentNotFound
 		}
 
 		for _, f := range from {
@@ -407,22 +406,22 @@ func (lc *wp5Lifecycle) move(target string, from ...string) Handler {
 			}
 		}
 
-		return wp5Error(http.StatusConflict, "agent.catalog_state.transition_not_allowed", "the agent is "+st.catalog)
+		return agentError(http.StatusConflict, "agent.catalog_state.transition_not_allowed", "the agent is "+st.catalog)
 	}
 }
 
 // kill stops or starts the agent: the stored switch state moves, the A2A
-// lever applies when the agent is fronted (SB-AG-1 S8).
-func (lc *wp5Lifecycle) kill(action, stored string) Handler {
+// lever applies when the agent is fronted.
+func (lc *agentLifecycle) kill(action, stored string) Handler {
 	return func(r *http.Request) Response {
 		lc.mu.Lock()
 		defer lc.mu.Unlock()
 
-		id := wp5AgentID(r)
+		id := agentAgentID(r)
 
 		st := lc.state(id)
 		if st.deleted {
-			return wp5NotFound
+			return agentNotFound
 		}
 
 		st.stored = stored
@@ -436,11 +435,11 @@ func (lc *wp5Lifecycle) kill(action, stored string) Handler {
 	}
 }
 
-// getSwitch renders the live switch (keys of SB-AG-1 / WP5-R3): GATEWAY
-// follows the identity's application, A2A_PROXY the front, PROVIDER is
-// never reached (no import); NO_LEVER while nothing applies.
-func (lc *wp5Lifecycle) getSwitch(r *http.Request) Response {
-	id := wp5AgentID(r)
+// getSwitch renders the live switch (keys of): GATEWAY follows the
+// identity's application, A2A_PROXY the front, PROVIDER is never
+// reached (no import); NO_LEVER while nothing applies.
+func (lc *agentLifecycle) getSwitch(r *http.Request) Response {
+	id := agentAgentID(r)
 
 	lc.ids.mu.Lock()
 	identity, bound := lc.ids.bound[id]
@@ -451,7 +450,7 @@ func (lc *wp5Lifecycle) getSwitch(r *http.Request) Response {
 
 	st := lc.state(id)
 	if st.deleted {
-		return wp5NotFound
+		return agentNotFound
 	}
 
 	gateway := map[string]any{"lever": "GATEWAY", "notReached": []any{}, "pulled": false, "reason": "NO_IDENTITY", "stopApplies": false, "subscriptions": []any{}}
@@ -480,22 +479,22 @@ func (lc *wp5Lifecycle) getSwitch(r *http.Request) Response {
 	return Response{Status: http.StatusOK, Body: b}
 }
 
-// wp5CreatedAgent is the id every agent created in the fake gets.
-const wp5CreatedAgent = "9a1c7e52-0000-4000-8000-000000000001"
+// agentCreatedAgent is the id every agent created in the fake gets.
+const agentCreatedAgent = "9a1c7e52-0000-4000-8000-000000000001"
 
 // create stores the request fields of the body over the recorded agent, so
 // the read-back reports the sourceId and definition asked for, and answers
 // 201 with the agent.
-func (lc *wp5Lifecycle) create(r *http.Request) Response {
-	body := wp5Body(r)
+func (lc *agentLifecycle) create(r *http.Request) Response {
+	body := agentBody(r)
 
 	lc.mu.Lock()
 	defer lc.mu.Unlock()
 
-	st := lc.state(wp5CreatedAgent)
-	*st = wp5AgentState{catalog: "REGISTERED", stored: "RUNNING", fronted: st.fronted}
+	st := lc.state(agentCreatedAgent)
+	*st = agentAgentState{catalog: "REGISTERED", stored: "RUNNING", fronted: st.fronted}
 
-	resp := lc.view(wp5CreatedAgent, st)
+	resp := lc.view(agentCreatedAgent, st)
 
 	var m map[string]any
 	if err := json.Unmarshal(resp.Body, &m); err != nil {
@@ -504,7 +503,7 @@ func (lc *wp5Lifecycle) create(r *http.Request) Response {
 
 	st.request = map[string]any{}
 
-	for _, k := range wp5AgentRequestFields {
+	for _, k := range agentAgentRequestFields {
 		if v, ok := body[k]; ok {
 			st.request[k] = v
 		} else if v, ok := m[k]; ok {
@@ -512,7 +511,7 @@ func (lc *wp5Lifecycle) create(r *http.Request) Response {
 		}
 	}
 
-	resp = lc.view(wp5CreatedAgent, st)
+	resp = lc.view(agentCreatedAgent, st)
 	resp.Status = http.StatusCreated
 
 	return resp
@@ -521,7 +520,7 @@ func (lc *wp5Lifecycle) create(r *http.Request) Response {
 // item answers the generic catalog item route for an agent the fake knows
 // (read, created, bound or changed): the agent, kind agent, same id (live,
 // K5b.7: agent items share the agent's id). ok is false for any other id.
-func (lc *wp5Lifecycle) item(id string) (Response, bool) {
+func (lc *agentLifecycle) item(id string) (Response, bool) {
 	lc.mu.Lock()
 	defer lc.mu.Unlock()
 
@@ -540,33 +539,33 @@ func (lc *wp5Lifecycle) item(id string) (Response, bool) {
 	case !known:
 		return Response{}, false
 	case st.deleted:
-		return wp5NotFound, true
+		return agentNotFound, true
 	}
 
 	return lc.view(id, st), true
 }
 
 // setCard stores the card of the request ({card}) and answers the agent.
-func (lc *wp5Lifecycle) setCard(r *http.Request) Response {
-	card, _ := wp5Body(r)["card"].(string)
+func (lc *agentLifecycle) setCard(r *http.Request) Response {
+	card, _ := agentBody(r)["card"].(string)
 
 	return lc.withCard(r, card)
 }
 
 // removeCard takes the card and its endpoints off the agent.
-func (lc *wp5Lifecycle) removeCard(r *http.Request) Response {
+func (lc *agentLifecycle) removeCard(r *http.Request) Response {
 	return lc.withCard(r, "")
 }
 
-func (lc *wp5Lifecycle) withCard(r *http.Request, card string) Response {
+func (lc *agentLifecycle) withCard(r *http.Request, card string) Response {
 	lc.mu.Lock()
 	defer lc.mu.Unlock()
 
-	id := wp5AgentID(r)
+	id := agentAgentID(r)
 
 	st := lc.state(id)
 	if st.deleted {
-		return wp5NotFound
+		return agentNotFound
 	}
 
 	st.card = &card
@@ -576,7 +575,7 @@ func (lc *wp5Lifecycle) withCard(r *http.Request, card string) Response {
 
 // deleteAgent refuses a bound agent (409 agent.identity.present), then
 // forgets the agent (GET → 404).
-func (lc *wp5Lifecycle) deleteAgent(r *http.Request) Response {
+func (lc *agentLifecycle) deleteAgent(r *http.Request) Response {
 	if resp := lc.ids.deleteAgent(r); resp.Status != http.StatusNoContent {
 		return resp
 	}
@@ -584,9 +583,9 @@ func (lc *wp5Lifecycle) deleteAgent(r *http.Request) Response {
 	lc.mu.Lock()
 	defer lc.mu.Unlock()
 
-	st := lc.state(wp5AgentID(r))
+	st := lc.state(agentAgentID(r))
 	if st.deleted {
-		return wp5NotFound
+		return agentNotFound
 	}
 
 	st.deleted = true

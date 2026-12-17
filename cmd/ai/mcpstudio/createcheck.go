@@ -50,8 +50,7 @@ type authEntry struct {
 // AIM 4.14.3 answers 400 to a tools/list filter without FGA, to two tools
 // with one effective name and to an upstream auth for a server the studio
 // does not serve, but stores a studio with a prompt or resource id the
-// catalog does not hold and drops it without a word (spike WP3-R2S4-1,
-// product gap PG-WP3-15).
+// catalog does not hold and drops it without a word (product gap).
 func checkCreate(f *factory.Factory, doc map[string]any) (createCheck, error) {
 	if mcpcli.Bool(doc, "filterToolsList") && !mcpcli.Bool(doc, "fgaEnabled") {
 		return createCheck{}, clierr.Usage("--filter-tools-list needs --fga").
@@ -87,7 +86,7 @@ func checkCreate(f *factory.Factory, doc map[string]any) (createCheck, error) {
 
 // checkPlans refuses (exit 2) an API_KEY plan without a security
 // configuration: AIM 4.14.3 answers it with a 500 (a null pointer, nothing
-// created; spike WP3-R2S4-1, PG-WP3-16). The flags always send one.
+// created). The flags always send one.
 func checkPlans(doc map[string]any) error {
 	plans, _ := doc["plans"].([]any)
 
@@ -172,10 +171,9 @@ func catalogHint(kind string) string {
 
 // uniqueToolNames refuses (exit 2) two tools that would be served under one
 // name (alias, else the tool's name): AIM answers 400 "Duplicate effective
-// tool names" (spike WP3-COMPL-16, WP3-R2S4-1). A tool whose name is not
-// known is not compared. With checked non-nil, only a pair that holds one
-// of checked is refused (compose: the tools a studio already serves are
-// not judged again).
+// tool names". A tool whose name is not known is not compared. With checked
+// non-nil, only a pair that holds one of checked is refused (compose: the
+// tools a studio already serves are not judged again).
 func uniqueToolNames(ids []string, aliases, names map[string]string, checked []string) error {
 	seen := map[string]string{}
 
@@ -319,8 +317,8 @@ func studioDiff(obs, doc map[string]any) string {
 }
 
 // keptItems requires a compose to keep the prompts and resources the
-// studio served before (AIM drops the ones a specification PUT leaves out,
-// spike WP3-R2S4-1).
+// studio served before (AIM drops the ones a specification PUT leaves
+// out).
 func keptItems(before, after map[string]any) error {
 	for _, k := range []string{"prompts", "resources"} {
 		was, _ := specItems(before, k)

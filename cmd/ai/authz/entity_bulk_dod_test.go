@@ -58,8 +58,8 @@ func entityBulkFake(t *testing.T) *fakeAuthz {
 	})
 }
 
-// entityBulkCases are the five D leaves (07 §6.1: entity import and bulk
-// upsert|delete|set-active are D; set-active is D both ways, T2).
+// entityBulkCases are the five D leaves (entity import and bulk
+// upsert|delete|set-active are D; set-active is D both ways).
 func entityBulkCases(t *testing.T) map[string][]string {
 	t.Helper()
 
@@ -76,9 +76,9 @@ func entityBulkCases(t *testing.T) map[string][]string {
 	}
 }
 
-// Escalation fixtures (07 §2/§19): every entity D leaf plans as dangerous;
-// a dry run sends nothing but the import preview; without a token, and
-// with --yes but no TTY, it is refused with no persisting write.
+// Escalation fixtures: every entity D leaf plans as dangerous; a dry run
+// sends nothing but the import preview; without a token, and with --yes
+// but no TTY, it is refused with no persisting write.
 func TestEntityBulkEscalationFixtures(t *testing.T) {
 	for name, args := range entityBulkCases(t) {
 		t.Run(name, func(t *testing.T) {
@@ -263,7 +263,7 @@ func TestEntityBulkUsageErrors(t *testing.T) {
 }
 
 // bulk delete names the cascade in its plan: a child with no other parent
-// is deleted with its parent (live, spike WP2-R2 session 3).
+// is deleted with its parent (live).
 func TestEntityBulkDeleteNotesTheCascade(t *testing.T) {
 	fk := entityBulkFake(t)
 	fk.routes["GET /entities/_children-counts"] = ok(`{"data":[{"entityId":"a","children":[{"entityType":"MCPTool","count":2}]}]}`)

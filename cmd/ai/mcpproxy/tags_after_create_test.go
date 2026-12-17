@@ -21,7 +21,7 @@ import (
 	"gravitee.io/gctl/internal/clierr"
 )
 
-// SEC-AF-02: a failure after the create (tag PUT, tag read-back, redeploy)
+// a failure after the create (tag PUT, tag read-back, redeploy)
 // names the new proxy so the operator can fix or delete it.
 func TestCreateWithTagFailureNamesTheCreatedProxy(t *testing.T) {
 	for _, tt := range []struct{ name, method, path string }{

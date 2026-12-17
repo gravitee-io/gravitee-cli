@@ -101,7 +101,7 @@ func TestPatchDiff(t *testing.T) {
 	}
 }
 
-// FB-36: which credentials end up in the studio's API definition.
+// which credentials end up in the studio's API definition.
 func TestUpstreamAuthHasSecret(t *testing.T) {
 	for auth, want := range map[string]bool{
 		`{"type":"none"}`:                                 false,

@@ -23,63 +23,62 @@ import (
 	"sync"
 )
 
-// Observe metric definitions and filter values (owner: wp12-observe), with
-// the 4.14.3 rules recorded in spikes.md (SB-OBS-1, SB-OBS-3b, WP12-C5-1).
-// Every string is a placeholder.
+// Observe metric definitions and filter values, with the 4.14.3 rules
+// recorded live. Every string is a placeholder.
 
-// wp12Metrics is the metric-definitions collection of one fake, keyed by
+// observeMetrics is the metric-definitions collection of one fake, keyed by
 // name. It starts with one built-in and one declared metric; the list also
 // shows one discovered metric, which has no record (GET …/record → 404, as
-// 4.14.3 answers for a discovered name, spike WP12-C6-1).
-type wp12Metrics struct {
+// 4.14.3 answers for a discovered name).
+type observeMetrics struct {
 	items map[string]map[string]any
 	mu    sync.Mutex
 }
 
-// wp12Discovered is listed with origin DISCOVERED and has no record.
-var wp12Discovered = map[string]any{"name": "additional-metrics.keyword_placeholder-discovered", "origin": "DISCOVERED",
+// observeDiscovered is listed with origin DISCOVERED and has no record.
+var observeDiscovered = map[string]any{"name": "additional-metrics.keyword_placeholder-discovered", "origin": "DISCOVERED",
 	"rawKey": "keyword_placeholder-discovered", "valueType": "KEYWORD", "type": "keyword", "exposed": true}
 
 const (
-	wp12MetricInvalidName = "observability.metric_definition.invalid_name"
-	wp12MetricInvalidBody = "observability.metric_definition.invalid_body"
-	wp12MetricDuplicate   = "observability.metric_definition.duplicate"
-	wp12MetricUnit        = "observability.metric_definition.unit_not_allowed"
-	wp12MetricTypePrefix  = "observability.metric_definition.unknown_type_prefix"
+	observeMetricInvalidName = "observability.metric_definition.invalid_name"
+	observeMetricInvalidBody = "observability.metric_definition.invalid_body"
+	observeMetricDuplicate   = "observability.metric_definition.duplicate"
+	observeMetricUnit        = "observability.metric_definition.unit_not_allowed"
+	observeMetricTypePrefix  = "observability.metric_definition.unknown_type_prefix"
 )
 
-// wp12MetricTypes are the type words of an additional metric name; another
-// word is 400 unknown_type_prefix on every route (spike WP12-R2S6).
-var wp12MetricTypes = []string{"long", "int", "double", "bool", "keyword", "string", "json"}
+// observeMetricTypes are the type words of an additional metric name; another
+// word is 400 unknown_type_prefix on every route.
+var observeMetricTypes = []string{"long", "int", "double", "bool", "keyword", "string", "json"}
 
-func wp12UnknownTypePrefix(name string) Response {
-	return wp12BadRequest(wp12MetricTypePrefix, "'"+name+"' has no known type prefix: use long_, int_, double_, bool_, keyword_, string_ or json_")
+func observeUnknownTypePrefix(name string) Response {
+	return observeBadRequest(observeMetricTypePrefix, "'"+name+"' has no known type prefix: use long_, int_, double_, bool_, keyword_, string_ or json_")
 }
 
-func newWP12Metrics() *wp12Metrics {
-	return &wp12Metrics{items: map[string]map[string]any{
+func newObserveMetrics() *observeMetrics {
+	return &observeMetrics{items: map[string]map[string]any{
 		"HTTP_REQUESTS": {"name": "HTTP_REQUESTS", "origin": "BUILT_IN", "valueType": "LONG", "exposed": true, "label": "Requests"},
 		"custom.actor": {"name": "custom.actor", "rawKey": "custom.actor", "valueType": "KEYWORD", "label": "Actor",
 			"exposed": true, "createdAt": "2026-01-01T00:00:00Z", "updatedAt": "2026-01-01T00:00:00Z"},
 	}}
 }
 
-// wp12BadRequest is a 400 with a technical code, as the observability
+// observeBadRequest is a 400 with a technical code, as the observability
 // routes answer.
-func wp12BadRequest(code, msg string) Response {
-	return wp12JSON(http.StatusBadRequest, map[string]any{"message": msg, "technicalCode": code, "http_status": http.StatusBadRequest})
+func observeBadRequest(code, msg string) Response {
+	return observeJSON(http.StatusBadRequest, map[string]any{"message": msg, "technicalCode": code, "http_status": http.StatusBadRequest})
 }
 
 // derive returns the raw key and value type the server derives from a
 // name: custom.* keeps the name and is a KEYWORD; additional-metrics.<type>_x
 // is keyed <type>_x and typed by <type>.
-func (*wp12Metrics) derive(name string) (rawKey, valueType string, ok bool) {
+func (*observeMetrics) derive(name string) (rawKey, valueType string, ok bool) {
 	if strings.HasPrefix(name, "custom.") && len(name) > len("custom.") {
 		return name, "KEYWORD", true
 	}
 
 	rest, found := strings.CutPrefix(name, "additional-metrics.")
-	if typ, _, typed := strings.Cut(rest, "_"); found && typed && slices.Contains(wp12MetricTypes, typ) {
+	if typ, _, typed := strings.Cut(rest, "_"); found && typed && slices.Contains(observeMetricTypes, typ) {
 		return rest, strings.ToUpper(typ), true
 	}
 
@@ -87,25 +86,25 @@ func (*wp12Metrics) derive(name string) (rawKey, valueType string, ok bool) {
 }
 
 // typedWrongly reports an additional-metrics name whose type word is not
-// one of wp12MetricTypes.
+// one of observeMetricTypes.
 func typedWrongly(name string) bool {
 	rest, found := strings.CutPrefix(name, "additional-metrics.")
 	typ, _, _ := strings.Cut(rest, "_")
 
-	return found && !slices.Contains(wp12MetricTypes, typ)
+	return found && !slices.Contains(observeMetricTypes, typ)
 }
 
 // checkBody applies the body rules shared by POST and PUT: only the listed
 // properties, and a unit only on an additional metric.
-func (*wp12Metrics) checkBody(body map[string]any, name string, allowed ...string) (Response, bool) {
+func (*observeMetrics) checkBody(body map[string]any, name string, allowed ...string) (Response, bool) {
 	for k := range body {
 		if !slices.Contains(allowed, k) {
-			return wp12BadRequest(wp12MetricInvalidBody, "Property ["+k+"] is not recognized"), true
+			return observeBadRequest(observeMetricInvalidBody, "Property ["+k+"] is not recognized"), true
 		}
 	}
 
 	if _, unit := body["unit"]; unit && strings.HasPrefix(name, "custom.") {
-		return wp12BadRequest(wp12MetricUnit, "a unit only applies to an additional metric"), true
+		return observeBadRequest(observeMetricUnit, "a unit only applies to an additional metric"), true
 	}
 
 	return Response{}, false
@@ -113,14 +112,14 @@ func (*wp12Metrics) checkBody(body map[string]any, name string, allowed ...strin
 
 // list answers the whole collection; each origin query value keeps that
 // origin (repeated values OR, case ignored); an unknown or comma-joined
-// value is 400 (spike WP12-C6-1).
-func (st *wp12Metrics) list(r *http.Request) Response {
+// value is 400.
+func (st *observeMetrics) list(r *http.Request) Response {
 	keep := map[string]bool{}
 
 	for _, o := range r.URL.Query()["origin"] {
 		o = strings.ToUpper(o)
 		if !slices.Contains([]string{"BUILT_IN", "DISCOVERED", "DECLARED"}, o) {
-			return wp12JSON(http.StatusBadRequest, map[string]any{"message": "Unknown origin value '" + o + "'", "http_status": http.StatusBadRequest})
+			return observeJSON(http.StatusBadRequest, map[string]any{"message": "Unknown origin value '" + o + "'", "http_status": http.StatusBadRequest})
 		}
 
 		keep[o] = true
@@ -149,7 +148,7 @@ func (st *wp12Metrics) list(r *http.Request) Response {
 		data = append(data, item)
 	}
 
-	data = append(data, wp12Discovered)
+	data = append(data, observeDiscovered)
 
 	if len(keep) > 0 {
 		data = slices.DeleteFunc(data, func(v any) bool {
@@ -159,20 +158,20 @@ func (st *wp12Metrics) list(r *http.Request) Response {
 		})
 	}
 
-	return wp12JSON(http.StatusOK, map[string]any{"data": data, "refreshedAt": "2026-01-01T00:00:00Z", "truncated": false})
+	return observeJSON(http.StatusOK, map[string]any{"data": data, "refreshedAt": "2026-01-01T00:00:00Z", "truncated": false})
 }
 
-func (st *wp12Metrics) declare(r *http.Request) Response {
-	body := wp12Body(r)
+func (st *observeMetrics) declare(r *http.Request) Response {
+	body := observeBody(r)
 	name, _ := body["name"].(string)
 
 	rawKey, valueType, ok := st.derive(name)
 
 	switch {
 	case typedWrongly(name):
-		return wp12UnknownTypePrefix(name)
+		return observeUnknownTypePrefix(name)
 	case !ok:
-		return wp12BadRequest(wp12MetricInvalidName, "a metric name starts with custom. or additional-metrics.")
+		return observeBadRequest(observeMetricInvalidName, "a metric name starts with custom. or additional-metrics.")
 	}
 
 	if resp, refused := st.checkBody(body, name, "name", "label", "exposed", "unit"); refused {
@@ -183,20 +182,20 @@ func (st *wp12Metrics) declare(r *http.Request) Response {
 	defer st.mu.Unlock()
 
 	if _, taken := st.items[name]; taken {
-		return wp12BadRequest(wp12MetricDuplicate, "the metric definition already exists")
+		return observeBadRequest(observeMetricDuplicate, "the metric definition already exists")
 	}
 
 	m := st.record(name, rawKey, valueType, body)
 	st.items[name] = m
 
-	return wp12JSON(http.StatusCreated, m)
+	return observeJSON(http.StatusCreated, m)
 }
 
 // record builds a stored record: a full replace of label, exposed and unit,
-// as 4.14.3 stores them (spike WP12-R2S6): a blank or null label and an
-// empty or null unit are not stored, exposed left out or null is true, and
-// other JSON types are coerced (label 5 → "5", exposed "false" → false).
-func (*wp12Metrics) record(name, rawKey, valueType string, body map[string]any) map[string]any {
+// as 4.14.3 stores them: a blank or null label and an empty or null unit
+// are not stored, exposed left out or null is true, and other JSON types
+// are coerced (label 5 → "5", exposed "false" → false).
+func (*observeMetrics) record(name, rawKey, valueType string, body map[string]any) map[string]any {
 	m := map[string]any{"name": name, "rawKey": rawKey, "valueType": valueType, "exposed": true,
 		"createdAt": "2026-01-01T00:00:00Z", "updatedAt": "2026-01-02T00:00:00Z"}
 
@@ -218,18 +217,18 @@ func (*wp12Metrics) record(name, rawKey, valueType string, body map[string]any) 
 	return m
 }
 
-func (st *wp12Metrics) one(r *http.Request) (string, Response, bool) {
+func (st *observeMetrics) one(r *http.Request) (string, Response, bool) {
 	name := r.URL.Query().Get("name")
 	if name == "" {
-		return "", wp12BadRequest("observability.metric_definition.name_required", "name is required"), false
+		return "", observeBadRequest("observability.metric_definition.name_required", "name is required"), false
 	}
 
 	if !strings.HasPrefix(name, "custom.") && !strings.HasPrefix(name, "additional-metrics.") {
-		return name, wp12BadRequest(wp12MetricInvalidName, "'"+name+"' is not an additional or custom metric field"), false
+		return name, observeBadRequest(observeMetricInvalidName, "'"+name+"' is not an additional or custom metric field"), false
 	}
 
 	if typedWrongly(name) {
-		return name, wp12UnknownTypePrefix(name), false
+		return name, observeUnknownTypePrefix(name), false
 	}
 
 	st.mu.Lock()
@@ -244,7 +243,7 @@ func (st *wp12Metrics) one(r *http.Request) (string, Response, bool) {
 	return name, Response{}, true
 }
 
-func (st *wp12Metrics) get(r *http.Request) Response {
+func (st *observeMetrics) get(r *http.Request) Response {
 	name, resp, ok := st.one(r)
 	if !ok {
 		return resp
@@ -253,16 +252,16 @@ func (st *wp12Metrics) get(r *http.Request) Response {
 	st.mu.Lock()
 	defer st.mu.Unlock()
 
-	return wp12JSON(http.StatusOK, st.items[name])
+	return observeJSON(http.StatusOK, st.items[name])
 }
 
-func (st *wp12Metrics) save(r *http.Request) Response {
+func (st *observeMetrics) save(r *http.Request) Response {
 	name, resp, ok := st.one(r)
 	if !ok {
 		return resp
 	}
 
-	body := wp12Body(r)
+	body := observeBody(r)
 	if resp, refused := st.checkBody(body, name, "label", "exposed", "unit"); refused {
 		return resp
 	}
@@ -277,10 +276,10 @@ func (st *wp12Metrics) save(r *http.Request) Response {
 	m["createdAt"] = cur["createdAt"]
 	st.items[name] = m
 
-	return wp12JSON(http.StatusOK, m)
+	return observeJSON(http.StatusOK, m)
 }
 
-func (st *wp12Metrics) del(r *http.Request) Response {
+func (st *observeMetrics) del(r *http.Request) Response {
 	name, resp, ok := st.one(r)
 	if !ok {
 		return resp
@@ -293,45 +292,45 @@ func (st *wp12Metrics) del(r *http.Request) Response {
 	return Response{Status: http.StatusNoContent}
 }
 
-// wp12FilterValues are the values GET …/filters/values?name= knows.
-var wp12FilterValues = map[string][]map[string]any{
+// observeFilterValues are the values GET …/filters/values?name= knows.
+var observeFilterValues = map[string][]map[string]any{
 	"RECORD_TYPE":    {{"value": "REQUEST", "label": "Request"}, {"value": "AUTHZ_DECISION", "label": "Authz decision"}, {"value": "GUARDRAIL_DECISION", "label": "Guardrail decision"}},
 	"AUTHZ_DECISION": {{"value": "PERMIT", "label": "Permit"}, {"value": "FORBID", "label": "Forbid"}, {"value": "NOT_APPLICABLE", "label": "Not applicable"}},
 	"custom.actor":   {{"value": "placeholder-user", "label": "placeholder-user"}},
 }
 
-// wp12Labels are the ids POST …/filters/resolve knows, per filter.
-var wp12Labels = map[string]map[string]string{"API": {"api-1": "placeholder-api"}, "APPLICATION": {"app-1": "placeholder-app"}}
+// observeLabels are the ids POST …/filters/resolve knows, per filter.
+var observeLabels = map[string]map[string]string{"API": {"api-1": "placeholder-api"}, "APPLICATION": {"app-1": "placeholder-app"}}
 
 // filterValuesByName answers only the FIRST name parameter and ignores the
-// others, as 4.14.3 does (WP12-C5-1); an unknown name is an empty page.
+// others, as 4.14.3 does; an unknown name is an empty page.
 func filterValuesByName(r *http.Request) Response {
 	names := r.URL.Query()["name"]
 	if len(names) == 0 {
-		return wp12BadRequest("observability.filter.name_required", "The name of the filter is required")
+		return observeBadRequest("observability.filter.name_required", "The name of the filter is required")
 	}
 
-	values := wp12FilterValues[names[0]]
+	values := observeFilterValues[names[0]]
 
 	data := make([]any, 0, len(values))
 	for _, v := range values {
 		data = append(data, v)
 	}
 
-	return wp12JSON(http.StatusOK, map[string]any{"data": data, "pagination": map[string]any{
+	return observeJSON(http.StatusOK, map[string]any{"data": data, "pagination": map[string]any{
 		"page": 1, "perPage": 10, "pageCount": min(len(data), 1), "pageItemsCount": len(data), "totalCount": len(data)}})
 }
 
 // resolveFilters maps known ids to labels and leaves unknown ids out; an
-// entry carrying "values" is refused (SB-OBS-1).
+// entry carrying "values" is refused.
 func resolveFilters(r *http.Request) Response {
-	entries, _ := wp12Body(r)["entries"].([]any)
+	entries, _ := observeBody(r)["entries"].([]any)
 	out := make([]any, 0, len(entries))
 
 	for _, raw := range entries {
 		e, _ := raw.(map[string]any)
 		if _, bad := e["values"]; bad {
-			return wp12BadRequest("observability.filter.invalid_body", "Property [values] is not recognized")
+			return observeBadRequest("observability.filter.invalid_body", "Property [values] is not recognized")
 		}
 
 		name, _ := e["filterName"].(string)
@@ -339,21 +338,21 @@ func resolveFilters(r *http.Request) Response {
 		labels := map[string]any{}
 
 		for _, id := range ids {
-			if s, _ := id.(string); wp12Labels[name][s] != "" {
-				labels[s] = wp12Labels[name][s]
+			if s, _ := id.(string); observeLabels[name][s] != "" {
+				labels[s] = observeLabels[name][s]
 			}
 		}
 
 		out = append(out, map[string]any{"filterName": name, "labels": labels})
 	}
 
-	return wp12JSON(http.StatusOK, map[string]any{"entries": out})
+	return observeJSON(http.StatusOK, map[string]any{"entries": out})
 }
 
 func init() {
 	register("observe-metrics", func(s *Server) {
-		obs := wp12Gamma + "/observability"
-		metrics := newWP12Metrics()
+		obs := observeGamma + "/observability"
+		metrics := newObserveMetrics()
 
 		s.Handle(http.MethodGet, obs+"/metric-definitions", metrics.list)
 		s.Handle(http.MethodPost, obs+"/metric-definitions", metrics.declare)

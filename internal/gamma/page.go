@@ -24,8 +24,8 @@ import (
 	"gravitee.io/gctl/internal/clierr"
 )
 
-// Pagination differs on every surface (01 §2.3, VERIFIED live). The CLI is
-// always 1-based; each adapter converts.
+// Pagination differs on every surface (VERIFIED live). The CLI is always
+// 1-based; each adapter converts.
 
 // Page is a normalised (1-based) page of redacted items.
 type Page struct {
@@ -184,11 +184,11 @@ func isPaginationInvalid(err error) bool {
 }
 
 // ListPage fetches one explicit CLI page. A 400 pagination.invalid past the
-// end returns an empty page (exit 0, 05 Q5), like every other surface.
+// end returns an empty page (exit 0), like every other surface.
 //
 // That 400 carries no total, while mcp past the end still reports it. So
-// that agents never read "0 items in total" from an empty past-the-end page
-// (review F4), ListPage then asks for page 1 with one item per page and
+// that agents never read "0 items in total" from an empty past-the-end page,
+// ListPage then asks for page 1 with one item per page and
 // reports that total. When the probe fails too, TotalCount is 0, as before.
 func ListPage(fetch Fetcher, a Adapter, cliPage, perPage int) (Page, error) {
 	body, err := fetch(a.Query(cliPage, perPage))
@@ -231,9 +231,9 @@ func probeTotal(fetch Fetcher, a Adapter) int {
 // FetchAll collects every page. It stops when it has the reported total, on an
 // empty page, on 400 pagination.invalid, or when the page count derived from
 // the total and the SERVER-REPORTED page size is reached (a server may cap the
-// page size silently, 05 F10). At limit it truncates; Truncated is set only
+// page size silently). At limit it truncates; Truncated is set only
 // when items were left behind: more than limit fetched, a total above limit,
-// or no total to tell (review F3: exactly limit items of a total of limit is
+// or no total to tell (exactly limit items of a total of limit is
 // complete).
 func FetchAll(fetch Fetcher, a Adapter, perPage, limit int) (Page, error) {
 	var all []json.RawMessage
@@ -276,7 +276,7 @@ func FetchAll(fetch Fetcher, a Adapter, perPage, limit int) (Page, error) {
 
 // lastPage reports whether FetchAll has every item after page: a bare array,
 // an empty page, the reported total reached, or the page count derived from
-// the total and the server-reported page size (05 F10) reached.
+// the total and the server-reported page size reached.
 func lastPage(a Adapter, page, have, got, total, reported int) bool {
 	if !a.Paged() || got == 0 || (total > 0 && have >= total) {
 		return true

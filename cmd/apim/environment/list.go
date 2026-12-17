@@ -27,7 +27,7 @@ import (
 )
 
 func newListCmd(f *factory.Factory) *cobra.Command {
-	// -o json prints the server's bare array (FB-16: stated in commands --json).
+	// -o json prints the server's bare array (stated in commands --json).
 	return cmdmeta.OutputShape(&cobra.Command{
 		Use:   "list",
 		Short: "List environments",

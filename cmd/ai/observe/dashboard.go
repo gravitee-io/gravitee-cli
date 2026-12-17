@@ -31,7 +31,7 @@ import (
 )
 
 // DefaultDashboardModule is the Gamma module a dashboard is created in and
-// listed for (the server requires one, SB-OBS-2).
+// listed for (the server requires one).
 const DefaultDashboardModule = "aim"
 
 const dashboardsPath = "{GAMMA}/observability/dashboards"
@@ -142,7 +142,7 @@ func newDashboardCreateCmd(f *factory.Factory) *cobra.Command {
 			// The client chooses the id, so a second run finds the first
 			// one's dashboard: every field equal is "exists" with no POST,
 			// anything else a conflict (the server answers a second POST of
-			// an id with a 500, SB-OBS-2).
+			// an id with a 500).
 			existing, err := f.AI().GetDashboard(id)
 
 			switch {
@@ -268,12 +268,12 @@ func newDashboardDeleteCmd(f *factory.Factory) *cobra.Command {
 	return leaf.MarkDangerous(cmd, &opts)
 }
 
-// dashboardWritable are the fields a dashboard PUT replaces (SB-OBS-2: the
-// PUT is a full replace, a field left out is cleared; title is required).
+// dashboardWritable are the fields a dashboard PUT replaces (the PUT is
+// a full replace, a field left out is cleared; title is required).
 var dashboardWritable = []string{"title", "description", "filters", "timeRange", "widgets"}
 
 // dashboardReadOnly are the fields of the GET shape a patch may repeat; they
-// are never sent (the server ignores a module change, SB-OBS-2).
+// are never sent (the server ignores a module change).
 var dashboardReadOnly = []string{"id", "module", "version", "createdAt", "updatedAt"}
 
 func newDashboardUpdateCmd(f *factory.Factory) *cobra.Command {

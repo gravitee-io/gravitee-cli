@@ -26,7 +26,7 @@ import (
 	"gravitee.io/gctl/internal/testutil/gammafake"
 )
 
-// s4Leaves are the catalog leaves of completion r1 session 4.
+// s4Leaves are a batch of catalog leaves.
 var s4Leaves = []string{
 	"item get", "item list", "item delete", "knowledge create", "knowledge delete", "knowledge fetch-remote",
 	"knowledge get", "knowledge list", "knowledge update", "model create", "model get", "model list",
@@ -34,10 +34,10 @@ var s4Leaves = []string{
 
 // TestCatalogLeavesAgainstGammafake drives the session-4 catalog leaves over
 // a real HTTP client against gammafake, whose models and knowledge entries
-// are stateful with the live rules (WP5-R4): every example of the twelve
-// leaves, then model and knowledge create → read → rerun "exists" (no
-// write) → conflicting create exit 6 (no write) → update (rerun unchanged)
-// → delete (no token exit 2, confirmed, read 5, again 5).
+// are stateful with the live rules: every example of the twelve leaves, then
+// model and knowledge create → read → rerun "exists" (no write) →
+// conflicting create exit 6 (no write) → update (rerun unchanged) → delete
+// (no token exit 2, confirmed, read 5, again 5).
 func TestCatalogLeavesAgainstGammafake(t *testing.T) {
 	srv := gammafake.New(t)
 	c := client.NewHTTPClient(client.HTTPClientConfig{BaseURL: srv.URL, Token: gammafake.DefaultToken, Version: "test", Hardened: true})
@@ -186,7 +186,7 @@ func examplesAgainstGammafake(t *testing.T, c client.GraviteeClient, leaves []st
 // stands for (the fake answers them as the live server would).
 var examplePlaceholders = map[string]string{
 	"<jobId>": "9a1c7e52-0000-4000-8000-00000000j001", "<agentId>": "provider-agent-1", "<candidateId>": "gpt-4o",
-	"<runId>": gammafake.WP5SyntheticRunID,
+	"<runId>": gammafake.AgentSyntheticRunID,
 }
 
 func exampleArgs(t *testing.T, line string, files map[string]string, sourceID, id string) ([]string, bool) {
@@ -211,7 +211,7 @@ func exampleArgs(t *testing.T, line string, files map[string]string, sourceID, i
 			i++
 		case f == "--timeout" && i+1 < len(fields):
 			// A poll that never ends fails in seconds, not after the
-			// example's own --timeout (V-WP5R1-04).
+			// example's own --timeout.
 			args = append(args, f, "5s")
 			i++
 		case f == "<id>":

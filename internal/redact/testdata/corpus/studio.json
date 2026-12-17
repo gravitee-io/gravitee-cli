@@ -1,7 +1,7 @@
 {
   "area": "studio",
-  "owner": "wp3-mcp",
-  "description": "Secret-bearing shapes of this area. The owning work package adds a case for every secret-bearing field it finds (values are placeholders expanded at test time).",
+  "owner": " ",
+  "description": "Secret-bearing shapes of this area. The owning area adds a case for every secret-bearing field it finds (values are placeholders expanded at test time).",
   "cases": [
     {
       "name": "POST mcp-studios / PUT specification: upstreamAuth per catalog server",
@@ -217,7 +217,7 @@
       ]
     },
     {
-      "name": "PUT {V2}/apis/{id} answer after a --gateway-url rewrite: API tool target and a server upstream bearer (completion r2s1)",
+      "name": "PUT {V2}/apis/{id} answer after a --gateway-url rewrite: API tool target and a server upstream bearer (completion more1)",
       "input": {
         "id": "00000000-0000-4000-8000-000000000021",
         "name": "orders",
@@ -266,7 +266,7 @@
       ]
     },
     {
-      "name": "mcp-studio create read-back with prompts, resources, the tools/list filter and an elicitation-oauth upstream auth (completion r2s4)",
+      "name": "mcp-studio create read-back with prompts, resources, the tools/list filter and an elicitation-oauth upstream auth (completion more4)",
       "input": {
         "id": "st1",
         "name": "toolbelt",
@@ -330,7 +330,7 @@
       ]
     },
     {
-      "name": "GET mcp-proxies/{id} of a studio that serves a workflow tool: the endpoint carries the sourceAuth credentials it copied, in clear, in stepAuth (completion r2s5, spike WP3-R2S5-1)",
+      "name": "GET mcp-proxies/{id} of a studio that serves a workflow tool: the endpoint carries the sourceAuth credentials it copied, in clear, in stepAuth ",
       "input": {
         "id": "st1",
         "name": "toolbelt",

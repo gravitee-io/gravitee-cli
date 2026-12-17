@@ -32,7 +32,7 @@ func dcrApp() []byte {
 		`"settings":{"oauth":{"client_id":"cid","clientSecret":"` + dcrCanary + `","client_secret":"` + dcrCanary + `"}}}`)
 }
 
-// SEC-2: an OAuth (DCR) application's client secret is masked by get,
+// an OAuth (DCR) application's client secret is masked by get,
 // create and update in every format; --secret-file writes it (0600); gctl-ro
 // has no --secret-file and says it never reveals it.
 func TestApplicationClientSecretIsMasked(t *testing.T) {

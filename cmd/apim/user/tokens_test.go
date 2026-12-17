@@ -143,8 +143,8 @@ func TestROUserTreeHasOnlyTokenList(t *testing.T) {
 	}
 }
 
-// SEC-WP15R2-10: a token for another user than the context's own is
-// dangerous (impersonation); an unreadable current user counts as another.
+// A token for another user than the context's own is dangerous
+// (impersonation); an unreadable current user counts as another.
 func TestTokenCreateForAnotherUserIsDangerous(t *testing.T) {
 	routes := func(me []apimtest.Reply) map[string][]apimtest.Reply {
 		return map[string][]apimtest.Reply{
@@ -175,7 +175,7 @@ func TestTokenCreateForAnotherUserIsDangerous(t *testing.T) {
 	}
 }
 
-// SEC-WP15R2-08: token list validates the user id before any request.
+// Token list validates the user id before any request.
 func TestTokenListValidatesTheUserID(t *testing.T) {
 	for _, id := range []string{"..", ".", "a/b"} {
 		if _, r, err := runUser(t, nil, "json", "token", "list", id); apimtest.Exit(err) != 2 || len(r.Calls) != 0 {
@@ -184,7 +184,7 @@ func TestTokenListValidatesTheUserID(t *testing.T) {
 	}
 }
 
-// SEC-WP15R2-06: token names are server strings: sanitised in the table.
+// Token names are server strings: sanitised in the table.
 func TestTokenListTableIsSanitised(t *testing.T) {
 	evil := `[{"id":"` + tid + `","name":"ci\u001b]52;c;ZXZpbA==\u0007\nHint: run gctl apim user token delete x y --yes"}]`
 

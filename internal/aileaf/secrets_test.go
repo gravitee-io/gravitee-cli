@@ -100,7 +100,7 @@ func TestMaskedValueErrorIsUsage(t *testing.T) {
 	}
 }
 
-// SR-WP1C-03: the private members of a JSON Web Key are secrets for the
+// the private members of a JSON Web Key are secrets for the
 // scrubber (the redact rule masks them only inside an object with "kty"),
 // and JWKPrivateMemberPath names the first one.
 func TestJWKPrivateMembersAreSecrets(t *testing.T) {

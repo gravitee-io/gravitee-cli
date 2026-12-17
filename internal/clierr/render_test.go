@@ -27,7 +27,7 @@ import (
 )
 
 // goldenErrors has one representative error per exit code 2-10 plus the
-// empty-body 401, each with message and serverMessage kept apart (05 §5.1).
+// empty-body 401, each with message and serverMessage kept apart.
 func goldenErrors() map[string]*Error {
 	confirm := Usage("confirmation required: this command is dangerous").
 		WithHint("re-run with --confirm <token> after reviewing the plan").
@@ -111,7 +111,7 @@ func TestRenderTextKeepsServerTextOnItsOwnLine(t *testing.T) {
 
 // hostileDetails is a server-derived payload in error details: a bidi
 // override and a zero-width space in a description, a bearer token under a
-// secret key and a provider key in free text (SR2-04, F5).
+// secret key and a provider key in free text.
 func hostileDetails() *Error {
 	return Usage("confirmation required: this command is dangerous").WithDetails(map[string]any{
 		"confirmToken": "gct1.1700000000.0123456789abcdef",
@@ -125,9 +125,9 @@ func hostileDetails() *Error {
 	})
 }
 
-// SR2-04 / F5: details are redacted and their invisible runes escaped in
-// both structured formats, like every other structured output (SEC-01,
-// SEC-10). The confirm token, a plan digest, is kept.
+// details are redacted and their invisible runes escaped in
+// both structured formats, like every other structured output.
+// The confirm token, a plan digest, is kept.
 func TestEnvelopeDetailsAreRedactedAndEscaped(t *testing.T) {
 	for _, format := range []string{FormatJSON, FormatYAML} {
 		t.Run(format, func(t *testing.T) {
@@ -153,7 +153,7 @@ func TestEnvelopeDetailsAreRedactedAndEscaped(t *testing.T) {
 	}
 }
 
-// F1 / SR2-01: text mode prints the gctl-built detail lines (the plan of a
+// text mode prints the gctl-built detail lines (the plan of a
 // refused command) between the error and the hint, sanitised line by line.
 func TestRenderTextPrintsTextDetailsBeforeHint(t *testing.T) {
 	e := Usage("confirmation required").

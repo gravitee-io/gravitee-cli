@@ -12,13 +12,12 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-// Package workspace holds `gctl ai workspace` (wp4-llm).
+// Package workspace holds `gctl ai workspace`.
 //
-// PARKED (amendments 2026-12-15, "Unreleased features are parked"): AI
-// workspaces are not a released 4.14 feature (no console UI, not in
-// production), so every leaf stays a hidden stub that exits 8, keeps its
-// tier annotations and is left out of gctl-ro. The full implementation is
-// kept on the local branch dr/parked-workspaces for when the feature ships.
+// PARKED ("Unreleased features are parked"): AI workspaces are not a
+// released 4.14 feature (no console UI, not in production), so every leaf
+// stays a hidden stub that exits 8, keeps its tier annotations and is left
+// out of gctl-ro. The implementation lands when the feature ships.
 package workspace
 
 import (
@@ -48,8 +47,8 @@ var groups = map[string]aicmd.StubGroup{
 	"model":  {Short: "Manage the models of an AI workspace"},
 }
 
-// Tiers are those of the parked implementation (wp4-llm, after its review
-// fixes), so un-parking changes no annotation.
+// Tiers are those of the parked implementation (after its review fixes),
+// so un-parking changes no annotation.
 var stubs = []aicmd.StubSpec{
 	{Path: "audit", Args: "<ws>", Short: "Show the audit log of an AI workspace (--events: the event types)", Tier: cmdmeta.TierRead, MaxTier: cmdmeta.TierRead, Surfaces: []string{cmdmeta.SurfaceGamma}, ExcludeFromRO: true},
 	{Path: "budget create", Args: "<ws>", Short: "Create a workspace budget", Tier: cmdmeta.TierWrite, MaxTier: cmdmeta.TierWrite, Surfaces: []string{cmdmeta.SurfaceGamma}, ExcludeFromRO: true},

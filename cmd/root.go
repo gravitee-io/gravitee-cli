@@ -31,7 +31,7 @@ import (
 )
 
 // debugHelp is deliberately explicit so nobody "fixes" --debug to print
-// bodies (R9).
+// bodies.
 const debugHelp = "Show HTTP methods, paths and status codes (never bodies)"
 
 // NewRootCmd creates the root gctl command.
@@ -88,7 +88,7 @@ func newRootCmdRO(version string) (*cobra.Command, *factory.Factory) {
 		Version:   version,
 		ReadOnly:  true,
 	}
-	// gctl-ro redacts everything it prints, for every product (SEC-13 (a)).
+	// gctl-ro redacts everything it prints, for every product.
 	f.IOStreams.Out, f.IOStreams.Err = printer.NewROWriter(f.IOStreams.Out), printer.NewROWriter(f.IOStreams.Err)
 
 	cmd := &cobra.Command{
@@ -99,7 +99,7 @@ func newRootCmdRO(version string) (*cobra.Command, *factory.Factory) {
 		SilenceUsage:  true,
 		SilenceErrors: true,
 	}
-	// cobra's own error stream is redacted too (review V-01/F1).
+	// cobra's own error stream is redacted too.
 	cmd.SetErr(f.IOStreams.Err)
 
 	cmd.PersistentFlags().StringVar(&f.Overrides.Context, "context", "", "Override context")
@@ -137,8 +137,8 @@ func ExecuteRO(version string) int {
 
 // helpAsFlag rewrites "help ai <path…>" as "ai <path…> --help", so the help
 // command follows the ai contract: an unknown or (in gctl-ro) pruned ai
-// command exits 2 instead of printing the nearest group's help with exit 0
-// (05 RO-7). Other subtrees keep cobra's help command unchanged.
+// command exits 2 instead of printing the nearest group's help with exit 0.
+// Other subtrees keep cobra's help command unchanged.
 func helpAsFlag(args []string) []string {
 	if len(args) < 2 || args[0] != "help" || args[1] != "ai" {
 		return args
@@ -167,12 +167,12 @@ func run(cmd *cobra.Command, f *factory.Factory, args []string) int {
 
 	// The error line can carry a server body that echoes a value gctl sent
 	// (a credential from an export or a -f file): it is scrubbed of the
-	// known secrets (SEC-03). Nothing is registered by most commands, so
+	// known secrets. Nothing is registered by most commands, so
 	// the line is then unchanged.
 	errOut := aicmd.NewScrubWriter(cmd.ErrOrStderr())
 	if f.ReadOnly {
 		// gctl-ro: the error line carries server bodies, so it goes through
-		// the redacting stream (review V-01/F1).
+		// the redacting stream.
 		errOut = aicmd.NewScrubWriter(f.IOStreams.Err)
 	}
 

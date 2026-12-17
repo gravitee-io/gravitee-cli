@@ -207,8 +207,8 @@ func TestGetSystemPropertiesOnlyOnRequest(t *testing.T) {
 		t.Fatalf("--system-properties: %s", tc.Out.String())
 	}
 
-	// Regression (review SEC-WP15-03): full gctl printed the -D values in
-	// clear; secret-looking ones are masked like in gctl-ro.
+	// Regression: full gctl printed the -D values in clear;
+	// secret-looking ones are masked like in gctl-ro.
 	if strings.Contains(tc.Out.String(), "SECRET-SYSPROP") || !strings.Contains(tc.Out.String(), `"25"`) {
 		t.Fatalf("--system-properties is not redacted: %s", tc.Out.String())
 	}

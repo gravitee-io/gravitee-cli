@@ -72,7 +72,7 @@ func TestPathBuilder(t *testing.T) {
 }
 
 // TestValidatePrintableID: ids printed by -o id are safe to pipe into xargs
-// or a shell word (SEC-09); ValidateID stays the looser path-segment check.
+// or a shell word; ValidateID stays the looser path-segment check.
 func TestValidatePrintableID(t *testing.T) {
 	for _, ok := range []string{
 		"11111111-2222-4333-8444-555555555555", "dr-e2e-abcd1234-1", "policy.x", "Type::id", "user@example.com", "a_b+c=d~e",

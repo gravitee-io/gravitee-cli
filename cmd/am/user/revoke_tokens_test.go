@@ -53,7 +53,7 @@ func (r *revokeRec) service(consents string, revokeErr error) *am.MockService {
 	}
 }
 
-// FB-33: --revoke-tokens reads the consents, disables, revokes them all
+// --revoke-tokens reads the consents, disables, revokes them all
 // and prints what it revoked.
 func TestDisableRevokeTokens(t *testing.T) {
 	domainID := "dom-1"

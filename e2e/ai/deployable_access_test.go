@@ -25,8 +25,8 @@ import (
 	"time"
 )
 
-// P11.7 (G0-write, SB-DEP-1, O-10 default 2026-12-15; wp11 completion r1
-// s2): the access and configuration leaves of `gctl ai deployable` on a
+// P11.7 (G0-write, O-10 default 2026-12-15):
+// the access and configuration leaves of `gctl ai deployable` on a
 // run-owned MCP proxy, each checked against a raw GET after the write, its
 // idempotent re-run, and its refusals: groups, group set (and --none),
 // member list|add|update|remove, metadata list|set|delete, notification
@@ -69,11 +69,11 @@ func p117Exit(t *testing.T, code int, args ...string) Result {
 func p117List(t *testing.T, args ...string) (data []map[string]any, total int) {
 	t.Helper()
 
-	return wp11List(t, "P11.7", args...)
+	return platformList(t, "P11.7", args...)
 }
 
-// wp11List decodes the CLI list envelope of a read leaf run for e2e id.
-func wp11List(t *testing.T, id string, args ...string) (data []map[string]any, total int) {
+// platformList decodes the CLI list envelope of a read leaf run for e2e id.
+func platformList(t *testing.T, id string, args ...string) (data []map[string]any, total int) {
 	t.Helper()
 
 	var env struct {
@@ -99,7 +99,7 @@ func p117RawGroups(t *testing.T, dep string) []string {
 		Groups []string `json:"groups"`
 	}
 
-	wp11RawJSON(t, dep+"/general", &gen)
+	platformRawJSON(t, dep+"/general", &gen)
 
 	return gen.Groups
 }
@@ -114,7 +114,7 @@ func p117Groups(t *testing.T, dep, apiID, groupID string) {
 	sandwich(t, func() string {
 		var raw []map[string]any
 
-		wp11RawJSON(t, gammaBase+"/modules/aim/deployable/groups", &raw)
+		platformRawJSON(t, gammaBase+"/modules/aim/deployable/groups", &raw)
 
 		return strconv.Itoa(len(raw))
 	}, func() string {
@@ -127,15 +127,15 @@ func p117Groups(t *testing.T, dep, apiID, groupID string) {
 
 	data, _ := p117List(t, "deployable", "groups")
 	for _, g := range data {
-		listed = listed || wp11Str(g, "id") == groupID
+		listed = listed || platformStr(g, "id") == groupID
 	}
 
 	if !listed {
 		t.Fatal("deployable groups does not list the run group")
 	}
 
-	if s := aiOK(t, "P11.7", "deployable", "group", "set", apiID, "--group", groupID); wp11Str(s, "status") != "updated" {
-		t.Fatalf("group set: %s", wp11Str(s, "status"))
+	if s := aiOK(t, "P11.7", "deployable", "group", "set", apiID, "--group", groupID); platformStr(s, "status") != "updated" {
+		t.Fatalf("group set: %s", platformStr(s, "status"))
 	}
 
 	if g := p117RawGroups(t, dep); len(g) != 1 || g[0] != groupID {
@@ -144,8 +144,8 @@ func p117Groups(t *testing.T, dep, apiID, groupID string) {
 
 	noMutation(t, "P11.7", "deployable", "group", "set", apiID, "--group", groupID)
 
-	if s := aiOK(t, "P11.7", "deployable", "group", "set", apiID, "--none"); wp11Str(s, "status") != "updated" {
-		t.Fatalf("group set --none: %s", wp11Str(s, "status"))
+	if s := aiOK(t, "P11.7", "deployable", "group", "set", apiID, "--none"); platformStr(s, "status") != "updated" {
+		t.Fatalf("group set --none: %s", platformStr(s, "status"))
 	}
 
 	if g := p117RawGroups(t, dep); len(g) != 0 {
@@ -163,11 +163,11 @@ func p117RawRole(t *testing.T, dep, userID string) (role string, count int) {
 		Members []map[string]any `json:"members"`
 	}
 
-	wp11RawJSON(t, dep+"/members", &raw)
+	platformRawJSON(t, dep+"/members", &raw)
 
 	for _, m := range raw.Members {
-		if wp11Str(m, "id") == userID {
-			role = wp11Str(m, "roleName")
+		if platformStr(m, "id") == userID {
+			role = platformStr(m, "roleName")
 		}
 	}
 
@@ -193,8 +193,8 @@ func p117Members(t *testing.T, dep, apiID, userID string) {
 
 	p117Exit(t, 2, "deployable", "member", "add", apiID, "--user", userID, "--role", "PRIMARY_OWNER")
 
-	if a := aiOK(t, "P11.7", "deployable", "member", "add", apiID, "--user", userID, "--role", "USER"); wp11Str(a, "status") != "added" {
-		t.Fatalf("member add: %s", wp11Str(a, "status"))
+	if a := aiOK(t, "P11.7", "deployable", "member", "add", apiID, "--user", userID, "--role", "USER"); platformStr(a, "status") != "added" {
+		t.Fatalf("member add: %s", platformStr(a, "status"))
 	}
 
 	if role, _ := p117RawRole(t, dep, userID); role != "USER" {
@@ -203,8 +203,8 @@ func p117Members(t *testing.T, dep, apiID, userID string) {
 
 	noMutation(t, "P11.7", "deployable", "member", "add", apiID, "--user", userID, "--role", "USER")
 
-	if u := aiOK(t, "P11.7", "deployable", "member", "update", apiID, userID, "--role", "REVIEWER"); wp11Str(u, "status") != "updated" {
-		t.Fatalf("member update: %s", wp11Str(u, "status"))
+	if u := aiOK(t, "P11.7", "deployable", "member", "update", apiID, userID, "--role", "REVIEWER"); platformStr(u, "status") != "updated" {
+		t.Fatalf("member update: %s", platformStr(u, "status"))
 	}
 
 	if role, _ := p117RawRole(t, dep, userID); role != "REVIEWER" {
@@ -214,8 +214,8 @@ func p117Members(t *testing.T, dep, apiID, userID string) {
 	noMutation(t, "P11.7", "deployable", "member", "update", apiID, userID, "--role", "REVIEWER")
 	p117Exit(t, 2, "deployable", "member", "update", apiID, userID, "--role", "PRIMARY_OWNER")
 
-	if r := wp11Confirmed(t, "P11.7", "deployable", "member", "remove", apiID, userID); wp11Str(r, "status") != "removed" {
-		t.Fatalf("member remove: %s", wp11Str(r, "status"))
+	if r := platformConfirmed(t, "P11.7", "deployable", "member", "remove", apiID, userID); platformStr(r, "status") != "removed" {
+		t.Fatalf("member remove: %s", platformStr(r, "status"))
 	}
 
 	if role, _ := p117RawRole(t, dep, userID); role != "" {
@@ -235,7 +235,7 @@ func p117RawMetadata(t *testing.T, dep string) (entries []map[string]any, total 
 		TotalCount int              `json:"totalCount"`
 	}
 
-	wp11RawJSON(t, dep+"/metadata?page=1&perPage=100", &raw)
+	platformRawJSON(t, dep+"/metadata?page=1&perPage=100", &raw)
 
 	return raw.Data, raw.TotalCount
 }
@@ -245,7 +245,7 @@ func p117RawEntry(t *testing.T, dep, key string) map[string]any {
 
 	entries, _ := p117RawMetadata(t, dep)
 	for _, m := range entries {
-		if wp11Str(m, "key") == key {
+		if platformStr(m, "key") == key {
 			return m
 		}
 	}
@@ -263,21 +263,21 @@ func p117Metadata(t *testing.T, dep, apiID string) {
 
 	key := runPrefix() + "p117-m"
 
-	if m := aiOK(t, "P11.7", "deployable", "metadata", "set", apiID, key, "--value", "one"); wp11Str(m, "status") != "created" {
-		t.Fatalf("metadata set: %s", wp11Str(m, "status"))
+	if m := aiOK(t, "P11.7", "deployable", "metadata", "set", apiID, key, "--value", "one"); platformStr(m, "status") != "created" {
+		t.Fatalf("metadata set: %s", platformStr(m, "status"))
 	}
 
-	if e := p117RawEntry(t, dep, key); wp11Str(e, "value") != "one" || wp11Str(e, "format") != "STRING" {
+	if e := p117RawEntry(t, dep, key); platformStr(e, "value") != "one" || platformStr(e, "format") != "STRING" {
 		t.Fatal("raw entry after create: not the value set")
 	}
 
 	noMutation(t, "P11.7", "deployable", "metadata", "set", apiID, key, "--value", "one")
 
-	if m := aiOK(t, "P11.7", "deployable", "metadata", "set", apiID, key, "--value", "two", "--format", "string"); wp11Str(m, "status") != "updated" {
-		t.Fatalf("metadata update: %s", wp11Str(m, "status"))
+	if m := aiOK(t, "P11.7", "deployable", "metadata", "set", apiID, key, "--value", "two", "--format", "string"); platformStr(m, "status") != "updated" {
+		t.Fatalf("metadata update: %s", platformStr(m, "status"))
 	}
 
-	if e := p117RawEntry(t, dep, key); wp11Str(e, "value") != "two" {
+	if e := p117RawEntry(t, dep, key); platformStr(e, "value") != "two" {
 		t.Fatal("raw entry after update: not the value set")
 	}
 
@@ -305,8 +305,8 @@ func p117Metadata(t *testing.T, dep, apiID string) {
 
 	entries, _ := p117RawMetadata(t, dep)
 	for _, e := range entries {
-		if envKey == "" && wp11Str(e, "defaultValue") != "" {
-			envKey = wp11Str(e, "key")
+		if envKey == "" && platformStr(e, "defaultValue") != "" {
+			envKey = platformStr(e, "key")
 		}
 	}
 
@@ -321,8 +321,8 @@ func p117Metadata(t *testing.T, dep, apiID string) {
 		t.Log("metadata: the dry run on an environment key shows the environment-default note, 0 writes")
 	}
 
-	if d := wp11Confirmed(t, "P11.7", "deployable", "metadata", "delete", apiID, key); wp11Str(d, "status") != "deleted" || d["environmentDefault"] != false {
-		t.Fatalf("metadata delete: %s environmentDefault=%v", wp11Str(d, "status"), d["environmentDefault"])
+	if d := platformConfirmed(t, "P11.7", "deployable", "metadata", "delete", apiID, key); platformStr(d, "status") != "deleted" || d["environmentDefault"] != false {
+		t.Fatalf("metadata delete: %s environmentDefault=%v", platformStr(d, "status"), d["environmentDefault"])
 	}
 
 	if p117RawEntry(t, dep, key) != nil {
@@ -341,10 +341,10 @@ func p117RawNotification(t *testing.T, dep, nid string) map[string]any {
 		Generic []map[string]any `json:"generic"`
 	}
 
-	wp11RawJSON(t, dep+"/notifications", &sec)
+	platformRawJSON(t, dep+"/notifications", &sec)
 
 	for _, n := range sec.Generic {
-		if wp11Str(n, "id") == nid {
+		if platformStr(n, "id") == nid {
 			return n
 		}
 	}
@@ -371,25 +371,25 @@ func p117Notifications(t *testing.T, dep, apiID string) {
 	n := writeTemp(t, "p117-notification.json", body)
 
 	added := aiOK(t, "P11.7", "deployable", "notification", "add", apiID, "-f", n)
-	nid := wp11Str(added, "id")
+	nid := platformStr(added, "id")
 
-	if wp11Str(added, "status") != "added" || nid == "" {
-		t.Fatalf("notification add: %s", wp11Str(added, "status"))
+	if platformStr(added, "status") != "added" || nid == "" {
+		t.Fatalf("notification add: %s", platformStr(added, "status"))
 	}
 
 	proxy.Register(nid)
 
 	raw := p117RawNotification(t, dep, nid)
-	if raw == nil || wp11Str(raw, "name") != asString(body["name"]) || wp11Str(raw, "notifier") != "default-webhook" {
+	if raw == nil || platformStr(raw, "name") != asString(body["name"]) || platformStr(raw, "notifier") != "default-webhook" {
 		t.Fatal("raw notification after add: not the one added")
 	}
 
-	if again := noMutation(t, "P11.7", "deployable", "notification", "add", apiID, "-f", n); wp11Str(again, "status") != "exists" || wp11Str(again, "id") != nid {
-		t.Fatalf("notification add re-run: %s", wp11Str(again, "status"))
+	if again := noMutation(t, "P11.7", "deployable", "notification", "add", apiID, "-f", n); platformStr(again, "status") != "exists" || platformStr(again, "id") != nid {
+		t.Fatalf("notification add re-run: %s", platformStr(again, "status"))
 	}
 
-	if r := wp11Confirmed(t, "P11.7", "deployable", "notification", "remove", apiID, nid); wp11Str(r, "status") != "removed" {
-		t.Fatalf("notification remove: %s", wp11Str(r, "status"))
+	if r := platformConfirmed(t, "P11.7", "deployable", "notification", "remove", apiID, nid); platformStr(r, "status") != "removed" {
+		t.Fatalf("notification remove: %s", platformStr(r, "status"))
 	}
 
 	if p117RawNotification(t, dep, nid) != nil {
@@ -419,7 +419,7 @@ func p117Lineage(t *testing.T, dep, apiID string) {
 	sandwich(t, func() string {
 		var raw map[string]any
 
-		wp11RawJSON(t, dep+"/lineage?from="+fs+"&to="+ts, &raw)
+		platformRawJSON(t, dep+"/lineage?from="+fs+"&to="+ts, &raw)
 
 		return shape(raw)
 	}, func() string {

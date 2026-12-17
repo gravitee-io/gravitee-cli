@@ -34,7 +34,7 @@ import (
 	"gravitee.io/gctl/internal/testutil"
 )
 
-// TestContextTokenEchoIsScrubbed (SEC-03, review F1): a server that echoes
+// TestContextTokenEchoIsScrubbed: a server that echoes
 // the bearer token back in an error body, plain, JSON-escaped or URL-encoded,
 // never gets it printed, in any output format.
 func TestContextTokenEchoIsScrubbed(t *testing.T) {
@@ -71,8 +71,8 @@ func TestContextTokenEchoIsScrubbed(t *testing.T) {
 	}
 }
 
-// TestROHelpOnPrunedLeafIsUsage is 05 RO-7 through the real roots (review
-// F2): gctl-ro <path> --help exits 2 for every W/D leaf, with the envelope
+// TestROHelpOnPrunedLeafIsUsage checks the help contract through the real roots:
+// gctl-ro <path> --help exits 2 for every W/D leaf, with the envelope
 // under -o json, while the read leaves and groups still show help.
 func TestROHelpOnPrunedLeafIsUsage(t *testing.T) {
 	isolate(t)
@@ -87,8 +87,8 @@ func TestROHelpOnPrunedLeafIsUsage(t *testing.T) {
 			continue
 		}
 
-		// The parked workspace group (amendments 2026-12-15) is checked
-		// below but not counted: it is not part of the shipped tree.
+		// The parked workspace group is checked below but not counted:
+		// it is not part of the shipped tree.
 		if !strings.HasPrefix(cmdmeta.RelPath(leaf), "ai workspace ") {
 			n++
 		}
@@ -107,14 +107,12 @@ func TestROHelpOnPrunedLeafIsUsage(t *testing.T) {
 		}
 	}
 
-	// 247 W/D leaves plus 4 read leaves kept out of gctl-ro (07 §17, P1b-10)
-	// at WP0 close was 251; re-measured after the Phase-1b integration
-	// (amendments 2026-12-15): the 16 parked workspace leaves are not
-	// counted, and the area WPs moved read leaves out of gctl-ro (proxy
-	// exports, POST reads). Kept with the tree-size tolerance of cmd/ai.
-	const wantPruned = 256 // 243 + the 13 POST reads gctl-ro cannot run (WP8R1-F4)
+	// The W/D leaves plus the read leaves kept out of gctl-ro (proxy
+	// exports, POST reads); the 16 parked workspace leaves are not counted. Kept with the
+	// tree-size tolerance of cmd/ai.
+	const wantPruned = 256 // 243 + the 13 POST reads gctl-ro cannot run
 	if n < wantPruned-5 || n > wantPruned+5 {
-		t.Fatalf("found %d leaves pruned from gctl-ro, want %d±5 (07 §17)", n, wantPruned)
+		t.Fatalf("found %d leaves pruned from gctl-ro, want %d±5", n, wantPruned)
 	}
 
 	for _, args := range [][]string{{"ai", "frob", "--help"}, {"ai", "authz", "frob", "-h"}} {
@@ -134,7 +132,7 @@ func TestROHelpOnPrunedLeafIsUsage(t *testing.T) {
 	}
 }
 
-// TestNamedMissingContextIsReported (review F9): a --context that does not
+// TestNamedMissingContextIsReported: a --context that does not
 // exist is named in the error, not reported as "no apim context configured".
 func TestNamedMissingContextIsReported(t *testing.T) {
 	isolate(t)
@@ -150,7 +148,7 @@ func TestNamedMissingContextIsReported(t *testing.T) {
 }
 
 // confirmProbe adds a W or D leaf built like a stub (StubLeaf metadata) but
-// wired with the SEC-05 flags and Confirm, the way area WPs will write it.
+// wired with the confirmation flags and Confirm, the way leaves write it.
 func confirmProbe(f *factory.Factory, ai *cobra.Command, name, tier string) {
 	const path = "/gamma/organizations/DEFAULT/environments/DEFAULT/modules/aim/catalog/agents/a1"
 
@@ -213,8 +211,8 @@ func runProbe(t *testing.T, state string, args ...string) probeResult {
 	return probeResult{result{stdout.String(), stderr.String(), code}, len(rec.MutatingCalls())}
 }
 
-// TestConfirmationMatrixThroughRoot is acceptance 6 (SEC-05) on a stub-built
-// D leaf driven through root routing (review F5).
+// TestConfirmationMatrixThroughRoot is acceptance 6 on a stub-built
+// D leaf driven through root routing.
 func TestConfirmationMatrixThroughRoot(t *testing.T) {
 	isolate(t)
 
@@ -272,7 +270,7 @@ func TestConfirmationMatrixThroughRoot(t *testing.T) {
 }
 
 // tamper changes the last hex digit of a token to a guaranteed-different
-// digit. Replacing it with a fixed "0" was a no-op one run in 16 (review F4).
+// digit. Replacing it with a fixed "0" was a no-op one run in 16.
 func tamper(token string) string {
 	flip := byte('0')
 	if token[len(token)-1] == '0' {
@@ -312,7 +310,7 @@ func TestConfirmationRefusalTextShowsThePlan(t *testing.T) {
 	testutil.Golden(t, filepath.Join("testdata", "confirm-refusal.golden.txt"), []byte(r.stderr))
 }
 
-// F3 (SEC-03): a 200 response that echoes the context token back, plain,
+// a 200 response that echoes the context token back, plain,
 // JSON-escaped or URL-encoded, never gets it printed on stdout, in any
 // format. Only the stdout scrub writer stops it: module versions are not
 // under a secret key and the token matches no value pattern.
@@ -354,7 +352,7 @@ func TestContextTokenEchoOnSuccessIsScrubbedFromStdout(t *testing.T) {
 	}
 }
 
-// F8: "help ai <path>" follows the contract like "ai <path> --help": an
+// "help ai <path>" follows the contract like "ai <path> --help": an
 // unknown command, or a W/D leaf pruned from gctl-ro, exits 2; real help
 // still exits 0. Other subtrees keep cobra's help command.
 func TestHelpCommandOnAIPaths(t *testing.T) {
@@ -385,7 +383,7 @@ func TestHelpCommandOnAIPaths(t *testing.T) {
 	}
 }
 
-// F8: with no contexts configured, a missing --context gets an actionable
+// with no contexts configured, a missing --context gets an actionable
 // hint, not "available contexts: " with an empty list.
 func TestMissingContextWithNoContextsHasAHint(t *testing.T) {
 	isolate(t)

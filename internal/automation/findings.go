@@ -27,7 +27,7 @@ import (
 const maxFindingLen = 300
 
 // Findings are the server dry-run findings: severe ones fail with exit 7,
-// warnings are reported. Spike S3 (4.14.3): a dry-run or real PUT that fails
+// warnings are reported. Live (4.14.3): a dry-run or real PUT that fails
 // validation answers 200 with errors{severe,warning} in the state; a request
 // the server refuses outright answers 400 with the HttpError shape
 // {httpStatus,message,technicalCode,parameters,details[{message,location}]}.

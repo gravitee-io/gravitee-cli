@@ -22,11 +22,11 @@ import (
 	"testing"
 )
 
-// k5b13SyncRunReads (K5b.13, completion r1 session 7, spike WP5-R7) runs
-// inside K5b.11 on its run-owned google-agent source, which already holds
-// one FAILED run (first): a second sync --wait adds a newer FAILED run with
-// no outbound call; then, GET only, every answer checked against the raw
-// route with the same query:
+// k5b13SyncRunReads (K5b.13) runs inside K5b.11 on
+// its run-owned google-agent source, which already holds one FAILED run
+// (first): a second sync --wait adds a newer FAILED run with no outbound
+// call; then, GET only, every answer checked against the raw route with the
+// same query:
 //   - sync-run list --source: both runs, newest first; a rerun answers the
 //     same ids; --status (any case), --trigger, --q on the console label
 //     narrow it as the server does;
@@ -38,13 +38,13 @@ import (
 //   - client refusals (no request at all): --status bogus, --trigger
 //     without --source, get --per-page 201;
 //   - server answers: an unknown run or source exit 5, a non-UUID run id 7.
-func k5b13SyncRunReads(t *testing.T, p, id, first string) { //nolint:cyclop,funlen // one live scenario, checked step by step (05 §6)
+func k5b13SyncRunReads(t *testing.T, p, id, first string) { //nolint:cyclop,funlen // one live scenario, checked step by step
 	t.Helper()
 
 	cat := gammaBase + "/modules/aim/catalog/"
 	own := cat + "sources/" + url.PathEscape(id) + "/sync-runs"
 
-	second := wp5Run(t, "K5b.13", "catalog", "source", "sync", id, "--wait", "--timeout", "2m")
+	second := agentRun(t, "K5b.13", "catalog", "source", "sync", id, "--wait", "--timeout", "2m")
 	newer := str(second, "runId")
 
 	if str(second, "runStatus") != "FAILED" || newer == "" || newer == first {
@@ -56,7 +56,7 @@ func k5b13SyncRunReads(t *testing.T, p, id, first string) { //nolint:cyclop,funl
 	ids := func(args ...string) []string {
 		t.Helper()
 
-		data, _ := wp5Run(t, "K5b.13", append([]string{"catalog", "sync-run", "list", "--all"}, args...)...)["data"].([]any)
+		data, _ := agentRun(t, "K5b.13", append([]string{"catalog", "sync-run", "list", "--all"}, args...)...)["data"].([]any)
 
 		out := make([]string, 0, len(data))
 		for _, d := range data {
@@ -96,7 +96,7 @@ func k5b13SyncRunReads(t *testing.T, p, id, first string) { //nolint:cyclop,funl
 
 	name := p + "gsrc"
 	for _, flags := range [][]string{{"--q", strings.ToUpper(name)}, {"--q", name, "--status", "failed"}} {
-		data, _ := wp5Run(t, "K5b.13", append([]string{"catalog", "sync-run", "list", "--all"}, flags...)...)["data"].([]any)
+		data, _ := agentRun(t, "K5b.13", append([]string{"catalog", "sync-run", "list", "--all"}, flags...)...)["data"].([]any)
 
 		raw := totalCount(t, cat+"sync-runs?"+url.Values{"q": {name}}.Encode())
 		if len(data) != 2 || raw != 2 {
@@ -110,7 +110,7 @@ func k5b13SyncRunReads(t *testing.T, p, id, first string) { //nolint:cyclop,funl
 		}
 	}
 
-	older := wp5Run(t, "K5b.13", "catalog", "sync-run", "get", id, strings.ToUpper(first))
+	older := agentRun(t, "K5b.13", "catalog", "sync-run", "get", id, strings.ToUpper(first))
 	if str(older, "id") != first || older["position"] != float64(2) || older["total"] != float64(2) || str(older, "nextRunId") != newer {
 		t.Fatalf("sync-run get of the older run: same id %t, position %v, total %v, next is the newer %t",
 			str(older, "id") == first, older["position"], older["total"], str(older, "nextRunId") == newer)
@@ -122,7 +122,7 @@ func k5b13SyncRunReads(t *testing.T, p, id, first string) { //nolint:cyclop,funl
 	}
 
 	for _, flags := range [][]string{{"--status", "created"}, {"--q", p + "none", "--per-page", "1"}} {
-		got := wp5Run(t, "K5b.13", append([]string{"catalog", "sync-run", "get", id, first}, flags...)...)
+		got := agentRun(t, "K5b.13", append([]string{"catalog", "sync-run", "get", id, first}, flags...)...)
 		records, _ := got["records"].(map[string]any)
 
 		if k5b12Total(records) != 0 || str(got, "outcome") != "FAILED" {
@@ -141,7 +141,7 @@ func k5b13SyncRunReads(t *testing.T, p, id, first string) { //nolint:cyclop,funl
 		{"list", "--status", "bogus"}, {"list", "--trigger", "manual"}, {"get", id, first, "--per-page", "201"}, {"get", id, first, "--status", "SUCCESS"},
 	} {
 		before := len(requestsOf(t))
-		if code := wp5Code(t, "K5b.13", append([]string{"catalog", "sync-run"}, bad...)...); code != 2 || len(requestsOf(t)) != before {
+		if code := agentCode(t, "K5b.13", append([]string{"catalog", "sync-run"}, bad...)...); code != 2 || len(requestsOf(t)) != before {
 			t.Fatalf("sync-run %v: exit %d, %d request(s); want 2 and none", bad[:2], code, len(requestsOf(t))-before)
 		}
 	}
@@ -154,7 +154,7 @@ func k5b13SyncRunReads(t *testing.T, p, id, first string) { //nolint:cyclop,funl
 		{[]string{"get", id, "not-a-uuid"}, 7},
 		{[]string{"list", "--source", "00000000-0000-4000-8000-000000000000"}, 5},
 	} {
-		if code := wp5Code(t, "K5b.13", append([]string{"catalog", "sync-run"}, c.args...)...); code != c.code {
+		if code := agentCode(t, "K5b.13", append([]string{"catalog", "sync-run"}, c.args...)...); code != c.code {
 			t.Fatalf("sync-run %v: exit %d, want %d", c.args[:2], code, c.code)
 		}
 	}

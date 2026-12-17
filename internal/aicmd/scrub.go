@@ -24,8 +24,8 @@ import (
 // values would scrub ordinary text.
 const MinScrubLength = redact.MinKnownLength
 
-// RegisterSecret adds a value gctl is about to send in a secret-keyed field
-// (SEC-03). Every write to stdout and stderr is scrubbed against it, which
+// RegisterSecret adds a value gctl is about to send in a secret-keyed field.
+// Every write to stdout and stderr is scrubbed against it, which
 // covers server error bodies that echo the request, and server text in an
 // error envelope is scrubbed of it before it is truncated (internal/clierr).
 // The set itself lives in internal/redact.

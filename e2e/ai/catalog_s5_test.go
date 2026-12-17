@@ -36,15 +36,15 @@ import (
 	"gravitee.io/gctl/internal/testutil/mcpfake"
 )
 
-// Live tests of completion r1 session 5 (spikes WP5-R5): catalog skill
-// get/list/delete on a run-owned skill, source discover against an in-test
-// MCP upstream, source sync of a run-owned agent-provider source that fails
-// before any outbound call, and the source create/get/list/delete reruns.
+// Live tests of catalog skill get/list/delete on a
+// run-owned skill, source discover against an in-test MCP upstream, source
+// sync of a run-owned agent-provider source that fails before any outbound
+// call, and the source create/get/list/delete reruns.
 
-// wp5StackHost is the host name the stack's containers use to reach this
+// agentStackHost is the host name the stack's containers use to reach this
 // machine, where the in-test upstreams listen (E2E_STACK_HOST_ALIAS; the
-// Docker Desktop name by default, as wp3's M3b.7).
-func wp5StackHost() string {
+// Docker Desktop name by default, as mcp's M3b.7).
+func agentStackHost() string {
 	if h := os.Getenv("E2E_STACK_HOST_ALIAS"); h != "" {
 		return h
 	}
@@ -52,11 +52,11 @@ func wp5StackHost() string {
 	return "host.docker.internal"
 }
 
-// K5b.9: a run-owned skill, uploaded raw (multipart; gctl ships no upload,
-// 07 §14) through the fence, which reads its name from the package's
-// SKILL.md → skill list (sandwich, --q) → skill get = raw → item get kind
-// skill → delete without a token exit 2 (no write) → confirmed → raw 404 →
-// delete again exit 5 (no write) → get exit 5.
+// K5b.9: a run-owned skill, uploaded raw (multipart; gctl ships no upload)
+// through the fence, which reads its name from the package's SKILL.md →
+// skill list (sandwich, --q) → skill get = raw → item get kind skill →
+// delete without a token exit 2 (no write) → confirmed → raw 404 → delete
+// again exit 5 (no write) → get exit 5.
 func TestK5b9_SkillGetListDelete(t *testing.T) {
 	requireWrite(t)
 
@@ -64,7 +64,7 @@ func TestK5b9_SkillGetListDelete(t *testing.T) {
 	cat := gammaBase + "/modules/aim/catalog/"
 	name := p + "skill1"
 
-	status, body := rawUploadSkill(t, wp5SkillPackage(t, name, "synthetic e2e skill", "Answer with the word synthetic."))
+	status, body := rawUploadSkill(t, agentSkillPackage(t, name, "synthetic e2e skill", "Answer with the word synthetic."))
 
 	var created map[string]any
 	_ = json.Unmarshal(body, &created)
@@ -75,23 +75,23 @@ func TestK5b9_SkillGetListDelete(t *testing.T) {
 	}
 
 	t.Cleanup(func() {
-		if wp5Code(t, "K5b.9", "catalog", "skill", "get", id) == 0 {
-			_ = wp5Code(t, "K5b.9", "catalog", "skill", "delete", id, "--confirm", wp5Token(t, "catalog", "skill", "delete", id))
+		if agentCode(t, "K5b.9", "catalog", "skill", "get", id) == 0 {
+			_ = agentCode(t, "K5b.9", "catalog", "skill", "delete", id, "--confirm", agentToken(t, "catalog", "skill", "delete", id))
 		}
 	})
 
 	sandwich(t, func() string { return strconv.Itoa(totalCount(t, cat+"skills?page=1&perPage=1")) }, func() string {
-		data, _ := wp5Run(t, "K5b.9", "catalog", "skill", "list", "--all")["data"].([]any)
+		data, _ := agentRun(t, "K5b.9", "catalog", "skill", "list", "--all")["data"].([]any)
 
 		return strconv.Itoa(len(data))
 	})
 
-	found, _ := wp5Run(t, "K5b.9", "catalog", "skill", "list", "--q", strings.ToUpper(name), "--all")["data"].([]any)
+	found, _ := agentRun(t, "K5b.9", "catalog", "skill", "list", "--q", strings.ToUpper(name), "--all")["data"].([]any)
 	if first, _ := firstOf(found); len(found) != 1 || str(first, "id") != id {
 		t.Fatalf("skill list --q: %d hit(s)", len(found))
 	}
 
-	got := wp5Run(t, "K5b.9", "catalog", "skill", "get", id)
+	got := agentRun(t, "K5b.9", "catalog", "skill", "get", id)
 	raw := rawJSON(t, cat+"skills/"+url.PathEscape(id))
 
 	if str(got, "id") != id || nested(got, "definition", "name") != name || nested(got, "definition", "content") != nested(raw, "definition", "content") ||
@@ -99,27 +99,27 @@ func TestK5b9_SkillGetListDelete(t *testing.T) {
 		t.Fatal("skill get differs from the raw skill")
 	}
 
-	if item := wp5Run(t, "K5b.9", "catalog", "item", "get", id); str(item, "kind") != "skill" {
+	if item := agentRun(t, "K5b.9", "catalog", "item", "get", id); str(item, "kind") != "skill" {
 		t.Fatalf("item get of the skill: kind %q", str(item, "kind"))
 	}
 
 	before := len(requestsOf(t))
-	if code := wp5Code(t, "K5b.9", "catalog", "skill", "delete", id); code != 2 || nonGET(t, before) != 0 {
+	if code := agentCode(t, "K5b.9", "catalog", "skill", "delete", id); code != 2 || nonGET(t, before) != 0 {
 		t.Fatalf("skill delete without a token: exit %d, %d non-GET", code, nonGET(t, before))
 	}
 
-	if del := wp5Confirmed(t, "K5b.9", 0, "catalog", "skill", "delete", id); str(del, "status") != "deleted" {
+	if del := agentConfirmed(t, "K5b.9", 0, "catalog", "skill", "delete", id); str(del, "status") != "deleted" {
 		t.Fatalf("skill delete: %v", del["status"])
 	}
 
-	wp5Gone(t, cat+"skills/"+url.PathEscape(id))
+	agentGone(t, cat+"skills/"+url.PathEscape(id))
 
 	before = len(requestsOf(t))
-	if code := wp5Code(t, "K5b.9", "catalog", "skill", "delete", id, "--dry-run"); code != 5 || nonGET(t, before) != 0 {
+	if code := agentCode(t, "K5b.9", "catalog", "skill", "delete", id, "--dry-run"); code != 5 || nonGET(t, before) != 0 {
 		t.Fatalf("skill delete again: exit %d, %d non-GET", code, nonGET(t, before))
 	}
 
-	if code := wp5Code(t, "K5b.9", "catalog", "skill", "get", id); code != 5 {
+	if code := agentCode(t, "K5b.9", "catalog", "skill", "get", id); code != 5 {
 		t.Fatalf("skill get after the delete: exit %d", code)
 	}
 }
@@ -138,13 +138,13 @@ func TestK5b10_SourceDiscover(t *testing.T) {
 	up := mcpfake.New(mcpfake.Options{Name: p + "disc", Tools: 3, Prompts: 1, RequireHeader: "X-Api-Key", RequireValue: key})
 	defer up.Close()
 
-	endpoint := strings.Replace(up.URL, "127.0.0.1", wp5StackHost(), 1) + "/mcp"
-	doc := wp5File(t, "discover.yaml", "endpoint: "+endpoint+"\ntransport: http\nauthHeaderName: X-Api-Key\nauthHeaderValue: "+key+"\n")
+	endpoint := strings.Replace(up.URL, "127.0.0.1", agentStackHost(), 1) + "/mcp"
+	doc := agentFile(t, "discover.yaml", "endpoint: "+endpoint+"\ntransport: http\nauthHeaderName: X-Api-Key\nauthHeaderValue: "+key+"\n")
 	sources := gammaBase + "/modules/aim/catalog/sources?page=1&perPage=1"
 	count := totalCount(t, sources)
 
 	before := len(requestsOf(t))
-	if plan := wp5Run(t, "K5b.10", "catalog", "source", "discover", "-f", doc, "--dry-run"); plan["kind"] != "Plan" || nonGET(t, before) != 0 || len(up.Methods()) != 0 {
+	if plan := agentRun(t, "K5b.10", "catalog", "source", "discover", "-f", doc, "--dry-run"); plan["kind"] != "Plan" || nonGET(t, before) != 0 || len(up.Methods()) != 0 {
 		t.Fatalf("discover --dry-run: kind %v, %d non-GET, %d upstream call(s)", plan["kind"], nonGET(t, before), len(up.Methods()))
 	}
 
@@ -179,16 +179,16 @@ func TestK5b10_SourceDiscover(t *testing.T) {
 		t.Fatalf("discover stored something: %d sources before, %d after", count, after)
 	}
 
-	bad := wp5File(t, "bad.yaml", "endpoint: http://"+wp5StackHost()+":1/mcp\ntransport: http\n")
-	if code := wp5Code(t, "K5b.10", "catalog", "source", "discover", "-f", bad); code != 7 {
+	bad := agentFile(t, "bad.yaml", "endpoint: http://"+agentStackHost()+":1/mcp\ntransport: http\n")
+	if code := agentCode(t, "K5b.10", "catalog", "source", "discover", "-f", bad); code != 7 {
 		t.Fatalf("discover of an unreachable endpoint: exit %d, want 7", code)
 	}
 }
 
 // K5b.11: a run-owned agent-provider source (google-agent) whose service
 // account key names a token endpoint on this machine. The plugin refuses
-// any token_uri but Google's before it calls anything (WP5-R5), so the sync
-// fails deterministically with NO outbound call (the in-test token endpoint
+// any token_uri but Google's before it calls anything, so the sync fails
+// deterministically with NO outbound call (the in-test token endpoint
 // counts zero hits; nothing reaches Google). source create (masked key: a
 // rerun is "exists", 0 non-GET; another projectId exits 6, 0 non-GET) →
 // source get / list --kind --q → sync --dry-run (0 non-GET) → sync --wait:
@@ -196,7 +196,7 @@ func TestK5b10_SourceDiscover(t *testing.T) {
 // get → K5b.13 (a second run, the sync-run filters) → sync of an MCP source
 // exit 2 (0 non-GET) → source delete without a token exit 2 → confirmed →
 // raw 404 → again exit 5.
-func TestK5b11_AgentProviderSourceSync(t *testing.T) { //nolint:cyclop,funlen // one live scenario, checked step by step (05 §6)
+func TestK5b11_AgentProviderSourceSync(t *testing.T) { //nolint:cyclop,funlen // one live scenario, checked step by step
 	requireWrite(t)
 
 	p := runPrefix()
@@ -211,11 +211,11 @@ func TestK5b11_AgentProviderSourceSync(t *testing.T) { //nolint:cyclop,funlen //
 	defer tok.Close()
 
 	srcFile := func(project string) string {
-		return wp5File(t, "gp-"+project+".yaml", k5b11SourceDoc(t, p+"gsrc", project, strings.Replace(tok.URL, "127.0.0.1", wp5StackHost(), 1)+"/token"))
+		return agentFile(t, "gp-"+project+".yaml", k5b11SourceDoc(t, p+"gsrc", project, strings.Replace(tok.URL, "127.0.0.1", agentStackHost(), 1)+"/token"))
 	}
 
 	doc := srcFile(p + "proj")
-	src := wp5Run(t, "K5b.11", "catalog", "source", "create", "-f", doc)
+	src := agentRun(t, "K5b.11", "catalog", "source", "create", "-f", doc)
 	id := str(src, "id")
 
 	if str(src, "status") != "created" || id == "" || str(src, "name") != p+"gsrc" || str(src, "sourceKind") != "agent.provider.google-agent" {
@@ -223,39 +223,39 @@ func TestK5b11_AgentProviderSourceSync(t *testing.T) { //nolint:cyclop,funlen //
 	}
 
 	t.Cleanup(func() {
-		if wp5Code(t, "K5b.11", "catalog", "source", "get", id) == 0 {
-			_ = wp5Code(t, "K5b.11", "catalog", "source", "delete", id, "--confirm", wp5Token(t, "catalog", "source", "delete", id))
+		if agentCode(t, "K5b.11", "catalog", "source", "get", id) == 0 {
+			_ = agentCode(t, "K5b.11", "catalog", "source", "delete", id, "--confirm", agentToken(t, "catalog", "source", "delete", id))
 		}
 	})
 
-	if again := wp5Unchanged(t, "K5b.11", "catalog", "source", "create", "-f", doc); str(again, "status") != "exists" || str(again, "id") != id {
+	if again := agentUnchanged(t, "K5b.11", "catalog", "source", "create", "-f", doc); str(again, "status") != "exists" || str(again, "id") != id {
 		t.Fatalf("source create rerun: status %q, same id %t", str(again, "status"), str(again, "id") == id)
 	} else if fields, _ := again["unverifiedSecretFields"].([]any); len(fields) == 0 || !strings.Contains(fmt.Sprint(fields), "serviceAccountKey") {
-		// SEC-WP5C1-03: the key is stored masked, so "exists" says it was not compared.
+		// The key is stored masked, so "exists" says it was not compared.
 		t.Fatalf("source create rerun: unverifiedSecretFields %v, want the service account key path", fields)
 	}
 
 	before := len(requestsOf(t))
-	if code := wp5Code(t, "K5b.11", "catalog", "source", "create", "-f", srcFile(p+"other")); code != 6 || nonGET(t, before) != 0 {
+	if code := agentCode(t, "K5b.11", "catalog", "source", "create", "-f", srcFile(p+"other")); code != 6 || nonGET(t, before) != 0 {
 		t.Fatalf("source create with another projectId: exit %d, %d non-GET", code, nonGET(t, before))
 	}
 
-	if got := wp5Run(t, "K5b.11", "catalog", "source", "get", id); str(got, "sourceKind") != str(rawJSON(t, cat+"sources/"+url.PathEscape(id)), "sourceKind") ||
+	if got := agentRun(t, "K5b.11", "catalog", "source", "get", id); str(got, "sourceKind") != str(rawJSON(t, cat+"sources/"+url.PathEscape(id)), "sourceKind") ||
 		!strings.Contains(nested(got, "definition", "configuration"), "********") {
 		t.Fatal("source get differs from the raw source or shows the key")
 	}
 
-	listed, _ := wp5Run(t, "K5b.11", "catalog", "source", "list", "--kind", "agent.provider.", "--q", strings.ToUpper(p+"gsrc"), "--all")["data"].([]any)
+	listed, _ := agentRun(t, "K5b.11", "catalog", "source", "list", "--kind", "agent.provider.", "--q", strings.ToUpper(p+"gsrc"), "--all")["data"].([]any)
 	if first, _ := firstOf(listed); len(listed) != 1 || str(first, "id") != id {
 		t.Fatalf("source list --kind --q: %d hit(s)", len(listed))
 	}
 
 	before = len(requestsOf(t))
-	if plan := wp5Run(t, "K5b.11", "catalog", "source", "sync", id, "--dry-run"); plan["kind"] != "Plan" || nonGET(t, before) != 0 {
+	if plan := agentRun(t, "K5b.11", "catalog", "source", "sync", id, "--dry-run"); plan["kind"] != "Plan" || nonGET(t, before) != 0 {
 		t.Fatalf("sync --dry-run: kind %v, %d non-GET", plan["kind"], nonGET(t, before))
 	}
 
-	synced := wp5Run(t, "K5b.11", "catalog", "source", "sync", id, "--wait", "--timeout", "2m")
+	synced := agentRun(t, "K5b.11", "catalog", "source", "sync", id, "--wait", "--timeout", "2m")
 	syncRun := str(synced, "runId")
 	raw := rawJSON(t, cat+"sources/"+url.PathEscape(id)+"/sync-runs/"+url.PathEscape(syncRun))
 
@@ -268,12 +268,12 @@ func TestK5b11_AgentProviderSourceSync(t *testing.T) { //nolint:cyclop,funlen //
 		t.Fatalf("the control plane called the token endpoint %d time(s)", hits.Load())
 	}
 
-	runs, _ := wp5Run(t, "K5b.11", "catalog", "sync-run", "list", "--source", id)["data"].([]any)
+	runs, _ := agentRun(t, "K5b.11", "catalog", "sync-run", "list", "--source", id)["data"].([]any)
 	if first, ok := firstOf(runs); !ok || str(first, "id") != syncRun {
 		t.Fatal("sync-run list --source does not start with the run")
 	}
 
-	if got := wp5Run(t, "K5b.11", "catalog", "sync-run", "get", id, syncRun); str(got, "id") != syncRun {
+	if got := agentRun(t, "K5b.11", "catalog", "sync-run", "get", id, syncRun); str(got, "id") != syncRun {
 		t.Fatal("sync-run get answered another run")
 	}
 
@@ -282,18 +282,18 @@ func TestK5b11_AgentProviderSourceSync(t *testing.T) { //nolint:cyclop,funlen //
 	k5b11SyncRefusedOnMCP(t, p)
 
 	before = len(requestsOf(t))
-	if code := wp5Code(t, "K5b.11", "catalog", "source", "delete", id); code != 2 || nonGET(t, before) != 0 {
+	if code := agentCode(t, "K5b.11", "catalog", "source", "delete", id); code != 2 || nonGET(t, before) != 0 {
 		t.Fatalf("source delete without a token: exit %d, %d non-GET", code, nonGET(t, before))
 	}
 
-	if del := wp5Confirmed(t, "K5b.11", 0, "catalog", "source", "delete", id); str(del, "status") != "deleted" {
+	if del := agentConfirmed(t, "K5b.11", 0, "catalog", "source", "delete", id); str(del, "status") != "deleted" {
 		t.Fatalf("source delete: %v", del["status"])
 	}
 
-	wp5Gone(t, cat+"sources/"+url.PathEscape(id))
+	agentGone(t, cat+"sources/"+url.PathEscape(id))
 
 	before = len(requestsOf(t))
-	if code := wp5Code(t, "K5b.11", "catalog", "source", "delete", id, "--dry-run"); code != 5 || nonGET(t, before) != 0 {
+	if code := agentCode(t, "K5b.11", "catalog", "source", "delete", id, "--dry-run"); code != 5 || nonGET(t, before) != 0 {
 		t.Fatalf("source delete again: exit %d, %d non-GET", code, nonGET(t, before))
 	}
 }
@@ -302,8 +302,8 @@ func TestK5b11_AgentProviderSourceSync(t *testing.T) { //nolint:cyclop,funlen //
 func k5b11SyncRefusedOnMCP(t *testing.T, p string) {
 	t.Helper()
 
-	def := wp5File(t, "mcp.yaml", "type: mcp-gateway\nname: "+p+"src11\n")
-	src := wp5Run(t, "K5b.11", "catalog", "source", "create", "--kind", "mcp.server", "--definition-file", def)
+	def := agentFile(t, "mcp.yaml", "type: mcp-gateway\nname: "+p+"src11\n")
+	src := agentRun(t, "K5b.11", "catalog", "source", "create", "--kind", "mcp.server", "--definition-file", def)
 	id := str(src, "id")
 
 	if str(src, "status") != "created" || id == "" || str(src, "name") != p+"src11" {
@@ -311,17 +311,17 @@ func k5b11SyncRefusedOnMCP(t *testing.T, p string) {
 	}
 
 	t.Cleanup(func() {
-		if wp5Code(t, "K5b.11", "catalog", "source", "get", id) == 0 {
-			_ = wp5Code(t, "K5b.11", "catalog", "source", "delete", id, "--confirm", wp5Token(t, "catalog", "source", "delete", id))
+		if agentCode(t, "K5b.11", "catalog", "source", "get", id) == 0 {
+			_ = agentCode(t, "K5b.11", "catalog", "source", "delete", id, "--confirm", agentToken(t, "catalog", "source", "delete", id))
 		}
 	})
 
 	before := len(requestsOf(t))
-	if code := wp5Code(t, "K5b.11", "catalog", "source", "sync", id); code != 2 || nonGET(t, before) != 0 {
+	if code := agentCode(t, "K5b.11", "catalog", "source", "sync", id); code != 2 || nonGET(t, before) != 0 {
 		t.Fatalf("sync of an MCP source: exit %d, %d non-GET", code, nonGET(t, before))
 	}
 
-	if del := wp5Confirmed(t, "K5b.11", 0, "catalog", "source", "delete", id); str(del, "status") != "deleted" {
+	if del := agentConfirmed(t, "K5b.11", 0, "catalog", "source", "delete", id); str(del, "status") != "deleted" {
 		t.Fatalf("mcp source delete: %v", del["status"])
 	}
 }

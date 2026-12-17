@@ -48,7 +48,7 @@ func anyKindServer() *kit.Server {
 		On("GET", kit.AIM+"/resources/plugins/none/schema", nf)
 }
 
-// FB-31: without --kind a resource id is found as a resource, with a note.
+// without --kind a resource id is found as a resource, with a note.
 func TestGetAndSchemaFindTheUniqueKind(t *testing.T) {
 	for _, verb := range []string{"get", "schema"} {
 		e, root := newEnv(anyKindServer())

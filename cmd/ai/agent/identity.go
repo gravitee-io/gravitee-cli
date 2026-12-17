@@ -79,8 +79,8 @@ func newIdentityAMClientsCmd(f *factory.Factory) *cobra.Command {
 
 	return leafkit.List(f, s, leafkit.ListOpts{
 		Unpaged: true,
-		// Live items carry [description, identityId, name] (spike SB-AG-1,
-		// re-read WP5-R10): no id and no clientId.
+		// Live items carry [description, identityId, name]: no id and no
+		// clientId.
 		IDKey: "identityId",
 		Columns: []aicmd.Column{
 			leafkit.Col("name", "name"), leafkit.Col("identity-id", "identityId"), leafkit.Col("description", "description"),
@@ -127,8 +127,8 @@ func refuseBoundAgent(svc gamma.Service, id, msg string) error {
 
 // planLink plans a binding. An agent already bound the way asked (same
 // reports true for its identity) is "unchanged" and nothing is sent (the
-// server answers 409 agent.identity.exists to a second POST, WP5-R3); any
-// other binding exits 6.
+// server answers 409 agent.identity.exists to a second POST); any other
+// binding exits 6.
 func planLink(svc gamma.Service, id, action, path, desc string, body any, same func(map[string]any) bool,
 	run func() ([]byte, error),
 ) (*leafkit.Planned, error) {
@@ -485,9 +485,9 @@ func newIdentityCreateAMCmd(f *factory.Factory) *cobra.Command {
 }
 
 // secretFileNote names where the one-time secret goes. It is a plan note,
-// so the confirm token binds the --secret-file path and --force
-// (SEC-WP5C1-04): a token from a dry run for one file, or without --force,
-// does not confirm a run that writes, or replaces, another file.
+// so the confirm token binds the --secret-file path and --force: a token
+// from a dry run for one file, or without --force, does not confirm a run
+// that writes, or replaces, another file.
 func secretFileNote(path string, force bool) string {
 	switch {
 	case path == "":

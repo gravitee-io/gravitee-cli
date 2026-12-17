@@ -1,4 +1,4 @@
-# METHOD path-template used by DeployableService (owner: WP0).
+# METHOD path-template used by DeployableService.
 GET /management/v2/organizations/{org}/environments/{env}/apis?page&perPage
 GET /gamma/organizations/{org}/environments/{env}/modules/aim/deployable/{id}/general
 POST /management/v2/organizations/{org}/environments/{env}/apis/{id}/deployments

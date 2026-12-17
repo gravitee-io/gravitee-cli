@@ -20,7 +20,7 @@ import (
 )
 
 // NewlineMarker replaces line breaks inside untrusted single-line text, so a
-// server string can never inject a fake "Hint:" line (SEC-10).
+// server string can never inject a fake "Hint:" line.
 const NewlineMarker = "⏎"
 
 // Sanitize makes untrusted server text safe to print on a terminal or to hand

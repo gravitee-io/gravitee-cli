@@ -36,7 +36,7 @@ const (
 	FetchAllCap = 10000
 )
 
-// Pagination is the normalised, 1-based pagination of every ai list (D12).
+// Pagination is the normalised, 1-based pagination of every ai list.
 type Pagination struct {
 	Page       int `json:"page"`
 	PerPage    int `json:"perPage"`
@@ -126,7 +126,7 @@ func PrintList(f *factory.Factory, env ListEnvelope, columns []Column) error {
 	if env.Truncated {
 		p.Warn("output truncated at %d items; narrow the query", len(env.Data))
 	} else if n := len(env.Data); env.Pagination.TotalCount > n && env.Pagination.PageCount > 1 {
-		// One page of a longer list must not look complete (FB-42).
+		// One page of a longer list must not look complete.
 		p.Hint("showing %d of %d (page %d of %d); add --all for every item, or --page", n,
 			env.Pagination.TotalCount, env.Pagination.Page, env.Pagination.PageCount)
 	}
@@ -161,7 +161,7 @@ func decodeItems(data []json.RawMessage) []map[string]any {
 }
 
 // printIDs prints only ids that pass client.ValidatePrintableID, so piping into xargs
-// is safe (SEC-09); others are counted in one stderr warning.
+// is safe; others are counted in one stderr warning.
 func printIDs(p *Printer, data []json.RawMessage) error {
 	if p.quiet {
 		return nil

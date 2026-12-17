@@ -36,7 +36,7 @@ e2e: ## One-shot e2e cycle: start infra, run tests, always tear down (intended f
 	@cd $(ROOT_DIR) && go test -tags e2e -v -timeout 10m ./e2e/ ; STATUS=$$? ; $(E2E_COMPOSE) down -v ; exit $$STATUS
 
 .PHONY: test-agentux
-test-agentux: ## Run the agent-UX suite (L6): real binaries against the gammafake replay server, no stack needed
+test-agentux: ## Run the agent-UX suite: real binaries against the gammafake replay server, no stack needed
 	@echo "Running agent-UX tests ..."
 	@cd $(ROOT_DIR) && go test -tags agentux -count=1 -timeout 10m ./e2e/agentux/...
 
@@ -46,7 +46,7 @@ test-agentux: ## Run the agent-UX suite (L6): real binaries against the gammafak
 E2E_NOSLEEP := $(shell command -v caffeinate >/dev/null 2>&1 && echo caffeinate -i)
 
 .PHONY: test-e2e-gamma
-test-e2e-gamma: ## Run gctl ai e2e (L7) through the safety proxy; credentials from GCTL_APIM_URL/GCTL_APIM_TOKEN only
+test-e2e-gamma: ## Run gctl ai e2e through the safety proxy; credentials from GCTL_APIM_URL/GCTL_APIM_TOKEN only; evidence under E2E_EVIDENCE_DIR (default: $TMPDIR/gctl-e2e-runs)
 	@echo "Running gctl ai e2e tests (E2E_MODE=$${E2E_MODE:-readonly}) ..."
 	@cd $(ROOT_DIR) && $(E2E_NOSLEEP) go test -tags e2e_gamma -count=1 -v -timeout 20m ./e2e/ai/... $(if $(RUN),-run '$(RUN)',)
 

@@ -20,7 +20,7 @@ import (
 	"testing"
 )
 
-// SEC-03: a registered secret is scrubbed in each form a stream can carry;
+// a registered secret is scrubbed in each form a stream can carry;
 // short values and the mask itself are never registered.
 func TestKnownSecretsAreScrubbedInEveryForm(t *testing.T) {
 	t.Cleanup(ResetKnown)

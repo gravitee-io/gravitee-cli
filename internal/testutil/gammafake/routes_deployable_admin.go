@@ -16,8 +16,8 @@ package gammafake
 
 import "net/http"
 
-// Deployable settings and administration routes (owner: wp11-platform).
-// general is registered by WP0 (routes_discovery.go).
+// Deployable settings and administration routes. general is registered
+// by foundation (routes_discovery.go).
 func init() {
 	register("deployable_admin", func(s *Server) {
 		dep := gammaEnv + "/modules/aim/deployable/{id}"
@@ -66,9 +66,9 @@ func init() {
 		s.Handle(http.MethodGet, dep+"/alerts/{aid}", JSON(`{"id":"5d2e8c1a-3b4f-5a6b-9c7d-8e9f0a1b2c3d","name":"latency",
 			"severity":"INFO","source":"REQUEST","type":"MISSING_DATA","conditions":[]}`))
 		s.Handle(http.MethodGet, dep+"/alerts/{aid}/events", JSON(`{"data":[],"page":1,"perPage":10,"totalCount":0,"pageCount":0}`))
-		// Synthetic, keys as observed on 4.14.3 (spikes.md WP11 r1s3): the
-		// PUBLISH_API events of an API, newest first; payload is the whole
-		// definition as a string.
+		// Synthetic, keys as observed on 4.14.3 :
+		// the PUBLISH_API events of an API, newest first; payload is the
+		// whole definition as a string.
 		event := `{"id":"6f772455-a045-4c01-b724-55a0458c01ff","type":"PUBLISH_API","createdAt":"2026-12-15T17:47:30.231Z",
 			"environmentIds":["DEFAULT"],"initiator":{"id":"06eda839-e274-5ff5-a84a-50b810207585"},
 			"properties":{"DEPLOYMENT_NUMBER":"1","DEPLOYMENT_LABEL":"first"},"payload":"{\"id\":\"api\"}"}`

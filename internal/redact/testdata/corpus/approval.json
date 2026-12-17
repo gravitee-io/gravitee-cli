@@ -1,7 +1,7 @@
 {
   "area": "approval",
-  "owner": "wp12-observe",
-  "description": "Secret-bearing shapes of human-in-the-loop approvals (07 §16.2). Values are placeholders expanded at test time.",
+  "owner": " ",
+  "description": "Secret-bearing shapes of human-in-the-loop approvals. Values are placeholders expanded at test time.",
   "cases": [
     {
       "name": "approval: caller token claims and tool-call arguments",

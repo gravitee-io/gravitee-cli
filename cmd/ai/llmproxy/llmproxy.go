@@ -12,10 +12,10 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-// Package llmproxy holds `gctl ai llm-proxy` (wp4-llm): LLM proxies (APIM
-// v4 APIs of type LLM_PROXY), read through AIM, deployed through
-// management v2, and created, imported, edited and deleted through the AIM
-// routes the console uses (spikes SB-LLM-1, -2, -5).
+// Package llmproxy holds `gctl ai llm-proxy`: LLM proxies (APIM v4 APIs of
+// type LLM_PROXY), read through AIM, deployed through management v2, and
+// created, imported, edited and deleted through the AIM routes the console
+// uses.
 package llmproxy
 
 import (
@@ -93,7 +93,7 @@ func newListCmd(f *factory.Factory) *cobra.Command {
 }
 
 // hintHidden prints one stderr line when management v2 lists more LLM_PROXY
-// APIs than AIM does (research 02 §7 #2). A failure to count is silent.
+// APIs than AIM does (research #2). A failure to count is silent.
 func hintHidden(f *factory.Factory, aim int) {
 	all, err := f.AI().ListAIAPIs()
 	if err != nil {
@@ -287,7 +287,7 @@ func newExportCmd(f *factory.Factory) *cobra.Command {
 	cmd.Flags().BoolVar(&force, "force", false, "Overwrite an existing file (never a symlink)")
 	cmdmeta.MarkRead(cmd)
 	// A proxy export carries the upstream provider credentials; redaction
-	// would be their only guard in gctl-ro (wp10 F7, amendments.md).
+	// would be their only guard in gctl-ro.
 	cmdmeta.ExcludeFromRO(cmd)
 	cmdmeta.Surfaces(cmd, cmdmeta.SurfaceGamma)
 
@@ -404,8 +404,7 @@ var headerNameRE = regexp.MustCompile("^[A-Za-z0-9!#%*+.^_~-]+$")
 
 // snippetSafe refuses (exit 7) a server-supplied base URL or API-key header
 // name that is not a plain http(s) URL or header token: the snippet is code
-// meant to be pasted and run, so a crafted value must never reach it
-// (SEC-10).
+// meant to be pasted and run, so a crafted value must never reach it.
 func snippetSafe(base, header string) error {
 	u, err := url.Parse(base)
 	if err != nil || (u.Scheme != "https" && u.Scheme != "http") || u.Host == "" || u.User != nil ||

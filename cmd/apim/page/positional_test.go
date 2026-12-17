@@ -21,7 +21,7 @@ import (
 	"gravitee.io/gctl/internal/testutil"
 )
 
-// R2-C15: page list takes the API as its argument too.
+// page list takes the API as its argument too.
 func TestPageListPositional(t *testing.T) {
 	q := "GET /management/v2/environments/DEFAULT/apis/api-1/pages"
 	tc, r := apimtest.Context(map[string][]apimtest.Reply{q: apimtest.OK(apimtest.Page())}, "json")

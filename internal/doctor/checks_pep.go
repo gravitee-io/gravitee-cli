@@ -22,7 +22,7 @@ import (
 // pepPolicy is the flow step id of the authz policy enforcement point.
 const pepPolicy = "authz-pep"
 
-// pepStep is one authz-pep step of an API (05 F8: flows[].request[]).
+// pepStep is one authz-pep step of an API (flows[].request[]).
 type pepStep struct {
 	config map[string]any
 	api    API

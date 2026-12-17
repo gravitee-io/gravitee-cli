@@ -16,7 +16,8 @@ package gamma
 
 import "encoding/json"
 
-// MockPortal implements PortalService with optional funcs (owner: wp6).
+// MockPortal implements PortalService with optional funcs (owner:
+// declarative).
 type MockPortal struct {
 	ListPortalsFunc                func(ListOpts) (Page, error)
 	GetPortalFunc                  func(string) ([]byte, error)

@@ -244,7 +244,7 @@ func errorText(err error) string {
 }
 
 // PlanDelete reads every document's object in reverse apply order: delete
-// when it exists, absent otherwise. Every delete is dangerous (T1).
+// when it exists, absent otherwise. Every delete is dangerous.
 func (e *Engine) PlanDelete(set *Set, res *Result) error {
 	ordered, err := Order(set.Docs)
 	if err != nil {
@@ -292,7 +292,7 @@ func (e *Engine) PlanDelete(set *Set, res *Result) error {
 	return nil
 }
 
-// archived: an Application is never deleted, only archived (spike S3).
+// archived: an Application is never deleted, only archived.
 func archived(d *Doc, current map[string]any) bool {
 	s, _ := current["status"].(string)
 
@@ -301,8 +301,8 @@ func archived(d *Doc, current map[string]any) bool {
 
 // DeleteDryRun sends DELETE ?dryRun=true only for kinds whose server honours
 // it, and only on APIM 4.14 or later: an older server, and every other kind
-// on 4.14, ignore dryRun and delete for real (01 §4.3, spike S3). Every
-// other item is a client-side plan only.
+// on 4.14, ignore dryRun and delete for real. Every other item is a
+// client-side plan only.
 func (e *Engine) DeleteDryRun(res *Result) error {
 	gate := versionAtLeast(e.APIMVersion, 4, 14)
 	sent := false

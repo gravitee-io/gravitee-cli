@@ -18,7 +18,7 @@ import (
 	"fmt"
 )
 
-// MaxResponseBytes caps every response body read by a hardened client (SEC-08).
+// MaxResponseBytes caps every response body read by a hardened client.
 const MaxResponseBytes int64 = 32 << 20
 
 // TransportError is a connection-level failure (refused, reset, timeout). Its

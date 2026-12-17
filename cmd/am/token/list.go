@@ -59,7 +59,7 @@ func runList(f *factory.Factory, userID string) error {
 		return err
 	}
 	if f.OutputFormat != printer.FormatTable {
-		// One rule for secrets in output (FB-E6): a token value never
+		// One rule for secrets in output: a token value never
 		// reaches structured output either.
 		masked, _ := secretout.MaskPaths(data, "[].token", "token", "data[].token")
 

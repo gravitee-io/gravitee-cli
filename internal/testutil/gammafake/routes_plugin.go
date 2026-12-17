@@ -16,11 +16,11 @@ package gammafake
 
 import "net/http"
 
-// plugin routes (owner: wp1-discovery): a synthetic plugin per kind, with
-// the 4.14.3 shapes (spikes.md WP1-C9): a documentation page is text/plain;
-// key-less has no schema and mtls no page (204 No Content); an id the
-// catalogue does not hold is 404 {http_status,message}; agent-provider
-// documentation and a single proxy-resource have no route.
+// plugin routes: a synthetic plugin per kind, with the 4.14.3 shapes: a
+// documentation page is text/plain; key-less has no schema and mtls no page
+// (204 No Content); an id the catalogue does not hold is 404
+// {http_status,message}; agent-provider documentation and a single
+// proxy-resource have no route.
 func init() {
 	register("plugin", func(s *Server) {
 		const (

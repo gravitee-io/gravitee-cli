@@ -22,10 +22,9 @@ import (
 // WriteBody projects a provider as read (GET {AIM}/providers/{id}) onto the
 // full UpdateProviderRequest the PUT takes. Header values are never read
 // back, so the connection carries no "headers" key: the server then keeps
-// the stored values (spec, SB-LLM-3). Models carry their name, source id,
-// task type and summary; a stored price override survives the PUT
-// (SB-LLM-3). A projection that would write a redacted value back is an
-// error (exit 7).
+// the stored values (spec). Models carry their name, source id, task type
+// and summary; a stored price override survives the PUT. A projection that
+// would write a redacted value back is an error (exit 7).
 func WriteBody(p map[string]any) (map[string]any, error) {
 	conn, _ := p["connection"].(map[string]any)
 	if conn == nil {

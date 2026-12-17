@@ -21,7 +21,7 @@ import (
 	"os"
 )
 
-// WriteNewFile writes data to a new file with mode 0600 (07 P1b-6 rules):
+// WriteNewFile writes data to a new file with mode 0600 (P1b-6 rules):
 // an existing path is refused unless force, a symlink or a non-regular file
 // always. It returns the bytes written.
 func WriteNewFile(path string, data []byte, force bool) (int, error) {

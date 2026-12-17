@@ -25,7 +25,7 @@ import (
 	"gravitee.io/gctl/internal/factory"
 )
 
-// SEC3-R3-03: when the effective format cannot be encoded, the error is
+// when the effective format cannot be encoded, the error is
 // rendered as JSON (then text) instead of leaving stderr empty, so a
 // confirmation refusal keeps its plan and confirm token.
 func TestRenderContractErrorFallsBack(t *testing.T) {
@@ -68,7 +68,7 @@ func TestRenderContractErrorFallsBack(t *testing.T) {
 	}
 }
 
-// SEC3-R3-02/03: DEL and C1 controls in details are escaped in both
+// DEL and C1 controls in details are escaped in both
 // structured formats, and yaml no longer fails on them.
 func TestRenderContractErrorEscapesDELAndC1(t *testing.T) {
 	isolate(t)

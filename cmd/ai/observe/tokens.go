@@ -31,7 +31,7 @@ import (
 )
 
 // tokenMetrics are the LLM token and cost metrics of v2 analytics
-// (analytics definition --api-type LLM, SB-OBS-1).
+// (analytics definition --api-type LLM).
 var tokenMetrics = []string{
 	"LLM_PROMPT_TOKEN_SENT", "LLM_PROMPT_TOKEN_RECEIVED", "LLM_PROMPT_TOTAL_TOKEN", "LLM_PROMPT_TOKEN_TOTAL_COST",
 }
@@ -96,8 +96,7 @@ func newTokensCmd(f *factory.Factory) *cobra.Command {
 
 // checkLLMProxies reads each API (GET {V2}/apis/{id}) before the query: the
 // v2 analytics answer 0 tokens for an unknown id or a non-LLM API, so a typo
-// would read as "no usage" (spike WP12-C6-1). Unknown → exit 5; another
-// API type → exit 2.
+// would read as "no usage". Unknown → exit 5; another API type → exit 2.
 func checkLLMProxies(f *factory.Factory, apis []string) error {
 	for _, id := range apis {
 		data, err := f.AI().APIDefinition(id)
