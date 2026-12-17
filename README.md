@@ -38,6 +38,10 @@ Both read the same config file (`~/.gctl/config.yaml`) and share the same flags 
 
 ## Install
 
+> **`gctl ai` and `gctl deploy` are not in a release yet.** The installs below fetch the latest release (`v0.2.0`),
+> which has `apim`, `am` and `context` only. To use the AI commands, build from source: see
+> [Try `gctl ai`](#try-gctl-ai).
+
 ### curl (macOS / Linux)
 
 ```bash
@@ -193,25 +197,55 @@ Every example in these guides runs against a live APIM 4.14 stack in the project
 
 ### Try `gctl ai`
 
-Build from source (Go, see `go.mod` for the version):
+Until `gctl ai` is released, build it from the branch that carries it. Prerequisites: Go (the version in `go.mod`,
+`go version` to check), `git` and `make`.
 
-```bash
-make build                     # gctl and gctl-ro for this platform, into dist/
-```
+1. Get the code on the right branch. A default clone lands on `main`, which has no `gctl ai`:
 
-Log in with a Personal Access Token. `--token-stdin` reads the token from a file or a pipe, so it never appears in
-argv or the shell history:
+   ```bash
+   git clone https://github.com/choward18/gravitee-cli.git   # review fork; the upstream repo once merged
+   cd gravitee-cli
+   git checkout dr/all-in-one
+   ```
 
-```bash
-dist/gctl login apim --url https://apim.example.com --context dev --token-stdin < token.txt
-```
+2. Build both binaries and put them on your `PATH`:
 
-Then see what the server offers and what the CLI can do:
+   ```bash
+   make build                                   # dist/gctl and dist/gctl-ro for this platform
+   mkdir -p ~/.local/bin && cp dist/gctl dist/gctl-ro ~/.local/bin/
+   export PATH="$HOME/.local/bin:$PATH"         # add this line to ~/.zshrc or ~/.bashrc
+   gctl ai --help                               # lists the ai command groups
+   ```
 
-```bash
-dist/gctl ai capabilities      # the Gamma modules and command groups this server offers
-dist/gctl commands --json      # every command with its flags, tier, dry-run support and gctl-ro availability
-```
+3. Create a Personal Access Token in the APIM console (your user, then Tokens) and save it to a file only you can
+   read, for example `pbpaste > ~/apim-pat.txt && chmod 600 ~/apim-pat.txt` after copying it.
+
+4. Log in. `--token-stdin` reads the token from the file, so it never appears in argv or the shell history:
+
+   ```bash
+   gctl login apim --url https://apim.example.com --context dev --token-stdin < ~/apim-pat.txt
+   gctl login am --url https://am.example.com --context dev --token-stdin < ~/am-pat.txt   # optional, for AM
+   ```
+
+5. Look around, read-only:
+
+   ```bash
+   gctl-ro ai capabilities --context dev    # the Gamma modules and features this server offers
+   gctl-ro ai status --context dev          # every LLM, MCP and A2A proxy and its state
+   gctl-ro ai doctor --context dev          # health and governance checks
+   gctl commands --json --prefix ai         # every ai command, its flags and its risk tier
+   ```
+
+6. Make a change safely: preview, then confirm:
+
+   ```bash
+   gctl ai diff -f ./bundle --context dev                       # what would change (read-only)
+   gctl ai apply -f ./bundle --context dev --dry-run -o json    # the plan, with a confirm token
+   gctl ai apply -f ./bundle --context dev --confirm <token>    # apply (the token is valid for 10 minutes)
+   ```
+
+7. With Claude or another agent: point it at [SKILL.md](./docs/ai/skill/SKILL.md), give it `gctl-ro` by default, and
+   set `GCTL_AGENT=<agent name>` so the server logs show which agent made each call.
 
 Next steps: the [stand-up walkthrough](./docs/ai/standup.md) builds a governed LLM, MCP and A2A stack step by step,
 and the [skill](./docs/ai/skill/SKILL.md) packages the same knowledge for an AI agent.
