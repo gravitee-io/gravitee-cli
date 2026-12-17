@@ -236,7 +236,8 @@ Until `gctl ai` is released, build it from the branch that carries it. Prerequis
    gctl commands --json --prefix ai         # every ai command, its flags and its risk tier
    ```
 
-6. Make a change safely: preview, then confirm:
+6. Make a change safely: preview, then confirm. Start a bundle from a template (`gctl ai bundle init --help` lists
+   them) or write the YAML yourself, then:
 
    ```bash
    gctl ai diff -f ./bundle --context dev                       # what would change (read-only)
@@ -244,8 +245,32 @@ Until `gctl ai` is released, build it from the branch that carries it. Prerequis
    gctl ai apply -f ./bundle --context dev --confirm <token>    # apply (the token is valid for 10 minutes)
    ```
 
-7. With Claude or another agent: point it at [SKILL.md](./docs/ai/skill/SKILL.md), give it `gctl-ro` by default, and
-   set `GCTL_AGENT=<agent name>` so the server logs show which agent made each call.
+7. With Claude Code: install the skill and the guard rails once, then ask in plain English and name the context.
+
+   ```bash
+   mkdir -p ~/.claude/skills/gravitee-gctl
+   ln -sf "$PWD/docs/ai/skill/SKILL.md" ~/.claude/skills/gravitee-gctl/SKILL.md
+   ```
+
+   Merge this into `~/.claude/settings.json` (user level: project-level `allow` rules are ignored until the folder is
+   trusted):
+
+   ```json
+   {
+     "env": { "GCTL_AGENT": "claude", "GCTL_PROTECTED": "1" },
+     "permissions": {
+       "allow": ["Bash(gctl-ro:*)"],
+       "ask":   ["Bash(gctl:*)"],
+       "deny":  ["Bash(gctl login * --token *)", "Bash(gctl apim auth bootstrap*)", "Bash(gctl context view*)",
+                 "Bash(cat ~/.gctl/config.yaml*)", "Bash(printenv*)", "Bash(env)"]
+     }
+   }
+   ```
+
+   Claude then reads freely with `gctl-ro` and must ask before any `gctl` command. `GCTL_PROTECTED=1` makes every
+   `gctl ai` write show a dry-run plan and wait for `--confirm`. Write-tier commands, and `gctl apim` / `gctl am`, run
+   without a token on an unprotected context, which is why the ask rule covers all of `gctl`, not only `--confirm`.
+   Log in yourself (step 4); never paste a token into the chat. Use one context per stack and name it in every request.
 
 Next steps: the [stand-up walkthrough](./docs/ai/standup.md) builds a governed LLM, MCP and A2A stack step by step,
 and the [skill](./docs/ai/skill/SKILL.md) packages the same knowledge for an AI agent.
