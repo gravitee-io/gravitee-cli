@@ -483,7 +483,7 @@ func redactJSONLine(line string, m []string) string {
 		return line
 	}
 
-	out, changed := redactROString(value)
+	out, changed := redactROField(m[2], value)
 	if !changed {
 		return line
 	}
@@ -518,7 +518,7 @@ func redactYAMLLine(line string, m []string) (string, bool) {
 		return line, false
 	}
 
-	out, changed := redactROString(value)
+	out, changed := redactROField(m[2], value)
 	if !changed {
 		return line, true
 	}
@@ -543,15 +543,29 @@ func yamlScalar(s string) string {
 	return string(enc)
 }
 
-// redactROString redacts one string value with every RO rule (a stringified
-// JSON document structurally, the value patterns otherwise).
-func redactROString(s string) (string, bool) {
-	out, changed := redactROValue(s)
+// redactROField redacts the string value of the field key on one line as
+// internal/redact does under that key in an object, so the field-aware
+// rules (a PII label catalogue, a session key) apply to printed text too.
+func redactROField(key, s string) (string, bool) {
+	if redact.IsLabelCatalogueKey(key) {
+		// A label catalogue line: internal/redact kept it only inside a
+		// token classification resource, which one line cannot show.
+		out, ok := redact.RedactClassifierField(key, s).(string)
+		if !ok {
+			return redact.Mask, true
+		}
+
+		return out, out != s
+	}
+
+	out, changed := redactROValue(map[string]any{key: s})
 	if !changed {
 		return s, false
 	}
 
-	str, ok := out.(string)
+	m, _ := out.(map[string]any)
+
+	str, ok := m[key].(string)
 	if !ok {
 		return redact.Mask, true
 	}

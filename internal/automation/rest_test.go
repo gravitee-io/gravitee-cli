@@ -48,6 +48,10 @@ func TestREST(t *testing.T) {
 		t.Fatalf("v2 path %q", v2)
 	}
 
+	if v1, _ := r.V1().Lit("applications").Build(); v1 != "/management/organizations/DEFAULT/environments/DEFAULT/applications" {
+		t.Fatalf("v1 path %q", v1)
+	}
+
 	if g, _ := r.Gamma().Lit("guardrails").Build(); g != "/gamma/organizations/DEFAULT/environments/DEFAULT/guardrails" {
 		t.Fatalf("gamma path %q", g)
 	}

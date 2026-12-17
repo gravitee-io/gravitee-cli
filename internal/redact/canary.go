@@ -131,6 +131,10 @@ func (c *Canaries) placeholder(name string) (string, bool) {
 		return "sk-" + c.Next(), true
 	case "ghp":
 		return "ghp_" + c.nextAlnum(), true
+	case "xai":
+		return "xai-" + c.nextAlnum(), true
+	case "gsk":
+		return "gsk_" + c.nextAlnum(), true
 	case "alnum":
 		return c.nextAlnum(), true
 	case "aws":

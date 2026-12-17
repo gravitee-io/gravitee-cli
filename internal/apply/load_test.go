@@ -100,6 +100,10 @@ func TestLoadRefusals(t *testing.T) {
 		"reconcile-wrong-av": {"kind: WorkflowTool\nname: w\n", clierr.CodeUnsupported},
 		"no-kind":            {"hrid: x-1\n", clierr.CodeUsage},
 		"bad-hrid":           {"kind: Group\nhrid: '../x'\nname: g\n", clierr.CodeUsage},
+		"dot-authz-entity":   {"kind: AuthzEntity\nhrid: grp.eng\nentityId: grp.eng\n", clierr.CodeUsage},
+		"dot-authz-policy":   {"kind: AuthzPolicy\nhrid: policy.a\npolicyText: x\n", clierr.CodeUsage},
+		"dot-catalog-server": {"kind: CatalogMcpServer\nhrid: docs.v1\n", clierr.CodeUsage},
+		"dot-mcp-proxy":      {"kind: McpProxy\nhrid: orders.proxy\n", clierr.CodeUsage},
 		"no-parent":          {"kind: Subscription\nhrid: s-1\nplanHrid: p\napplicationHrid: a\n", clierr.CodeUsage},
 		"not-yaml":           {"kind: [\n", clierr.CodeUsage},
 		"duplicate":          {appYAML + "---\n" + appYAML, clierr.CodeUsage},
@@ -164,5 +168,36 @@ spec: {proxy: {enabled: true}}
 
 	if set.Docs[1].Hrid != singletonKey || set.Docs[1].Rank() != 99 {
 		t.Fatalf("edge = %+v", set.Docs[1])
+	}
+}
+
+// A module kind (aim, authz) refuses a '.' in its hrid, so Load does too,
+// naming the rule; a core kind keeps accepting one.
+func TestLoadModuleHridHasNoDot(t *testing.T) {
+	_, err := Load([]string{"-"}, strings.NewReader("kind: AuthzPolicy\nhrid: policy.a\npolicyText: x\n"))
+	if m := clierr.Classify(err).Message; !strings.Contains(m, "no '.'") {
+		t.Fatalf("message = %q", m)
+	}
+
+	set, err := Load([]string{"-"}, strings.NewReader("kind: Application\nhrid: app.v1\nname: a\n---\n"+
+		"kind: AuthzEntity\nhrid: grp-eng\nentityId: grp.eng\n"))
+	if err != nil || len(set.Docs) != 2 {
+		t.Fatalf("core kind with a dot, module kind without: %v", err)
+	}
+}
+
+func TestKindHrid(t *testing.T) {
+	for _, tc := range []struct{ kind, in, want string }{
+		{"AuthzEntity", "a2a.invoicing", "a2a-invoicing"},
+		{"AuthzPolicy", "policy.foo.bar", "policy-foo-bar"},
+		{"CatalogMcpServer", "docs.", "docs"},
+		{"McpProxy", "orders.v1", "orders-v1"},
+		{"ApiV4Definition", "orders.v1", "orders.v1"},
+		{"Provider", "openai.eu", "openai.eu"},
+		{"AuthzEntity", "plain", "plain"},
+	} {
+		if got := kindHrid(tc.kind, tc.in); got != tc.want {
+			t.Errorf("kindHrid(%s, %s) = %s, want %s", tc.kind, tc.in, got, tc.want)
+		}
 	}
 }

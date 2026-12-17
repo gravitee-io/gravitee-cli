@@ -92,32 +92,23 @@ func maskDeep(v any) any {
 	return m["secret"]
 }
 
+// schemaWalk is one pass of the schema rule. openapi marks an OpenAPI or
+// Swagger document (redactOpenAPI), which is stricter than a plugin
+// schema: its text keeps the assignment rule for long values, and an
+// object below a secret-named key that is not a document object is masked.
+type schemaWalk struct {
+	openapi bool
+}
+
 func redactSchemaNode(v any, secret bool) any {
+	return schemaWalk{}.node(v, secret)
+}
+
+func (w schemaWalk) node(v any, secret bool) any {
 	switch t := v.(type) {
 	case map[string]any:
 		for k, c := range t {
-			childSecret := secret || IsSecretKey(k)
-
-			switch {
-			case schemaValueKeywords[k] && secret:
-				t[k] = maskDeep(c)
-			case schemaValueKeywords[k]:
-				t[k] = Value(c)
-			case schemaLabelMaps[k]:
-				t[k] = redactLabelMap(c)
-			default:
-				cm, isMap := c.(map[string]any)
-
-				switch {
-				case !isMap && IsSecretKey(k):
-					t[k] = maskDeep(c)
-				case isMap && IsSecretKey(k):
-					maskPropertyValues(cm)
-					t[k] = redactSchemaNode(cm, childSecret)
-				default:
-					t[k] = redactSchemaNode(c, childSecret)
-				}
-			}
+			t[k] = w.member(k, c, secret)
 		}
 
 		maskSecretNameValue(t)
@@ -126,11 +117,15 @@ func redactSchemaNode(v any, secret bool) any {
 		return t
 	case []any:
 		for i := range t {
-			t[i] = redactSchemaNode(t[i], secret)
+			t[i] = w.node(t[i], secret)
 		}
 
 		return t
 	case string:
+		if w.openapi {
+			return maskLongAssignments(schemaText(t))
+		}
+
 		return schemaText(t)
 	default:
 		return Value(v)
@@ -269,6 +264,73 @@ func redactLabelMap(v any) any {
 	}
 
 	return m
+}
+
+// member redacts the member k (value c) of a schema object; secret holds
+// below a secret-named key.
+func (w schemaWalk) member(k string, c any, secret bool) any {
+	switch {
+	case schemaValueKeywords[k] && secret:
+		return maskDeep(c)
+	case schemaValueKeywords[k]:
+		return Value(c)
+	case schemaLabelMaps[k]:
+		return redactLabelMap(c)
+	}
+
+	cm, isMap := c.(map[string]any)
+
+	switch {
+	case !isMap && IsSecretKey(k):
+		return maskDeep(c)
+	case isMap && IsSecretKey(k) && w.openapi && !isDocumentObject(cm):
+		return maskDeep(cm)
+	case isMap && IsSecretKey(k):
+		maskPropertyValues(cm)
+
+		return w.node(cm, true)
+	default:
+		return w.node(c, secret)
+	}
+}
+
+// redactOpenAPI applies the schema rule to an OpenAPI or Swagger document
+// (isOpenAPIDocument), in its stricter form (schemaWalk).
+func redactOpenAPI(m map[string]any) any {
+	return schemaWalk{openapi: true}.node(m, false)
+}
+
+// documentKeywords mark an object of an OpenAPI document: a schema, a
+// parameter, a media type map, a security scheme or a path item. Below a
+// secret-named key, an object without any of them holds values, not
+// documentation.
+var documentKeywords = []string{"type", "$ref", "properties", "items", "allOf", "oneOf", "anyOf", "not",
+	"additionalProperties", "schema", "content", "in", "flows", "scheme", "openIdConnectUrl",
+	"get", "put", "post", "delete", "patch", "parameters", "responses", "requestBody"}
+
+func isDocumentObject(m map[string]any) bool {
+	for _, k := range documentKeywords {
+		if _, ok := m[k]; ok {
+			return true
+		}
+	}
+
+	return false
+}
+
+// maskLongAssignments applies the "name=value" credential rules
+// (shortPatterns: password=…, secret: …, api_key=…) to the text of an
+// OpenAPI document, for a value of minQueryCredential bytes or more that
+// is not a documented placeholder (<…>, {…}, ${…}, […]): "password: the
+// user's password" is documentation, "password=Xk29…" is not.
+func maskLongAssignments(s string) string {
+	for _, re := range shortPatterns {
+		s = maskValuesIf(re, s, func(inner string) bool {
+			return len(inner) >= minQueryCredential && !strings.ContainsAny(inner[:1], "<{$[")
+		})
+	}
+
+	return s
 }
 
 // SchemaValue applies the schema rule to a decoded schema document (it

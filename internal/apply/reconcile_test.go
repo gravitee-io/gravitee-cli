@@ -233,7 +233,7 @@ func TestFromConsole(t *testing.T) {
 
 	auto := automation.NewClient(rec, &config.ResolvedContext{Org: "DEFAULT", Env: "DEFAULT"})
 
-	x, err := FromConsole(auto, "llm-proxy", uuid, "")
+	x, err := FromConsole(auto, "llm-proxy", "", uuid, "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -247,7 +247,7 @@ func TestFromConsole(t *testing.T) {
 		t.Fatalf("warnings = %s", warn)
 	}
 
-	if x2, err := FromConsole(auto, "mcp-proxy", uuid, "my-mcp"); err != nil || x2.Kind != "McpProxy" || x2.Key != "my-mcp" {
+	if x2, err := FromConsole(auto, "mcp-proxy", "", uuid, "my-mcp"); err != nil || x2.Kind != "McpProxy" || x2.Key != "my-mcp" {
 		t.Fatalf("mcp export: %v %+v", err, x2)
 	}
 
@@ -255,11 +255,11 @@ func TestFromConsole(t *testing.T) {
 		t.Fatal("an export wrote")
 	}
 
-	if _, err := FromConsole(auto, "teapot", uuid, ""); codeOf(err) != 2 {
+	if _, err := FromConsole(auto, "teapot", "", uuid, ""); codeOf(err) != 2 {
 		t.Fatalf("unknown type: %v", err)
 	}
 
-	if _, err := FromConsole(auto, "llm-proxy", "../x", ""); codeOf(err) != 2 {
+	if _, err := FromConsole(auto, "llm-proxy", "", "../x", ""); codeOf(err) != 2 {
 		t.Fatalf("bad id: %v", err)
 	}
 }
@@ -368,7 +368,7 @@ func TestExportedMaskedSecretsBecomeEnvPlaceholders(t *testing.T) {
 
 	auto := automation.NewClient(rec, &config.ResolvedContext{Org: "DEFAULT", Env: "DEFAULT"})
 
-	x, err := FromConsole(auto, "llm-proxy", uuid, "")
+	x, err := FromConsole(auto, "llm-proxy", "", uuid, "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -401,7 +401,7 @@ func TestExportedMaskedSecretsBecomeEnvPlaceholders(t *testing.T) {
 		t.Fatalf("plan = %+v", res.Items[0])
 	}
 
-	p, err := FromConsole(auto, "provider", "p-1", "other")
+	p, err := FromConsole(auto, "provider", "", "p-1", "other")
 	if err != nil {
 		t.Fatal(err)
 	}

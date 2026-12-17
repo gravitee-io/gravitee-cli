@@ -1,15 +1,37 @@
 [
   {
     "annotated": true,
-    "args": "(\u003cKind\u003e \u003chrid\u003e | --from-console \u003ctype\u003e \u003cid\u003e)",
+    "args": "(\u003cKind\u003e \u003chrid\u003e | --from-console \u003ctype\u003e \u003cid\u003e | --all -d \u003cdir\u003e)",
     "availableInReadOnly": true,
     "dryRun": "none",
     "examples": [
       "gctl ai export ApiV4Definition my-llm-proxy",
       "gctl ai export --from-console llm-proxy 6c530064-0b2c-4004-9300-640b2ca00499 -f llm.yaml",
-      "gctl ai export Subscription my-sub --parent my-api -o json"
+      "gctl ai export --from-console application 96213a18-a211-4cdc-9de6-032373a1288f",
+      "gctl ai export --from-console subscription 5b0d6a3e-2f4c-4d7e-9a1b-3c5d7e9f1a2b --parent 6c530064-0b2c-4004-9300-640b2ca00499",
+      "gctl ai export Subscription my-sub --parent my-api -o json",
+      "gctl ai export --all -d ./bundle"
     ],
     "flags": [
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "all",
+        "required": false,
+        "type": "bool",
+        "usage": "Export every object it can list into -d \u003cdir\u003e, one file per object"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "dir",
+        "required": false,
+        "shorthand": "d",
+        "type": "string",
+        "usage": "Directory --all writes into (created with mode 0700)"
+      },
       {
         "default": "-",
         "enum": [],
@@ -48,7 +70,7 @@
         "name": "from-console",
         "required": false,
         "type": "string",
-        "usage": "Export a console-made object of this type: llm-proxy, mcp-proxy, a2a-proxy, provider, workflow-tool, guardrail (then give its id)"
+        "usage": "Export a console-made object of this type: llm-proxy, mcp-proxy, a2a-proxy, api, provider, workflow-tool, guardrail, application, subscription, mcp-server, authz-policy, authz-entity (then give its id)"
       },
       {
         "default": "",
@@ -66,7 +88,7 @@
         "name": "parent",
         "required": false,
         "type": "string",
-        "usage": "Parent hrid of a nested kind (apiHrid or portalHrid)"
+        "usage": "Parent hrid of a nested kind (apiHrid or portalHrid), or the API id of --from-console subscription"
       },
       {
         "default": "",

@@ -179,7 +179,7 @@ gctl ai apply -f stack/ --wait-gateways -o json`,
 	cmd.Flags().BoolVar(&opts.allowBroadPermit, "allow-broad-permit", false,
 		"Accept an unconditional GAPL permit (GAPL-010); makes the plan dangerous")
 	cmd.Flags().BoolVar(&opts.pruneFields, pruneFlag, false, pruneUsage)
-	addLintFlag(cmd, &opts.lintMode)
+	addLintFlag(cmd, &opts.lintMode, applyLintUsage)
 	_ = cmd.MarkFlagRequired("filename")
 
 	cmdmeta.MarkWrite(cmd, cmdmeta.DryRunServer)
@@ -347,7 +347,7 @@ gctl ai diff -f exported/ --lint=warn -o json`,
 	cmd.Flags().BoolVar(&opts.exitCode, "exit-code", false,
 		"Exit 10 when changes exist or the server keeps security-relevant fields the manifests omit")
 	cmd.Flags().BoolVar(&opts.pruneFields, pruneFlag, false, "Show the diff of apply --prune-fields")
-	addLintFlag(cmd, &opts.lintMode)
+	addLintFlag(cmd, &opts.lintMode, diffLintUsage)
 	_ = cmd.MarkFlagRequired("filename")
 
 	cmdmeta.MarkRead(cmd)

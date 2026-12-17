@@ -153,3 +153,16 @@ var hridRE = regexp.MustCompile(`^[a-zA-Z0-9][a-zA-Z0-9_.-]+[a-zA-Z0-9]$`)
 func ValidHrid(s string) bool {
 	return len(s) <= 256 && hridRE.MatchString(s) && !strings.Contains(s, "..")
 }
+
+// NoDotHrid reports whether the kind is served by a module (aim, authz)
+// whose hrid pattern has no '.' (AimHrid and the authz Hrid:
+// ^[a-zA-Z0-9][a-zA-Z0-9_-]+[a-zA-Z0-9]$); the core kinds accept one.
+func (k *Kind) NoDotHrid() bool {
+	return strings.HasPrefix(k.Route, "aim/") || strings.HasPrefix(k.Route, "authz/")
+}
+
+// ValidHridFor reports whether s is a valid hrid for kind k: ValidHrid,
+// without a '.' for a module kind (NoDotHrid).
+func ValidHridFor(k *Kind, s string) bool {
+	return ValidHrid(s) && (k == nil || !k.NoDotHrid() || !strings.Contains(s, "."))
+}

@@ -82,6 +82,10 @@ func Marshal(v any) ([]byte, error) {
 func Value(v any) any {
 	switch t := v.(type) {
 	case map[string]any:
+		if isOpenAPIDocument(t) {
+			return redactOpenAPI(t)
+		}
+
 		return redactMap(t)
 	case []any:
 		for i := range t {
@@ -158,6 +162,8 @@ func redactMap(m map[string]any) map[string]any {
 			m[k] = redactHeaderMap(val)
 		case isKeyStoreKey(k):
 			m[k] = redactKeyStore(val)
+		case k == "configuration" && isTokenClassifier(m):
+			m[k] = redactClassifierConfig(val)
 		default:
 			m[k] = Value(val)
 		}

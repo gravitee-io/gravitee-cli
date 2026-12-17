@@ -480,3 +480,45 @@ func TestROYAMLKeepsTokenCounts(t *testing.T) {
 		t.Errorf("a string under tokens must still be masked: %q", out)
 	}
 }
+
+// A manifest written as YAML text through the gctl-ro writer (ai export)
+// keeps a PII label catalogue: the line rule redacts a quoted value under
+// its own field name, as internal/redact does in an object.
+func TestROYAMLTextKeepsLabelCatalogues(t *testing.T) {
+	catalogue := `{"AGE":"MISCELLANEOUS","PASSWORD":"CREDENTIAL","SECRET":"CREDENTIAL","EMAIL_ADDRESS":"CONTACT"}`
+	canaries := redact.NewCanaries()
+	secret := canaries.Next()
+	notCatalogue := `{"MODE":"STRICT","password":"` + secret + `"}`
+
+	doc := map[string]any{"spec": map[string]any{"resources": []any{map[string]any{"configuration": map[string]any{
+		"mapping": catalogue, "catalogLabels": notCatalogue,
+	}}}}}
+
+	data, err := yaml.Marshal(doc)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var buf bytes.Buffer
+	if _, err := NewROWriter(&buf).Write(data); err != nil {
+		t.Fatal(err)
+	}
+
+	if !strings.Contains(buf.String(), catalogue) || len(canaries.FindIn(buf.String())) > 0 {
+		t.Fatalf("yaml text:\n%s", buf.String())
+	}
+
+	// The same through a JSON line.
+	line := `  "mapping": ` + strconv.Quote(catalogue) + `,`
+	if out := string(RedactROText([]byte(line))); out != line {
+		t.Fatalf("json line changed: %s", out)
+	}
+
+	// An upper-case secret with a digit is no category constant.
+	seed := `{"DB_PASSWORD":"ZQ7KP2VX9MLR4TNW8CYB","API_KEY":"ABCDEF","USER":"ADMIN","HOST":"DB"}`
+	for _, l := range []string{"    mapping: '" + seed + "'\n", `  "mapping": ` + strconv.Quote(seed) + ",\n"} {
+		if out := string(RedactROText([]byte(l))); strings.Contains(out, "ZQ7KP2VX9MLR4TNW8CYB") {
+			t.Fatalf("seed kept: %s", out)
+		}
+	}
+}

@@ -42,6 +42,9 @@ type REST interface {
 	Module(name string) *client.PathBuilder
 	// V2 is /management/v2/organizations/{org}/environments/{env}.
 	V2() *client.PathBuilder
+	// V1 is /management/organizations/{org}/environments/{env} (console
+	// applications are read there).
+	V1() *client.PathBuilder
 }
 
 type restClient struct {
@@ -69,6 +72,10 @@ func (r *restClient) Module(name string) *client.PathBuilder {
 
 func (r *restClient) V2() *client.PathBuilder {
 	return client.NewPath("/management/v2/organizations").ID(r.resolved.Org).Lit("environments").ID(r.resolved.Env)
+}
+
+func (r *restClient) V1() *client.PathBuilder {
+	return client.NewPath("/management/organizations").ID(r.resolved.Org).Lit("environments").ID(r.resolved.Env)
 }
 
 func (r *restClient) Get(path string) ([]byte, error) {

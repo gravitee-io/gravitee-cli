@@ -76,7 +76,7 @@ func TestConsoleExportPlansAreReferencedBySubscriptions(t *testing.T) {
 			"plans": [{"id": "src-plan-id", "name": "Partner Keys", "security": {"type": "API_KEY"}}]}`), nil
 	}})
 
-	x, err := FromConsole(automation.NewClient(rec, &config.ResolvedContext{Org: "DEFAULT", Env: "DEFAULT"}), "llm-proxy", uuid, "")
+	x, err := FromConsole(automation.NewClient(rec, &config.ResolvedContext{Org: "DEFAULT", Env: "DEFAULT"}), "llm-proxy", "", uuid, "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -122,4 +122,75 @@ func mustYAML(t *testing.T, v any) string {
 	}
 
 	return string(data)
+}
+
+// an exported API's pages lose their source ids (the server refuses a page
+// id of another API), a page without an hrid gets one from its name, and a
+// parentId becomes the parent page's parentHrid.
+func TestExportPagesDropSourceIDs(t *testing.T) {
+	body := map[string]any{"pages": []any{
+		map[string]any{"id": "f-1", "crossId": "c-1", "hrid": "guides", "name": "Guides", "type": "FOLDER"},
+		map[string]any{"id": "p-1", "name": "Getting Started", "type": "MARKDOWN", "parentId": "f-1"},
+		map[string]any{"id": "p-2", "name": "getting started", "type": "MARKDOWN", "parentId": "gone"},
+		map[string]any{"id": "p-3", "hrid": "kept", "name": "K", "parentId": "f-1", "parentHrid": "own"},
+		map[string]any{"id": "p-4", "name": "Sub", "parentId": "p-1"},
+		"not a page",
+	}}
+
+	w := strings.Join(exportPages(body), "\n")
+
+	pages, _ := body["pages"].([]any)
+
+	var got []string
+
+	for _, p := range pages[:5] {
+		pm, _ := p.(map[string]any)
+		for _, k := range []string{"id", "crossId", "parentId"} {
+			if _, ok := pm[k]; ok {
+				t.Fatalf("%s is kept: %v", k, pm)
+			}
+		}
+
+		got = append(got, str(pm, "hrid")+"<"+str(pm, "parentHrid"))
+	}
+
+	if strings.Join(got, ",") != "guides<,getting-started<guides,getting-started-2<,kept<own,sub<getting-started" {
+		t.Fatalf("pages = %v", got)
+	}
+
+	if !strings.Contains(w, "getting-started (/pages/1), getting-started-2 (/pages/2), sub (/pages/4)") ||
+		!strings.Contains(w, "parent folder of /pages/2 is not among") {
+		t.Fatalf("warnings = %s", w)
+	}
+
+	if exportPages(map[string]any{"pages": []any{map[string]any{"id": "x", "hrid": "x-1"}}}) != nil {
+		t.Fatal("a warning without a derived hrid or a lost parent")
+	}
+}
+
+// the console and Automation exports of an API both drop the page ids.
+func TestAPIExportsDropPageIDs(t *testing.T) {
+	const uuid = "6c530064-0b2c-4004-9300-640b2ca00499"
+
+	rec := client.NewRecordingClient(&client.FakeClient{GetFunc: func(string) ([]byte, error) {
+		return []byte(`{"id": "` + uuid + `", "hrid": "docs-api", "name": "docs-api", "type": "PROXY",
+			"pages": [{"id": "4b3bb35a-374f-46c7-bbb3-5a374fe6c71d", "hrid": "Aside", "name": "Aside", "type": "SYSTEM_FOLDER"}]}`), nil
+	}})
+	auto := automation.NewClient(rec, &config.ResolvedContext{Org: "DEFAULT", Env: "DEFAULT"})
+
+	console, err := FromConsole(auto, "api", "", uuid, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	managed, err := ExportObject(auto, "ApiV4Definition", "", "docs-api")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, x := range []*Export{console, managed} {
+		if m := mustYAML(t, x.Manifest("spec")); strings.Contains(m, "4b3bb35a") || !strings.Contains(m, "hrid: Aside") {
+			t.Fatalf("manifest:\n%s", m)
+		}
+	}
 }

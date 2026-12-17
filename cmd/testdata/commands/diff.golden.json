@@ -36,7 +36,7 @@
         "name": "lint",
         "required": false,
         "type": "string",
-        "usage": "How client lint errors count: error (stop before any request) or warn (report them as warnings; an item created or updated despite one is dangerous)"
+        "usage": "How client lint errors count: error (every item is still planned and read, no server dry run is sent, then exit 7) or warn (report them as warnings)"
       },
       {
         "default": "false",

@@ -36,6 +36,12 @@ Two rules follow:
    applying it still creates a new object: to move an object to the declarative path, apply the manifest under a new
    name or context path, switch consumers over, then delete the console object.
 
+To copy a whole environment to another one, `gctl ai export --all -d <dir>` (also in `gctl-ro`) writes one manifest
+per object it can list, in one folder per kind named by apply order, and a `README.md` that lists the objects, every
+`SECRET_` placeholder to set, and everything it skipped with the reason (agent applications, entities synced from the
+AI catalog or AM, closed subscriptions, kinds with no declarative shape). API keys are never exported. Apply the
+directory to the target environment with `gctl ai apply -f <dir>`.
+
 The example below creates an LLM proxy imperatively, exports it, and shows that `apply` would create a new object
 rather than take the existing one over.
 

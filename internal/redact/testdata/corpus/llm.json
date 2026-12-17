@@ -315,6 +315,156 @@
         "/data/1/user",
         "/pagination/totalCount"
       ]
+    },
+    {
+      "name": "PII token classification resource: the label catalogue and mapping are configuration, kept as strings and as objects",
+      "input": {
+        "resources": [
+          {
+            "name": "pii",
+            "type": "ai-model-token-classification-remote",
+            "configuration": {
+              "catalogLabels": "{\"access_token\":{\"category\":\"CREDENTIAL\",\"description\":\"Access token\"},\"api_key\":{\"category\":\"CREDENTIAL\",\"description\":\"API key\"},\"password\":{\"category\":\"CREDENTIAL\",\"description\":\"Password\"},\"account_id\":{\"category\":\"MISCELLANEOUS\",\"description\":\"Account identifier\"},\"address\":{\"category\":\"LOCATION\",\"description\":\"Postal address\"}}",
+              "mapping": "{\"AGE\":\"MISCELLANEOUS\",\"CREDIT_CARD\":\"FINANCIAL_ACCOUNT\",\"EMAIL_ADDRESS\":\"CONTACT\",\"PASSWORD\":\"CREDENTIAL\",\"IP_ADDRESS\":\"MISCELLANEOUS\"}",
+              "authentication": {
+                "type": "BEARER",
+                "token": "{{secret}}"
+              }
+            }
+          },
+          {
+            "name": "pii-objects",
+            "type": "ai-model-token-classification-remote",
+            "configuration": {
+              "catalogLabels": {
+                "access_token": {
+                  "category": "CREDENTIAL",
+                  "description": "Access token"
+                },
+                "api_key": {
+                  "category": "CREDENTIAL",
+                  "description": "API key"
+                },
+                "password": {
+                  "category": "CREDENTIAL",
+                  "description": "Password"
+                },
+                "account_id": {
+                  "category": "MISCELLANEOUS",
+                  "description": "Account identifier"
+                },
+                "address": {
+                  "category": "LOCATION",
+                  "description": "Postal address"
+                }
+              },
+              "mapping": {
+                "AGE": "MISCELLANEOUS",
+                "CREDIT_CARD": "FINANCIAL_ACCOUNT",
+                "EMAIL_ADDRESS": "CONTACT",
+                "PASSWORD": "CREDENTIAL",
+                "IP_ADDRESS": "MISCELLANEOUS"
+              }
+            }
+          }
+        ]
+      },
+      "keep": [
+        "/resources/0/configuration/catalogLabels",
+        "/resources/0/configuration/mapping",
+        "/resources/1/configuration/catalogLabels/password/category",
+        "/resources/1/configuration/catalogLabels/access_token/description",
+        "/resources/1/configuration/mapping/PASSWORD"
+      ]
+    },
+    {
+      "name": "PII label catalogue look-alikes are still redacted: a non-constant value, a credential in a description, a small object",
+      "input": {
+        "configuration": {
+          "mapping": {
+            "AGE": "MISCELLANEOUS",
+            "CREDIT_CARD": "FINANCIAL",
+            "EMAIL": "CONTACT",
+            "password": "{{secret}}"
+          },
+          "catalogLabels": "{\"a_label\": {\"category\": \"X\", \"description\": \"x\"}, \"b_label\": {\"category\": \"X\", \"description\": \"x\"}, \"c_label\": {\"category\": \"X\", \"description\": \"x\"}, \"secret\": {\"category\": \"X\", \"description\": \"key {{xai}}\"}}",
+          "other": {
+            "mapping": {
+              "MODE": "STRICT",
+              "password": "{{secret}}"
+            }
+          }
+        }
+      },
+      "keep": [
+        "/configuration/mapping/AGE",
+        "/configuration/other/mapping/MODE"
+      ]
+    },
+    {
+      "name": "semantic cache parameters: an identifier key such as retrieval_context_key keeps its value; a credential-named one is masked",
+      "input": {
+        "flows": [
+          {
+            "request": [
+              {
+                "policy": "ai-semantic-cache",
+                "configuration": {
+                  "parameters": [
+                    {
+                      "key": "retrieval_context_key",
+                      "value": "{#request.headers['X-Tenant'][0]}",
+                      "encode": true
+                    },
+                    {
+                      "key": "cache_key",
+                      "value": "tenant-a",
+                      "encode": false
+                    },
+                    {
+                      "key": "session_cache_key",
+                      "value": "{{secret}}"
+                    },
+                    {
+                      "key": "api_key",
+                      "value": "{{secret}}"
+                    },
+                    {
+                      "key": "x-functions-key",
+                      "value": "{{secret}}"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "keep": [
+        "/flows/0/request/0/configuration/parameters/0/value",
+        "/flows/0/request/0/configuration/parameters/1/value"
+      ]
+    },
+    {
+      "name": "xAI and Groq keys in free text and under neutral keys",
+      "input": {
+        "endpointGroups": [
+          {
+            "endpoints": [
+              {
+                "configuration": {
+                  "note": "rotated to {{xai}} yesterday",
+                  "llm": {
+                    "value": "{{gsk}}"
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "message": "upstream answered for key {{gsk}} and {{xai}}"
+      },
+      "keep": []
     }
   ]
 }

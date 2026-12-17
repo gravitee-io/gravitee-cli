@@ -65,6 +65,12 @@ var shortPatterns = []*regexp.Regexp{
 // is masked inside its quotes, so the surrounding text still parses; a
 // reference (secret://…, an EL variable) is kept, as under a secret key.
 func maskValues(re *regexp.Regexp, s string) string {
+	return maskValuesIf(re, s, func(string) bool { return true })
+}
+
+// maskValuesIf is maskValues for the values (without quotes) that mask
+// accepts.
+func maskValuesIf(re *regexp.Regexp, s string, mask func(inner string) bool) string {
 	vi := re.SubexpIndex("v")
 	matches := re.FindAllStringSubmatchIndex(s, -1)
 
@@ -83,7 +89,7 @@ func maskValues(re *regexp.Regexp, s string) string {
 		b.WriteString(s[last:vs])
 
 		inner := strings.Trim(val, `"'`)
-		if isReference(inner) || inner == "" {
+		if isReference(inner) || inner == "" || !mask(inner) {
 			b.WriteString(val)
 		} else if q := val[0]; (q == '"' || q == '\'') && len(val) >= 2 && val[len(val)-1] == q {
 			b.WriteByte(q)
@@ -121,6 +127,9 @@ var patterns = []pattern{
 	{regexp.MustCompile(`\bxox[abpr]-[A-Za-z0-9-]{10,}`), Mask},
 	{regexp.MustCompile(`\bAIza[0-9A-Za-z_-]{30,}`), Mask},
 	{regexp.MustCompile(`\bglpat-[A-Za-z0-9_-]{20,}`), Mask},
+	// xAI and Groq API keys.
+	{regexp.MustCompile(`\bxai-[A-Za-z0-9]{20,}`), Mask},
+	{regexp.MustCompile(`\bgsk_[A-Za-z0-9]{20,}`), Mask},
 }
 
 // basicRE finds "Basic <base64>"; maskBasic masks it only when the base64

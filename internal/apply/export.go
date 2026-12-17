@@ -38,7 +38,13 @@ type Export struct {
 	APIVersion string
 	Key        string
 	Warnings   []string
+	// Notes travel with a GKO manifest as the NoteAnnotation (apply
+	// ignores metadata annotations): what a reader of the file must know.
+	Notes []string
 }
+
+// NoteAnnotation is the metadata annotation that carries an export's notes.
+const NoteAnnotation = "gctl.gravitee.io/export-note"
 
 // Manifest renders the export as a GKO-compatible manifest ("gko") or a
 // bare spec ("spec").
@@ -56,9 +62,14 @@ func (x *Export) Manifest(format string) map[string]any {
 		return out
 	}
 
+	meta := map[string]any{"name": x.Key}
+	if len(x.Notes) > 0 {
+		meta["annotations"] = map[string]any{NoteAnnotation: strings.Join(x.Notes, " ")}
+	}
+
 	return map[string]any{
 		"apiVersion": x.APIVersion, "kind": x.Kind,
-		"metadata": map[string]any{"name": x.Key}, "spec": x.Body,
+		"metadata": meta, "spec": x.Body,
 	}
 }
 
@@ -295,7 +306,8 @@ func ExportObject(auto automation.Client, kind, parent, key string) (*Export, er
 		}
 
 		body := strip(decodeObject(raw), statusFields...)
-		warnings := append(exportPlans(body), maskedWarnings(kind, key, body)...)
+		warnings := append(exportPlans(body), exportPages(body)...)
+		warnings = append(warnings, maskedWarnings(kind, key, body)...)
 		warnings = append(warnings, stateWarning(body)...)
 
 		return &Export{Kind: kind, APIVersion: "gravitee.io/v1alpha1", Key: key, Body: body, Warnings: warnings}, nil
@@ -410,7 +422,8 @@ func keepFields(v any, keys ...string) any {
 }
 
 // ConsoleTypes are the --from-console source types.
-var ConsoleTypes = []string{"llm-proxy", "mcp-proxy", "a2a-proxy", "provider", "workflow-tool", "guardrail"}
+var ConsoleTypes = []string{"llm-proxy", "mcp-proxy", "a2a-proxy", "api", "provider", "workflow-tool", "guardrail",
+	"application", "subscription", "mcp-server", "authz-policy", "authz-entity"}
 
 // mcpProxyFields are the AimMcpProxySpec fields (aim openapi-automation).
 var mcpProxyFields = []string{"entityId", "name", "description", "contextPath", "mode", "proxy", "studio",
@@ -422,7 +435,29 @@ var hridUnsafe = regexp.MustCompile(`[^a-zA-Z0-9_.-]+`)
 func hridFrom(name string) string {
 	h := strings.Trim(hridUnsafe.ReplaceAllString(strings.ToLower(name), "-"), "-_.")
 	if len(h) > 200 {
-		h = h[:200]
+		h = strings.TrimRight(h[:200], "-_.")
+	}
+
+	return h
+}
+
+// kindHrid makes a derived hrid fit kind: a module kind (aim, authz) refuses
+// a '.' in an hrid, so the export of entity id "policy.read" is keyed
+// policy-read.
+func kindHrid(kind, h string) string {
+	if k := automation.KindByName(kind); k == nil || !k.NoDotHrid() || !strings.Contains(h, ".") {
+		return h
+	}
+
+	return strings.Trim(strings.ReplaceAll(h, ".", "-"), "-_")
+}
+
+// hridWithPrefix derives an hrid from name and puts prefix before one the
+// server would refuse as too short (or empty).
+func hridWithPrefix(name, prefix string) string {
+	h := hridFrom(name)
+	if len(h) < minHrid {
+		h = strings.Trim(prefix+"-"+h, "-")
 	}
 
 	return h
@@ -436,6 +471,15 @@ const minHrid = 3
 // reference it by planHrid, and drops the plans' source ids. It returns one
 // warning naming the derived hrids.
 func exportPlans(body map[string]any) []string {
+	w, _ := exportPlanHrids(body)
+
+	return w
+}
+
+// exportPlanHrids is exportPlans that also returns the hrid each source
+// plan id was exported with, so a Subscription can name its plan.
+func exportPlanHrids(body map[string]any) ([]string, map[string]string) {
+	ids := map[string]string{}
 	plans, _ := body["plans"].([]any)
 	used := map[string]bool{}
 
@@ -455,18 +499,18 @@ func exportPlans(body map[string]any) []string {
 			continue
 		}
 
+		id, _ := pm["id"].(string)
 		delete(pm, "id")
 
 		if h, _ := pm["hrid"].(string); h != "" {
+			ids[id] = h
+
 			continue
 		}
 
 		name, _ := pm["name"].(string)
 
-		base := hridFrom(name)
-		if len(base) < minHrid {
-			base = strings.Trim("plan-"+base, "-")
-		}
+		base := hridWithPrefix(name, "plan")
 
 		h := base
 		for n := 2; used[h]; n++ {
@@ -475,15 +519,116 @@ func exportPlans(body map[string]any) []string {
 
 		used[h] = true
 		pm["hrid"] = h
+		ids[id] = h
 		derived = append(derived, redact.Sanitize(h)+" (/plans/"+itoa(i)+")")
 	}
 
+	delete(ids, "")
+
 	if len(derived) == 0 {
-		return nil
+		return nil, ids
 	}
 
 	return []string{"plans without an hrid are exported with one from their name: " + strings.Join(derived, ", ") +
-		"; a Subscription references a plan with planHrid"}
+		"; a Subscription references a plan with planHrid"}, ids
+}
+
+// exportPages drops the source ids of an exported API's documentation
+// pages (the server refuses a page id that is not one of the target API's
+// pages), gives a page without an hrid one from its name (unique within
+// the API), and turns a parentId into the parent page's parentHrid. It
+// returns warnings naming the derived hrids and any parent left out.
+func exportPages(body map[string]any) []string {
+	pages, _ := body["pages"].([]any)
+
+	derived, ids := pageHrids(pages)
+	orphans := pageParents(pages, ids)
+
+	var out []string
+
+	if len(derived) > 0 {
+		out = append(out, "pages without an hrid are exported with one from their name: "+strings.Join(derived, ", "))
+	}
+
+	if len(orphans) > 0 {
+		out = append(out, "the parent folder of "+strings.Join(orphans, ", ")+
+			" is not among the API's pages: the page is exported at the top level (set parentHrid to place it)")
+	}
+
+	return out
+}
+
+// pageHrids drops each page's id and crossId and gives a page without an
+// hrid one from its name. It returns the derived hrids and the hrid of each
+// source page id.
+func pageHrids(pages []any) ([]string, map[string]string) {
+	used := map[string]bool{}
+	ids := map[string]string{}
+
+	for _, p := range pages {
+		if pm, _ := p.(map[string]any); pm != nil && str(pm, "hrid") != "" {
+			used[str(pm, "hrid")] = true
+		}
+	}
+
+	var derived []string
+
+	for i, p := range pages {
+		pm, _ := p.(map[string]any)
+		if pm == nil {
+			continue
+		}
+
+		id := str(pm, "id")
+		delete(pm, "id")
+		delete(pm, "crossId")
+
+		h := str(pm, "hrid")
+		if h == "" {
+			base := hridWithPrefix(str(pm, "name"), "page")
+
+			h = base
+			for n := 2; used[h]; n++ {
+				h = base + "-" + itoa(n)
+			}
+
+			used[h] = true
+			pm["hrid"] = h
+			derived = append(derived, redact.Sanitize(h)+" (/pages/"+itoa(i)+")")
+		}
+
+		if id != "" {
+			ids[id] = h
+		}
+	}
+
+	return derived, ids
+}
+
+// pageParents turns each page's parentId into parentHrid (ids: the hrid of
+// each source page id) and returns the pages whose parent is not exported.
+func pageParents(pages []any, ids map[string]string) []string {
+	var orphans []string
+
+	for i, p := range pages {
+		pm, _ := p.(map[string]any)
+		if pm == nil {
+			continue
+		}
+
+		parent := str(pm, "parentId")
+		delete(pm, "parentId")
+
+		switch {
+		case parent == "" || str(pm, "parentHrid") != "":
+		case ids[parent] != "":
+			pm["parentHrid"] = ids[parent]
+		default:
+			orphans = append(orphans, "/pages/"+itoa(i))
+		}
+	}
+
+	return orphans
 }
 
 const adoptWarning = "Automation never adopts a console-made object: applying this manifest creates a second, " +
@@ -492,16 +637,31 @@ const adoptWarning = "Automation never adopts a console-made object: applying th
 // FromConsole reads a console-made object by type and id with redacted
 // module GETs and translates it into a best-effort manifest. Every
 // field that cannot round-trip is named in Warnings.
-func FromConsole(auto automation.Client, typ, id, hrid string) (*Export, error) {
+// parent is the API id of a subscription and is refused for other types.
+func FromConsole(auto automation.Client, typ, parent, id, hrid string) (*Export, error) {
 	if err := client.ValidateID(id); err != nil {
 		return nil, clierr.Usage("invalid id")
 	}
 
+	if (parent != "") != (typ == "subscription") {
+		if parent == "" {
+			return nil, clierr.Usage("--from-console subscription needs --parent <apiId> (the id of its API)")
+		}
+
+		return nil, clierr.Usage("--parent applies to --from-console subscription only")
+	}
+
+	if err := client.ValidateID(parent); parent != "" && err != nil {
+		return nil, clierr.Usage("invalid --parent id")
+	}
+
 	switch typ {
-	case "llm-proxy", "a2a-proxy":
+	case "llm-proxy", "a2a-proxy", "api":
 		return consoleAPI(auto, typ, id, hrid)
 	case "mcp-proxy":
 		return consoleMcpProxy(auto, id, hrid)
+	case "application", "subscription", "mcp-server", "authz-policy", "authz-entity":
+		return fromConsoleObject(auto, typ, parent, id, hrid)
 	}
 
 	rest := auto.REST()
@@ -546,9 +706,17 @@ func FromConsole(auto automation.Client, typ, id, hrid string) (*Export, error) 
 }
 
 func consoleAPI(auto automation.Client, typ, id, hrid string) (*Export, error) {
+	x, _, err := consoleAPIPlans(auto, typ, id, hrid)
+
+	return x, err
+}
+
+// consoleAPIPlans is consoleAPI that also returns the hrid each source plan
+// id was exported with.
+func consoleAPIPlans(auto automation.Client, typ, id, hrid string) (*Export, map[string]string, error) {
 	raw, err := auto.GetAPIByUUID(id)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 
 	body := strip(decodeObject(raw), statusFields...)
@@ -557,21 +725,29 @@ func consoleAPI(auto automation.Client, typ, id, hrid string) (*Export, error) {
 
 	x := &Export{Kind: "ApiV4Definition", APIVersion: "gravitee.io/v1alpha1", Body: body}
 
-	if t, _ := body["type"].(string); t != want {
+	if t, _ := body["type"].(string); want != "" && t != want {
 		x.Warnings = append(x.Warnings, "the API's type is "+redact.Sanitize(t)+", not "+want)
 	}
 
-	x.Key = exportHrid(body, hrid)
+	if str(body, "hrid") == "" {
+		x.Warnings = append(x.Warnings, adoptWarning)
+	}
+
+	x.Key = exportHrid(body, hrid, "api")
 	body["hrid"] = x.Key
-	x.Warnings = append(x.Warnings, adoptWarning)
-	x.Warnings = append(x.Warnings, exportPlans(body)...)
+
+	planWarnings, plans := exportPlanHrids(body)
+	x.Warnings = append(x.Warnings, planWarnings...)
+	x.Warnings = append(x.Warnings, exportPages(body)...)
 	x.Warnings = append(x.Warnings, maskedWarnings(x.Kind, x.Key, body)...)
 	x.Warnings = append(x.Warnings, stateWarning(body)...)
 
-	return x, nil
+	return x, plans, nil
 }
 
-func exportHrid(body map[string]any, hrid string) string {
+// exportHrid is --hrid, else the object's own hrid, else one derived from
+// its name (prefix before one too short).
+func exportHrid(body map[string]any, hrid, prefix string) string {
 	if hrid != "" {
 		return hrid
 	}
@@ -582,7 +758,7 @@ func exportHrid(body map[string]any, hrid string) string {
 
 	name, _ := body["name"].(string)
 
-	return hridFrom(name)
+	return hridWithPrefix(name, prefix)
 }
 
 func consoleMcpProxy(auto automation.Client, id, hrid string) (*Export, error) {
@@ -612,7 +788,10 @@ func consoleMcpProxy(auto automation.Client, id, hrid string) (*Export, error) {
 	}
 
 	x := &Export{Kind: "McpProxy", APIVersion: "gravitee.io/v1alpha1", Body: body}
-	x.Key = exportHrid(body, hrid)
+	x.Key = exportHrid(body, hrid, "mcp-proxy")
+	if hrid == "" {
+		x.Key = kindHrid(x.Kind, x.Key)
+	}
 	body["hrid"] = x.Key
 
 	x.Warnings = append(x.Warnings, adoptWarning)

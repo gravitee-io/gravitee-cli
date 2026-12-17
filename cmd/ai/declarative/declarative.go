@@ -60,11 +60,18 @@ func addRecursiveFileFlags(cmd *cobra.Command, files *[]string, noRecursive *boo
 	cmd.Flags().BoolVar(noRecursive, "no-recursive", false, "Read only the files directly in each -f directory")
 }
 
-// addLintFlag adds --lint (apply and diff).
-func addLintFlag(cmd *cobra.Command, mode *string) {
-	cmd.Flags().StringVar(mode, "lint", apply.LintModeError,
-		"How client lint errors count: error (stop before any request) or warn (report them as warnings; "+
-			"an item created or updated despite one is dangerous)")
+// Usage of --lint: apply stops before any request on a lint error; diff
+// still plans and reads every item, then exits 7.
+const (
+	applyLintUsage = "How client lint errors count: error (stop before any request) or warn (report them as warnings; " +
+		"an item created or updated despite one is dangerous)"
+	diffLintUsage = "How client lint errors count: error (every item is still planned and read, no server dry run is " +
+		"sent, then exit 7) or warn (report them as warnings)"
+)
+
+// addLintFlag adds --lint (apply and diff) with the command's usage.
+func addLintFlag(cmd *cobra.Command, mode *string, usage string) {
+	cmd.Flags().StringVar(mode, "lint", apply.LintModeError, usage)
 }
 
 // lintWarn reads --lint.

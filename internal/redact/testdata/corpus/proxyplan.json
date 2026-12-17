@@ -52,6 +52,91 @@
         "/security/configuration/requiredScopes/0",
         "/security/requireSubscription"
       ]
+    },
+    {
+      "name": "inline OpenAPI document (content provider resource): property schemas named like secrets keep their vocabulary, examples and defaults are masked",
+      "input": {
+        "resources": [
+          {
+            "name": "spec",
+            "type": "content-provider-inline-resource",
+            "configuration": {
+              "content": "{\"openapi\": \"3.0.3\", \"info\": {\"title\": \"Orders API\", \"version\": \"1.0.0\"}, \"paths\": {\"/login\": {\"post\": {\"responses\": {\"200\": {\"description\": \"the token is {{jwt}}\"}}}}}, \"components\": {\"schemas\": {\"Login\": {\"type\": \"object\", \"required\": [\"email\", \"password\"], \"properties\": {\"email\": {\"type\": \"string\", \"format\": \"email\"}, \"password\": {\"type\": \"string\", \"format\": \"password\", \"example\": \"{{secret}}\"}, \"api_key\": {\"type\": \"string\", \"default\": \"{{secret}}\"}}}}, \"securitySchemes\": {\"BearerAuth\": {\"type\": \"http\", \"scheme\": \"bearer\"}}}}"
+            }
+          }
+        ],
+        "pages": [
+          {
+            "content": {
+              "openapi": "3.0.3",
+              "info": {
+                "title": "Orders API",
+                "version": "1.0.0"
+              },
+              "paths": {
+                "/login": {
+                  "post": {
+                    "responses": {
+                      "200": {
+                        "description": "the token is {{jwt}}"
+                      }
+                    }
+                  }
+                }
+              },
+              "components": {
+                "schemas": {
+                  "Login": {
+                    "type": "object",
+                    "required": [
+                      "email",
+                      "password"
+                    ],
+                    "properties": {
+                      "email": {
+                        "type": "string",
+                        "format": "email"
+                      },
+                      "password": {
+                        "type": "string",
+                        "format": "password",
+                        "example": "{{secret}}"
+                      },
+                      "api_key": {
+                        "type": "string",
+                        "default": "{{secret}}"
+                      }
+                    }
+                  }
+                },
+                "securitySchemes": {
+                  "BearerAuth": {
+                    "type": "http",
+                    "scheme": "bearer"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "keep": [
+        "/pages/0/content/components/schemas/Login/properties/password/type",
+        "/pages/0/content/components/schemas/Login/properties/password/format",
+        "/pages/0/content/components/schemas/Login/properties/api_key/type",
+        "/pages/0/content/components/schemas/Login/required",
+        "/pages/0/content/components/securitySchemes/BearerAuth/scheme"
+      ]
+    },
+    {
+      "name": "a stringified JSON that is not an OpenAPI document keeps the key rule",
+      "input": {
+        "configuration": {
+          "content": "{\"openapi\": \"not a version\", \"paths\": {}, \"password\": \"{{secret}}\"}",
+          "body": "{\"info\": {\"title\": \"x\"}, \"password\": \"{{secret}}\"}"
+        }
+      },
+      "keep": []
     }
   ]
 }

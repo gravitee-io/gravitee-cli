@@ -196,3 +196,17 @@ func TestKindRegistry(t *testing.T) {
 		t.Fatal("imperative hints")
 	}
 }
+
+// The aim and authz modules refuse a '.' in an hrid (AimHrid, the authz
+// Hrid); the core kinds accept one.
+func TestModuleHridHasNoDot(t *testing.T) {
+	for _, name := range []string{"AuthzSchema", "AuthzPdp", "AuthzEntity", "AuthzPolicy", "CatalogMcpServer", "McpProxy"} {
+		if k := KindByName(name); !k.NoDotHrid() || ValidHridFor(k, "a.b_c-1") || !ValidHridFor(k, "a-b_c-1") {
+			t.Fatalf("%s accepts a dotted hrid", name)
+		}
+	}
+
+	if k := KindByName("ApiV4Definition"); k.NoDotHrid() || !ValidHridFor(k, "a.b_c-1") || !ValidHridFor(nil, "a.b") {
+		t.Fatal("a core kind refuses a dotted hrid")
+	}
+}

@@ -54,6 +54,19 @@ needed.
   names fields and holds no secret: the `default`, `examples`, `const` and `enum` values of a secret-named
   property are masked, and so is any other string it holds directly that is not schema vocabulary (an `x-value`);
   the `key` of an object shaped like an API key is masked too. `gctl-ro` prints the same document as `gctl`.
+  An OpenAPI or Swagger document, including one stored as a string (an inline content resource), is redacted
+  the same way, with two stricter rules: a credential written as an assignment in its text (`password=…`,
+  `api_key: …`) is masked when the value is 12 characters or more and not a placeholder such as `<your key>`,
+  and an object under a secret-named key that is not a schema, parameter or security scheme is masked whole.
+- Some configuration names secrets without holding one, and keeps its value: a PII label catalogue
+  (`catalogLabels`, `mapping` in the configuration of a token classification resource: labels such as `PASSWORD`
+  mapped to a category constant of capital letters and `_`), and a header or parameter name that ends in an
+  identifier key (`retrieval_context_key`, `cache_key`, `key_id`) unless the rest of the name is secret
+  (`session_cache_key`). The name rule applies to name/value and key/value parameters, header maps and JSON Patch
+  paths alike; a primary key (`primaryKey`, `X-Primary-Key`) or another context key is a credential. Value
+  patterns (provider keys such as `sk-`, `xai-`, `gsk_`, JWTs, URL passwords) still apply inside them.
+- `ai export` writes a subscription's metadata value as a `SECRET_` placeholder when its key names a credential or
+  the value is 12 characters or more without a space: flows read per-consumer upstream keys from it.
 - `--debug` prints HTTP methods, paths and status codes, never bodies.
 - Server text in an error appears only in the envelope's `serverMessage`. Terminal control characters and invisible
   characters are escaped in every output, so a hostile name cannot rewrite your terminal or inject a line.

@@ -125,9 +125,14 @@ func buildAutomationDoc(doc *Doc, meta map[string]any) (*Doc, []Finding, error) 
 		}
 	}
 
-	if !automation.ValidHrid(hrid) {
-		return nil, nil, clierr.Usage("%s: %s needs a valid hrid (letters, digits, '_', '.', '-'; 3 to 256 characters)",
-			doc.Source, k.Name).WithHint("set spec.hrid, or metadata.name for the GKO shape")
+	if !automation.ValidHridFor(k, hrid) {
+		chars := "letters, digits, '_', '.', '-'"
+		if k.NoDotHrid() {
+			chars = "letters, digits, '_', '-'; no '.'"
+		}
+
+		return nil, nil, clierr.Usage("%s: %s needs a valid hrid (%s; 3 to 256 characters)",
+			doc.Source, k.Name, chars).WithHint("set spec.hrid, or metadata.name for the GKO shape")
 	}
 
 	doc.Hrid = hrid

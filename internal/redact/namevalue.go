@@ -76,7 +76,38 @@ func isSecretNameValue(m map[string]any) bool {
 }
 
 // IsSecretName reports whether a header or property name is credential-bearing:
-// the name/value regex, or the key rule (IsSecretKey).
+// the name/value regex, or the key rule (IsSecretKey). A name that ends in
+// an identifier "key" (identifierKeySuffixes: retrieval_context_key,
+// X-Cache-Key, key_id) is secret only when the rest of it is. The rule
+// covers every caller: name/value and key/value parameters, header maps,
+// schema parameters and JSON Patch operations.
 func IsSecretName(name string) bool {
-	return secretNameRE.MatchString(name) || IsSecretKey(name)
+	if IsSecretKey(name) {
+		return true
+	}
+
+	if !secretNameRE.MatchString(name) {
+		return false
+	}
+
+	n := NormalizeKey(name)
+
+	for _, s := range identifierKeySuffixes {
+		if rest, ok := strings.CutSuffix(n, s); ok {
+			return rest != "" && secretNameRE.MatchString(rest)
+		}
+	}
+
+	return true
+}
+
+// identifierKeySuffixes end a name whose "key" identifies something rather
+// than authenticates: a cache key, the semantic cache's
+// retrieval_context_key, a routing, partition or sort key, a foreign key,
+// an idempotency key, a key id, name or type. A primary key is not one (an
+// Azure-style subscription key pair is primaryKey and secondaryKey), nor is
+// any other context key (an encryption context key).
+var identifierKeySuffixes = []string{
+	"retrievalcontextkey", "cachekey", "routingkey", "partitionkey", "sortkey", "foreignkey",
+	"idempotencykey", "keyid", "keyname", "keytype",
 }

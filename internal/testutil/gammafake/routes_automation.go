@@ -17,6 +17,8 @@ package gammafake
 import (
 	"io"
 	"net/http"
+	"path"
+	"regexp"
 )
 
 // Automation API routes. Reads answer with the recorded 4.14.3 errors
@@ -27,7 +29,7 @@ func init() {
 		const auto = "/automation/organizations/{org}/environments/{env}"
 
 		s.Handle(http.MethodGet, auto+"/apis", Fixture("auto.collection-get-400"))
-		s.Handle(http.MethodGet, auto+"/apis/{hrid}", Fixture("auto.apis.hrid-notfound"))
+		s.Handle(http.MethodGet, auto+"/apis/{hrid}", apiByUUID(Fixture("auto.apis.hrid-notfound")))
 		s.Handle(http.MethodGet, auto+"/applications/{hrid}", Fixture("auto.apis.hrid-notfound"))
 		s.Handle(http.MethodGet, auto+"/apis/{api}/subscriptions/{hrid}", Fixture("auto.apis.hrid-notfound"))
 		s.Handle(http.MethodGet, auto+"/aim/mcp-proxies/{hrid}", Fixture("auto.mcp-proxy.hrid-notfound"))
@@ -54,4 +56,28 @@ func echoState(r *http.Request) Response {
 	}
 
 	return Response{Status: http.StatusOK, Body: state}
+}
+
+var uuidSeg = regexp.MustCompile(`^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`)
+
+// FakePlanID is the plan of every API apiByUUID answers.
+const FakePlanID = "0d2f3c4b-5a69-4788-97a6-b5c4d3e2f100"
+
+// apiByUUID answers a read of a console API by its UUID
+// (hridContainsUUID=true) with a v4 API of that id and one API_KEY plan
+// (not recorded: the shape of the 4.14 state); any other read is notFound.
+func apiByUUID(notFound Handler) Handler {
+	return func(r *http.Request) Response {
+		id := path.Base(r.URL.Path)
+		if r.URL.Query().Get("hridContainsUUID") != "true" || !uuidSeg.MatchString(id) {
+			return notFound(r)
+		}
+
+		return Response{Status: http.StatusOK, Body: []byte(`{"id":"` + id + `","hrid":null,"name":"fake-api-` + id[:8] +
+			`","type":"PROXY","definitionVersion":"V4","version":"1.0","state":"STOPPED","lifecycleState":"CREATED",` +
+			`"listeners":[{"type":"HTTP","paths":[{"path":"/fake-` + id[:8] + `"}],"entrypoints":[{"type":"http-proxy"}]}],` +
+			`"endpointGroups":[{"name":"default","type":"http-proxy","endpoints":[{"name":"default","type":"http-proxy",` +
+			`"configuration":{"target":"https://upstream.example.com"}}]}],` +
+			`"plans":[{"id":"` + FakePlanID + `","name":"Fake Keys","security":{"type":"API_KEY"},"mode":"STANDARD"}]}`)}
+	}
 }

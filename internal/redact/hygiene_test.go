@@ -48,6 +48,8 @@ var hygieneRules = []hygieneRule{
 	{"slack-token", regexp.MustCompile(`\bxox[abpr]-[A-Za-z0-9-]{10,}`)},
 	{"google-api-key", regexp.MustCompile(`\bAIza[0-9A-Za-z_-]{30,}`)},
 	{"gitlab-token", regexp.MustCompile(`\bglpat-[A-Za-z0-9_-]{20,}`)},
+	{"xai-key", regexp.MustCompile(`\bxai-[A-Za-z0-9]{20,}`)},
+	{"groq-key", regexp.MustCompile(`\bgsk_[A-Za-z0-9]{20,}`)},
 	// The colon is a one-character class so this source line is not itself
 	// a default-credential literal for the repository leak gate; the
 	// pattern matches exactly the same text.

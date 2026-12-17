@@ -271,7 +271,7 @@ gctl ai diff
 |---|---|---|---|
 | `--exit-code` | bool |  | Exit 10 when changes exist or the server keeps security-relevant fields the manifests omit |
 | `-f`, `--filename` | stringArray |  | Manifest file, directory (*.yaml\|*.yml\|*.json, sub-directories included, sorted by path) or - for stdin; repeatable **Required.** |
-| `--lint` | string | `error` | How client lint errors count: error (stop before any request) or warn (report them as warnings; an item created or updated despite one is dangerous) |
+| `--lint` | string | `error` | How client lint errors count: error (every item is still planned and read, no server dry run is sent, then exit 7) or warn (report them as warnings) |
 | `--no-recursive` | bool |  | Read only the files directly in each -f directory |
 | `--prune-fields` | bool |  | Show the diff of apply --prune-fields |
 | `--server` | bool |  | Also run the server dry run |
@@ -361,8 +361,16 @@ Export one object as a manifest that apply accepts: a GKO-compatible manifest (-
 the default) or a bare spec (--format spec), YAML unless -o json.  
   
 &lt;Kind&gt; &lt;hrid&gt; reads an Automation-managed object (or a gctl reconcile kind by its natural key).  
---from-console &lt;type&gt; &lt;id&gt; reads a console-made object (llm-proxy, mcp-proxy, a2a-proxy, provider,  
-workflow-tool, guardrail) through the module API and translates it, best effort.  
+--from-console &lt;type&gt; &lt;id&gt; reads a console-made object through the management or module API and  
+translates it, best effort: llm-proxy, a2a-proxy and api (any v4 API) give an ApiV4Definition,  
+mcp-proxy an McpProxy, application an Application (not an agent application: its owner, members  
+and metadata are not exported), subscription a Subscription (--parent &lt;apiId&gt;; it names its API,  
+plan and application by the hrids their own exports carry; API keys are never exported, a note in  
+the manifest says so; a metadata value under a credential-named key, or one of 12 characters or  
+more without a space, becomes a SECRET_ placeholder), mcp-server a CatalogMcpServer (its stored credential becomes a SECRET_  
+placeholder; tools are discovered again from the endpoint), authz-policy an AuthzPolicy (applying  
+it deploys it) and authz-entity &lt;entityId&gt; an AuthzEntity (attributes the module reserves, with a  
+leading _, are not exported), and provider, workflow-tool and guardrail their gctl kinds.  
   
 The export is always redacted: each masked secret is replaced with a valueFrom.env placeholder  
 named after the object and the field, SECRET_&lt;KIND&gt;_&lt;HRID&gt;_&lt;PATH&gt; (for example  
@@ -370,15 +378,30 @@ SECRET_MCP_PROXY_ORDERS_PROXY_UPSTREAMAUTH_TOKEN; a name over 120 characters is 
 a hash), and named in a warning; set those variables, or put secret:// references there, before  
 applying. apply refuses a SECRET_ variable that feeds two objects. A plan without an hrid gets  
 one from its name (lower case, unique within the API) and loses its source id, so a Subscription  
-can reference it with planHrid; a warning lists the derived hrids. A lifecycle state is exported as is: applying the manifest later sets it again.  
+can reference it with planHrid; a warning lists the derived hrids. Documentation pages lose their  
+source ids the same way (a parentId becomes the parent page's parentHrid). An hrid derived for an  
+aim or authz kind (CatalogMcpServer, McpProxy, AuthzEntity, AuthzPolicy) has no '.', which those  
+modules refuse: entity id policy.read is exported as policy-read. A lifecycle state is exported as is: applying the manifest later sets it again.  
 Automation never adopts a console object, so applying a --from-console export creates a second  
-object. --hrid names an exported Automation object (llm-proxy, a2a-proxy, mcp-proxy); the  
+object. --hrid names an exported Automation object (default: from its name); the  
 reconcile kinds (provider, workflow-tool, guardrail) are keyed by their name or slug,  
 which --hrid does not change. -f &lt;file&gt; writes a new file with mode 0600 (never through a symlink;  
---force to replace an existing file).
+--force to replace an existing file).  
+  
+--all -d &lt;dir&gt; exports every object it can list, console-made or Automation-managed: auth profiles,  
+providers, applications, authz entities (not those synced from the AI catalog or AM) and policies,  
+catalog MCP servers, guardrails, v4 APIs (MCP proxies included), workflow tools, subscriptions (not  
+closed or rejected ones) and the edge configuration. It writes one manifest per object in one folder  
+per kind, named by apply order (05-application, 70-api-v4-definition, ...), and a README.md that lists  
+the objects, every SECRET_ placeholder, every warning and everything it skipped. Subscriptions name the  
+exported hrids of their API, plan and application; two objects that derive the same hrid are told  
+apart by their source id, and a placeholder that reads the same as another object's once sanitised  
+(hrids grok.proxy and grok_proxy) ends with a hash. It only reads and never stops on one object: an object it cannot read or  
+translate, a kind it cannot list and a console object with no declarative kind is listed as skipped,  
+with the reason, and the command still exits 0. apply -f &lt;dir&gt; reads the folders.
 
 ```text
-gctl ai export (<Kind> <hrid> | --from-console <type> <id>)
+gctl ai export (<Kind> <hrid> | --from-console <type> <id> | --all -d <dir>)
 ```
 
 | Tier | Max tier | Dry run | Idempotent | gctl-ro | Surfaces | Verified on |
@@ -389,19 +412,24 @@ gctl ai export (<Kind> <hrid> | --from-console <type> <id>)
 
 | Flag | Type | Default | Description |
 |---|---|---|---|
+| `--all` | bool |  | Export every object it can list into -d &lt;dir&gt;, one file per object |
+| `-d`, `--dir` | string |  | Directory --all writes into (created with mode 0700) |
 | `-f`, `--filename` | string | `-` | Write to this new file (- for stdout) |
 | `--force` | bool |  | Replace an existing -f file |
 | `--format` | string | `gko` | Manifest shape: gko or spec (one of: gko, spec) |
-| `--from-console` | string |  | Export a console-made object of this type: llm-proxy, mcp-proxy, a2a-proxy, provider, workflow-tool, guardrail (then give its id) |
+| `--from-console` | string |  | Export a console-made object of this type: llm-proxy, mcp-proxy, a2a-proxy, api, provider, workflow-tool, guardrail, application, subscription, mcp-server, authz-policy, authz-entity (then give its id) |
 | `--hrid` | string |  | hrid of the exported manifest (--from-console; default: from the name) |
-| `--parent` | string |  | Parent hrid of a nested kind (apiHrid or portalHrid) |
+| `--parent` | string |  | Parent hrid of a nested kind (apiHrid or portalHrid), or the API id of --from-console subscription |
 
 **Examples**
 
 ```bash
 gctl ai export ApiV4Definition my-llm-proxy
 gctl ai export --from-console llm-proxy 6c530064-0b2c-4004-9300-640b2ca00499 -f llm.yaml
+gctl ai export --from-console application 96213a18-a211-4cdc-9de6-032373a1288f
+gctl ai export --from-console subscription 5b0d6a3e-2f4c-4d7e-9a1b-3c5d7e9f1a2b --parent 6c530064-0b2c-4004-9300-640b2ca00499
 gctl ai export Subscription my-sub --parent my-api -o json
+gctl ai export --all -d ./bundle
 ```
 
 **Exit codes**: `0` OK, `1` ERROR, `2` USAGE, `3` AUTH, `4` FORBIDDEN, `5` NOT_FOUND, `8` UNSUPPORTED, `9` TRANSIENT
