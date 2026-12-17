@@ -115,6 +115,24 @@ CI uses the one-shot target which always tears down:
 make e2e
 ```
 
+### Gamma / AI end-to-end tests
+
+The `gctl ai` live suite (`e2e/ai`, build tag `e2e_gamma`) needs a licensed APIM 4.14 stack with the Gamma modules,
+so it is separate from `make e2e` and does not run in CI. Every request goes through a local safety proxy that only
+lets the suite touch objects it created (named `dr-e2e-<runid8>-…`); `E2E_MODE=readonly` (the default) forwards
+reads only.
+
+```bash
+export GCTL_APIM_URL=https://apim.example.com GCTL_APIM_TOKEN=...   # credentials come from the environment only
+make test-e2e-gamma                    # read-only run
+E2E_MODE=write DR_E2E_ALLOW_WRITES=1 make test-e2e-gamma   # also creates, changes and deletes its own objects
+E2E_RUN_ID=<runid8> make e2e-gamma-sweep                     # list what a failed write run left behind
+E2E_MODE=write DR_E2E_ALLOW_WRITES=1 E2E_RUN_ID=<runid8> SWEEP=1 make e2e-gamma-sweep   # and delete it
+```
+
+Evidence of a run goes to `$E2E_EVIDENCE_DIR/<runId>` (default: the system temp directory). The agent-UX suite runs
+the real binaries against a replay server and needs no stack: `make test-agentux`.
+
 ## Linting and license headers
 
 Every source and config file carries an Apache 2.0 header. The CI job `licenses` gates the build and fails on any missing header.

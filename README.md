@@ -191,6 +191,38 @@ Guides:
 
 Every example in these guides runs against a live APIM 4.14 stack in the project's tests.
 
+### Try `gctl ai`
+
+Build from source (Go, see `go.mod` for the version):
+
+```bash
+make build                     # gctl and gctl-ro for this platform, into dist/
+```
+
+Log in with a Personal Access Token. `--token-stdin` reads the token from a file or a pipe, so it never appears in
+argv or the shell history:
+
+```bash
+dist/gctl login apim --url https://apim.example.com --context dev --token-stdin < token.txt
+```
+
+Then see what the server offers and what the CLI can do:
+
+```bash
+dist/gctl ai capabilities      # the Gamma modules and command groups this server offers
+dist/gctl commands --json      # every command with its flags, tier, dry-run support and gctl-ro availability
+```
+
+Next steps: the [stand-up walkthrough](./docs/ai/standup.md) builds a governed LLM, MCP and A2A stack step by step,
+and the [skill](./docs/ai/skill/SKILL.md) packages the same knowledge for an AI agent.
+
+- **Gravitee Cloud:** log in the same way with a Personal Access Token, your Cloud management URL and your
+  organization and environment ids (`--org`, `--env`; see [Getting started](./docs/ai/getting-started.md)).
+- **Hybrid gateways:** a gateway started with sharding tags deploys only the APIs that share one of its tags. Give an
+  API or proxy its tags with `--tag` on `gctl apim api create`, `gctl ai mcp-proxy create` and
+  `gctl ai mcp-studio create` (or `gctl apim api set-tags`), and check which gateways serve it with
+  `gctl apim gateway list` and `gctl apim instance list`.
+
 ## Configuration
 
 After a successful login, `gctl` persists your contexts in `~/.gctl/config.yaml` with file mode `0600` (owner read/write only). Example:
