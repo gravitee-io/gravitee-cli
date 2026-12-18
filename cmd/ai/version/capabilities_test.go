@@ -137,9 +137,39 @@ func TestCapabilitiesTable(t *testing.T) {
 
 	out := e.Out.String()
 	for _, want := range []string{"CLI", "0.0.0-test", "LICENSED", "gamma-aim", "OBSERVE",
-		"dashboards.write=false, logs.read=true", "UNAVAIL", "VERIFIED"} {
+		"dashboards.write=false, logs.read=true", "VERIFIED"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("table misses %q:\n%s", want, out)
+		}
+	}
+
+	// Every group is available on the recorded modules: no empty UNAVAIL row.
+	if strings.Contains(out, "UNAVAIL") {
+		t.Errorf("table prints an UNAVAIL row with nothing unavailable:\n%s", out)
+	}
+}
+
+// The JSON output keeps every group, available or not, whatever the table
+// omits.
+func TestCapabilitiesJSONKeepsEveryGroup(t *testing.T) {
+	e := kit.New(capsServer(t, kit.OK(`{"licensedFeatures":["gamma-aim"]}`)))
+
+	if code := e.Run(t, capsCmd(e)()); code != 0 {
+		t.Fatalf("exit = %d: %s", code, e.Err.String())
+	}
+
+	var out CapabilitiesOutput
+	if err := json.Unmarshal(e.Out.Bytes(), &out); err != nil {
+		t.Fatal(err)
+	}
+
+	if len(out.Groups) == 0 {
+		t.Fatalf("groups = %v", out.Groups)
+	}
+
+	for _, g := range out.Groups {
+		if !g.Available {
+			t.Errorf("group %s unavailable on the recorded modules", g.Group)
 		}
 	}
 }
@@ -167,7 +197,7 @@ func TestCapabilitiesTableListsNotesAndUnavailableGroups(t *testing.T) {
 
 	out := e.Out.String()
 	for _, want := range []string{"NOTE", "licensedFeatures need the aim module", "observability capabilities could not be read",
-		"mcp-proxy"} {
+		"UNAVAIL", "mcp-proxy"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("table misses %q:\n%s", want, out)
 		}

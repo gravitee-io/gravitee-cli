@@ -293,7 +293,11 @@ func printCapabilitiesTable(f *factory.Factory, out CapabilitiesOutput) error {
 		}
 	}
 
-	fmt.Fprintf(&b, "%-10s %s\n", "UNAVAIL", strings.Join(unavailable, ", "))
+	// No row when every group is available: an empty UNAVAIL row reads
+	// like a missing value. The JSON output keeps every group.
+	if len(unavailable) > 0 {
+		fmt.Fprintf(&b, "%-10s %s\n", "UNAVAIL", strings.Join(unavailable, ", "))
+	}
 
 	for _, n := range out.Notes {
 		fmt.Fprintf(&b, "%-10s %s\n", "NOTE", aicmd.Cell(n))
