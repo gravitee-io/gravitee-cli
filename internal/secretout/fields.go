@@ -252,6 +252,39 @@ var unsafeName = regexp.MustCompile(`[^A-Za-z0-9._-]+`)
 
 // writeAuto writes s to a new file in AutoDir named after what and id.
 func writeAuto(s Secret, what, id string) (string, error) {
+	path, err := autoPath(what, id)
+	if err != nil {
+		return "", err
+	}
+
+	if _, err := s.WriteFile(path, false); err != nil {
+		return "", err
+	}
+
+	return path, nil
+}
+
+// CreateAutoFile creates a new file with mode 0600 in AutoDir, named after
+// what and id like the one-time secret files, for output that holds
+// secrets (gctl --show-secrets under GCTL_AGENT). The caller writes to it
+// and closes it; it never prints what it writes.
+func CreateAutoFile(what, id string) (*os.File, string, error) {
+	path, err := autoPath(what, id)
+	if err != nil {
+		return nil, "", err
+	}
+
+	f, err := createExclusive(path)
+	if err != nil {
+		return nil, "", clierr.Usage("cannot create %q: %s", clierr.Sanitize(path), reason(err))
+	}
+
+	return f, path, nil
+}
+
+// autoPath is a new file name in AutoDir (created with mode 0700 when
+// missing, refused when others can read it) named after what and id.
+func autoPath(what, id string) (string, error) {
 	dir, err := AutoDir()
 	if err != nil {
 		return "", err
@@ -274,11 +307,5 @@ func writeAuto(s Secret, what, id string) (string, error) {
 		name = name[:80]
 	}
 
-	path := filepath.Join(dir, fmt.Sprintf("%s-%s-%s.secret", name, time.Now().UTC().Format("20060102T150405Z"), hex.EncodeToString(rnd[:])))
-
-	if _, err := s.WriteFile(path, false); err != nil {
-		return "", err
-	}
-
-	return path, nil
+	return filepath.Join(dir, fmt.Sprintf("%s-%s-%s.secret", name, time.Now().UTC().Format("20060102T150405Z"), hex.EncodeToString(rnd[:]))), nil
 }

@@ -235,7 +235,8 @@ func TestRO3Parity(t *testing.T) {
 	}
 }
 
-// no dangerous flag on any RO leaf; no --show-secrets anywhere.
+// no dangerous flag on any RO leaf; no ai leaf defines its own
+// --show-secrets (it is a gctl root flag only: cmd/show_secrets_test.go).
 func TestRO4AndNoShowSecrets(t *testing.T) {
 	rw, ro := trees()
 

@@ -15,6 +15,7 @@
 package cmdutil
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -29,9 +30,11 @@ import (
 	"github.com/spf13/cobra"
 
 	"gravitee.io/gctl/internal/client"
+	"gravitee.io/gctl/internal/clierr"
 	"gravitee.io/gctl/internal/config"
 	"gravitee.io/gctl/internal/factory"
 	"gravitee.io/gctl/internal/printer"
+	"gravitee.io/gctl/internal/redact"
 )
 
 // Environment variable names for CLI overrides.
@@ -298,7 +301,51 @@ func ReadJSONFile(path string) (json.RawMessage, error) {
 
 // ReadJSONInput reads JSON from a file if path is non-empty, otherwise from r.
 // If r is a terminal (nothing piped), it returns an error immediately.
+//
+// Input that still holds the redaction mask is refused (exit 2): gctl's
+// printed output is redacted, so a get or export saved from stdout and sent
+// back would store the mask as the credential.
 func ReadJSONInput(path string, r io.Reader) (json.RawMessage, error) {
+	data, err := readJSONInput(path, r)
+	if err != nil {
+		return nil, err
+	}
+
+	if err := rejectMasked(data); err != nil {
+		return nil, err
+	}
+
+	return data, nil
+}
+
+// rejectMasked refuses a JSON document with a masked value in any string.
+func rejectMasked(data []byte) error {
+	if !bytes.Contains(data, []byte(redact.Mask)) {
+		return nil
+	}
+
+	var doc any
+	if err := json.Unmarshal(data, &doc); err != nil {
+		return nil
+	}
+
+	paths := redact.MaskedPaths(doc)
+	if len(paths) == 0 {
+		return nil
+	}
+
+	shown := paths
+	if len(shown) > 5 {
+		shown = shown[:5]
+	}
+
+	return clierr.Usage("the input holds %d masked value(s) (%s): printed output is redacted, so a value read back "+
+		"from it is not the real one; nothing was sent", len(paths), clierr.Sanitize(strings.Join(shown, ", "))).
+		WithHint("put the real values back (or a secret:// or EL reference), or save the object with " +
+			"'gctl apim api export <id> -f <file>' or --show-secrets")
+}
+
+func readJSONInput(path string, r io.Reader) (json.RawMessage, error) {
 	if path != "" {
 		path = filepath.Clean(path)
 		data, err := os.ReadFile(path)

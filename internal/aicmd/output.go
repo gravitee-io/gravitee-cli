@@ -112,7 +112,7 @@ func (p *Printer) Value(v any) error {
 	)
 
 	if p.format == printer.FormatYAML {
-		// The gctl-ro writer redacts a whole JSON document structurally
+		// The redacting writer redacts a whole JSON document structurally
 		// (with its shape rules, such as an API key's "key") but YAML
 		// only line by line: redact the value before it is encoded.
 		if printer.WritesToRO(p.out) {

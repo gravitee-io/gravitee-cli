@@ -62,6 +62,9 @@ type Factory struct {
 	NoHeaders bool
 	Quiet     bool
 	Debug     bool
+	// ShowSecrets is gctl's --show-secrets: printed output keeps its secret
+	// values (gctl-ro refuses the flag).
+	ShowSecrets bool
 	// ReadOnly is set by gctl-ro; the ai subtree then wraps the client in
 	// client.ReadOnlyGuard.
 	ReadOnly bool

@@ -95,6 +95,16 @@
         "shorthand": "q",
         "type": "bool",
         "usage": "Suppress output on success (errors still go to stderr)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "escalatesTo": "dangerous",
+        "inherited": true,
+        "name": "show-secrets",
+        "required": false,
+        "type": "bool",
+        "usage": "Print secret values in clear instead of masking them (dangerous; with GCTL_AGENT set, stdout goes to a new 0600 file under ~/.gctl/secrets and only its path is printed)"
       }
     ],
     "hidden": false,
@@ -199,6 +209,16 @@
         "shorthand": "q",
         "type": "bool",
         "usage": "Suppress output on success (errors still go to stderr)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "escalatesTo": "dangerous",
+        "inherited": true,
+        "name": "show-secrets",
+        "required": false,
+        "type": "bool",
+        "usage": "Print secret values in clear instead of masking them (dangerous; with GCTL_AGENT set, stdout goes to a new 0600 file under ~/.gctl/secrets and only its path is printed)"
       }
     ],
     "hidden": false,
@@ -341,6 +361,16 @@
         "shorthand": "q",
         "type": "bool",
         "usage": "Suppress output on success (errors still go to stderr)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "escalatesTo": "dangerous",
+        "inherited": true,
+        "name": "show-secrets",
+        "required": false,
+        "type": "bool",
+        "usage": "Print secret values in clear instead of masking them (dangerous; with GCTL_AGENT set, stdout goes to a new 0600 file under ~/.gctl/secrets and only its path is printed)"
       }
     ],
     "hidden": false,
@@ -463,6 +493,16 @@
         "shorthand": "q",
         "type": "bool",
         "usage": "Suppress output on success (errors still go to stderr)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "escalatesTo": "dangerous",
+        "inherited": true,
+        "name": "show-secrets",
+        "required": false,
+        "type": "bool",
+        "usage": "Print secret values in clear instead of masking them (dangerous; with GCTL_AGENT set, stdout goes to a new 0600 file under ~/.gctl/secrets and only its path is printed)"
       }
     ],
     "hidden": false,
@@ -558,6 +598,16 @@
         "shorthand": "q",
         "type": "bool",
         "usage": "Suppress output on success (errors still go to stderr)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "escalatesTo": "dangerous",
+        "inherited": true,
+        "name": "show-secrets",
+        "required": false,
+        "type": "bool",
+        "usage": "Print secret values in clear instead of masking them (dangerous; with GCTL_AGENT set, stdout goes to a new 0600 file under ~/.gctl/secrets and only its path is printed)"
       }
     ],
     "hidden": false,
@@ -689,6 +739,16 @@
         "shorthand": "q",
         "type": "bool",
         "usage": "Suppress output on success (errors still go to stderr)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "escalatesTo": "dangerous",
+        "inherited": true,
+        "name": "show-secrets",
+        "required": false,
+        "type": "bool",
+        "usage": "Print secret values in clear instead of masking them (dangerous; with GCTL_AGENT set, stdout goes to a new 0600 file under ~/.gctl/secrets and only its path is printed)"
       }
     ],
     "hidden": false,
@@ -785,6 +845,16 @@
         "shorthand": "q",
         "type": "bool",
         "usage": "Suppress output on success (errors still go to stderr)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "escalatesTo": "dangerous",
+        "inherited": true,
+        "name": "show-secrets",
+        "required": false,
+        "type": "bool",
+        "usage": "Print secret values in clear instead of masking them (dangerous; with GCTL_AGENT set, stdout goes to a new 0600 file under ~/.gctl/secrets and only its path is printed)"
       }
     ],
     "hidden": false,
@@ -892,6 +962,16 @@
         "shorthand": "q",
         "type": "bool",
         "usage": "Suppress output on success (errors still go to stderr)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "escalatesTo": "dangerous",
+        "inherited": true,
+        "name": "show-secrets",
+        "required": false,
+        "type": "bool",
+        "usage": "Print secret values in clear instead of masking them (dangerous; with GCTL_AGENT set, stdout goes to a new 0600 file under ~/.gctl/secrets and only its path is printed)"
       }
     ],
     "hidden": false,
@@ -1033,6 +1113,16 @@
         "shorthand": "q",
         "type": "bool",
         "usage": "Suppress output on success (errors still go to stderr)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "escalatesTo": "dangerous",
+        "inherited": true,
+        "name": "show-secrets",
+        "required": false,
+        "type": "bool",
+        "usage": "Print secret values in clear instead of masking them (dangerous; with GCTL_AGENT set, stdout goes to a new 0600 file under ~/.gctl/secrets and only its path is printed)"
       }
     ],
     "hidden": false,
@@ -1175,6 +1265,16 @@
         "shorthand": "q",
         "type": "bool",
         "usage": "Suppress output on success (errors still go to stderr)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "escalatesTo": "dangerous",
+        "inherited": true,
+        "name": "show-secrets",
+        "required": false,
+        "type": "bool",
+        "usage": "Print secret values in clear instead of masking them (dangerous; with GCTL_AGENT set, stdout goes to a new 0600 file under ~/.gctl/secrets and only its path is printed)"
       }
     ],
     "hidden": false,
@@ -1279,6 +1379,16 @@
         "shorthand": "q",
         "type": "bool",
         "usage": "Suppress output on success (errors still go to stderr)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "escalatesTo": "dangerous",
+        "inherited": true,
+        "name": "show-secrets",
+        "required": false,
+        "type": "bool",
+        "usage": "Print secret values in clear instead of masking them (dangerous; with GCTL_AGENT set, stdout goes to a new 0600 file under ~/.gctl/secrets and only its path is printed)"
       }
     ],
     "hidden": false,
@@ -1428,6 +1538,16 @@
         "shorthand": "q",
         "type": "bool",
         "usage": "Suppress output on success (errors still go to stderr)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "escalatesTo": "dangerous",
+        "inherited": true,
+        "name": "show-secrets",
+        "required": false,
+        "type": "bool",
+        "usage": "Print secret values in clear instead of masking them (dangerous; with GCTL_AGENT set, stdout goes to a new 0600 file under ~/.gctl/secrets and only its path is printed)"
       }
     ],
     "hidden": false,
@@ -1561,6 +1681,16 @@
         "shorthand": "q",
         "type": "bool",
         "usage": "Suppress output on success (errors still go to stderr)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "escalatesTo": "dangerous",
+        "inherited": true,
+        "name": "show-secrets",
+        "required": false,
+        "type": "bool",
+        "usage": "Print secret values in clear instead of masking them (dangerous; with GCTL_AGENT set, stdout goes to a new 0600 file under ~/.gctl/secrets and only its path is printed)"
       }
     ],
     "hidden": false,
@@ -1665,6 +1795,16 @@
         "shorthand": "q",
         "type": "bool",
         "usage": "Suppress output on success (errors still go to stderr)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "escalatesTo": "dangerous",
+        "inherited": true,
+        "name": "show-secrets",
+        "required": false,
+        "type": "bool",
+        "usage": "Print secret values in clear instead of masking them (dangerous; with GCTL_AGENT set, stdout goes to a new 0600 file under ~/.gctl/secrets and only its path is printed)"
       }
     ],
     "hidden": false,
@@ -1788,6 +1928,16 @@
         "shorthand": "q",
         "type": "bool",
         "usage": "Suppress output on success (errors still go to stderr)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "escalatesTo": "dangerous",
+        "inherited": true,
+        "name": "show-secrets",
+        "required": false,
+        "type": "bool",
+        "usage": "Print secret values in clear instead of masking them (dangerous; with GCTL_AGENT set, stdout goes to a new 0600 file under ~/.gctl/secrets and only its path is printed)"
       }
     ],
     "hidden": false,
@@ -1920,6 +2070,16 @@
         "shorthand": "q",
         "type": "bool",
         "usage": "Suppress output on success (errors still go to stderr)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "escalatesTo": "dangerous",
+        "inherited": true,
+        "name": "show-secrets",
+        "required": false,
+        "type": "bool",
+        "usage": "Print secret values in clear instead of masking them (dangerous; with GCTL_AGENT set, stdout goes to a new 0600 file under ~/.gctl/secrets and only its path is printed)"
       }
     ],
     "hidden": false,
@@ -2052,6 +2212,16 @@
         "shorthand": "q",
         "type": "bool",
         "usage": "Suppress output on success (errors still go to stderr)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "escalatesTo": "dangerous",
+        "inherited": true,
+        "name": "show-secrets",
+        "required": false,
+        "type": "bool",
+        "usage": "Print secret values in clear instead of masking them (dangerous; with GCTL_AGENT set, stdout goes to a new 0600 file under ~/.gctl/secrets and only its path is printed)"
       }
     ],
     "hidden": false,
@@ -2156,6 +2326,16 @@
         "shorthand": "q",
         "type": "bool",
         "usage": "Suppress output on success (errors still go to stderr)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "escalatesTo": "dangerous",
+        "inherited": true,
+        "name": "show-secrets",
+        "required": false,
+        "type": "bool",
+        "usage": "Print secret values in clear instead of masking them (dangerous; with GCTL_AGENT set, stdout goes to a new 0600 file under ~/.gctl/secrets and only its path is printed)"
       }
     ],
     "hidden": false,
@@ -2279,6 +2459,16 @@
         "shorthand": "q",
         "type": "bool",
         "usage": "Suppress output on success (errors still go to stderr)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "escalatesTo": "dangerous",
+        "inherited": true,
+        "name": "show-secrets",
+        "required": false,
+        "type": "bool",
+        "usage": "Print secret values in clear instead of masking them (dangerous; with GCTL_AGENT set, stdout goes to a new 0600 file under ~/.gctl/secrets and only its path is printed)"
       }
     ],
     "hidden": false,
@@ -2411,6 +2601,16 @@
         "shorthand": "q",
         "type": "bool",
         "usage": "Suppress output on success (errors still go to stderr)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "escalatesTo": "dangerous",
+        "inherited": true,
+        "name": "show-secrets",
+        "required": false,
+        "type": "bool",
+        "usage": "Print secret values in clear instead of masking them (dangerous; with GCTL_AGENT set, stdout goes to a new 0600 file under ~/.gctl/secrets and only its path is printed)"
       }
     ],
     "hidden": false,
@@ -2543,6 +2743,16 @@
         "shorthand": "q",
         "type": "bool",
         "usage": "Suppress output on success (errors still go to stderr)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "escalatesTo": "dangerous",
+        "inherited": true,
+        "name": "show-secrets",
+        "required": false,
+        "type": "bool",
+        "usage": "Print secret values in clear instead of masking them (dangerous; with GCTL_AGENT set, stdout goes to a new 0600 file under ~/.gctl/secrets and only its path is printed)"
       }
     ],
     "hidden": false,
@@ -2708,6 +2918,16 @@
         "shorthand": "q",
         "type": "bool",
         "usage": "Suppress output on success (errors still go to stderr)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "escalatesTo": "dangerous",
+        "inherited": true,
+        "name": "show-secrets",
+        "required": false,
+        "type": "bool",
+        "usage": "Print secret values in clear instead of masking them (dangerous; with GCTL_AGENT set, stdout goes to a new 0600 file under ~/.gctl/secrets and only its path is printed)"
       }
     ],
     "hidden": false,
@@ -2816,6 +3036,16 @@
         "shorthand": "q",
         "type": "bool",
         "usage": "Suppress output on success (errors still go to stderr)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "escalatesTo": "dangerous",
+        "inherited": true,
+        "name": "show-secrets",
+        "required": false,
+        "type": "bool",
+        "usage": "Print secret values in clear instead of masking them (dangerous; with GCTL_AGENT set, stdout goes to a new 0600 file under ~/.gctl/secrets and only its path is printed)"
       }
     ],
     "hidden": false,
@@ -2956,6 +3186,16 @@
         "shorthand": "q",
         "type": "bool",
         "usage": "Suppress output on success (errors still go to stderr)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "escalatesTo": "dangerous",
+        "inherited": true,
+        "name": "show-secrets",
+        "required": false,
+        "type": "bool",
+        "usage": "Print secret values in clear instead of masking them (dangerous; with GCTL_AGENT set, stdout goes to a new 0600 file under ~/.gctl/secrets and only its path is printed)"
       }
     ],
     "hidden": false,

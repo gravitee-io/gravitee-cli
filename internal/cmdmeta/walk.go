@@ -30,8 +30,11 @@ type FlagInfo struct {
 	Type      string   `json:"type"`
 	Default   string   `json:"default"`
 	Usage     string   `json:"usage"`
-	Required  bool     `json:"required"`
-	Inherited bool     `json:"inherited"`
+	// EscalatesTo is the tier a run reaches when the flag is given
+	// (FlagEscalates); empty when the flag does not change the tier.
+	EscalatesTo string `json:"escalatesTo,omitempty"`
+	Required    bool   `json:"required"`
+	Inherited   bool   `json:"inherited"`
 }
 
 // OutputField is one output field of a leaf; Secret is always true for the
@@ -280,6 +283,10 @@ func flagInfo(fl *pflag.Flag, inherited bool) FlagInfo {
 
 	if enum, ok := fl.Annotations[FlagEnumKey]; ok {
 		info.Enum = enum
+	}
+
+	if tier, ok := fl.Annotations[FlagEscalatesKey]; ok && len(tier) > 0 {
+		info.EscalatesTo = tier[0]
 	}
 
 	return info

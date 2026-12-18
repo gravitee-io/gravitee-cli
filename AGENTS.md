@@ -53,9 +53,11 @@ Each rule names the tests that back the CLI behaviour it relies on.
 8. **The client controls are guard rails; the token's server-side role is the boundary.** gctl-ro, tiers and
    confirmations prevent mistakes; only the role of the token you were given limits what can happen.
    (test: TestGuardMatrix)
-9. **Read API definitions with `gctl-ro`, not with `gctl apim api get` or `gctl apim api export`.** In the write
-   binary these two print the upstream credentials an API holds (endpoint API keys, header tokens), as upstream gctl
-   always has; `gctl-ro` masks them, and `gctl ai … get` redacts them. (test: TestCorpusOnGctlRO)
+9. **Read with `gctl-ro`, and never make gctl print a secret.** Both binaries mask secrets (endpoint and header
+   credentials, client secrets, API keys, passwords, private keys) in everything they print, in every format; do not
+   use the option that turns this off. A secret you need goes to a new `0600` file through the command that returns
+   it (`--secret-file`, `gctl ai subscription key reveal`); an export you will apply again goes to a file with `-f`.
+   (test: TestCorpusOnGctlRO, TestEveryGetAndListLeafRedactsByDefault)
 
 ### How to work
 

@@ -76,6 +76,9 @@ func newTestFactory(t *testing.T) (*factory.Factory, *bytes.Buffer, string) {
 	t.Helper()
 
 	dir := t.TempDir()
+	// A token minted without --save goes to ~/.gctl/secrets: keep it in
+	// the test's directory.
+	t.Setenv("HOME", dir)
 	cfgPath := filepath.Join(dir, "config.yaml")
 
 	out := &bytes.Buffer{}
@@ -108,8 +111,20 @@ func TestBootstrapMintsToken(t *testing.T) {
 	if err := opts.run(context.Background(), srv.Client()); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if !strings.Contains(out.String(), "gioat_abc123") {
-		t.Errorf("expected token value in output, got: %s", out.String())
+	// Without --save and --show-secrets the token goes to a new 0600 file,
+	// never to the output.
+	if strings.Contains(out.String(), "gioat_abc123") {
+		t.Errorf("the token must not be printed, got: %s", out.String())
+	}
+
+	files, _ := filepath.Glob(filepath.Join(os.Getenv("HOME"), ".gctl", "secrets", "token-gctl-*.secret"))
+	if len(files) != 1 {
+		t.Fatalf("want one token file, got %v", files)
+	}
+
+	data, err := os.ReadFile(files[0])
+	if info, statErr := os.Stat(files[0]); err != nil || statErr != nil || string(data) != "gioat_abc123\n" || info.Mode().Perm() != 0o600 {
+		t.Errorf("token file: %v %v", err, statErr)
 	}
 }
 
@@ -189,6 +204,8 @@ func TestBootstrapFallsBackToResolvedURL(t *testing.T) {
 
 	f, out, _ := newTestFactory(t)
 	f.Resolved = &config.ResolvedContext{URL: srv.URL}
+	// --show-secrets prints the token as before.
+	f.ShowSecrets = true
 
 	opts := &bootstrapOptions{
 		factory:   f,

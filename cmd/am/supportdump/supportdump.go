@@ -46,7 +46,7 @@ func NewSupportDumpCmd(f *factory.Factory) *cobra.Command {
 	cmd.Flags().BoolVar(&noAudit, "no-audit", false, "Skip audit logs")
 	cmd.Flags().IntVar(&auditSize, "audit-size", 100, "Number of recent audit events to include")
 	cmd.Flags().BoolVar(&includeUsers, "include-users", false, "Include user list (contains PII)")
-	cmd.Flags().BoolVar(&noRedact, "no-redact", false, "Disable secret redaction")
+	cmd.Flags().BoolVar(&noRedact, "no-redact", false, "Disable secret redaction in the -f file (stdout stays redacted unless --show-secrets)")
 	return cmd
 }
 

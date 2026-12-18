@@ -34,6 +34,7 @@ import (
 	"gravitee.io/gctl/internal/config"
 	"gravitee.io/gctl/internal/factory"
 	"gravitee.io/gctl/internal/redact"
+	"gravitee.io/gctl/internal/secretout"
 )
 
 const sessionCookieName = "Auth-Graviteeio-AM"
@@ -68,7 +69,11 @@ the session cookie, then POSTs to /organizations/{org}/users/{userId}/tokens to
 mint a PAT.
 
 Useful for local-stack first-time CLI setup (e.g. the default admin user), avoiding
-the UI click-through that's currently required before 'gctl login am'.`,
+the UI click-through that's currently required before 'gctl login am'.
+
+With --save the token goes to the config file only. Without it, the token is
+written to a new file with mode 0600 under ~/.gctl/secrets and only the path is
+printed (on stderr); --show-secrets prints the token instead.`,
 		Example: `  gctl am auth bootstrap --url http://localhost:8093 --user admin --password-stdin --save
   gctl am auth bootstrap --user admin --password-stdin --token-name ci-token --save`,
 		Args: cobra.NoArgs,
@@ -159,8 +164,8 @@ func (o *bootstrapOptions) run(ctx context.Context, httpClient bootstrapClient) 
 	// With --save the token goes to the config file only: it is never
 	// printed, so it cannot land in a terminal log or an agent transcript.
 	if o.save {
-		if err := o.saveTokenToConfig(tokenValue); err != nil {
-			return fmt.Errorf("minted PAT %q (ID: %s) but could not save it, so revoke it and retry: %w", o.tokenName, tokenID, err)
+		if saveErr := o.saveTokenToConfig(tokenValue); saveErr != nil {
+			return fmt.Errorf("minted PAT %q (ID: %s) but could not save it, so revoke it and retry: %w", o.tokenName, tokenID, saveErr)
 		}
 		fmt.Fprintf(out, "Minted PAT %q (ID: %s) and saved it to context %q in %s. The token value is not printed.\n",
 			o.tokenName, tokenID, o.effectiveContext(), o.factory.ConfigPath)
@@ -169,11 +174,22 @@ func (o *bootstrapOptions) run(ctx context.Context, httpClient bootstrapClient) 
 	}
 
 	fmt.Fprintf(out, "Minted PAT %q (ID: %s).\n", o.tokenName, tokenID)
-	fmt.Fprintln(out)
-	fmt.Fprintln(out, "Token value (store it now — it will not be shown again; use --save to keep it off the screen):")
-	fmt.Fprintf(out, "  %s\n", tokenValue)
 
-	return nil
+	// Without --save the token is shown once: it goes to a new 0600 file
+	// (the one rule for secrets in output), or is printed with
+	// --show-secrets.
+	if o.factory.ShowSecrets {
+		fmt.Fprintln(out)
+		fmt.Fprintln(out, "Token value (store it now — it will not be shown again; use --save to keep it off the screen):")
+		fmt.Fprintf(out, "  %s\n", tokenValue)
+
+		return nil
+	}
+
+	_, err = secretout.Deliver(o.factory.IOStreams.Err, []secretout.Secret{secretout.New(tokenValue)},
+		secretout.Delivery{What: "the token", ID: o.tokenName, Once: true})
+
+	return err
 }
 
 // failureBody is a server error body made safe to show: secrets masked,

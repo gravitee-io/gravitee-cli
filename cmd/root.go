@@ -17,6 +17,7 @@ package cmd
 import (
 	"fmt"
 	"os"
+	"strings"
 
 	"github.com/spf13/cobra"
 
@@ -26,8 +27,8 @@ import (
 	contextcmd "gravitee.io/gctl/cmd/context"
 	deploycmd "gravitee.io/gctl/cmd/deploy"
 	"gravitee.io/gctl/internal/aicmd"
+	"gravitee.io/gctl/internal/cmdmeta"
 	"gravitee.io/gctl/internal/factory"
-	"gravitee.io/gctl/internal/printer"
 )
 
 // debugHelp is deliberately explicit so nobody "fixes" --debug to print
@@ -46,6 +47,8 @@ func newRootCmd(version string) (*cobra.Command, *factory.Factory) {
 		IOStreams: factory.DefaultIOStreams(),
 		Version:   version,
 	}
+	// gctl redacts everything it prints too, unless --show-secrets.
+	secureStreams(f, false)
 
 	cmd := &cobra.Command{
 		Use:           "gctl",
@@ -60,6 +63,9 @@ func newRootCmd(version string) (*cobra.Command, *factory.Factory) {
 	cmd.PersistentFlags().StringVar(&f.Overrides.Org, "org", "", "Override organization ID")
 	cmd.PersistentFlags().StringVar(&f.Overrides.EnvID, "env", "", "Override environment ID")
 	cmd.PersistentFlags().BoolVar(&f.Debug, "debug", false, debugHelp)
+	addShowSecretsFlag(cmd, f)
+	// cobra's own error stream is redacted too.
+	cmd.SetErr(f.IOStreams.Err)
 
 	cmd.AddCommand(newLoginCmd(f))
 	cmd.AddCommand(contextcmd.NewContextCmd(f))
@@ -88,8 +94,8 @@ func newRootCmdRO(version string) (*cobra.Command, *factory.Factory) {
 		Version:   version,
 		ReadOnly:  true,
 	}
-	// gctl-ro redacts everything it prints, for every product.
-	f.IOStreams.Out, f.IOStreams.Err = printer.NewROWriter(f.IOStreams.Out), printer.NewROWriter(f.IOStreams.Err)
+	// gctl-ro redacts everything it prints, for every product, always.
+	secureStreams(f, true)
 
 	cmd := &cobra.Command{
 		Use:           "gctl-ro",
@@ -152,10 +158,25 @@ func helpAsFlag(args []string) []string {
 // those of an apim command run with -o json or -o yaml; every other case
 // keeps the house behaviour ("Error: …", exit 1) unchanged.
 func run(cmd *cobra.Command, f *factory.Factory, args []string) int {
+	if f.ReadOnly && asksShowSecrets(args) {
+		return refuseShowSecretsRO(f, cmd, args)
+	}
+
 	cmd.SetArgs(helpAsFlag(args))
+
+	agentOut := findAgentOutput(f.IOStreams.Out)
+	if agentOut != nil {
+		if target, _, err := cmd.Find(args); err == nil {
+			agentOut.id = strings.ReplaceAll(cmdmeta.RelPath(target), " ", "-")
+		}
+	}
 
 	executed, err := cmd.ExecuteC()
 	noteAuthOutcome(f, err)
+
+	if agentOut != nil {
+		agentOut.finish(f.IOStreams.Err)
+	}
 
 	if err == nil {
 		return 0
@@ -167,14 +188,9 @@ func run(cmd *cobra.Command, f *factory.Factory, args []string) int {
 
 	// The error line can carry a server body that echoes a value gctl sent
 	// (a credential from an export or a -f file): it is scrubbed of the
-	// known secrets. Nothing is registered by most commands, so
-	// the line is then unchanged.
-	errOut := aicmd.NewScrubWriter(cmd.ErrOrStderr())
-	if f.ReadOnly {
-		// gctl-ro: the error line carries server bodies, so it goes through
-		// the redacting stream.
-		errOut = aicmd.NewScrubWriter(f.IOStreams.Err)
-	}
+	// known secrets, and goes through the redacting stream (gctl-ro, and
+	// gctl without --show-secrets).
+	errOut := aicmd.NewScrubWriter(f.IOStreams.Err)
 
 	fmt.Fprintln(errOut, "Error:", err)
 

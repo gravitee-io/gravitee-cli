@@ -21,6 +21,7 @@ import (
 	"strings"
 
 	"github.com/spf13/cobra"
+	"github.com/spf13/pflag"
 )
 
 // Annotation keys (Rev 2).
@@ -41,6 +42,10 @@ const (
 	KeyLocalUnless           = "gctl.io/local-unless"
 	// FlagEnumKey is set on a pflag's Annotations to declare its allowed values.
 	FlagEnumKey = "gctl.io/enum"
+	// FlagEscalatesKey is set on a pflag's Annotations to declare the tier a
+	// run reaches when the flag is given, whatever the command's own tier
+	// (--show-secrets: dangerous, it prints secret values).
+	FlagEscalatesKey = "gctl.io/escalates-to"
 )
 
 // Tier values.
@@ -271,6 +276,13 @@ func IsExcludedFromRO(cmd *cobra.Command) bool {
 // FlagEnum declares the allowed values of a flag.
 func FlagEnum(cmd *cobra.Command, name string, values ...string) {
 	_ = cmd.Flags().SetAnnotation(name, FlagEnumKey, values)
+}
+
+// FlagEscalates declares that giving the flag name of fs raises a run to
+// tier (TierDangerous for a flag that reveals secrets). `gctl commands
+// --json` lists it as the flag's escalatesTo.
+func FlagEscalates(fs *pflag.FlagSet, name, tier string) {
+	_ = fs.SetAnnotation(name, FlagEscalatesKey, []string{tier})
 }
 
 // Tier returns the base tier, or "" when the command is not annotated.

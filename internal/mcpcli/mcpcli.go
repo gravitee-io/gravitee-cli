@@ -29,7 +29,6 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
-	"sort"
 	"strings"
 
 	"github.com/spf13/cobra"
@@ -161,33 +160,9 @@ func RejectMasked(raw json.RawMessage, what string) error {
 }
 
 // MaskedPaths lists, sorted, the JSON paths ("/a/0/b") of every string that
-// holds the redaction mask, at any depth, through objects and arrays.
+// holds the redaction mask (redact.MaskedPaths).
 func MaskedPaths(doc any) []string {
-	var paths []string
-
-	var walk func(path string, v any)
-
-	walk = func(path string, v any) {
-		switch n := v.(type) {
-		case map[string]any:
-			for k, c := range n {
-				walk(path+"/"+k, c)
-			}
-		case []any:
-			for i, c := range n {
-				walk(fmt.Sprintf("%s/%d", path, i), c)
-			}
-		case string:
-			if redact.ContainsMask(n) {
-				paths = append(paths, path)
-			}
-		}
-	}
-
-	walk("", doc)
-	sort.Strings(paths)
-
-	return paths
+	return redact.MaskedPaths(doc)
 }
 
 func firstPaths(paths []string) []string {

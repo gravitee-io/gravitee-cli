@@ -449,3 +449,33 @@ func singleExpression(s string) bool {
 func ContainsMask(s string) bool {
 	return strings.Contains(s, Mask)
 }
+
+// MaskedPaths lists, sorted, the JSON paths ("/a/0/b") of every string that
+// holds the mask, at any depth, through objects and arrays.
+func MaskedPaths(doc any) []string {
+	var paths []string
+
+	var walk func(path string, v any)
+
+	walk = func(path string, v any) {
+		switch n := v.(type) {
+		case map[string]any:
+			for k, c := range n {
+				walk(path+"/"+k, c)
+			}
+		case []any:
+			for i, c := range n {
+				walk(path+"/"+strconv.Itoa(i), c)
+			}
+		case string:
+			if ContainsMask(n) {
+				paths = append(paths, path)
+			}
+		}
+	}
+
+	walk("", doc)
+	sort.Strings(paths)
+
+	return paths
+}

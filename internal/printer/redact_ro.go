@@ -26,9 +26,11 @@ import (
 	"gravitee.io/gctl/internal/redact"
 )
 
-// gctl-ro redaction for every product.
+// Redaction of printed output, for every product and both binaries.
 //
-// gctl-ro wraps its stdout and stderr in an ROWriter. Two layers then apply:
+// gctl-ro wraps its stdout and stderr in an ROWriter, and so does gctl (see
+// NewRedactWriter): gctl prints secrets in clear only when --show-secrets
+// is given. Two layers then apply:
 //
 //  1. At the printer: PrintList and PrintDetail redact the data with the
 //     internal/redact rules plus the RO shape rules below before any format
@@ -45,12 +47,18 @@ import (
 //     Writes are not buffered: a key and its value split across two writes
 //     are not recognised (see redactLines).
 //
-// Output that holds no secret is written byte for byte as before. The rw
-// gctl binary never wraps its streams, so its output is unchanged.
+// Output that holds no secret is written byte for byte as before. A file a
+// command writes because the user named it (an export -f, a --secret-file)
+// does not go through these writers and keeps its values.
 
-// ROWriter redacts everything written through it (gctl-ro only).
+// ROWriter redacts everything written through it, unless its raw switch is
+// on (gctl --show-secrets).
 type ROWriter struct {
 	w io.Writer
+	// raw, when set and true at write time, turns the writer and the
+	// printer layer off: the bytes pass through unchanged. gctl-ro never
+	// sets it.
+	raw func() bool
 	// rendered is set while a Printer renders data it has already redacted
 	// structurally: those writes skip the text rule, so the output is
 	// redacted exactly once and json and yaml carry the same data (the
@@ -58,7 +66,8 @@ type ROWriter struct {
 	rendered bool
 }
 
-// NewROWriter wraps w. Wrapping an ROWriter returns it unchanged.
+// NewROWriter wraps w for gctl-ro: it always redacts. Wrapping an ROWriter
+// returns it unchanged.
 func NewROWriter(w io.Writer) io.Writer {
 	if _, ok := w.(*ROWriter); ok {
 		return w
@@ -67,18 +76,33 @@ func NewROWriter(w io.Writer) io.Writer {
 	return &ROWriter{w: w}
 }
 
-// IsRO reports whether w is an ROWriter: output written to it is for gctl-ro.
-func IsRO(w io.Writer) bool {
-	_, ok := w.(*ROWriter)
-
-	return ok
+// NewRedactWriter wraps w for gctl: it redacts like an ROWriter, unless raw
+// reports true when a write happens (raw is read at write time, after the
+// flags are parsed).
+func NewRedactWriter(w io.Writer, raw func() bool) io.Writer {
+	return &ROWriter{w: w, raw: raw}
 }
+
+// IsRO reports whether w is an ROWriter that redacts now.
+func IsRO(w io.Writer) bool {
+	ro, ok := w.(*ROWriter)
+
+	return ok && ro.active()
+}
+
+// active reports whether the writer redacts (its raw switch is off).
+func (r *ROWriter) active() bool {
+	return r.raw == nil || !r.raw()
+}
+
+// Unwrap returns the writer r writes to.
+func (r *ROWriter) Unwrap() io.Writer { return r.w }
 
 // Write implements io.Writer. It reports len(p) on success, since the bytes
 // written to the inner writer may differ from p.
 func (r *ROWriter) Write(p []byte) (int, error) {
 	out := p
-	if !r.rendered {
+	if !r.rendered && r.active() {
 		out = RedactROText(p)
 	}
 
@@ -639,12 +663,12 @@ func maskable(s string) bool {
 	return !redact.ContainsMask(s) && !strings.Contains(s, "***") && !redact.IsReference(s)
 }
 
-// roRedact is the printer layer: when the printer writes to an ROWriter it
-// redacts data before rendering, and marks the writer as rendering redacted
-// data until done is called (the caller defers it).
+// roRedact is the printer layer: when the printer writes to an ROWriter that
+// redacts now, it redacts data before rendering, and marks the writer as
+// rendering redacted data until done is called (the caller defers it).
 func (p *Printer) roRedact(data any) (out any, done func()) {
 	ro, ok := p.Out.(*ROWriter)
-	if !ok {
+	if !ok || !ro.active() {
 		return data, func() {}
 	}
 

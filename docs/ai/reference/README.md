@@ -76,6 +76,7 @@ Every command also takes these flags (not repeated on the pages):
 | `--org` | string |  | Override organization ID |
 | `-o`, `--output` | string | `table` | Output format: table, json, yaml, id; GCTL_OUTPUT sets the default (one of: table, json, yaml, id) |
 | `-q`, `--quiet` | bool |  | Suppress output on success (errors still go to stderr) |
+| `--show-secrets` | bool |  | Print secret values in clear instead of masking them (dangerous; with GCTL_AGENT set, stdout goes to a new 0600 file under ~/.gctl/secrets and only its path is printed) **Escalates the run to dangerous.** |
 
 ## Exit codes
 

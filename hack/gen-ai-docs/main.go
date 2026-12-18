@@ -366,7 +366,7 @@ func globalFlags(pages map[string][]Leaf) []cmdmeta.FlagInfo {
 
 func isGlobal(name string) bool {
 	switch name {
-	case "context", "debug", "env", "org", "output", "quiet", "no-headers":
+	case "context", "debug", "env", "org", "output", "quiet", "no-headers", "show-secrets":
 		return true
 	}
 
@@ -599,6 +599,10 @@ func flagTable(flags []cmdmeta.FlagInfo) string {
 
 		if f.Required {
 			usage += " **Required.**"
+		}
+
+		if f.EscalatesTo != "" {
+			usage += " **Escalates the run to " + f.EscalatesTo + ".**"
 		}
 
 		def := ""

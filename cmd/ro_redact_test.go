@@ -152,7 +152,8 @@ func execRootWith(t *testing.T, ro bool, prep func(*factory.Factory), args ...st
 			t.Fatal("gctl-ro must wrap stdout and stderr in the RO writer")
 		}
 
-		f.IOStreams = factory.IOStreams{Out: printer.NewROWriter(&out), Err: printer.NewROWriter(&errb), In: strings.NewReader("")}
+		f.IOStreams = factory.IOStreams{Out: &out, Err: &errb, In: strings.NewReader("")}
+		secureStreams(f, true)
 		root = f
 
 		if prep != nil {
@@ -162,11 +163,13 @@ func execRootWith(t *testing.T, ro bool, prep func(*factory.Factory), args ...st
 		code = run(cmd, root, args)
 	} else {
 		cmd, f := newRootCmd("test")
-		if printer.IsRO(f.IOStreams.Out) || printer.IsRO(f.IOStreams.Err) {
-			t.Fatal("gctl must not wrap its streams")
+		if !printer.IsRO(f.IOStreams.Out) || !printer.IsRO(f.IOStreams.Err) {
+			t.Fatal("gctl must wrap stdout and stderr in the redacting writer")
 		}
 
 		f.IOStreams = factory.IOStreams{Out: &out, Err: &errb, In: strings.NewReader("")}
+		secureStreams(f, false)
+		cmd.SetErr(f.IOStreams.Err)
 		root = f
 
 		if prep != nil {
@@ -181,8 +184,8 @@ func execRootWith(t *testing.T, ro bool, prep func(*factory.Factory), args ...st
 
 // TestCorpusOnGctlRO is the acceptance: the secret corpus runs on gctl-ro apim api get
 // -o json, apim api export, apim api-key list and am token list (JSON is its only output)
-// against mocks. gctl-ro prints no canary in any format; the same command in gctl does (the
-// control, and the pin that gctl is unchanged).
+// against mocks. gctl-ro prints no canary in any format, and neither does gctl
+// unless --show-secrets (the control).
 func TestCorpusOnGctlRO(t *testing.T) {
 	docs, canaries := roCorpus(t)
 	srv := fakeAPIMAndAM(t, docs)
@@ -238,17 +241,19 @@ func TestCorpusOnGctlRO(t *testing.T) {
 		t.Errorf("gctl-ro am token list (json): exit %d, valid JSON and no canary are required", code)
 	}
 
-	// Control: in gctl the same commands still print what the server sent
-	// ("the rw gctl behaviour is unchanged"). apim api-key list
-	// left this list: gctl masks the key too (one rule for secrets
-	// in output); TestAPIKeyListMasksInBothBinaries pins it.
+	// gctl redacts the same commands by default; --show-secrets is the
+	// control: it prints what the server sent.
 	for _, args := range [][]string{
 		{"apim", "api", "get", "api-1", "-o", "json"},
 		{"apim", "api", "export", "api-1"},
 	} {
-		stdout, _, code := execRoot(t, false, args...)
+		if stdout, _, code := execRoot(t, false, args...); code != 0 || len(canaries.FindIn(stdout)) != 0 {
+			t.Errorf("gctl %s: exit %d or a canary; gctl must redact by default", strings.Join(args, " "), code)
+		}
+
+		stdout, _, code := execRoot(t, false, append(args, "--show-secrets")...)
 		if code != 0 || len(canaries.FindIn(stdout)) == 0 {
-			t.Errorf("gctl %s: exit %d and no canary; the control must show the raw value", strings.Join(args, " "), code)
+			t.Errorf("gctl %s --show-secrets: exit %d and no canary; the control must show the raw value", strings.Join(args, " "), code)
 		}
 	}
 

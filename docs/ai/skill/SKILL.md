@@ -41,8 +41,9 @@ a JSON error envelope on stderr.
    (see each item's `unmanaged`): declare it, or plan `--prune-fields` for the user to confirm.
 8. **The client controls are guard rails; the token's server-side role is the boundary.** Do not work around a
    refusal (exit `4`) with `curl` or another tool: report it.
-9. **Read API definitions with `gctl-ro`, not with `gctl apim api get` or `gctl apim api export`.** In the write
-   binary those print the upstream credentials an API holds.
+9. **Read with `gctl-ro`, and never make gctl print a secret.** Both binaries mask secrets in everything they
+   print; do not use the option that turns this off. A secret you need goes to a `0600` file through the command
+   that returns it (`--secret-file`).
 
 ## Step 1: discover what exists
 

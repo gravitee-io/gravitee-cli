@@ -91,3 +91,28 @@ func TestWalkDescribesLeaves(t *testing.T) {
 		t.Errorf("flags = %+v", get.Flags)
 	}
 }
+
+// TestFlagEscalates: a flag marked with FlagEscalates is described with its
+// escalatesTo tier, also when a leaf inherits it; other flags have none.
+func TestFlagEscalates(t *testing.T) {
+	root := &cobra.Command{Use: "gctl"}
+	root.PersistentFlags().Bool("show-secrets", false, "reveal")
+	FlagEscalates(root.PersistentFlags(), "show-secrets", TierDangerous)
+
+	leaf := &cobra.Command{Use: "get", Run: func(*cobra.Command, []string) {}}
+	leaf.Flags().Bool("plain", false, "plain")
+	root.AddCommand(leaf)
+
+	got := map[string]FlagInfo{}
+	for _, f := range Describe(leaf, false).Flags {
+		got[f.Name] = f
+	}
+
+	if f := got["show-secrets"]; f.EscalatesTo != TierDangerous || !f.Inherited {
+		t.Errorf("show-secrets = %+v", f)
+	}
+
+	if f := got["plain"]; f.EscalatesTo != "" {
+		t.Errorf("plain = %+v", f)
+	}
+}

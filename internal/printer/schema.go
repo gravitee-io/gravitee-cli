@@ -84,7 +84,7 @@ func SchemaDocument(item any) (any, error) {
 }
 
 // WriteSchema writes an encoded schema document whose data already went
-// through the schema rule (SchemaDocument). On a gctl-ro writer it skips the
+// through the schema rule (SchemaDocument). On a redacting writer it skips the
 // generic text layer, which would mask the schema's vocabulary.
 func WriteSchema(w io.Writer, data []byte) error {
 	done := markRendered(w)
@@ -109,20 +109,26 @@ func markRendered(w io.Writer) func() {
 }
 
 // Unwrapper is a writer that wraps another one (the gctl ai known-secret
-// scrubber wraps the gctl-ro writer).
+// scrubber wraps the redacting writer).
 type Unwrapper interface {
 	Unwrap() io.Writer
 }
 
-// WritesToRO reports whether w is, or wraps, a gctl-ro writer.
+// WritesToRO reports whether w is, or wraps, a redacting writer (gctl-ro,
+// or gctl without --show-secrets).
 func WritesToRO(w io.Writer) bool {
 	return findRO(w) != nil
 }
 
-// findRO returns the ROWriter w is or wraps, or nil.
+// findRO returns the ROWriter w is or wraps, or nil. An ROWriter whose raw
+// switch is on (gctl --show-secrets) counts as none.
 func findRO(w io.Writer) *ROWriter {
 	for w != nil {
 		if ro, ok := w.(*ROWriter); ok {
+			if !ro.active() {
+				return nil
+			}
+
 			return ro
 		}
 

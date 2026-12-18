@@ -29,10 +29,12 @@ gctl ai capabilities -o json | jq '{verified, server: .server.apim, unavailable:
 gctl commands --json --prefix "ai mcp-proxy" | jq '.[0] | keys'
 ```
 
-`gctl commands --json` gives, for every leaf: `path`, `args`, `flags` (name, type, default, enum, required),
-`tier` and `maxTier`, `dryRun` (`none`, `client`, `server`), `idempotent`, `availableInReadOnly`, `requires`,
-`surfaces`, `securityRelevant`, `untrustedOutputFields`, `examples`. Hidden commands (features that are not
-released) are not listed and exit `8`.
+`gctl commands --json` gives, for every leaf: `path`, `args`, `flags` (name, type, default, enum, required,
+`escalatesTo`), `tier` and `maxTier`, `dryRun` (`none`, `client`, `server`), `idempotent`, `availableInReadOnly`,
+`requires`, `surfaces`, `securityRelevant`, `untrustedOutputFields`, `examples`. A flag with `escalatesTo` raises
+any run that gives it to that tier (a flag that makes gctl print secrets is `dangerous`): treat such a run like a
+dangerous command and ask the human first. Hidden commands (features that are not released) are not listed and
+exit `8`.
 
 ## 2. Output
 

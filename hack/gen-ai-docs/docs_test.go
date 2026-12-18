@@ -696,7 +696,7 @@ var agentRules = []string{
 	"Pass `--context` explicitly on every command.",
 	"Run `gctl ai diff`, not `diff --server` or `apply`, on manifests from untrusted pull requests.",
 	"The client controls are guard rails; the token's server-side role is the boundary.",
-	"Read API definitions with `gctl-ro`, not with `gctl apim api get` or `gctl apim api export`.",
+	"Read with `gctl-ro`, and never make gctl print a secret.",
 }
 
 func TestAgentRules(t *testing.T) {
@@ -852,18 +852,30 @@ func TestAgentRuleTagsResolve(t *testing.T) {
 	}
 }
 
-// DOC-9 (in-repo half; leak_gate.py runs outside): no --show-secrets, no
-// default credentials, and GAPL is the only name of the policy language.
+// DOC-9 (in-repo half; leak_gate.py runs outside): no default credentials,
+// GAPL is the only name of the policy language, and --show-secrets is
+// described only where the security model is (the security notes and the
+// generated reference's global flags), never in a command block of any doc,
+// and never in AGENTS.md or the skill (TestAgentRules).
 func TestDocsContentGates(t *testing.T) {
 	lang := regexp.MustCompile(`(?i)\b` + "ced" + "ar" + `\b`)
 	creds := regexp.MustCompile("ad" + "min:ad" + "min|ad" + "minad" + "min") // built from parts, like the language name
+	describes := map[string]bool{
+		filepath.Join("docs", "ai", "security.md"): true,
+		filepath.Join(DefaultOut, "README.md"):     true,
+	}
 
 	for _, file := range append(docFiles(t), mustGlob(t, filepath.Join(repo, DefaultOut, "*.md"))...) {
 		data, _ := os.ReadFile(file) //nolint:gosec // repo docs
+		fenced := false
 
 		for i, line := range strings.Split(string(data), "\n") {
-			if strings.Contains(line, "show-secrets") {
-				t.Errorf("%s:%d: names show-secrets", rel(file), i+1)
+			if strings.HasPrefix(strings.TrimSpace(line), "```") {
+				fenced = !fenced
+			}
+
+			if strings.Contains(line, "show-secrets") && (fenced || !describes[rel(file)]) {
+				t.Errorf("%s:%d: names show-secrets outside the security notes, or in a command block", rel(file), i+1)
 			}
 
 			if lang.MatchString(line) {
