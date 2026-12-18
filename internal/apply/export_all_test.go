@@ -156,11 +156,7 @@ func TestExportAll(t *testing.T) {
 		t.Fatalf("placeholders %+v", ph)
 	}
 
-	// An auth profile's credentials are never returned: the export reads
-	// them from one placeholder, listed with the others.
-	if ph[1].Env != "SECRET_AUTH_PROFILE_VAULT_CREDENTIALS" || ph[1].Path != "/credentials" || ph[1].File != "03-auth-profile/vault.yaml" {
-		t.Fatalf("credentials placeholder %+v", ph[1])
-	}
+	checkCredentialsPlaceholder(t, ph[1])
 
 	readme := string(b.README())
 	for _, want := range []string{"11 objects, 2 SECRET_ placeholders", ph[0].Env, ph[1].Env, "| Application | Mobile App | " + appID,
@@ -189,6 +185,17 @@ func TestExportAll(t *testing.T) {
 
 	if _, err := Load([]string{"-"}, &all); err != nil {
 		t.Fatalf("the bundle does not load: %v", err)
+	}
+}
+
+// checkCredentialsPlaceholder: an auth profile's credentials are never
+// returned, so the export reads them from one placeholder, listed with the
+// others.
+func checkCredentialsPlaceholder(t *testing.T, p Placeholder) {
+	t.Helper()
+
+	if p.Env != "SECRET_AUTH_PROFILE_VAULT_CREDENTIALS" || p.Path != "/credentials" || p.File != "03-auth-profile/vault.yaml" {
+		t.Fatalf("credentials placeholder %+v", p)
 	}
 }
 

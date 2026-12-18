@@ -162,13 +162,15 @@ func TestCredentialsPlaceholdersAreUnique(t *testing.T) {
 
 	va, _ := valueFrom(a.Body["credentials"])
 	vb, _ := valueFrom(b.Body["credentials"])
+	envA, _ := va["env"].(string)
+	envB, _ := vb["env"].(string)
 
-	if va["env"] != "SECRET_AUTH_PROFILE_TEAM_KEY_CREDENTIALS" || vb["env"] == va["env"] ||
-		!strings.HasPrefix(vb["env"].(string), "SECRET_AUTH_PROFILE_TEAM_KEY_CREDENTIALS_") {
-		t.Fatalf("placeholders %v, %v", va["env"], vb["env"])
+	if envA != "SECRET_AUTH_PROFILE_TEAM_KEY_CREDENTIALS" || envB == envA ||
+		!strings.HasPrefix(envB, "SECRET_AUTH_PROFILE_TEAM_KEY_CREDENTIALS_") {
+		t.Fatalf("placeholders %v, %v", envA, envB)
 	}
 
-	if !strings.Contains(strings.Join(b.Warnings, "\n"), vb["env"].(string)) {
+	if !strings.Contains(strings.Join(b.Warnings, "\n"), envB) {
 		t.Fatalf("warnings %v", b.Warnings)
 	}
 }

@@ -48,8 +48,8 @@ type ReconcileKind struct {
 	// never returns, so no export carries a value: a create without one is
 	// refused before any write (APPLY-007).
 	CreateRequires []string
-	Rank         int
-	Singleton    bool
+	Rank           int
+	Singleton      bool
 }
 
 var reconcileKinds = []*ReconcileKind{

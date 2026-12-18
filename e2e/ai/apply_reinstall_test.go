@@ -49,7 +49,7 @@ spec:
   models: [{name: dr-model, taskType: CHAT}]
 `)
 
-	r := runCLI(t, "R3", CLIOpts{}, "gctl", "ai", "apply", "-f", p, "--dry-run", "-o", "json")
+	r := runCLI(t, "reinstall-provider", CLIOpts{}, "gctl", "ai", "apply", "-f", p, "--dry-run", "-o", "json")
 	if r.Code != 0 {
 		t.Fatalf("apply --dry-run exit %d (%s)", r.Code, errorCode(r.Stderr))
 	}
@@ -75,7 +75,7 @@ spec:
 
 	out := filepath.Join(t.TempDir(), "exported.yaml")
 
-	ex := runCLI(t, "R3", CLIOpts{}, "gctl", "ai", "export", "Provider", slug, "-f", out)
+	ex := runCLI(t, "reinstall-provider", CLIOpts{}, "gctl", "ai", "export", "Provider", slug, "-f", out)
 	if ex.Code != 0 {
 		t.Fatalf("export exit %d (%s)", ex.Code, errorCode(ex.Stderr))
 	}
@@ -89,7 +89,7 @@ spec:
 		t.Fatal("the export does not carry the connection in its write shape (anthropicVersion)")
 	}
 
-	d := runCLI(t, "R3", CLIOpts{}, "gctl", "ai", "diff", "-f", out, "-o", "json")
+	d := runCLI(t, "reinstall-provider", CLIOpts{}, "gctl", "ai", "diff", "-f", out, "-o", "json")
 	if d.Code != 0 {
 		t.Fatalf("diff exit %d (%s)", d.Code, errorCode(d.Stderr))
 	}
@@ -152,7 +152,7 @@ spec:
 		{"ai", "apply", "-f", p, "-o", "json"},
 		{"ai", "diff", "-f", p, "-o", "json"},
 	} {
-		r := runCLI(t, "R1", CLIOpts{}, "gctl", args...)
+		r := runCLI(t, "reinstall-auth-profile", CLIOpts{}, "gctl", args...)
 		if r.Code != 7 || !strings.Contains(r.Stdout, "APPLY-007") ||
 			!strings.Contains(r.Stdout, "add credentials with valueFrom {env|file}") {
 			t.Fatalf("%s: exit %d, want 7 with APPLY-007", strings.Join(args[:2], " "), r.Code)
@@ -209,7 +209,7 @@ func TestReinstall_EdgeFirstSavePlan(t *testing.T) {
 	p := declarativeManifest(t, "edge.yaml", "apiVersion: gctl.gravitee.io/v1alpha1\nkind: EdgeConfiguration\nspec:\n  shadowAi: {domains: []}\n")
 
 	for _, args := range [][]string{{"ai", "diff", "-f", p, "-o", "json"}, {"ai", "apply", "-f", p, "--dry-run", "-o", "json"}} {
-		r := runCLI(t, "R7", CLIOpts{Env: map[string]string{"GCTL_ORG": org, "GCTL_ENV": target}}, "gctl", args...)
+		r := runCLI(t, "reinstall-edge-first-save", CLIOpts{Env: map[string]string{"GCTL_ORG": org, "GCTL_ENV": target}}, "gctl", args...)
 		if r.Code != 0 {
 			t.Fatalf("%s: exit %d (%s)", args[1], r.Code, errorCode(r.Stderr))
 		}
