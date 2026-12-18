@@ -177,7 +177,7 @@ func (e *Engine) planItem(it *Item) error {
 		var pruned []Change
 
 		body, pruned = e.unmanagedFields(it, body, current)
-		changes = Subset(compareBody(d, body), e.compareView(d, current))
+		changes = Subset(e.compareBody(d, body), e.compareView(d, current))
 		changes = append(changes, missing(changes, pruned)...)
 		changes = append(changes, removals(d, body, current)...)
 		it.Diff = MaskChanges(changes)
@@ -249,11 +249,16 @@ func withID(m map[string]any, id string) map[string]any {
 }
 
 // compareBody is the part of the body the server can return: write-only
-// fields (credentials) are never compared, and named lists (models,
-// budgets) are compared by name, as the backends present them.
-func compareBody(d *Doc, body map[string]any) map[string]any {
+// fields (credentials) are never compared, a body is compared in the
+// backend's write shape (writeShaper), and named lists (models, budgets)
+// are compared by name, as the backends present them.
+func (e *Engine) compareBody(d *Doc, body map[string]any) map[string]any {
 	if d.rec == nil {
 		return body
+	}
+
+	if ws, ok := e.Backends[d.Kind].(writeShaper); ok {
+		body = ws.WriteShape(body)
 	}
 
 	out := map[string]any{}

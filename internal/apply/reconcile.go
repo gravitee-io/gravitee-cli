@@ -223,13 +223,27 @@ func contains(list []string, s string) bool {
 	return false
 }
 
+// writeShaper is a backend whose read shape differs from its write shape:
+// WriteShape maps a manifest body or a read object onto the write shape, so
+// apply writes that shape and compares both sides in it (a read-back of
+// what apply wrote is then a noop).
+type writeShaper interface {
+	WriteShape(m map[string]any) map[string]any
+}
+
 // providerBackend adds the models[].pricingOverride writes (PUT
-// {AIM}/providers/{pid}/models/{id} {pricingOverride}) and compares models
-// by name.
+// {AIM}/providers/{pid}/models/{id} {pricingOverride}), compares models
+// by name, and writes and compares the connection in its write shape
+// (gamma.ProviderWriteConnection: an anthropic connection reads back its
+// version as apiVersion but is written with anthropicVersion).
 type providerBackend struct{ restBackend }
 
 func (b *providerBackend) Compare(current map[string]any) map[string]any {
-	return withModelsByName(current)
+	return withModelsByName(b.WriteShape(current))
+}
+
+func (b *providerBackend) WriteShape(m map[string]any) map[string]any {
+	return gamma.ProviderWriteShape(m)
 }
 
 func withModelsByName(m map[string]any) map[string]any {
@@ -301,7 +315,7 @@ func stripPricing(body map[string]any) (map[string]any, map[string]any) {
 }
 
 func (b *providerBackend) Create(doc *Doc, body map[string]any) (map[string]any, error) {
-	plain, prices := stripPricing(body)
+	plain, prices := stripPricing(b.WriteShape(body))
 
 	state, err := b.restBackend.Create(doc, plain)
 	if err != nil {
@@ -312,7 +326,7 @@ func (b *providerBackend) Create(doc *Doc, body map[string]any) (map[string]any,
 }
 
 func (b *providerBackend) Update(doc *Doc, id string, body map[string]any) (map[string]any, error) {
-	plain, prices := stripPricing(body)
+	plain, prices := stripPricing(b.WriteShape(body))
 
 	state, err := b.restBackend.Update(doc, id, plain)
 	if err != nil {

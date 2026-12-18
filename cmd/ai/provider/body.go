@@ -17,6 +17,7 @@ package provider
 import (
 	"gravitee.io/gctl/cmd/ai/llmproxy/kit"
 	"gravitee.io/gctl/internal/clierr"
+	"gravitee.io/gctl/internal/gamma"
 )
 
 // WriteBody projects a provider as read (GET {AIM}/providers/{id}) onto the
@@ -79,7 +80,9 @@ func ModelRequest(m map[string]any) map[string]any {
 }
 
 // writeConnection maps the read shape (ProviderConnectionView) onto the
-// write shape (ProviderConnection) of the same type.
+// write shape (ProviderConnection) of the same type: header values are
+// never read back (headerNames is dropped), and the per-type mapping is the
+// one declarative apply uses (gamma.ProviderWriteConnection).
 func writeConnection(c map[string]any) map[string]any {
 	out := map[string]any{}
 
@@ -89,21 +92,7 @@ func writeConnection(c map[string]any) map[string]any {
 		}
 	}
 
-	switch kit.Str(c, "type") {
-	case "anthropic":
-		// The view pins the anthropic-version under apiVersion.
-		if _, ok := out["anthropicVersion"]; !ok && out["apiVersion"] != nil {
-			out["anthropicVersion"] = out["apiVersion"]
-		}
-
-		delete(out, "apiVersion")
-		delete(out, "deploymentName")
-	case "vertex-ai":
-		// The target follows from the region; the write shape has none.
-		delete(out, "targetUri")
-	}
-
-	return out
+	return gamma.ProviderWriteConnection(out)
 }
 
 func asList(v any) []any {

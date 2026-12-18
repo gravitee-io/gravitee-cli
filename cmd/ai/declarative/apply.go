@@ -60,7 +60,9 @@ WorkflowTool, EdgeConfiguration) are read by their natural key, compared and wri
 through the module APIs: not atomic, and without a server dry run (EdgeConfiguration excepted).
 A Guardrail update is a conditional PUT: apply sends the version it has just read as If-Match
 (the server answers 428 without one), so a guardrail changed in between fails the item instead
-of being overwritten.
+of being overwritten. A Provider's connection is written and compared in its write shape: an
+anthropic connection is sent with anthropicVersion (its read-back says apiVersion), and a manifest
+may use either key, so a second diff is a noop.
 
 A Subscription references its plan by planHrid; when its API is declared in the same set, a
 planHrid that names none of that API's plans is refused before any request (exit 2).

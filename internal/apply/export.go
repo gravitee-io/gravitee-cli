@@ -23,6 +23,7 @@ import (
 	"gravitee.io/gctl/internal/automation"
 	"gravitee.io/gctl/internal/client"
 	"gravitee.io/gctl/internal/clierr"
+	"gravitee.io/gctl/internal/gamma"
 	"gravitee.io/gctl/internal/redact"
 )
 
@@ -368,6 +369,10 @@ func reconcileExport(rk *ReconcileKind, cur map[string]any) *Export {
 
 	if rk.Name == "Provider" {
 		body["models"] = providerModels(body["models"])
+		// The connection in its write shape: an anthropic version applies
+		// as anthropicVersion (the read shape says apiVersion).
+		body = gamma.ProviderWriteShape(body)
+		x.Body = body
 	}
 
 	if rk.Name == "AuthProfile" {

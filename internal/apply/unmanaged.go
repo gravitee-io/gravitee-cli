@@ -400,7 +400,7 @@ func (e *Engine) unmanagedFields(it *Item, body, current map[string]any) (map[st
 		return body, nil
 	}
 
-	fields := unmanaged(d.Kind, compareBody(d, body), e.compareView(d, current))
+	fields := unmanaged(d.Kind, e.compareBody(d, body), e.compareView(d, current))
 	if len(fields) == 0 {
 		return body, nil
 	}
