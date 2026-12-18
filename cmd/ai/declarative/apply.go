@@ -58,6 +58,9 @@ KUBERNETES) and are read-only in the console; apply never adopts an object made 
 Client-reconcile kinds (apiVersion gctl.gravitee.io/v1alpha1: AuthProfile, Provider, Guardrail,
 WorkflowTool, EdgeConfiguration) are read by their natural key, compared and written
 through the module APIs: not atomic, and without a server dry run (EdgeConfiguration excepted).
+On an environment with no edge configuration yet, an EdgeConfiguration plans a create: its PUT is
+the first save (as 'gctl ai edge config apply' does it), dangerous like every edge change, and the
+plan says that gatewayUrl and reactorUrl lock after it.
 A Guardrail update is a conditional PUT: apply sends the version it has just read as If-Match
 (the server answers 428 without one), so a guardrail changed in between fails the item instead
 of being overwritten. A Provider's connection is written and compared in its write shape: an

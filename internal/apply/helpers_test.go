@@ -108,6 +108,11 @@ func (s *memStack) Get(p string) ([]byte, error) {
 
 		return json.Marshal(map[string]any{"data": data, "pagination": map[string]any{"totalCount": len(data), "perPage": 100}})
 	case strings.HasSuffix(path, "/modules/edge/configuration"):
+		if s.edge == nil {
+			// An environment with no edge configuration yet (4.14 answer).
+			return nil, client.MapHTTPError(404, []byte(`{"httpStatus":404,"message":"No edge configuration for environment DEFAULT"}`))
+		}
+
 		return json.Marshal(s.edge)
 	}
 

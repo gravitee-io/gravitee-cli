@@ -18,6 +18,8 @@ package aie2e
 
 import (
 	"encoding/json"
+	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
@@ -161,6 +163,66 @@ spec:
 
 	if w := declarativeWrites(t); len(w) != 0 {
 		t.Fatalf("a refused plan wrote: %+v", w)
+	}
+
+	declarativeNoBlocked(t)
+}
+
+// On an existing environment with no edge configuration yet, diff and
+// apply --dry-run of an EdgeConfiguration plan the first save (a dangerous
+// create) with no write. The test never creates an environment: when every
+// environment already has an edge configuration it skips, and the first
+// save is proved on the fake (TestDeclarativeEdgeFirstSaveOnTheFake).
+func TestReinstall_EdgeFirstSavePlan(t *testing.T) {
+	requireLive(t)
+
+	org, _ := orgEnv()
+
+	status, body := rawGet(t, "/management/organizations/"+url.PathEscape(org)+"/environments")
+	if status != http.StatusOK {
+		t.Fatalf("list environments: %d", status)
+	}
+
+	var envs []struct {
+		ID string `json:"id"`
+	}
+
+	if err := json.Unmarshal(body, &envs); err != nil {
+		t.Fatal("the environment list is not JSON")
+	}
+
+	target := ""
+
+	for _, e := range envs {
+		s, b := rawGet(t, "/gamma/organizations/"+url.PathEscape(org)+"/environments/"+url.PathEscape(e.ID)+"/modules/edge/configuration")
+		if s == http.StatusNotFound && strings.Contains(strings.ToLower(string(b)), "no edge configuration") {
+			target = e.ID
+
+			break
+		}
+	}
+
+	if target == "" {
+		t.Skipf("all %d environments have an edge configuration; never creating one", len(envs))
+	}
+
+	p := declarativeManifest(t, "edge.yaml", "apiVersion: gctl.gravitee.io/v1alpha1\nkind: EdgeConfiguration\nspec:\n  shadowAi: {domains: []}\n")
+
+	for _, args := range [][]string{{"ai", "diff", "-f", p, "-o", "json"}, {"ai", "apply", "-f", p, "--dry-run", "-o", "json"}} {
+		r := runCLI(t, "R7", CLIOpts{Env: map[string]string{"GCTL_ORG": org, "GCTL_ENV": target}}, "gctl", args...)
+		if r.Code != 0 {
+			t.Fatalf("%s: exit %d (%s)", args[1], r.Code, errorCode(r.Stderr))
+		}
+
+		res := declarativeResult(t, r)
+		if len(res.Items) != 1 || res.Items[0].Action != "create" || res.Items[0].Tier != "dangerous" ||
+			!strings.Contains(r.Stdout, "lock after it") {
+			t.Fatalf("%s: %+v", args[1], res.Items)
+		}
+	}
+
+	if w := declarativeWrites(t); len(w) != 0 {
+		t.Fatalf("a first-save plan wrote: %+v", w)
 	}
 
 	declarativeNoBlocked(t)

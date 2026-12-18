@@ -50,6 +50,10 @@ func tierOf(d *Doc, action string, current, body map[string]any) (string, []stri
 		reasons = append(reasons, d.Kind+" replaces an environment-wide singleton")
 	}
 
+	if d.Kind == "EdgeConfiguration" && action == ActionCreate {
+		reasons = append(reasons, edgeFirstSave)
+	}
+
 	reasons = append(reasons, escalations(d, current, body)...)
 
 	if len(reasons) > 0 {
