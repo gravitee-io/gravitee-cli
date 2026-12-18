@@ -262,7 +262,49 @@ func resolve(docs []*Doc, d *Doc, out Outputs) (map[string]any, []string, error)
 
 	m, _ := resolved.(map[string]any)
 
+	if err := decodeSecretObjects(d, m); err != nil {
+		return nil, nil, err
+	}
+
 	return m, pending, nil
+}
+
+// decodeSecretObjects decodes a secret field of a reconcile kind taken
+// whole from one valueFrom {env|file} (an export's credentials
+// placeholder): its value is the field's object as JSON. A value that is
+// not a JSON object is refused (exit 2) without echoing it. The decoded
+// secret parts are registered with the scrubber.
+func decodeSecretObjects(d *Doc, body map[string]any) error {
+	if d.rec == nil {
+		return nil
+	}
+
+	for _, f := range d.rec.SecretFields {
+		vf, ok := valueFrom(d.Body[f])
+		if !ok {
+			continue
+		}
+
+		if _, isRef := parseRef(vf); isRef {
+			continue
+		}
+
+		s, ok := body[f].(string)
+		if !ok {
+			continue
+		}
+
+		var obj map[string]any
+		if json.Unmarshal([]byte(s), &obj) != nil || obj == nil {
+			return clierr.Usage("%s: /%s comes whole from one valueFrom, so its value must be the %s object as JSON", d.Source, f, f).
+				WithHint(`for a bearer token: {"type":"bearer","token":"<token>"}; or give each field its own valueFrom {env|file}`)
+		}
+
+		registerSecrets(obj, true)
+		body[f] = obj
+	}
+
+	return nil
 }
 
 func resolveOne(docs []*Doc, d *Doc, vf map[string]any, out Outputs) (any, string, error) {

@@ -126,6 +126,13 @@ instead ("accepted": true on the finding), and an item created or updated despit
 dangerous (tierReasons names the rules), so it needs --confirm. A literal secret (APPLY-005) and  
 an unconditional permit (GAPL-010, see --allow-broad-permit) stay errors.  
   
+APPLY-007: an AuthProfile that does not exist yet needs credentials, which the server never  
+returns. The plan (apply, apply --dry-run and diff) refuses a create without them with exit 7  
+before any write, and the finding says to add credentials with valueFrom {env|file}; it stays an  
+error under --lint=warn. An update needs none: the stored credentials are kept. A secret field  
+taken whole from one valueFrom {env|file} (an export's SECRET_AUTH_PROFILE_&lt;NAME&gt;_CREDENTIALS)  
+holds the object as JSON; any other value is refused (exit 2) without printing it.  
+  
 --dry-run (and diff --server) sends the resolved manifests, secrets included, to the server's dry  
 run, which may contact the upstreams they name (a catalog MCP server's discovery).  
   
@@ -378,7 +385,10 @@ The export is always redacted: each masked secret is replaced with a valueFrom.e
 named after the object and the field, SECRET_&lt;KIND&gt;_&lt;HRID&gt;_&lt;PATH&gt; (for example  
 SECRET_MCP_PROXY_ORDERS_PROXY_UPSTREAMAUTH_TOKEN; a name over 120 characters is cut and ends with  
 a hash), and named in a warning; set those variables, or put secret:// references there, before  
-applying. apply refuses a SECRET_ variable that feeds two objects. A plan without an hrid gets  
+applying. apply refuses a SECRET_ variable that feeds two objects. An AuthProfile's credentials are  
+never returned, so its export reads them whole from SECRET_AUTH_PROFILE_&lt;NAME&gt;_CREDENTIALS, which  
+holds the credentials object as JSON ({"type":"bearer","token":"&lt;token&gt;"} for a bearer token); or give  
+each credentials field its own valueFrom {env|file}. A plan without an hrid gets  
 one from its name (lower case, unique within the API) and loses its source id, so a Subscription  
 can reference it with planHrid; a warning lists the derived hrids. Documentation pages lose their  
 source ids the same way (a parentId becomes the parent page's parentHrid). An hrid derived for an  

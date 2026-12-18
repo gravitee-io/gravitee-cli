@@ -67,7 +67,10 @@ The export is always redacted: each masked secret is replaced with a valueFrom.e
 named after the object and the field, SECRET_<KIND>_<HRID>_<PATH> (for example
 SECRET_MCP_PROXY_ORDERS_PROXY_UPSTREAMAUTH_TOKEN; a name over 120 characters is cut and ends with
 a hash), and named in a warning; set those variables, or put secret:// references there, before
-applying. apply refuses a SECRET_ variable that feeds two objects. A plan without an hrid gets
+applying. apply refuses a SECRET_ variable that feeds two objects. An AuthProfile's credentials are
+never returned, so its export reads them whole from SECRET_AUTH_PROFILE_<NAME>_CREDENTIALS, which
+holds the credentials object as JSON ({"type":"bearer","token":"<token>"} for a bearer token); or give
+each credentials field its own valueFrom {env|file}. A plan without an hrid gets
 one from its name (lower case, unique within the API) and loses its source id, so a Subscription
 can reference it with planHrid; a warning lists the derived hrids. Documentation pages lose their
 source ids the same way (a parentId becomes the parent page's parentHrid). An hrid derived for an

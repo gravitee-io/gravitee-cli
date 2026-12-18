@@ -84,6 +84,10 @@ func (e *Engine) Plan(set *Set, res *Result) error {
 			it.Status, it.Error, it.err = StatusFailed, errorText(err), err
 		}
 
+		if hasLintError(it.Lint) {
+			failed = true
+		}
+
 		res.Notes = append(res.Notes, unmanagedNotes(it)...)
 	}
 
@@ -91,10 +95,35 @@ func (e *Engine) Plan(set *Set, res *Result) error {
 	res.Finish()
 
 	if failed {
-		return lintError(res, "every item was planned; fix or accept (--lint=warn) the refused ones")
+		return lintError(res, "every item was planned and nothing was written; fix or accept (--lint=warn) the refused ones "+
+			"(APPLY-005, APPLY-007 and GAPL-010 stay errors)")
 	}
 
 	return nil
+}
+
+// createRequired is APPLY-007: a reconcile kind created without a field
+// its create needs and the server never returns (an AuthProfile's
+// credentials, which no export of it carries). The server would refuse the
+// create once apply reached it, after the earlier items were written; the
+// plan refuses it before any write. An update is not checked: the field is
+// write-only and an update keeps the stored value.
+func createRequired(d *Doc) []Finding {
+	if d.rec == nil {
+		return nil
+	}
+
+	var out []Finding
+
+	for _, f := range d.rec.CreateRequires {
+		if d.Body[f] == nil {
+			out = append(out, Finding{Rule: "APPLY-007", Severity: SeverityError, Source: d.Source,
+				Message: "/" + f + " is required to create this " + d.Kind + " and the server never returns it " +
+					"(an export has a valueFrom.env placeholder for it): add " + f + " with valueFrom {env|file}"})
+		}
+	}
+
+	return out
 }
 
 func lintError(res *Result, what string) error {
@@ -192,6 +221,7 @@ func (e *Engine) planItem(it *Item) error {
 
 	if it.Action == ActionCreate {
 		it.Diff = []Change{{Path: "/", To: "(new object)"}}
+		it.Lint = append(it.Lint, createRequired(d)...)
 	}
 
 	if err := checkEdgeURLLock(d, current, body); err != nil {

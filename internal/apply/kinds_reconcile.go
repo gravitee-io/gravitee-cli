@@ -40,8 +40,14 @@ type ReconcileKind struct {
 	// (credentials): sent on create only, never compared.
 	WriteOnly []string
 	// SecretFields are top-level fields that hold credentials: their values
-	// must come from valueFrom {file|env} (APPLY-005 is an error here).
+	// must come from valueFrom {file|env} (APPLY-005 is an error here). A
+	// secret field taken whole from one valueFrom {file|env} holds its
+	// object as JSON.
 	SecretFields []string
+	// CreateRequires are top-level fields a create needs that the server
+	// never returns, so no export carries a value: a create without one is
+	// refused before any write (APPLY-007).
+	CreateRequires []string
 	Rank         int
 	Singleton    bool
 }
@@ -49,7 +55,7 @@ type ReconcileKind struct {
 var reconcileKinds = []*ReconcileKind{
 	{Name: "AuthProfile", KeyField: "name", Rank: 3, Tier: automation.TierWrite, Shape: "live",
 		Leaf: "auth-profile create|update", DeleteLeaf: "auth-profile delete",
-		WriteOnly: []string{"credentials"}, SecretFields: []string{"credentials"},
+		WriteOnly: []string{"credentials"}, SecretFields: []string{"credentials"}, CreateRequires: []string{"credentials"},
 		Description: "A stored upstream credential (AIM auth profile); credentials come from valueFrom only"},
 	{Name: "Provider", KeyField: "slug", Rank: 4, Tier: automation.TierWrite, Shape: "live",
 		Leaf: "provider create|update, model price", DeleteLeaf: "provider delete",

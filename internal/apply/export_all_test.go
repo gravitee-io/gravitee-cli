@@ -151,13 +151,19 @@ func TestExportAll(t *testing.T) {
 	}
 
 	ph := b.Placeholders()
-	if len(ph) != 1 || ph[0].Env != "SECRET_API_V4_DEFINITION_ORDERS_API_ENDPOINTGROUPS_0_ENDPOINTS_0_CONFIGURATION_AUTHENTICATION_APIKEY" ||
+	if len(ph) != 2 || ph[0].Env != "SECRET_API_V4_DEFINITION_ORDERS_API_ENDPOINTGROUPS_0_ENDPOINTS_0_CONFIGURATION_AUTHENTICATION_APIKEY" ||
 		ph[0].File != "70-api-v4-definition/orders-api.yaml" {
 		t.Fatalf("placeholders %+v", ph)
 	}
 
+	// An auth profile's credentials are never returned: the export reads
+	// them from one placeholder, listed with the others.
+	if ph[1].Env != "SECRET_AUTH_PROFILE_VAULT_CREDENTIALS" || ph[1].Path != "/credentials" || ph[1].File != "03-auth-profile/vault.yaml" {
+		t.Fatalf("credentials placeholder %+v", ph[1])
+	}
+
 	readme := string(b.README())
-	for _, want := range []string{"11 objects, 1 SECRET_ placeholders", ph[0].Env, "| Application | Mobile App | " + appID,
+	for _, want := range []string{"11 objects, 2 SECRET_ placeholders", ph[0].Env, ph[1].Env, "| Application | Mobile App | " + appID,
 		"## Skipped", "the subscription is CLOSED", "### 80-subscription/orders-api--mobile-app-keys.yaml",
 		"API keys are never exported"} {
 		if !strings.Contains(readme, want) {

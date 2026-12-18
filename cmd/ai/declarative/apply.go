@@ -132,6 +132,13 @@ instead ("accepted": true on the finding), and an item created or updated despit
 dangerous (tierReasons names the rules), so it needs --confirm. A literal secret (APPLY-005) and
 an unconditional permit (GAPL-010, see --allow-broad-permit) stay errors.
 
+APPLY-007: an AuthProfile that does not exist yet needs credentials, which the server never
+returns. The plan (apply, apply --dry-run and diff) refuses a create without them with exit 7
+before any write, and the finding says to add credentials with valueFrom {env|file}; it stays an
+error under --lint=warn. An update needs none: the stored credentials are kept. A secret field
+taken whole from one valueFrom {env|file} (an export's SECRET_AUTH_PROFILE_<NAME>_CREDENTIALS)
+holds the object as JSON; any other value is refused (exit 2) without printing it.
+
 --dry-run (and diff --server) sends the resolved manifests, secrets included, to the server's dry
 run, which may contact the upstreams they name (a catalog MCP server's discovery).
 

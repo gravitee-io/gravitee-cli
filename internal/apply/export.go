@@ -376,7 +376,13 @@ func reconcileExport(rk *ReconcileKind, cur map[string]any) *Export {
 	}
 
 	if rk.Name == "AuthProfile" {
-		x.Warnings = append(x.Warnings, "/credentials are never returned: add credentials with valueFrom {file|env} before applying")
+		// The server never returns credentials: the export reads the whole
+		// object from one placeholder, so the manifest applies once it is set.
+		env := placeholderEnv(rk.Name, x.Key, "/credentials")
+		body["credentials"] = map[string]any{"valueFrom": map[string]any{"env": env}}
+		x.Warnings = append(x.Warnings, "/credentials are never returned: the export reads them from valueFrom.env "+env+
+			`, which holds the whole credentials object as JSON (a bearer token: {"type":"bearer","token":"<token>"}); `+
+			"set that variable, or give each credentials field its own valueFrom {env|file}, before applying")
 	}
 
 	x.Warnings = append(x.Warnings, maskedWarnings(x.Kind, x.Key, body)...)

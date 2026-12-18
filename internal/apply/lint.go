@@ -48,7 +48,7 @@ const (
 )
 
 // strictRules stay errors under --lint=warn.
-var strictRules = map[string]bool{"APPLY-005": true, "GAPL-010": true}
+var strictRules = map[string]bool{"APPLY-005": true, "APPLY-007": true, "GAPL-010": true}
 
 // Lint runs the client rules on one document:
 //   - APPLY-001: an endpoint named like its endpoint group (the server dry
@@ -56,6 +56,8 @@ var strictRules = map[string]bool{"APPLY-005": true, "GAPL-010": true}
 //   - APPLY-005: a literal secret in a secret-keyed field (a warning; an
 //     error on protected contexts and for the reconcile kinds, whose secrets
 //     come only from valueFrom);
+//   - APPLY-007 (at plan time, see createRequired): a create without a
+//     write-only field it needs (an AuthProfile's credentials);
 //   - GAPL rules on an AuthzPolicy's policyText (internal/gapl);
 //   - APPLY-010..013 on flow/step conditions and plan selection rules
 //     (lint_el.go).
