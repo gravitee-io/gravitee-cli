@@ -197,8 +197,9 @@ Every example in these guides runs against a live APIM 4.14 stack in the project
 
 ### Try `gctl ai`
 
-Until `gctl ai` is released, build it from the branch that carries it. Prerequisites: Go (the version in `go.mod`,
-`go version` to check), `git` and `make`.
+Until `gctl ai` is released, build it from the branch that carries it. Prerequisites: Go (the version in `go.mod`
+or newer, `go version` to check; with the default `GOTOOLCHAIN=auto` an older Go downloads the right toolchain),
+`git` and `make`.
 
 1. Get the code on the right branch. A default clone lands on `main`, which has no `gctl ai`:
 
@@ -217,8 +218,13 @@ Until `gctl ai` is released, build it from the branch that carries it. Prerequis
    gctl ai --help                               # lists the ai command groups
    ```
 
+   An agent's shell may not keep `export PATH` from one command to the next: call `~/.local/bin/gctl` by its absolute
+   path, or add the `export` line to the shell profile.
+
 3. Create a Personal Access Token in the APIM console (your user, then Tokens) and save it to a file only you can
-   read, for example `pbpaste > ~/apim-pat.txt && chmod 600 ~/apim-pat.txt` after copying it.
+   read, for example `pbpaste > ~/apim-pat.txt && chmod 600 ~/apim-pat.txt` after copying it (macOS). Elsewhere, paste
+   it into the file with an editor, or run `(umask 077; read -rs PAT && printf '%s\n' "$PAT" > ~/apim-pat.txt)` and
+   paste it at the silent prompt. Never put the token itself on a command line.
 
 4. Log in. `--token-stdin` reads the token from the file, so it never appears in argv or the shell history:
 
@@ -235,6 +241,9 @@ Until `gctl ai` is released, build it from the branch that carries it. Prerequis
    gctl-ro ai doctor --context dev          # health and governance checks
    gctl commands --json --prefix ai         # every ai command, its flags and its risk tier
    ```
+
+   `doctor` exits 10 when a check fails on the server: that is a finding about the environment, not a broken install.
+   `gctl commands` lists every tier; `gctl-ro commands` lists only the read-only commands an agent on `gctl-ro` can run.
 
 6. Make a change safely: preview, then confirm. Start a bundle from a template (`gctl ai bundle init --help` lists
    them) or write the YAML yourself, then:
