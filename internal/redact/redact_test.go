@@ -143,6 +143,7 @@ func TestIsSecretKeyPositive(t *testing.T) {
 		"apiKey", "api_key", "x-api-key", "X-Api-Key", "privateKey", "private.key", "credentials", "authorization",
 		"Authorization", "proxy-authorization", "bearer", "cookie", "set-cookie", "clientAssertion", "passphrase",
 		"secretAccessKey", "awsAccessKey", "connectionString", "sasToken", "serviceAccountKey", "serviceAccountJson",
+		"sshKey", "git.ssh_key",
 	} {
 		if !IsSecretKey(k) {
 			t.Errorf("IsSecretKey(%q) = false, want true", k)
@@ -157,7 +158,7 @@ func TestIsSecretKeyNegative(t *testing.T) {
 		"apiKeyHeader", "tokenUrl", "authorizeUrl", "headerName", "headerNames", "discoverySecretStored", "key",
 		"useKeyOnly", "keyStore", "type", "tokenEndpoint", "publicKey", "keyId", "accessTokenValiditySeconds",
 		"passwordPolicy", "secretExpirationSettings", "nextPageToken", "name",
-		"value", "id", "accessKeyId", "tokenType", "secretRef", "authentication", "",
+		"value", "id", "accessKeyId", "tokenType", "secretRef", "authentication", "sshKeyId", "",
 	} {
 		if IsSecretKey(k) {
 			t.Errorf("IsSecretKey(%q) = true, want false", k)

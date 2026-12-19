@@ -94,6 +94,8 @@ var secretSuffixes = []string{
 	// keypass), first masked by the gctl-ro printer only.
 	"storepass",
 	"keypass",
+	// An SSH key (sshKey, git.ssh_key): a private key in practice.
+	"sshkey",
 }
 
 // safeKeys are false positives of the suffix rule, merged from the AM support
