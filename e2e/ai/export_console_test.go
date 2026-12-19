@@ -221,8 +221,9 @@ func TestEXP2_ExportAll(t *testing.T) {
 	assertNoSecrets(t, r.Stdout, r.Stderr)
 
 	var res struct {
-		Placeholders []string `json:"placeholders"`
-		Skipped      []struct {
+		Placeholders     []string `json:"placeholders"`
+		JSONPlaceholders []string `json:"jsonPlaceholders"`
+		Skipped          []struct {
 			Kind      string `json:"kind"`
 			Reason    string `json:"reason"`
 			WholeKind bool   `json:"wholeKind"`
@@ -281,10 +282,19 @@ func TestEXP2_ExportAll(t *testing.T) {
 		t.Fatalf("%d write(s) during an export", n)
 	}
 
-	// the bundle loads and plans: diff only reads.
+	// the bundle loads and plans: diff only reads. A JSON placeholder (an
+	// AuthProfile's credentials) holds the whole object as JSON.
+	isJSON := map[string]bool{}
+	for _, p := range res.JSONPlaceholders {
+		isJSON[p] = true
+	}
+
 	envs := map[string]string{}
 	for i, p := range res.Placeholders {
 		envs[p] = "dr-e2e-synthetic-" + declarativeItoa(i)
+		if isJSON[p] {
+			envs[p] = `{"type":"bearer","token":"` + envs[p] + `"}`
+		}
 	}
 
 	d := runCLI(t, "EXP-2", CLIOpts{Env: envs}, "gctl-ro", "ai", "diff", "-f", dir, "--lint=warn", "-o", "json")

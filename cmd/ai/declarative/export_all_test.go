@@ -22,6 +22,8 @@ import (
 	"testing"
 
 	"gravitee.io/gctl/internal/client"
+	"gravitee.io/gctl/internal/gamma"
+	"gravitee.io/gctl/internal/testutil"
 )
 
 // with nothing it can read, --all still writes a README, lists every
@@ -87,6 +89,56 @@ func TestExportAllUsageErrors(t *testing.T) {
 	}
 }
 
+// --all -o json names the placeholders whose value is an object as JSON
+// (an AuthProfile's credentials) apart from the plain-string ones.
+func TestExportAllNamesJSONPlaceholders(t *testing.T) {
+	app := oneAppClient()
+	fc := &client.FakeClient{GetFunc: func(p string) ([]byte, error) {
+		if path, _, _ := strings.Cut(p, "?"); strings.HasSuffix(path, "/aim/auth-profiles") {
+			return []byte(`{"data":[{"id":"ap-3","name":"Vault","strategy":"BEARER"}],"pagination":{"totalCount":1}}`), nil
+		}
+
+		return app.GetFunc(p)
+	}}
+
+	dir := filepath.Join(t.TempDir(), "out")
+
+	lists := func(tc *testutil.TestContext) {
+		tc.Factory.SetAIService(&gamma.MockService{
+			MockDiscovery: gamma.MockDiscovery{CapabilitiesFunc: func() (*gamma.Capabilities, error) {
+				return &gamma.Capabilities{APIM: "4.14.3", Modules: map[string]string{"apim": "4.14.3", "aim": "6.0.0"}}, nil
+			}},
+			MockAuthProfile: gamma.MockAuthProfile{ListAuthProfilesFunc: func(gamma.ListOpts) (gamma.Page, error) {
+				return gamma.Page{Items: []json.RawMessage{json.RawMessage(`{"id":"ap-3","name":"Vault"}`)}, TotalCount: 1}, nil
+			}},
+		})
+	}
+
+	r := runCmd(t, fc, "json", lists, "export", "--all", "-d", dir)
+	if r.err != nil {
+		t.Fatal(r.err)
+	}
+
+	var out struct {
+		Placeholders     []string `json:"placeholders"`
+		JSONPlaceholders []string `json:"jsonPlaceholders"`
+	}
+
+	if err := json.Unmarshal([]byte(r.stdout()), &out); err != nil {
+		t.Fatal(err)
+	}
+
+	if len(out.JSONPlaceholders) != 1 || out.JSONPlaceholders[0] != "SECRET_AUTH_PROFILE_VAULT_CREDENTIALS" ||
+		len(out.Placeholders) != 1 {
+		t.Fatalf("stdout %s", r.stdout())
+	}
+
+	readme, err := os.ReadFile(filepath.Join(dir, "README.md")) //nolint:gosec // the test's own temp dir
+	if err != nil || !strings.Contains(string(readme), "| SECRET_AUTH_PROFILE_VAULT_CREDENTIALS | JSON object | AuthProfile |") {
+		t.Fatalf("README: %v\n%s", err, readme)
+	}
+}
+
 // oneAppClient serves one console application through the management v1
 // list and get; every other read is a 404.
 func oneAppClient() *client.FakeClient {
@@ -126,7 +178,8 @@ func TestExportAllWritesObjects(t *testing.T) {
 		Skipped      []any    `json:"skipped"`
 	}
 
-	if err := json.Unmarshal([]byte(r.stdout()), &out); err != nil || out.Objects != 1 || len(out.Skipped) == 0 {
+	if err := json.Unmarshal([]byte(r.stdout()), &out); err != nil || out.Objects != 1 || len(out.Skipped) == 0 ||
+		!strings.Contains(r.stdout(), `"jsonPlaceholders": []`) {
 		t.Fatalf("stdout %s: %v", r.stdout(), err)
 	}
 

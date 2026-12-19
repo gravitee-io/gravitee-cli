@@ -158,8 +158,13 @@ func TestExportAll(t *testing.T) {
 
 	checkCredentialsPlaceholder(t, ph[1])
 
+	if ph[0].JSON {
+		t.Fatalf("a plain-string placeholder is marked JSON: %+v", ph[0])
+	}
+
 	readme := string(b.README())
-	for _, want := range []string{"11 objects, 2 SECRET_ placeholders", ph[0].Env, ph[1].Env, "| Application | Mobile App | " + appID,
+	for _, want := range []string{"11 objects, 2 SECRET_ placeholders", "| " + ph[0].Env + " | string | ApiV4Definition |",
+		"| " + ph[1].Env + " | JSON object | AuthProfile |", "| Application | Mobile App | " + appID,
 		"## Skipped", "the subscription is CLOSED", "### 80-subscription/orders-api--mobile-app-keys.yaml",
 		"API keys are never exported"} {
 		if !strings.Contains(readme, want) {
@@ -194,7 +199,7 @@ func TestExportAll(t *testing.T) {
 func checkCredentialsPlaceholder(t *testing.T, p Placeholder) {
 	t.Helper()
 
-	if p.Env != "SECRET_AUTH_PROFILE_VAULT_CREDENTIALS" || p.Path != "/credentials" || p.File != "03-auth-profile/vault.yaml" {
+	if p.Env != "SECRET_AUTH_PROFILE_VAULT_CREDENTIALS" || p.Path != "/credentials" || p.File != "03-auth-profile/vault.yaml" || !p.JSON {
 		t.Fatalf("credentials placeholder %+v", p)
 	}
 }

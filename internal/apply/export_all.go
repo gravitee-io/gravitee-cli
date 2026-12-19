@@ -68,13 +68,16 @@ type Bundle struct {
 	Skipped []Skipped
 }
 
-// Placeholder is a SECRET_ variable an exported object reads.
+// Placeholder is a SECRET_ variable an exported object reads. JSON marks a
+// variable that holds a whole object as JSON (an AuthProfile's credentials),
+// not a plain string.
 type Placeholder struct {
 	Env  string `json:"env"`
 	Kind string `json:"kind"`
 	Key  string `json:"key"`
 	Path string `json:"path"`
 	File string `json:"file"`
+	JSON bool   `json:"json,omitempty"`
 }
 
 // Placeholders lists every SECRET_ variable of the bundle, sorted.
@@ -84,7 +87,8 @@ func (b *Bundle) Placeholders() []Placeholder {
 	for _, it := range b.Items {
 		walkValueFrom(it.X.Body, "", func(path string, vf map[string]any) {
 			if env, _ := vf["env"].(string); strings.HasPrefix(env, PlaceholderPrefix) {
-				out = append(out, Placeholder{Env: env, Kind: it.X.Kind, Key: it.X.Key, Path: path, File: it.File})
+				out = append(out, Placeholder{Env: env, Kind: it.X.Kind, Key: it.X.Key, Path: path, File: it.File,
+					JSON: wholeSecretField(it.X.Kind, path)})
 			}
 		})
 	}
@@ -92,6 +96,20 @@ func (b *Bundle) Placeholders() []Placeholder {
 	sort.Slice(out, func(i, j int) bool { return out[i].Env < out[j].Env })
 
 	return out
+}
+
+// wholeSecretField reports whether path is a secret field of a reconcile
+// kind taken whole from one valueFrom: its value is the object as JSON.
+func wholeSecretField(kind, path string) bool {
+	if rk := reconcileKindByName(kind); rk != nil {
+		for _, f := range rk.SecretFields {
+			if path == "/"+f {
+				return true
+			}
+		}
+	}
+
+	return false
 }
 
 // unwalkedKinds are the Automation kinds a bulk export does not walk, and
@@ -657,11 +675,17 @@ func (b *Bundle) README() []byte {
 		fmt.Fprintf(&r, "| %s | %s | %s | %s |\n", it.X.Kind, mdCell(name), mdCell(it.ID), mdCell(it.File))
 	}
 
-	r.WriteString("\n## Secret placeholders\n\nNames only: no value is exported.\n\n" +
-		"| Variable | Kind | Object | Field | File |\n|---|---|---|---|---|\n")
+	r.WriteString("\n## Secret placeholders\n\nNames only: no value is exported. A JSON value is the whole object as JSON " +
+		"(AuthProfile credentials for a bearer token: `{\"type\":\"bearer\",\"token\":\"<token>\"}`); any other value is the plain string.\n\n" +
+		"| Variable | Value | Kind | Object | Field | File |\n|---|---|---|---|---|---|\n")
 
 	for _, p := range ph {
-		fmt.Fprintf(&r, "| %s | %s | %s | %s | %s |\n", mdCell(p.Env), p.Kind, mdCell(p.Key), mdCell(p.Path), mdCell(p.File))
+		value := "string"
+		if p.JSON {
+			value = "JSON object"
+		}
+
+		fmt.Fprintf(&r, "| %s | %s | %s | %s | %s | %s |\n", mdCell(p.Env), value, p.Kind, mdCell(p.Key), mdCell(p.Path), mdCell(p.File))
 	}
 
 	r.WriteString("\n## Skipped\n\n| Kind | Name | Source id | Reason |\n|---|---|---|---|\n")

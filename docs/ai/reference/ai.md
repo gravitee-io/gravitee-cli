@@ -408,7 +408,8 @@ providers, applications, authz entities (not those synced from the AI catalog or
 catalog MCP servers, guardrails, v4 APIs (MCP proxies included), workflow tools, subscriptions (not  
 closed or rejected ones) and the edge configuration. It writes one manifest per object in one folder  
 per kind, named by apply order (05-application, 70-api-v4-definition, ...), and a README.md that lists  
-the objects, every SECRET_ placeholder, every warning and everything it skipped. Subscriptions name the  
+the objects, every SECRET_ placeholder (marked "JSON object" when its value is a whole object as JSON,  
+also named in jsonPlaceholders with -o json), every warning and everything it skipped. Subscriptions name the  
 exported hrids of their API, plan and application; two objects that derive the same hrid are told  
 apart by their source id, and a placeholder that reads the same as another object's once sanitised  
 (hrids grok.proxy and grok_proxy) ends with a hash. It only reads and never stops on one object: an object it cannot read or  
