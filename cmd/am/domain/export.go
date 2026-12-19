@@ -67,14 +67,20 @@ application's certificate to the default certificate of the target domain.
 
 Groups and flows are not exported.
 
-AM masks secrets as ******** in its responses, so the export holds the masked
-value. 'domain apply' keeps the stored secret when it updates a resource, but it
-needs the real value to create one: replace the masked values before you apply
-the file to another domain or stack.
+AM masks some secrets as ******** in its responses, so the export holds the
+masked value. gctl also redacts what it prints: an export to stdout masks every
+secret-shaped value (unless --show-secrets), while an export written with
+-f <file> keeps the values AM returned (gctl-ro redacts the file too).
+'domain apply' keeps a secret that AM masked when it updates a resource and
+refuses to send one that only gctl masked; it needs the real value to create a
+resource: replace the masked values before you apply the file to another domain
+or stack.
 
 The output is JSON, or YAML when the --file name ends in .yaml or .yml.`,
 		Example: `  gctl am domain export my-domain-id -f fixture.yaml
-  gctl am domain export my-domain-id > fixture.json`,
+  gctl am domain export my-domain-id -f fixture.json
+  # stdout is redacted by gctl: for reading, not for 'domain apply'
+  gctl am domain export my-domain-id`,
 		Args: cobra.ExactArgs(1),
 		RunE: func(_ *cobra.Command, args []string) error {
 			if err := cmdutil.RequireContext(f); err != nil {
