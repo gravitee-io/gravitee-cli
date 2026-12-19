@@ -169,7 +169,7 @@ developer portal. It can stand a whole governed AI stack up from the command lin
 ```bash
 gctl ai capabilities              # which modules and command groups this server offers
 gctl ai status                    # every LLM, MCP and A2A proxy and its deployment state
-gctl ai doctor                    # read-only health and governance checks (exit 10 on a failing check)
+gctl ai doctor                    # read-only health and governance checks (exit 10 on a failing error-severity check)
 gctl commands --json --prefix ai  # every ai command with its flags, tier and read-only availability
 ```
 
@@ -242,7 +242,8 @@ or newer, `go version` to check; with the default `GOTOOLCHAIN=auto` an older Go
    gctl commands --json --prefix ai         # every ai command, its flags and its risk tier
    ```
 
-   `doctor` exits 10 when a check fails on the server: that is a finding about the environment, not a broken install.
+   `doctor` exits 10 when an error-severity check fails on the server (a warning too with `--strict`): that is a
+   finding about the environment, not a broken install.
    `gctl commands` lists every tier; `gctl-ro commands` lists only the read-only commands an agent on `gctl-ro` can run.
 
 6. Make a change safely: preview, then confirm. Start a bundle from a template (`gctl ai bundle init --help` lists
