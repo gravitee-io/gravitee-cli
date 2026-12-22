@@ -13,8 +13,9 @@
 // limitations under the License.
 
 // Package application holds `gctl ai application`: the AIM application
-// picker. Applications are created with `gctl apim application create` or
-// the Application apply kind.
+// picker and a simple application create. Applications with a client
+// configuration (OAuth, mTLS) are created with `gctl apim application
+// create` or the Application apply kind.
 package application
 
 import (
@@ -28,8 +29,10 @@ import (
 
 // NewApplicationCmd builds the group.
 func NewApplicationCmd(f *factory.Factory) *cobra.Command {
-	cmd := aicmd.GroupCmd("application", "Browse applications", "applications")
-	cmd.AddCommand(newListCmd(f))
+	cmd := aicmd.GroupCmd("application", "Applications that subscribe to AI proxies", "applications")
+	cmd.Long = "Applications that subscribe to AI proxies. For an application with an OAuth, mTLS or other " +
+		"client configuration, see 'gctl apim application' and the Application apply kind."
+	cmd.AddCommand(newListCmd(f), newCreateCmd(f))
 
 	return cmd
 }
@@ -39,7 +42,8 @@ func newListCmd(f *factory.Factory) *cobra.Command {
 		Use:   "list",
 		Short: "List the applications that can subscribe to AI proxies",
 		Long: "List the applications the AIM subscription picker offers (id, name, owner). Create one with " +
-			"'gctl apim application create' or the Application apply kind.",
+			"'gctl ai application create --name <name>', or 'gctl apim application create' or the Application " +
+			"apply kind for a client configuration.",
 		Example: `  gctl ai application list
   gctl ai application list -o id`,
 		Args: aicmd.NoArgs,

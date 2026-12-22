@@ -22,13 +22,47 @@ limitations under the License.
 
 | Command | Tier | Short |
 |---|---|---|
+| [`gctl ai application create`](#gctl-ai-application-create) | write | Create a simple application to subscribe to AI proxies |
 | [`gctl ai application list`](#gctl-ai-application-list) | read | List the applications that can subscribe to AI proxies |
+
+## gctl ai application create
+
+Create a simple application to subscribe to AI proxies
+
+Create a simple application (no client configuration) that can subscribe to LLM, MCP and A2A proxies. The name is the key: when an active application with this exact name exists, nothing is sent and its id is printed (status unchanged); a different --description for it is a conflict (exit 6). The description defaults to the name. For an OAuth, mTLS or other client configuration use 'gctl apim application create -f &lt;file&gt;'. Subscribe the application with 'gctl ai subscription create --api &lt;apiId&gt; --plan &lt;planId&gt; --application &lt;id&gt;'.
+
+```text
+gctl ai application create --name <name>
+```
+
+| Tier | Max tier | Dry run | Idempotent | gctl-ro | Surfaces | Untrusted output fields |
+|---|---|---|---|---|---|---|
+| write | write | client | yes | no | management | name, description |
+
+**Flags**
+
+| Flag | Type | Default | Description |
+|---|---|---|---|
+| `--confirm` | string |  | Run the plan confirmed by this token (from --dry-run or the exit-2 error envelope; valid 10 minutes) |
+| `--description` | string |  | Application description (default: the name) |
+| `--dry-run` | bool |  | Print the plan and its confirm token on stdout, change nothing |
+| `--name` | string |  | Application name (required; the key for idempotence) |
+| `--yes` | bool |  | Confirm interactively; accepted only when stdin is a terminal (agents and CI use --confirm) |
+
+**Examples**
+
+```bash
+gctl ai application create --name team-assistant --description team-assistant --dry-run -o json
+gctl ai application create --name team-assistant -o id
+```
+
+**Exit codes**: `0` OK, `1` ERROR, `2` USAGE, `3` AUTH, `4` FORBIDDEN, `5` NOT_FOUND, `6` CONFLICT, `7` INVALID, `8` UNSUPPORTED, `9` TRANSIENT
 
 ## gctl ai application list
 
 List the applications that can subscribe to AI proxies
 
-List the applications the AIM subscription picker offers (id, name, owner). Create one with 'gctl apim application create' or the Application apply kind.
+List the applications the AIM subscription picker offers (id, name, owner). Create one with 'gctl ai application create --name &lt;name&gt;', or 'gctl apim application create' or the Application apply kind for a client configuration.
 
 ```text
 gctl ai application list

@@ -26,7 +26,7 @@ Every visible leaf of `gctl ai` and `gctl deploy`, with the metadata that `gctl 
 | [gctl ai a2a-proxy](ai-a2a-proxy.md) | 12 | 4 | 5 | 3 | 3 |
 | [gctl ai agent](ai-agent.md) | 25 | 10 | 9 | 6 | 10 |
 | [gctl ai api-tool](ai-api-tool.md) | 2 | 1 | 1 | 0 | 1 |
-| [gctl ai application](ai-application.md) | 1 | 1 | 0 | 0 | 1 |
+| [gctl ai application](ai-application.md) | 2 | 1 | 1 | 0 | 1 |
 | [gctl ai approval](ai-approval.md) | 17 | 9 | 5 | 3 | 8 |
 | [gctl ai auth-profile](ai-auth-profile.md) | 8 | 3 | 3 | 2 | 3 |
 | [gctl ai authz](ai-authz.md) | 57 | 26 | 14 | 17 | 25 |

@@ -99,3 +99,96 @@ func TestListOutputsAndUsage(t *testing.T) {
 		t.Fatalf("tier %s, %v", cmdmeta.Tier(cmd), err)
 	}
 }
+
+const v1Apps = "/management/organizations/DEFAULT/environments/DEFAULT/applications"
+
+func appsServer(existing string) (*aioptest.Server, *[]string) {
+	var bodies []string
+
+	srv := aioptest.New().
+		JSON("GET", v1Apps+`/_paged\?.*`, `{"data":[`+existing+`],"page":{"current":1,"per_page":100,"total_pages":1,"total_elements":1}}`).
+		Handle("POST", v1Apps, func(_ string, body []byte) (int, string) {
+			bodies = append(bodies, string(body))
+
+			var b struct {
+				Name string `json:"name"`
+			}
+
+			_ = json.Unmarshal(body, &b)
+
+			return 201, `{"id":"a1b2c3d4-0000-4000-8000-000000000001","name":"` + b.Name + `","description":"d"}`
+		})
+
+	return srv, &bodies
+}
+
+// create plans one POST (a write: the token confirms the planned body),
+// defaults the description to the name, and reads the created name back.
+func TestCreatePlansConfirmsAndCreates(t *testing.T) {
+	srv, bodies := appsServer(`{"id":"other","name":"team-assistant-2","description":"x"}`)
+
+	dry := aioptest.Run(t, srv, "application", "create", "--name", "team-assistant", "--dry-run", "-o", "json")
+	if dry.Err != nil || len(*bodies) != 0 || !strings.Contains(dry.Stdout, "{V1}/applications") {
+		t.Fatalf("dry run: %v %s %v", dry.Err, dry.Stdout, *bodies)
+	}
+
+	var plan struct {
+		ConfirmToken string `json:"confirmToken"`
+	}
+
+	if err := json.Unmarshal([]byte(dry.Stdout), &plan); err != nil || plan.ConfirmToken == "" {
+		t.Fatalf("dry-run plan: %v %s", err, dry.Stdout)
+	}
+
+	r := aioptest.Run(t, srv, "application", "create", "--name", "team-assistant", "--confirm", plan.ConfirmToken, "-o", "json")
+	if r.Err != nil {
+		t.Fatal(r.Err)
+	}
+
+	res := aioptest.DecodeJSON(t, r)
+	if res["status"] != "created" || res["id"] != "a1b2c3d4-0000-4000-8000-000000000001" {
+		t.Fatalf("result %v", res)
+	}
+
+	if len(*bodies) != 1 || !strings.Contains((*bodies)[0], `"description":"team-assistant"`) {
+		t.Fatalf("body %v", *bodies)
+	}
+}
+
+// An active application with the exact name: nothing is sent, its id is
+// printed; another --description for it is exit 6; two with the name is
+// exit 6; an empty --name or --description is exit 2 before any call.
+func TestCreateIsIdempotentByName(t *testing.T) {
+	srv, bodies := appsServer(`{"id":"existing-id","name":"team-assistant","description":"Team assistant"}`)
+
+	r := aioptest.Run(t, srv, "application", "create", "--name", "team-assistant", "-o", "json")
+	if res := aioptest.DecodeJSON(t, r); res["status"] != "unchanged" || res["id"] != "existing-id" || len(*bodies) != 0 {
+		t.Fatalf("result %v, posts %v", res, *bodies)
+	}
+
+	r = aioptest.Run(t, srv, "application", "create", "--name", "team-assistant", "--description", "Team assistant", "-o", "json")
+	if res := aioptest.DecodeJSON(t, r); res["status"] != "unchanged" {
+		t.Fatalf("same description: %v", res)
+	}
+
+	if r = aioptest.Run(t, srv, "application", "create", "--name", "team-assistant", "--description", "other"); r.Code != 6 {
+		t.Fatalf("other description: exit %d", r.Code)
+	}
+
+	dup, _ := appsServer(`{"id":"x1","name":"team-assistant"},{"id":"x2","name":"team-assistant"}`)
+	if r = aioptest.Run(t, dup, "application", "create", "--name", "team-assistant"); r.Code != 6 {
+		t.Fatalf("two with the name: exit %d", r.Code)
+	}
+
+	for _, args := range [][]string{{"--name", " "}, {"--name", "a", "--description", ""}, {"--name", "a", "extra"}} {
+		empty := aioptest.New()
+		if r = aioptest.Run(t, empty, append([]string{"application", "create"}, args...)...); r.Code != 2 || len(empty.Calls()) != 0 {
+			t.Fatalf("%v: exit %d, calls %v", args, r.Code, empty.Calls())
+		}
+	}
+
+	cmd, _, err := application.NewApplicationCmd(&factory.Factory{}).Find([]string{"create"})
+	if err != nil || cmdmeta.Tier(cmd) != cmdmeta.TierWrite {
+		t.Fatalf("tier %s, %v", cmdmeta.Tier(cmd), err)
+	}
+}

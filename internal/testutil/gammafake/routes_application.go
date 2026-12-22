@@ -16,9 +16,16 @@ package gammafake
 
 import "net/http"
 
-// Application picker route.
+// Application picker route, and the management v1 application create
+// behind 'ai application create' (it answers the example's name; the
+// search is the export route's _paged page).
 func init() {
 	register("application", func(s *Server) {
+		const v1env = "/management/organizations/{org}/environments/{env}"
+
 		s.Handle(http.MethodGet, "/gamma/organizations/{org}/environments/{env}/modules/aim/applications", Fixture("aim.applications"))
+		s.Handle(http.MethodPost, v1env+"/applications",
+			JSON(`{"id":"3f2c9b1e-7a4d-4c8e-9b2f-0d1e2f3a4b5c","name":"team-assistant","description":"team-assistant",`+
+				`"type":"SIMPLE","status":"ACTIVE"}`))
 	})
 }
