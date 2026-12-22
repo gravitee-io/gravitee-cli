@@ -235,6 +235,33 @@ func TestEXP2_ExportAll(t *testing.T) {
 		t.Fatalf("output: %v (%d objects, %d skipped)", err, res.Objects, len(res.Skipped))
 	}
 
+	files, kinds := scanExportBundle(t, dir)
+
+	if files != res.Objects+1 {
+		t.Fatalf("%d files for %d objects + README", files, res.Objects)
+	}
+
+	t.Logf("EXP-2: %d objects in %v, %d placeholders, %d skipped", res.Objects, kinds, len(res.Placeholders), len(res.Skipped))
+
+	readme, _ := os.ReadFile(filepath.Join(dir, "README.md")) //nolint:gosec // the test's own temp dir
+	for _, p := range res.Placeholders {
+		if !strings.Contains(string(readme), p) {
+			t.Errorf("README misses placeholder %s", p)
+		}
+	}
+
+	if n := len(declarativeWrites(t)); n != 0 {
+		t.Fatalf("%d write(s) during an export", n)
+	}
+
+	diffExportBundle(t, dir, res.Placeholders, res.JSONPlaceholders)
+}
+
+// scanExportBundle checks every file of an export bundle (no secret, no
+// token) and counts the files, in all and per kind folder.
+func scanExportBundle(t *testing.T, dir string) (int, map[string]int) {
+	t.Helper()
+
 	files := 0
 	kinds := map[string]int{}
 
@@ -265,32 +292,22 @@ func TestEXP2_ExportAll(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if files != res.Objects+1 {
-		t.Fatalf("%d files for %d objects + README", files, res.Objects)
-	}
+	return files, kinds
+}
 
-	t.Logf("EXP-2: %d objects in %v, %d placeholders, %d skipped", res.Objects, kinds, len(res.Placeholders), len(res.Skipped))
+// diffExportBundle checks that the bundle loads and plans: diff only
+// reads. Every placeholder gets a synthetic value; a JSON placeholder (an
+// AuthProfile's credentials) holds the whole object as JSON.
+func diffExportBundle(t *testing.T, dir string, placeholders, jsonPlaceholders []string) {
+	t.Helper()
 
-	readme, _ := os.ReadFile(filepath.Join(dir, "README.md")) //nolint:gosec // the test's own temp dir
-	for _, p := range res.Placeholders {
-		if !strings.Contains(string(readme), p) {
-			t.Errorf("README misses placeholder %s", p)
-		}
-	}
-
-	if n := len(declarativeWrites(t)); n != 0 {
-		t.Fatalf("%d write(s) during an export", n)
-	}
-
-	// the bundle loads and plans: diff only reads. A JSON placeholder (an
-	// AuthProfile's credentials) holds the whole object as JSON.
 	isJSON := map[string]bool{}
-	for _, p := range res.JSONPlaceholders {
+	for _, p := range jsonPlaceholders {
 		isJSON[p] = true
 	}
 
 	envs := map[string]string{}
-	for i, p := range res.Placeholders {
+	for i, p := range placeholders {
 		envs[p] = "dr-e2e-synthetic-" + declarativeItoa(i)
 		if isJSON[p] {
 			envs[p] = `{"type":"bearer","token":"` + envs[p] + `"}`
