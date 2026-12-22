@@ -138,3 +138,41 @@ func TestNotStoredNamesTheParts(t *testing.T) {
 		t.Fatalf("no cause: %q", e.Message)
 	}
 }
+
+func TestRepairV2PlanSetsThePathsAndChecksThem(t *testing.T) {
+	stored := `{"id":"p1","security":{"type":"JWT","configuration":{"signature":"RSA_RS256"}}}`
+	keep := true
+	m := &apim.MockService{
+		GetPlanFunc: func(string, string) (json.RawMessage, error) { return json.RawMessage(stored), nil },
+		UpdatePlanFunc: func(_, _ string, b json.RawMessage) (json.RawMessage, error) {
+			if keep {
+				stored = string(b)
+			}
+
+			return b, nil
+		},
+	}
+
+	want := map[string]any{"security": map[string]any{"configuration": map[string]any{"userClaim": "sub"}}, "selectionRule": "{#x}"}
+
+	fixed, missing, err := kit.RepairV2Plan(planFactory(m), "a1", "p1", want, []string{"security.configuration.userClaim", "selectionRule", "tags.x"})
+	if err != nil || len(fixed) != 2 || len(missing) != 1 || missing[0] != "tags.x" {
+		t.Fatalf("fixed %v missing %v %v", fixed, missing, err)
+	}
+
+	if v, ok := kit.Lookup(map[string]any{"a": "x"}, "a.b"); ok || v != nil {
+		t.Fatalf("lookup through a scalar: %v", v)
+	}
+
+	keep = false
+	stored = `{"id":"p1"}`
+
+	if _, missing, _ = kit.RepairV2Plan(planFactory(m), "a1", "p1", want, []string{"selectionRule"}); len(missing) != 1 {
+		t.Fatalf("not kept: %v", missing)
+	}
+
+	m.UpdatePlanFunc = func(string, string, json.RawMessage) (json.RawMessage, error) { return nil, errors.New("refused") }
+	if _, missing, err = kit.RepairV2Plan(planFactory(m), "a1", "p1", want, []string{"selectionRule"}); err == nil || len(missing) != 1 {
+		t.Fatalf("refused: %v %v", missing, err)
+	}
+}

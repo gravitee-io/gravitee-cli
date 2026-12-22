@@ -7,6 +7,7 @@
     "examples": [
       "gctl ai mcp-proxy create --name weather --context-path /weather --server-url https://mcp.example.com/mcp",
       "gctl ai mcp-proxy create --name weather --context-path /weather --server-url https://mcp.example.com/mcp --upstream-auth-file auth.json --dry-run -o json",
+      "gctl ai mcp-proxy create --name weather --context-path /weather --server-url https://mcp.example.com/mcp --plan-security jwt --plan-config-file jwt.json --dry-run -o json",
       "gctl ai mcp-proxy create -f proxy.json",
       "gctl ai mcp-proxy create --name weather --context-path /weather --server-url https://mcp.example.com/mcp --tag internal --dry-run -o json"
     ],
@@ -76,6 +77,15 @@
         "usage": "Create without deploying (the proxy stays STOPPED)"
       },
       {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "plan-config-file",
+        "required": false,
+        "type": "string",
+        "usage": "JSON or YAML security configuration of a jwt or oauth2 plan (required for them)"
+      },
+      {
         "default": "Default",
         "enum": [],
         "inherited": false,
@@ -88,13 +98,15 @@
         "default": "api-key",
         "enum": [
           "api-key",
-          "keyless"
+          "keyless",
+          "jwt",
+          "oauth2"
         ],
         "inherited": false,
         "name": "plan-security",
         "required": false,
         "type": "string",
-        "usage": "Security of the plan: api-key or keyless"
+        "usage": "Security of the plan: api-key, keyless, jwt or oauth2"
       },
       {
         "default": "[]",

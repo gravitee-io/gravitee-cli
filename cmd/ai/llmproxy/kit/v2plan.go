@@ -92,6 +92,71 @@ func UpdateV2Plan(f *factory.Factory, apiID, planID string, mutate func(plan map
 	return Object(raw)
 }
 
+// RepairV2Plan sets the dotted paths of a plan to their values in want
+// through a management v2 PUT, and checks them on the v2 read. It returns
+// the paths that read back and the paths that do not (all of them when the
+// PUT fails).
+func RepairV2Plan(f *factory.Factory, apiID, planID string, want map[string]any, paths []string) (fixed, missing []string, err error) {
+	got, err := UpdateV2Plan(f, apiID, planID, func(plan map[string]any) {
+		for _, p := range paths {
+			if v, ok := Lookup(want, p); ok {
+				setPath(plan, p, v)
+			}
+		}
+	})
+	if err != nil {
+		return nil, paths, err
+	}
+
+	for _, p := range paths {
+		w, _ := Lookup(want, p)
+		if g, ok := Lookup(got, p); ok && Equal(w, g) {
+			fixed = append(fixed, p)
+		} else {
+			missing = append(missing, p)
+		}
+	}
+
+	return fixed, missing, nil
+}
+
+// Lookup reads a dotted path of a JSON object.
+func Lookup(m map[string]any, path string) (any, bool) {
+	var cur any = m
+
+	for _, k := range strings.Split(path, ".") {
+		o, ok := cur.(map[string]any)
+		if !ok {
+			return nil, false
+		}
+
+		if cur, ok = o[k]; !ok {
+			return nil, false
+		}
+	}
+
+	return cur, true
+}
+
+// setPath writes a dotted path of a JSON object, creating the objects on
+// the way.
+func setPath(m map[string]any, path string, v any) {
+	keys := strings.Split(path, ".")
+	cur := m
+
+	for _, k := range keys[:len(keys)-1] {
+		next, ok := cur[k].(map[string]any)
+		if !ok {
+			next = map[string]any{}
+			cur[k] = next
+		}
+
+		cur = next
+	}
+
+	cur[keys[len(keys)-1]] = v
+}
+
 // ApplySection writes want to a section unless it is already stored, and
 // reads it back: it reports whether it wrote, and exit 6 when the read-back
 // does not hold the request.

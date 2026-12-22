@@ -61,63 +61,9 @@ func repairPlan(f *factory.Factory, apiID, planID string, want map[string]any, p
 		return nil, missing, nil
 	}
 
-	got, err := kit.UpdateV2Plan(f, apiID, planID, func(plan map[string]any) {
-		for _, p := range todo {
-			if v, ok := lookup(want, p); ok {
-				set(plan, p, v)
-			}
-		}
-	})
-	if err != nil {
-		return nil, append(missing, todo...), err
-	}
+	fixed, notSet, err := kit.RepairV2Plan(f, apiID, planID, want, todo)
 
-	for _, p := range todo {
-		w, _ := lookup(want, p)
-		if g, ok := lookup(got, p); ok && kit.Equal(w, g) {
-			fixed = append(fixed, p)
-		} else {
-			missing = append(missing, p)
-		}
-	}
-
-	return fixed, missing, nil
-}
-
-// lookup reads a dotted path of a JSON object.
-func lookup(m map[string]any, path string) (any, bool) {
-	var cur any = m
-
-	for _, k := range strings.Split(path, ".") {
-		o, ok := cur.(map[string]any)
-		if !ok {
-			return nil, false
-		}
-
-		if cur, ok = o[k]; !ok {
-			return nil, false
-		}
-	}
-
-	return cur, true
-}
-
-// set writes a dotted path of a JSON object, creating the objects on the way.
-func set(m map[string]any, path string, v any) {
-	keys := strings.Split(path, ".")
-	cur := m
-
-	for _, k := range keys[:len(keys)-1] {
-		next, ok := cur[k].(map[string]any)
-		if !ok {
-			next = map[string]any{}
-			cur[k] = next
-		}
-
-		cur = next
-	}
-
-	cur[keys[len(keys)-1]] = v
+	return fixed, append(missing, notSet...), err
 }
 
 // readBackOrRepair checks a plan write: every value of want must read back

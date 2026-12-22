@@ -177,7 +177,7 @@ func persistingRequests(fake *gammafake.Server) []gammafake.Request {
 // mcpExampleNeedsInput reports an example that reads a local file or stdin.
 func mcpExampleNeedsInput(args []string) bool {
 	return usesFile(args) || contains(args, "--auth-header-stdin") || contains(args, "--arazzo-file") ||
-		contains(args, "--upstream-auth-file")
+		contains(args, "--upstream-auth-file") || contains(args, "--plan-config-file")
 }
 
 // exampleArgs splits an example line like a shell: a single- or

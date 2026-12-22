@@ -47,7 +47,7 @@ limitations under the License.
 
 Create an MCP proxy
 
-Create a PROXY-mode MCP proxy in front of one upstream MCP server, with one plan (API key by default) and deploy it. The context path is checked first (exit 6 when it is taken). Upstream credentials come only from --upstream-auth-file or -f, never from a flag value. To curate catalog tools into one endpoint, use 'gctl ai mcp-studio create'. --tag (repeatable) gives the new API sharding tags (the key or id of an organization tag, 'gctl apim tag list'; an unknown tag is exit 5 before any write): gctl sets them on the API after the create (management v2 PUT with If-Match), reads them back and redeploys. A gateway started with sharding tags deploys only the APIs that share one of its tags, so an API with no tag answers 404 on such a gateway (the plan notes it); with --tag, gctl warns on stderr when no running gateway would deploy the API ('gctl apim gateway list --api &lt;id&gt;').
+Create a PROXY-mode MCP proxy in front of one upstream MCP server, with one plan (API key by default) and deploy it. --plan-security jwt or oauth2 takes the security configuration from --plan-config-file (the configuration 'gctl ai plan create --config-file' takes, URL hosts checked the same way); the AIM create drops some of its keys (a JWT plan's userClaim and useSystemProxy on 4.14), so gctl sets them through management v2, reads them back, redeploys and reports planRepaired; a key that does not read back is exit 6. The context path is checked first (exit 6 when it is taken). Upstream credentials come only from --upstream-auth-file or -f, never from a flag value. To curate catalog tools into one endpoint, use 'gctl ai mcp-studio create'. --tag (repeatable) gives the new API sharding tags (the key or id of an organization tag, 'gctl apim tag list'; an unknown tag is exit 5 before any write): gctl sets them on the API after the create (management v2 PUT with If-Match), reads them back and redeploys. A gateway started with sharding tags deploys only the APIs that share one of its tags, so an API with no tag answers 404 on such a gateway (the plan notes it); with --tag, gctl warns on stderr when no running gateway would deploy the API ('gctl apim gateway list --api &lt;id&gt;').
 
 ```text
 gctl ai mcp-proxy create
@@ -68,8 +68,9 @@ gctl ai mcp-proxy create
 | `-f`, `--file` | string |  | Create from this JSON or YAML request body (AIM create shape) |
 | `--name` | string |  | Proxy name |
 | `--no-deploy` | bool |  | Create without deploying (the proxy stays STOPPED) |
+| `--plan-config-file` | string |  | JSON or YAML security configuration of a jwt or oauth2 plan (required for them) |
 | `--plan-name` | string | `Default` | Name of the plan |
-| `--plan-security` | string | `api-key` | Security of the plan: api-key or keyless (one of: api-key, keyless) |
+| `--plan-security` | string | `api-key` | Security of the plan: api-key, keyless, jwt or oauth2 (one of: api-key, keyless, jwt, oauth2) |
 | `--protocol-version` | stringSlice |  | Supported MCP protocol version (repeatable; server default when omitted) |
 | `--server-url` | string |  | Upstream MCP server URL |
 | `--tag` | stringSlice |  | Sharding tag key or id of the new API (repeatable): only gateways with a matching tag, or without tags, deploy it |
@@ -81,6 +82,7 @@ gctl ai mcp-proxy create
 ```bash
 gctl ai mcp-proxy create --name weather --context-path /weather --server-url https://mcp.example.com/mcp
 gctl ai mcp-proxy create --name weather --context-path /weather --server-url https://mcp.example.com/mcp --upstream-auth-file auth.json --dry-run -o json
+gctl ai mcp-proxy create --name weather --context-path /weather --server-url https://mcp.example.com/mcp --plan-security jwt --plan-config-file jwt.json --dry-run -o json
 gctl ai mcp-proxy create -f proxy.json
 gctl ai mcp-proxy create --name weather --context-path /weather --server-url https://mcp.example.com/mcp --tag internal --dry-run -o json
 ```

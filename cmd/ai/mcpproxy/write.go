@@ -23,6 +23,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"gravitee.io/gctl/cmd/ai/llmproxy/kit"
 	"gravitee.io/gctl/internal/aicmd"
 	"gravitee.io/gctl/internal/apim"
 	"gravitee.io/gctl/internal/clierr"
@@ -335,23 +336,95 @@ func applyFga(f *factory.Factory, id string, enable, noDeploy bool, label, statu
 		"fgaEnabled": fga, "deploymentState": after, "governed": fga && after == "DEPLOYED"}}, nil
 }
 
-// planSecurity maps --plan-security to the AIM plan security object.
+// planSecurity maps --plan-security to the AIM plan security object; jwt
+// and oauth2 take their configuration from --plan-config-file.
 var planSecurity = map[string]map[string]any{
 	"api-key": {"type": "API_KEY", "configuration": map[string]any{"source": "HEADER"}},
 	"keyless": {"type": "KEYLESS"},
+	"jwt":     {"type": "JWT"},
+	"oauth2":  {"type": "OAUTH2"},
 }
+
+// configuredSecurity are the --plan-security values that need
+// --plan-config-file.
+var configuredSecurity = map[string]bool{"jwt": true, "oauth2": true}
 
 // createFlags are the flag form of an MCP proxy create.
 type createFlags struct {
-	file, name, description, contextPath, serverURL, authFile, planSecurity, planName string
-	protocolVersions, tags                                                            []string
-	noDeploy                                                                          bool
+	file, name, description, contextPath, serverURL, authFile, planSecurity, planName, planConfigFile string
+	protocolVersions, tags                                                                            []string
+	noDeploy                                                                                          bool
+}
+
+// planConfig reads --plan-config-file: one JSON or YAML object, no masked
+// value, every URL host checked like 'ai plan create', and the shared keys
+// registered with the scrubber.
+func (cf *createFlags) planConfig() (map[string]any, error) {
+	if !configuredSecurity[cf.planSecurity] {
+		if cf.planConfigFile != "" {
+			return nil, clierr.Usage("--plan-config-file applies to --plan-security jwt or oauth2 only")
+		}
+
+		return nil, nil
+	}
+
+	if cf.planConfigFile == "" {
+		return nil, clierr.Usage("--plan-security %s needs --plan-config-file with the security configuration", cf.planSecurity).
+			WithHint("the same configuration 'gctl ai plan create --security " + cf.planSecurity + " --config-file' takes")
+	}
+
+	doc, err := mcpcli.ReadDocument(cf.planConfigFile)
+	if err != nil {
+		return nil, err
+	}
+
+	if err = mcpcli.RejectMasked(doc, "plan configuration file"); err != nil {
+		return nil, err
+	}
+
+	conf, err := kit.Object(doc)
+	if err != nil {
+		return nil, clierr.Usage("the plan configuration file must hold a JSON or YAML object")
+	}
+
+	if err = mcpcli.CheckURLHosts("--plan-config-file", conf); err != nil {
+		return nil, err
+	}
+
+	gamma.RegisterPlanSharedKeys(conf)
+
+	return conf, nil
+}
+
+// security is the security object of the plan of a flag-form create.
+func (cf *createFlags) security() (map[string]any, error) {
+	base, ok := planSecurity[cf.planSecurity]
+	if !ok {
+		return nil, clierr.Usage("invalid --plan-security %q", clierr.Sanitize(cf.planSecurity)).
+			WithHint("allowed values are api-key, keyless, jwt, oauth2")
+	}
+
+	sec := map[string]any{}
+	for k, v := range base {
+		sec[k] = v
+	}
+
+	conf, err := cf.planConfig()
+	if err != nil {
+		return nil, err
+	}
+
+	if conf != nil {
+		sec["configuration"] = conf
+	}
+
+	return sec, nil
 }
 
 func (cf *createFlags) body() (json.RawMessage, error) {
 	if cf.file != "" {
-		if cf.name != "" || cf.contextPath != "" || cf.serverURL != "" || cf.authFile != "" {
-			return nil, clierr.Usage("-f cannot be combined with --name, --context-path, --server-url or --upstream-auth-file")
+		if cf.name != "" || cf.contextPath != "" || cf.serverURL != "" || cf.authFile != "" || cf.planConfigFile != "" {
+			return nil, clierr.Usage("-f cannot be combined with --name, --context-path, --server-url, --upstream-auth-file or --plan-config-file")
 		}
 
 		doc, err := mcpcli.ReadDocument(cf.file)
@@ -366,9 +439,9 @@ func (cf *createFlags) body() (json.RawMessage, error) {
 		return nil, clierr.Usage("--name, --context-path and --server-url are required (or pass -f <file>)")
 	}
 
-	sec, ok := planSecurity[cf.planSecurity]
-	if !ok {
-		return nil, clierr.Usage("invalid --plan-security %q", clierr.Sanitize(cf.planSecurity)).WithHint("allowed values are api-key, keyless")
+	sec, err := cf.security()
+	if err != nil {
+		return nil, err
 	}
 
 	body := map[string]any{
@@ -385,9 +458,9 @@ func (cf *createFlags) body() (json.RawMessage, error) {
 	}
 
 	if cf.authFile != "" {
-		auth, err := mcpcli.ReadDocument(cf.authFile)
-		if err != nil {
-			return nil, err
+		auth, rerr := mcpcli.ReadDocument(cf.authFile)
+		if rerr != nil {
+			return nil, rerr
 		}
 
 		if err = mcpcli.RejectMasked(auth, "upstream auth file"); err != nil {
@@ -421,11 +494,15 @@ func newCreateCmd(f *factory.Factory) *cobra.Command {
 		Use:   "create",
 		Short: "Create an MCP proxy",
 		Long: "Create a PROXY-mode MCP proxy in front of one upstream MCP server, with one plan (API key by default) " +
-			"and deploy it. The context path is checked first (exit 6 when it is taken). Upstream credentials come " +
+			"and deploy it. --plan-security jwt or oauth2 takes the security configuration from --plan-config-file (the " +
+			"configuration 'gctl ai plan create --config-file' takes, URL hosts checked the same way); the AIM create " +
+			"drops some of its keys (a JWT plan's userClaim and useSystemProxy on 4.14), so gctl sets them through " +
+			"management v2, reads them back, redeploys and reports planRepaired; a key that does not read back is exit 6. The context path is checked first (exit 6 when it is taken). Upstream credentials come " +
 			"only from --upstream-auth-file or -f, never from a flag value. To curate catalog tools into one " +
 			"endpoint, use 'gctl ai mcp-studio create'." + mcpcli.TagHelp,
 		Example: `  gctl ai mcp-proxy create --name weather --context-path /weather --server-url https://mcp.example.com/mcp
   gctl ai mcp-proxy create --name weather --context-path /weather --server-url https://mcp.example.com/mcp --upstream-auth-file auth.json --dry-run -o json
+  gctl ai mcp-proxy create --name weather --context-path /weather --server-url https://mcp.example.com/mcp --plan-security jwt --plan-config-file jwt.json --dry-run -o json
   gctl ai mcp-proxy create -f proxy.json
   gctl ai mcp-proxy create --name weather --context-path /weather --server-url https://mcp.example.com/mcp --tag internal --dry-run -o json`,
 		Args: aicmd.NoArgs,
@@ -439,12 +516,13 @@ func newCreateCmd(f *factory.Factory) *cobra.Command {
 	cmd.Flags().StringVar(&cf.contextPath, "context-path", "", "Gateway context path, e.g. /weather")
 	cmd.Flags().StringVar(&cf.serverURL, "server-url", "", "Upstream MCP server URL")
 	cmd.Flags().StringVar(&cf.authFile, "upstream-auth-file", "", "JSON or YAML upstream auth object ({type: bearer|api-key|basic|passthrough|none, …})")
-	cmd.Flags().StringVar(&cf.planSecurity, "plan-security", "api-key", "Security of the plan: api-key or keyless")
+	cmd.Flags().StringVar(&cf.planSecurity, "plan-security", "api-key", "Security of the plan: api-key, keyless, jwt or oauth2")
+	cmd.Flags().StringVar(&cf.planConfigFile, "plan-config-file", "", "JSON or YAML security configuration of a jwt or oauth2 plan (required for them)")
 	cmd.Flags().StringVar(&cf.planName, "plan-name", "Default", "Name of the plan")
 	cmd.Flags().StringSliceVar(&cf.protocolVersions, "protocol-version", nil, "Supported MCP protocol version (repeatable; server default when omitted)")
 	cmd.Flags().BoolVar(&cf.noDeploy, "no-deploy", false, "Create without deploying (the proxy stays STOPPED)")
 	mcpcli.AddTagFlag(cmd, &cf.tags)
-	cmdmeta.FlagEnum(cmd, "plan-security", "api-key", "keyless")
+	cmdmeta.FlagEnum(cmd, "plan-security", "api-key", "keyless", "jwt", "oauth2")
 	cmdmeta.MarkWrite(cmd, cmdmeta.DryRunClient)
 	cmdmeta.MaxTier(cmd, cmdmeta.TierDangerous)
 	cmdmeta.Surfaces(cmd, cmdmeta.SurfaceGamma)
@@ -482,14 +560,8 @@ func runCreate(f *factory.Factory, c *cobra.Command, opts aicmd.ConfirmOpts, cf 
 	notes = append(notes, mcpcli.TagNotes(keys)...)
 	deploy := doc["deploy"] != false
 
-	items := []aicmd.PlanItem{{Action: "create", Method: "POST", Path: aim("mcp-proxies"), Kind: "McpProxy",
-		Description: "create " + mcpcli.Str(doc, "name") + " at " + ctx, BodyDigest: aicmd.BodyDigest(body)}}
-	if len(keys) > 0 {
-		items = append(items, mcpcli.TagItem(keys))
-		if deploy {
-			items = append(items, mcpcli.DeployItem("<new>"))
-		}
-	}
+	items, more := createItems(doc, body, ctx, keys, deploy)
+	notes = append(notes, more...)
 
 	w := &mcpcli.Write{F: f, Cmd: c, Opts: opts, Tier: tier, Items: items, Notes: notes}
 
@@ -504,13 +576,44 @@ func runCreate(f *factory.Factory, c *cobra.Command, opts aicmd.ConfirmOpts, cf 
 			return aicmd.Action{}, mcpcli.TagFailedAfterCreate(err, id, keys)
 		}
 
+		repaired, err := repairCreatedPlans(f, id, doc, deploy, defaultLabel+" plan")
+		if err != nil {
+			return aicmd.Action{}, err
+		}
+
 		a, err := readBackCreated(f, id, "created", nil)
 		if err == nil && len(keys) > 0 {
 			a.Fields["tags"] = keys
 		}
 
+		if err == nil {
+			for k, v := range repaired {
+				a.Fields[k] = v
+			}
+		}
+
 		return a, err
 	})
+}
+
+// createItems are the plan items of a create: the create, the plan repair,
+// the sharding tags and the redeploy after them; and the notes of the plan
+// repair.
+func createItems(doc map[string]any, body json.RawMessage, ctx string, keys []string, deploy bool) ([]aicmd.PlanItem, []string) {
+	items := []aicmd.PlanItem{{Action: "create", Method: "POST", Path: aim("mcp-proxies"), Kind: "McpProxy",
+		Description: "create " + mcpcli.Str(doc, "name") + " at " + ctx, BodyDigest: aicmd.BodyDigest(body)}}
+	planItems, notes := createPlanItems(doc)
+	items = append(items, planItems...)
+
+	if len(keys) > 0 {
+		items = append(items, mcpcli.TagItem(keys))
+	}
+
+	if deploy && len(keys)+len(planItems) > 0 {
+		items = append(items, mcpcli.DeployItem("<new>"))
+	}
+
+	return items, notes
 }
 
 // tagCreated sets the sharding tags of a new proxy, redeploys it when the
