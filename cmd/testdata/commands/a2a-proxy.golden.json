@@ -1557,7 +1557,7 @@
     "path": "ai a2a-proxy set",
     "requires": [],
     "securityRelevant": true,
-    "short": "Replace the flows or analytics of an A2A proxy, then deploy it",
+    "short": "Replace the flows (rate limits and other policies) or analytics of an A2A proxy, then deploy it",
     "stub": false,
     "surfaces": [
       "gamma",

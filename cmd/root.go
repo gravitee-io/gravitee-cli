@@ -77,6 +77,8 @@ func newRootCmd(version string) (*cobra.Command, *factory.Factory) {
 	cmd.AddCommand(aigroup.NewAICmd(f))
 	cmd.AddCommand(deploycmd.NewDeployCmd(f))
 	cmd.AddCommand(newCommandsCmd(f, func() *cobra.Command { return NewRootCmdRO(version) }))
+	addInterceptDryRun(cmd)
+	installAgentHelp(cmd)
 
 	return cmd, f
 }
@@ -123,6 +125,7 @@ func newRootCmdRO(version string) (*cobra.Command, *factory.Factory) {
 	cmd.AddCommand(aigroup.NewAICmdRO(f))
 	cmd.AddCommand(deploycmd.NewDeployCmdRO(f))
 	cmd.AddCommand(newCommandsCmd(f, nil))
+	installAgentHelp(cmd)
 
 	return cmd, f
 }
@@ -162,6 +165,8 @@ func run(cmd *cobra.Command, f *factory.Factory, args []string) int {
 		return refuseShowSecretsRO(f, cmd, args)
 	}
 
+	args = fullHelpArgs(cmd, args)
+	aicmd.SetInvocation(cmd.Name(), args)
 	cmd.SetArgs(helpAsFlag(args))
 
 	agentOut := findAgentOutput(f.IOStreams.Out)
@@ -173,6 +178,16 @@ func run(cmd *cobra.Command, f *factory.Factory, args []string) int {
 
 	executed, err := cmd.ExecuteC()
 	noteAuthOutcome(f, err)
+
+	if f.DryRun != nil {
+		if code, done := finishDryRun(f, executed, err, args); done {
+			if agentOut != nil {
+				agentOut.finish(f.IOStreams.Err)
+			}
+
+			return code
+		}
+	}
 
 	if agentOut != nil {
 		agentOut.finish(f.IOStreams.Err)

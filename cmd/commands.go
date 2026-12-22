@@ -32,7 +32,10 @@ import (
 type commandsOpts struct {
 	prefix        string
 	tier          string
+	keywords      []string
+	limit         int
 	asJSON        bool
+	brief         bool
 	includeHidden bool
 }
 
@@ -43,20 +46,21 @@ func newCommandsCmd(f *factory.Factory, roTree func() *cobra.Command) *cobra.Com
 	opts := &commandsOpts{}
 
 	cmd := &cobra.Command{
-		Use:   "commands",
 		Short: "List every command with its metadata (tier, flags, examples)",
+		Use:   "commands [keyword...]",
 		Long: "List every leaf command. With --json, each entry carries path, flags, tier, max tier, idempotent, " +
-			"dry-run mode, requires, surfaces and availableInReadOnly, so agents never need to scrape --help.",
-		Example: `  gctl commands --json --prefix ai
+			"dry-run mode, requires, surfaces and availableInReadOnly, so agents never need to scrape --help. " +
+			"Keywords search the path, aliases, description, flags and examples, best match first (every keyword " +
+			"must match; when no command matches them all, any keyword does), and keep the best --limit matches. " +
+			"--brief keeps path, tier, dryRun, args and short in the JSON.",
+		Example: `  gctl commands mcp proxy flows
+  gctl commands --brief --json api key revoke
+  gctl commands --json --prefix ai
   gctl commands --tier dangerous`,
-		Args: func(c *cobra.Command, args []string) error {
-			if len(args) > 0 {
-				return clierr.Usage("%q accepts no arguments, got %d", c.CommandPath(), len(args))
-			}
+		Args: cobra.ArbitraryArgs,
+		RunE: func(c *cobra.Command, args []string) error {
+			opts.keywords = args
 
-			return nil
-		},
-		RunE: func(c *cobra.Command, _ []string) error {
 			return runCommands(f, c.Root(), roTree, opts)
 		},
 	}
@@ -67,6 +71,8 @@ func newCommandsCmd(f *factory.Factory, roTree func() *cobra.Command) *cobra.Com
 	cmd.Flags().BoolVar(&opts.asJSON, "json", false, "Print JSON (also enabled by GCTL_OUTPUT=json)")
 	cmd.Flags().StringVar(&opts.prefix, "prefix", "", "Only commands whose path starts with these words (e.g. \"ai mcp-proxy\")")
 	cmd.Flags().StringVar(&opts.tier, "tier", "", "Only commands of this tier: read, write or dangerous")
+	cmd.Flags().BoolVar(&opts.brief, "brief", false, "With --json, keep only path, tier, dryRun, args and short")
+	cmd.Flags().IntVar(&opts.limit, "limit", defaultSearchLimit, "With keywords, the most matches to list (0: all)")
 	cmd.Flags().BoolVar(&opts.includeHidden, "include-hidden", false, "Also list hidden commands, such as unimplemented stubs")
 	cmdmeta.FlagEnum(cmd, "tier", cmdmeta.TierRead, cmdmeta.TierWrite, cmdmeta.TierDangerous)
 
@@ -87,9 +93,18 @@ func runCommands(f *factory.Factory, root *cobra.Command, roTree func() *cobra.C
 	}
 
 	infos := filterCommands(cmdmeta.Walk(root, roPaths), opts)
+	infos = searchCommands(f, root, infos, opts)
 
 	if opts.asJSON || os.Getenv("GCTL_OUTPUT") == clierr.FormatJSON {
-		data, err := redact.Marshal(infos)
+		var data []byte
+
+		var err error
+
+		if opts.brief {
+			data, err = redact.Marshal(briefOf(infos))
+		} else {
+			data, err = redact.Marshal(infos)
+		}
 		if err != nil {
 			return fmt.Errorf("failed to encode commands: %w", err)
 		}

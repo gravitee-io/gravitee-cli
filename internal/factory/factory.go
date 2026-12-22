@@ -15,6 +15,7 @@
 package factory
 
 import (
+	"bytes"
 	"io"
 	"os"
 
@@ -73,6 +74,9 @@ type Factory struct {
 	// client construction; it still scrubs, registers the token and installs
 	// the read-only guard. Production code never sets it.
 	InjectedClient bool
+	// DryRun is set while an apim or am write runs under the --dry-run gctl
+	// added to it (cmdutil.InstallDryRun).
+	DryRun *DryRun
 	// LeafTier is the base tier (gctl.io/tier) of the ai leaf being run,
 	// set by the ai hook. aicmd.Confirm never lets a plan's tier fall
 	// below it.
@@ -150,4 +154,14 @@ func (f *Factory) Automation() automation.Client {
 // SetAutomation sets the Automation client (used in tests).
 func (f *Factory) SetAutomation(c automation.Client) {
 	f.automation = c
+}
+
+// DryRun is the state of the --dry-run gctl adds to an apim or am write that
+// has no plan of its own (cmdutil.InstallDryRun): the guard that holds back
+// the first write, the real stdout, and the command's own output, which is
+// printed only when the run held back no write.
+type DryRun struct {
+	Guard *client.DryRunGuard
+	Out   io.Writer
+	Held  bytes.Buffer
 }

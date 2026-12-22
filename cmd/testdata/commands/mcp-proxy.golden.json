@@ -2533,7 +2533,7 @@
     "path": "ai mcp-proxy set",
     "requires": [],
     "securityRelevant": true,
-    "short": "Replace one section of an MCP proxy or studio",
+    "short": "Replace one section of an MCP proxy or studio (flows: rate limits and other policies)",
     "stub": false,
     "surfaces": [
       "management",

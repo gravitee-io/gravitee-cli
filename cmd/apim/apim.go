@@ -72,6 +72,8 @@ Output for scripts and agents (-o json or -o yaml):
 				return err
 			}
 
+			cmdutil.InstallDryRun(f, cmd)
+
 			return cmdutil.ResolveAPIMFlags(f, cmd)
 		},
 	}

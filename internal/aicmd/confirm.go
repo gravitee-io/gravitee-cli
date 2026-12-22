@@ -184,6 +184,7 @@ func issueToken(f *factory.Factory, plan *Plan) {
 	issued := now().Unix()
 	plan.ConfirmToken = mintToken(f.Version, plan, issued)
 	plan.ExpiresAt = time.Unix(issued, 0).Add(TokenTTL).UTC().Format(time.RFC3339)
+	plan.Next = NextCommand("--confirm", plan.ConfirmToken)
 }
 
 func tokenDigest(version string, plan *Plan, issued int64) string {

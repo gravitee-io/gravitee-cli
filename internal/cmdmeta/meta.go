@@ -60,6 +60,10 @@ const (
 	DryRunServer = "server"
 	DryRunClient = "client"
 	DryRunNone   = "none"
+	// DryRunIntercept is the --dry-run gctl adds to an apim or am write
+	// that has no plan of its own: reads are sent, the first write is held
+	// back and printed as the plan.
+	DryRunIntercept = "intercept"
 )
 
 // Surfaces a command calls.

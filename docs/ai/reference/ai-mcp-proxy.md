@@ -38,7 +38,7 @@ limitations under the License.
 | [`gctl ai mcp-proxy import`](#gctl-ai-mcp-proxy-import) | write → dangerous | Import an MCP proxy from a definition |
 | [`gctl ai mcp-proxy list`](#gctl-ai-mcp-proxy-list) | read | List MCP proxies |
 | [`gctl ai mcp-proxy reimport`](#gctl-ai-mcp-proxy-reimport) | dangerous | Re-import the whole definition of an MCP proxy |
-| [`gctl ai mcp-proxy set`](#gctl-ai-mcp-proxy-set) | write → dangerous | Replace one section of an MCP proxy or studio |
+| [`gctl ai mcp-proxy set`](#gctl-ai-mcp-proxy-set) | write → dangerous | Replace one section of an MCP proxy or studio (flows: rate limits and other policies) |
 | [`gctl ai mcp-proxy set-connection`](#gctl-ai-mcp-proxy-set-connection) | dangerous | Replace the upstream connection of an MCP proxy |
 | [`gctl ai mcp-proxy stats`](#gctl-ai-mcp-proxy-stats) | read | Show request counts for an MCP proxy |
 | [`gctl ai mcp-proxy unavailable-tools`](#gctl-ai-mcp-proxy-unavailable-tools) | read | List studio tools whose catalog source is gone |
@@ -559,7 +559,7 @@ gctl ai mcp-proxy reimport 2f1c0e5a-0000-4000-8000-000000000001 -f proxy.json --
 
 ## gctl ai mcp-proxy set
 
-Replace one section of an MCP proxy or studio
+Replace one section of an MCP proxy or studio (flows: rate limits and other policies)
 
 Replace one section of an MCP proxy (PROXY or STUDIO mode) and redeploy it: entrypoints ({contextPath}), protocol-versions ({supportedProtocolVersions, endpointProtocolVersions}), flows ({flows, flowExecution?}, the shape 'gctl ai mcp-proxy get &lt;apiId&gt; --section flows -o json' prints, or a list of flows) or analytics (the analytics object: logging, tracing, sampling). A file equal to the current section changes nothing. The flows and analytics sections are written on the management v2 API definition (PUT with If-Match; the rest of the definition is sent back as read): AIM has no route for them. A flows body without flowExecution keeps the stored one; plan flows are not set here ('gctl apim plan update'). The plan is dangerous (confirm token) when the change adds, enables, removes, disables or changes any policy step (an authz PEP included), or the selectors or condition of the flow that holds an enabled step (as for a flows change in 'gctl ai apply'; a step that can send request data to another host, run a script or set identity says so), changes the flow execution, turns analytics off, or makes logging record headers or payloads. A new flow with no step stays a write. For these two sections the proxy is deployed afterwards only when it was DEPLOYED before the change (so no earlier pending change is published with it), unless --no-deploy.
 

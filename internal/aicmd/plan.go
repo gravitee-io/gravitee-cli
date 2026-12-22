@@ -58,6 +58,9 @@ type Plan struct {
 	ConfirmToken string     `json:"confirmToken"`
 	ExpiresAt    string     `json:"expiresAt"`
 	InvocationID string     `json:"invocationId"`
+	// Next is the command that confirms this plan (NextCommand), set with
+	// the token. It is not part of what the token signs.
+	Next string `json:"next,omitempty"`
 }
 
 // NewPlan starts a plan for the command at commandPath (e.g. "ai agent stop").

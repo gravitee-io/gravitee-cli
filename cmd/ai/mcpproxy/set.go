@@ -251,7 +251,7 @@ func newSetCmd(f *factory.Factory) *cobra.Command {
 
 	cmd := &cobra.Command{
 		Use:   "set <apiId>",
-		Short: "Replace one section of an MCP proxy or studio",
+		Short: "Replace one section of an MCP proxy or studio (flows: rate limits and other policies)",
 		Long: "Replace one section of an MCP proxy (PROXY or STUDIO mode) and redeploy it: entrypoints ({contextPath}), " +
 			"protocol-versions ({supportedProtocolVersions, endpointProtocolVersions}), flows ({flows, flowExecution?}, " +
 			"the shape 'gctl ai mcp-proxy get <apiId> --section flows -o json' prints, or a list of flows) or analytics (the analytics object: logging, " +

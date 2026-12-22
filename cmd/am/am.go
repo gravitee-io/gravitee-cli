@@ -69,11 +69,18 @@ func newAMBaseCmd(f *factory.Factory) *cobra.Command {
 		Use:   "am",
 		Short: "Gravitee Access Management",
 		Long:  "Manage Gravitee AM resources: domains, applications, users, identity providers, and more.",
-		PersistentPreRunE: func(_ *cobra.Command, _ []string) error {
+		PersistentPreRunE: func(cmd *cobra.Command, _ []string) error {
 			if err := cmdutil.SetupConfig(f); err != nil {
 				return err
 			}
-			return cmdutil.ResolveProductContext(f, "am")
+
+			if err := cmdutil.ResolveProductContext(f, "am"); err != nil {
+				return err
+			}
+
+			cmdutil.InstallDryRun(f, cmd)
+
+			return nil
 		},
 	}
 

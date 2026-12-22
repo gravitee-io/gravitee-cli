@@ -35,7 +35,7 @@ func newSetCmd(f *factory.Factory) *cobra.Command {
 
 	cmd := &cobra.Command{
 		Use:   "set <apiId>",
-		Short: "Replace the flows or analytics of an A2A proxy, then deploy it",
+		Short: "Replace the flows (rate limits and other policies) or analytics of an A2A proxy, then deploy it",
 		Long: "Replace one section of an A2A proxy with the -f body: flows ({flows, flowExecution?}, the shape " +
 			"'gctl ai a2a-proxy get <apiId> --section flows -o json' prints, or a list of flows) or analytics (the analytics object: logging, tracing, " +
 			"sampling). Both are written on the management v2 API definition (PUT with If-Match; the rest of the " +
