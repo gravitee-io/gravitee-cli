@@ -979,7 +979,7 @@
     "path": "ai mcp-proxy fga disable",
     "requires": [],
     "securityRelevant": false,
-    "short": "Disable FGA on an MCP studio and redeploy",
+    "short": "Disable FGA on an MCP studio or proxy and redeploy",
     "stub": false,
     "surfaces": [
       "management",
@@ -1127,11 +1127,11 @@
     ],
     "hidden": false,
     "idempotent": true,
-    "maxTier": "write",
+    "maxTier": "dangerous",
     "path": "ai mcp-proxy fga enable",
     "requires": [],
     "securityRelevant": true,
-    "short": "Enable FGA on an MCP studio and redeploy",
+    "short": "Enable FGA on an MCP studio or proxy and redeploy",
     "stub": false,
     "surfaces": [
       "management",

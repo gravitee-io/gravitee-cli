@@ -104,10 +104,12 @@ func TestFgaNoDeployIsNotGoverned(t *testing.T) {
 	}
 }
 
-func TestFgaOnAProxyModeProxyIsExit8WithoutAWrite(t *testing.T) {
-	s := fgaServer("PROXY", false)
+// On a PROXY-mode proxy FGA goes through the API flows: dangerous, so a run
+// without a token is exit 2 and writes nothing.
+func TestFgaOnAProxyModeProxyNeedsAToken(t *testing.T) {
+	s := fgaServer("PROXY", false).On("GET", defP1, `{"id":"p1","flows":[]}`)
 
-	if code := mcpclitest.Code(s.Factory("json").Run(NewMCPProxyCmd, "fga", "enable", "p1")); code != 8 || len(s.Mutating()) != 0 {
+	if code := mcpclitest.Code(s.Factory("json").Run(NewMCPProxyCmd, "fga", "enable", "p1")); code != 2 || len(s.Mutating()) != 0 {
 		t.Fatalf("exit = %d, mutating %v", code, s.Mutating())
 	}
 }

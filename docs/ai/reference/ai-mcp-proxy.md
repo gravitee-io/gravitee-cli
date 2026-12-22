@@ -27,8 +27,8 @@ limitations under the License.
 | [`gctl ai mcp-proxy deploy`](#gctl-ai-mcp-proxy-deploy) | write | Deploy the pending changes of an MCP proxy |
 | [`gctl ai mcp-proxy duplicate`](#gctl-ai-mcp-proxy-duplicate) | write → dangerous | Duplicate an MCP proxy |
 | [`gctl ai mcp-proxy export`](#gctl-ai-mcp-proxy-export) | read | Export an MCP proxy (secrets redacted) |
-| [`gctl ai mcp-proxy fga disable`](#gctl-ai-mcp-proxy-fga-disable) | dangerous | Disable FGA on an MCP studio and redeploy |
-| [`gctl ai mcp-proxy fga enable`](#gctl-ai-mcp-proxy-fga-enable) | write | Enable FGA on an MCP studio and redeploy |
+| [`gctl ai mcp-proxy fga disable`](#gctl-ai-mcp-proxy-fga-disable) | dangerous | Disable FGA on an MCP studio or proxy and redeploy |
+| [`gctl ai mcp-proxy fga enable`](#gctl-ai-mcp-proxy-fga-enable) | write → dangerous | Enable FGA on an MCP studio or proxy and redeploy |
 | [`gctl ai mcp-proxy filter-tools-list disable`](#gctl-ai-mcp-proxy-filter-tools-list-disable) | dangerous | List every tool to every caller again, and redeploy |
 | [`gctl ai mcp-proxy filter-tools-list enable`](#gctl-ai-mcp-proxy-filter-tools-list-enable) | write | Hide from tools/list the tools a caller may not call, and redeploy |
 | [`gctl ai mcp-proxy get`](#gctl-ai-mcp-proxy-get) | read | Show an MCP proxy, or one section of it (secrets redacted) |
@@ -221,9 +221,9 @@ gctl ai mcp-proxy export 2f1c0e5a-0000-4000-8000-000000000001 --out proxy.json
 
 ## gctl ai mcp-proxy fga disable
 
-Disable FGA on an MCP studio and redeploy
+Disable FGA on an MCP studio or proxy and redeploy
 
-Turn fine-grained authorization (the authz PEP step) on or off for an MCP studio, then redeploy it. Until the redeploy, calls are not governed by the new setting: with --no-deploy the result says governed:false. A PROXY-mode proxy has no FGA: the command exits 8 without any change. FGA decides on the user a call carries (a JWT or OAuth2 plan): a call through an API key, keyless or mTLS plan carries none and is denied by default, so enable counts the live subscriptions of those plans and warns (plan note and stderr) when any would lose access.
+Turn fine-grained authorization (the authz PEP step) on or off for an MCP studio, then redeploy it. Until the redeploy, calls are not governed by the new setting: with --no-deploy the result says governed:false. A PROXY-mode proxy has no AIM FGA switch: on one, enable writes the flows FGA uses on a studio (the authz PEP on tools/call, the authz list filter on tools/list) first in its API flows through management v2, and disable removes them; both are dangerous there, and the result says via:flows. FGA decides on the user a call carries (a JWT or OAuth2 plan): a call through an API key, keyless or mTLS plan carries none and is denied by default, so enable counts the live subscriptions of those plans and warns (plan note and stderr) when any would lose access.
 
 ```text
 gctl ai mcp-proxy fga disable <apiId>
@@ -254,9 +254,9 @@ gctl ai mcp-proxy fga disable 2f1c0e5a-0000-4000-8000-000000000001 --confirm <to
 
 ## gctl ai mcp-proxy fga enable
 
-Enable FGA on an MCP studio and redeploy
+Enable FGA on an MCP studio or proxy and redeploy
 
-Turn fine-grained authorization (the authz PEP step) on or off for an MCP studio, then redeploy it. Until the redeploy, calls are not governed by the new setting: with --no-deploy the result says governed:false. A PROXY-mode proxy has no FGA: the command exits 8 without any change. FGA decides on the user a call carries (a JWT or OAuth2 plan): a call through an API key, keyless or mTLS plan carries none and is denied by default, so enable counts the live subscriptions of those plans and warns (plan note and stderr) when any would lose access.
+Turn fine-grained authorization (the authz PEP step) on or off for an MCP studio, then redeploy it. Until the redeploy, calls are not governed by the new setting: with --no-deploy the result says governed:false. A PROXY-mode proxy has no AIM FGA switch: on one, enable writes the flows FGA uses on a studio (the authz PEP on tools/call, the authz list filter on tools/list) first in its API flows through management v2, and disable removes them; both are dangerous there, and the result says via:flows. FGA decides on the user a call carries (a JWT or OAuth2 plan): a call through an API key, keyless or mTLS plan carries none and is denied by default, so enable counts the live subscriptions of those plans and warns (plan note and stderr) when any would lose access.
 
 ```text
 gctl ai mcp-proxy fga enable <apiId>
@@ -264,7 +264,7 @@ gctl ai mcp-proxy fga enable <apiId>
 
 | Tier | Max tier | Dry run | Idempotent | gctl-ro | Security relevant | Surfaces | Verified on |
 |---|---|---|---|---|---|---|---|
-| write | write | client | yes | no | yes | management, gamma | 4.14.3 |
+| write | dangerous | client | yes | no | yes | management, gamma | 4.14.3 |
 
 **Flags**
 

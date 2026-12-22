@@ -219,7 +219,7 @@ func newDeleteCmd(f *factory.Factory) *cobra.Command {
 }
 
 func newFgaGroup(f *factory.Factory) *cobra.Command {
-	cmd := aicmd.GroupCmd("fga", "Enable or disable fine-grained authorization on a studio")
+	cmd := aicmd.GroupCmd("fga", "Enable or disable fine-grained authorization on a studio or proxy")
 	cmd.AddCommand(newFgaCmd(f, true), newFgaCmd(f, false))
 
 	return cmd
@@ -232,9 +232,9 @@ func newFgaCmd(f *factory.Factory, enable bool) *cobra.Command {
 		label    string
 	)
 
-	use, short, status := "enable <apiId>", "Enable FGA on an MCP studio and redeploy", "fga-enabled"
+	use, short, status := "enable <apiId>", "Enable FGA on an MCP studio or proxy and redeploy", "fga-enabled"
 	if !enable {
-		use, short, status = "disable <apiId>", "Disable FGA on an MCP studio and redeploy", "fga-disabled"
+		use, short, status = "disable <apiId>", "Disable FGA on an MCP studio or proxy and redeploy", "fga-disabled"
 	}
 
 	cmd := &cobra.Command{
@@ -242,7 +242,9 @@ func newFgaCmd(f *factory.Factory, enable bool) *cobra.Command {
 		Short: short,
 		Long: "Turn fine-grained authorization (the authz PEP step) on or off for an MCP studio, then redeploy it. " +
 			"Until the redeploy, calls are not governed by the new setting: with --no-deploy the result says " +
-			"governed:false. A PROXY-mode proxy has no FGA: the command exits 8 without any change. FGA decides on " +
+			"governed:false. A PROXY-mode proxy has no AIM FGA switch: on one, enable writes the flows FGA uses on a " +
+			"studio (the authz PEP on tools/call, the authz list filter on tools/list) first in its API flows through " +
+			"management v2, and disable removes them; both are dangerous there, and the result says via:flows. FGA decides on " +
 			"the user a call carries (a JWT or OAuth2 plan): a call through an API key, keyless or mTLS plan carries " +
 			"none and is denied by default, so enable counts the live subscriptions of those plans and warns (plan " +
 			"note and stderr) when any would lose access.",
@@ -257,37 +259,11 @@ func newFgaCmd(f *factory.Factory, enable bool) *cobra.Command {
 				return err
 			}
 
-			if err = mcpcli.RequireMode(proxy, "STUDIO"); err != nil {
-				return err
+			if mcpcli.Str(proxy, "mode") == "PROXY" {
+				return runProxyFga(f, c, opts, id, proxy, enable, noDeploy, label, status)
 			}
 
-			state, err := f.AI().DeploymentState(id)
-			if err != nil {
-				return err
-			}
-
-			items := []aicmd.PlanItem{{Action: "update", Method: "PUT", Path: aim("mcp-studios", id, "fga"), ID: id,
-				BeforeDigest: aicmd.BeforeDigest(data), BodyDigest: aicmd.BodyDigest(map[string]bool{"enabled": enable})}}
-			notes := []string{}
-
-			if !noDeploy {
-				items = append(items, mcpcli.DeployItem(id))
-				notes = append(notes, mcpcli.DeploymentStateNote(state))
-			}
-
-			fgaNotes, warns, err := fgaPlanNotes(f, id, proxy, enable)
-			if err != nil {
-				return err
-			}
-
-			for _, n := range warns {
-				aicmd.NewPrinter(f).Warn("%s", n)
-			}
-
-			w := &mcpcli.Write{F: f, Cmd: c, Opts: opts, ID: id, Items: items, Notes: append(notes, fgaNotes...),
-				Unchanged: mcpcli.Bool(proxy, "fgaEnabled") == enable && (state == "DEPLOYED" || noDeploy)}
-
-			return w.Run(func() (aicmd.Action, error) { return applyFga(f, id, enable, noDeploy, label, status) })
+			return runStudioFga(f, c, opts, id, data, proxy, enable, noDeploy, label, status)
 		},
 	}
 
@@ -298,6 +274,7 @@ func newFgaCmd(f *factory.Factory, enable bool) *cobra.Command {
 
 	if enable {
 		cmdmeta.MarkWrite(cmd, cmdmeta.DryRunClient)
+		cmdmeta.MaxTier(cmd, cmdmeta.TierDangerous)
 		cmdmeta.SecurityRelevant(cmd)
 	} else {
 		cmdmeta.MarkDangerous(cmd, cmdmeta.DryRunClient)
@@ -306,6 +283,42 @@ func newFgaCmd(f *factory.Factory, enable bool) *cobra.Command {
 	cmdmeta.Idempotent(cmd, true)
 
 	return cmd
+}
+
+// runStudioFga turns FGA on or off on an MCP studio through the AIM switch.
+func runStudioFga(f *factory.Factory, c *cobra.Command, opts aicmd.ConfirmOpts, id string, data []byte, proxy map[string]any,
+	enable, noDeploy bool, label, status string) error {
+	if err := mcpcli.RequireMode(proxy, "STUDIO"); err != nil {
+		return err
+	}
+
+	state, err := f.AI().DeploymentState(id)
+	if err != nil {
+		return err
+	}
+
+	items := []aicmd.PlanItem{{Action: "update", Method: "PUT", Path: aim("mcp-studios", id, "fga"), ID: id,
+		BeforeDigest: aicmd.BeforeDigest(data), BodyDigest: aicmd.BodyDigest(map[string]bool{"enabled": enable})}}
+	notes := []string{}
+
+	if !noDeploy {
+		items = append(items, mcpcli.DeployItem(id))
+		notes = append(notes, mcpcli.DeploymentStateNote(state))
+	}
+
+	fgaNotes, warns, err := fgaPlanNotes(f, id, proxy, enable)
+	if err != nil {
+		return err
+	}
+
+	for _, n := range warns {
+		aicmd.NewPrinter(f).Warn("%s", n)
+	}
+
+	w := &mcpcli.Write{F: f, Cmd: c, Opts: opts, ID: id, Items: items, Notes: append(notes, fgaNotes...),
+		Unchanged: mcpcli.Bool(proxy, "fgaEnabled") == enable && (state == "DEPLOYED" || noDeploy)}
+
+	return w.Run(func() (aicmd.Action, error) { return applyFga(f, id, enable, noDeploy, label, status) })
 }
 
 func applyFga(f *factory.Factory, id string, enable, noDeploy bool, label, status string) (aicmd.Action, error) {
