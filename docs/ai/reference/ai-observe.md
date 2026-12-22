@@ -701,7 +701,7 @@ gctl ai observe metric update custom.actor -f patch.json --dry-run
 
 Show the token usage of an LLM API
 
-Show the tokens sent and received and their cost for LLM proxies in a time window, from the management v2 analytics (never the AIM /stats route, which under-counts). --by model or provider adds a breakdown. Each --api is read first: an unknown id is exit 5 and another API type exit 2 (the analytics would answer 0 for both). Not in gctl-ro: it reads with a POST that the read-only guard does not admit.
+Show the tokens sent and received and their cost for LLM proxies in a time window, from the management v2 analytics (never the AIM /stats route, which under-counts). --by model, provider, application (the consumer: an agent or a team is usually one application), plan or api adds a breakdown. Each --api is read first: an unknown id is exit 5 and another API type exit 2 (the analytics would answer 0 for both). For another dimension (an MCP tool, a custom metric such as an agent or team header recorded with policy-assign-metrics), run 'gctl ai observe analytics definition --api-type LLM' for the facet names, then 'gctl ai observe analytics query --type facets --metric LLM_PROMPT_TOTAL_TOKEN:SUM --by &lt;FACET&gt; --api &lt;apiId&gt;'. Not in gctl-ro: it reads with a POST that the read-only guard does not admit.
 
 ```text
 gctl ai observe tokens
@@ -716,7 +716,7 @@ gctl ai observe tokens
 | Flag | Type | Default | Description |
 |---|---|---|---|
 | `--api` | stringSlice |  | LLM proxy API ids (required; repeatable) **Required.** |
-| `--by` | string |  | Break down by model or provider (one of: model, provider) |
+| `--by` | string |  | Break down by model, provider, application, plan, api (one of: model, provider, application, plan, api) |
 | `--from` | string |  | Window start: RFC3339 or epoch milliseconds (overrides --since) |
 | `--since` | string | `24h` | Window ending now: a duration such as 30m, 24h or 7d |
 | `--to` | string |  | Window end: RFC3339 or epoch milliseconds (default now) |
@@ -726,6 +726,7 @@ gctl ai observe tokens
 ```bash
 gctl ai observe tokens --api <apiId> --since 7d
 gctl ai observe tokens --api <apiId> --by model -o json
+gctl ai observe tokens --api <apiId> --by application --since 30d -o json
 ```
 
 **Exit codes**: `0` OK, `1` ERROR, `2` USAGE, `3` AUTH, `4` FORBIDDEN, `5` NOT_FOUND, `8` UNSUPPORTED, `9` TRANSIENT

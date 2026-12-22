@@ -174,6 +174,22 @@ func TestTokensBodyAndReport(t *testing.T) {
 	if !strings.Contains(r.Stdout, "LLM_PROMPT_TOTAL_TOKEN") || !strings.Contains(r.Stdout, "SUM=42") {
 		t.Fatalf("table = %q", r.Stdout)
 	}
+
+	// The consumer breakdowns use the v2 facet names.
+	for by, facet := range map[string]string{"application": "APPLICATION", "plan": "PLAN", "api": "API"} {
+		r = leaftest.Run(t, s, "", false, "observe", "tokens", "--api", "a1", "--by", by, "--from", "1000", "--to", "2000", "-o", "json")
+		if r.Err != nil {
+			t.Fatalf("--by %s: %v", by, r.Err)
+		}
+
+		if got, _ := s.LastBody(t)["by"].([]any); len(got) != 1 || got[0] != facet {
+			t.Fatalf("--by %s: facets body by = %v", by, got)
+		}
+	}
+
+	if r = leaftest.Run(t, s, "", false, "observe", "tokens", "--api", "a1", "--by", "agent"); r.Code() != 2 {
+		t.Fatalf("--by agent: exit %d", r.Code())
+	}
 }
 
 // TestOutputFormats: json and yaml carry the same data; -o id prints one

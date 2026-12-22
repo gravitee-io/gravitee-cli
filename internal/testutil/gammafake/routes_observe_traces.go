@@ -242,7 +242,10 @@ var observeTokenUnits = map[string]string{
 	"LLM_PROMPT_TOKEN_SENT": "TOKENS", "LLM_PROMPT_TOKEN_RECEIVED": "TOKENS", "LLM_PROMPT_TOTAL_TOKEN": "TOKENS", "LLM_PROMPT_TOKEN_TOTAL_COST": "CURRENCY",
 }
 
-var observeTokenFacets = map[string]string{"LLM_PROXY_MODEL": "placeholder-model", "LLM_PROXY_PROVIDER": "placeholder-provider"}
+var observeTokenFacets = map[string]string{
+	"LLM_PROXY_MODEL": "placeholder-model", "LLM_PROXY_PROVIDER": "placeholder-provider",
+	"APPLICATION": "app-1", "PLAN": "plan-1", "API": ObserveLLMAPI,
+}
 
 // observeAsksForLLM reports whether the API filter of an analytics body names
 // ObserveLLMAPI (EQ value or IN list).

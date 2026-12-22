@@ -37,7 +37,13 @@ var tokenMetrics = []string{
 }
 
 // tokenFacets maps --by to the v2 facet dimension.
-var tokenFacets = map[string]string{"model": "LLM_PROXY_MODEL", "provider": "LLM_PROXY_PROVIDER"}
+var tokenFacets = map[string]string{
+	"model": "LLM_PROXY_MODEL", "provider": "LLM_PROXY_PROVIDER",
+	"application": "APPLICATION", "plan": "PLAN", "api": "API",
+}
+
+// tokenBys are the --by values, in help order.
+var tokenBys = []string{"model", "provider", "application", "plan", "api"}
 
 // TokensReport is the `observe tokens -o json` document.
 type TokensReport struct {
@@ -59,11 +65,16 @@ func newTokensCmd(f *factory.Factory) *cobra.Command {
 		Use:   "tokens",
 		Short: "Show the token usage of an LLM API",
 		Long: "Show the tokens sent and received and their cost for LLM proxies in a time window, from the " +
-			"management v2 analytics (never the AIM /stats route, which under-counts). --by model or provider " +
-			"adds a breakdown. Each --api is read first: an unknown id is exit 5 and another API type exit 2 " +
-			"(the analytics would answer 0 for both).",
+			"management v2 analytics (never the AIM /stats route, which under-counts). --by model, provider, " +
+			"application (the consumer: an agent or a team is usually one application), plan or api adds a " +
+			"breakdown. Each --api is read first: an unknown id is exit 5 and another API type exit 2 " +
+			"(the analytics would answer 0 for both). For another dimension (an MCP tool, a custom metric such as " +
+			"an agent or team header recorded with policy-assign-metrics), run 'gctl ai observe analytics " +
+			"definition --api-type LLM' for the facet names, then 'gctl ai observe analytics query --type facets " +
+			"--metric LLM_PROMPT_TOTAL_TOKEN:SUM --by <FACET> --api <apiId>'.",
 		Example: `  gctl ai observe tokens --api <apiId> --since 7d
-  gctl ai observe tokens --api <apiId> --by model -o json`,
+  gctl ai observe tokens --api <apiId> --by model -o json
+  gctl ai observe tokens --api <apiId> --by application --since 30d -o json`,
 		Args: aicmd.NoArgs,
 		RunE: func(_ *cobra.Command, _ []string) error {
 			if aicmd.NewPrinter(f).Format() == printer.FormatID {
@@ -73,7 +84,7 @@ func newTokensCmd(f *factory.Factory) *cobra.Command {
 
 			facet, ok := tokenFacets[by]
 			if by != "" && !ok {
-				return clierr.Usage("invalid --by %q", clierr.Sanitize(by)).WithHint("allowed values are model, provider")
+				return clierr.Usage("invalid --by %q", clierr.Sanitize(by)).WithHint("allowed values are " + strings.Join(tokenBys, ", "))
 			}
 
 			tr, err := resolveWindow(window)
@@ -87,8 +98,8 @@ func newTokensCmd(f *factory.Factory) *cobra.Command {
 
 	aicmd.AddWindowFlags(cmd, &window)
 	cmd.Flags().StringSliceVar(&apis, "api", nil, "LLM proxy API ids (required; repeatable)")
-	cmd.Flags().StringVar(&by, "by", "", "Break down by model or provider")
-	cmdmeta.FlagEnum(cmd, "by", "model", "provider")
+	cmd.Flags().StringVar(&by, "by", "", "Break down by "+strings.Join(tokenBys, ", "))
+	cmdmeta.FlagEnum(cmd, "by", tokenBys...)
 	_ = cmd.MarkFlagRequired("api")
 
 	return postReadLeaf(cmd, cmdmeta.SurfaceManagement)

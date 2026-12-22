@@ -2931,7 +2931,8 @@
     "dryRun": "none",
     "examples": [
       "gctl ai observe tokens --api \u003capiId\u003e --since 7d",
-      "gctl ai observe tokens --api \u003capiId\u003e --by model -o json"
+      "gctl ai observe tokens --api \u003capiId\u003e --by model -o json",
+      "gctl ai observe tokens --api \u003capiId\u003e --by application --since 30d -o json"
     ],
     "flags": [
       {
@@ -2947,13 +2948,16 @@
         "default": "",
         "enum": [
           "model",
-          "provider"
+          "provider",
+          "application",
+          "plan",
+          "api"
         ],
         "inherited": false,
         "name": "by",
         "required": false,
         "type": "string",
-        "usage": "Break down by model or provider"
+        "usage": "Break down by model, provider, application, plan, api"
       },
       {
         "default": "",
