@@ -40,6 +40,8 @@ exit `8`.
 
 - Always pass `-o json`. **Never parse table output**: it is for people and changes without notice.
 - The result goes to stdout. On failure, stdout is empty and a JSON error envelope goes to stderr.
+- `gctl apim` and `gctl am` follow the same error contract (envelope and exit codes) when run with `-o json` or
+  `-o yaml`, or with `GCTL_AGENT` set; a table run without `GCTL_AGENT` prints `Error: ...` and exits `1`.
 - `-q` prints nothing on success; errors still go to stderr.
 - A list prints one page as `{"data": [...], "pagination": {...}, "truncated": false}`; `--all` fetches every page
   into the same envelope. A page is complete only when `pagination.totalCount` equals the number of items: when it

@@ -44,19 +44,28 @@ func inContract(executed *cobra.Command, err error) bool {
 	return len(parts) > 1 && contractRoots[parts[1]]
 }
 
-// structuredAPIM reports whether an apim command ran with -o json or -o
-// yaml (or GCTL_OUTPUT): its errors then follow the contract too (JSON
-// error envelope on stderr, exit codes 2-10), so an agent can tell invalid,
-// not found and conflict apart. Table output keeps the house behaviour
+// structuredProducts are the product roots whose errors follow the
+// contract when the run is structured (see structuredProduct).
+var structuredProducts = map[string]bool{"apim": true, "am": true}
+
+// structuredProduct reports whether an apim or am command ran with -o json
+// or -o yaml (or GCTL_OUTPUT), or under GCTL_AGENT: its errors then follow
+// the contract too (an error envelope on stderr in the output format, exit
+// codes 2-10), so an agent can tell invalid, not found, conflict and an
+// unreachable server apart. A person's table run keeps the house behaviour
 // ("Error: ...", exit 1) unchanged.
-func structuredAPIM(executed *cobra.Command, args []string) bool {
+func structuredProduct(executed *cobra.Command, args []string) bool {
 	if executed == nil {
 		return false
 	}
 
 	parts := strings.Fields(executed.CommandPath())
-	if len(parts) < 2 || parts[1] != "apim" {
+	if len(parts) < 2 || !structuredProducts[parts[1]] {
 		return false
+	}
+
+	if strings.TrimSpace(os.Getenv(aicmd.EnvAgent)) != "" {
+		return true
 	}
 
 	format := effectiveFormat(executed, args)

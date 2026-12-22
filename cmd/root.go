@@ -182,7 +182,7 @@ func run(cmd *cobra.Command, f *factory.Factory, args []string) int {
 		return 0
 	}
 
-	if inContract(executed, err) || structuredAPIM(executed, args) {
+	if inContract(executed, err) || structuredProduct(executed, args) {
 		return renderContractError(f, executed, withPrefixHint(f, withAuthHint(f, err)), args)
 	}
 
