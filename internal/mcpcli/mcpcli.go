@@ -149,6 +149,11 @@ func RejectMasked(raw json.RawMessage, what string) error {
 		return clierr.Usage("the %s is not valid JSON", what)
 	}
 
+	return RejectMaskedValue(doc, what)
+}
+
+// RejectMaskedValue is RejectMasked on a decoded document.
+func RejectMaskedValue(doc any, what string) error {
 	paths := MaskedPaths(doc)
 	if len(paths) == 0 {
 		return nil

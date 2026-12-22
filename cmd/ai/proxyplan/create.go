@@ -242,6 +242,10 @@ func createBody(t gamma.ProxyType, cmd *cobra.Command, o createOpts) (map[string
 			return nil, err
 		}
 
+		if err := mcpcli.RejectMaskedValue(conf, "--config-file"); err != nil {
+			return nil, err
+		}
+
 		if err := mcpcli.CheckURLHosts("--config-file "+o.security, conf); err != nil {
 			return nil, err
 		}
@@ -266,6 +270,10 @@ func createBody(t gamma.ProxyType, cmd *cobra.Command, o createOpts) (map[string
 func fileBody(t gamma.ProxyType, cmd *cobra.Command, o createOpts) (map[string]any, error) {
 	body, err := aiop.ReadObject(o.file, cmd.InOrStdin())
 	if err != nil {
+		return nil, err
+	}
+
+	if err := mcpcli.RejectMaskedValue(body, "plan body"); err != nil {
 		return nil, err
 	}
 
