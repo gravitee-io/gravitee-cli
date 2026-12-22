@@ -27,6 +27,8 @@ import (
 const (
 	exampleID  = "9c56c63c-5650-57ea-b2f4-ef7c21f455d3"
 	exampleDep = "18bbff39-22a3-548f-898f-aca05cdac80b"
+	// exampleUnref is a guardrail no API references (undeploy's example).
+	exampleUnref = "4f1d2e3c-6b7a-5c8d-9e0f-a1b2c3d4e5f6"
 )
 
 var columns = []aicmd.Column{

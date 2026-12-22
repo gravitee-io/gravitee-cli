@@ -105,7 +105,7 @@ func TestGuardrailDoDTiers(t *testing.T) {
 		t.Fatalf("create dry run: %v %s", r.Err, r.Stdout)
 	}
 
-	other := aioptest.Token(t, aioptest.Run(t, newStore("DEPLOYED").server(), "guardrail", "undeploy", "g1"))
+	other := aioptest.Token(t, aioptest.Run(t, unreferenced(newStore("DEPLOYED")).server(), "guardrail", "undeploy", "g1"))
 
 	for extra, code := range map[string]int{"": 2, "not-a-token": 6, other: 6} {
 		args := []string{"guardrail", "delete", "g1"}

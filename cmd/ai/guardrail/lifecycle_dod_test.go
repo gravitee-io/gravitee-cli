@@ -31,6 +31,14 @@ import (
 
 // plainStore is a guardrail without resources (no masked secret), so an
 // update can merge over it.
+// unreferenced is st with no API referencing the guardrail: the only
+// state in which the server lets it be undeployed.
+func unreferenced(st *grStore) *grStore {
+	st.apis = nil
+
+	return st
+}
+
 func plainStore(state string) *grStore {
 	st := newStore(state)
 	delete(st.g, "resources")
@@ -126,8 +134,10 @@ func dangerousRoutes(t *testing.T, st *grStore) {
 
 	g, apis, dep := "GET "+grP+"/g1", "GET "+grP+"/g1/apis", "GET "+grP+"/g1/deployments/d1"
 
-	// undeploy (D): plan reads twice (refusal, confirmed run), POST, read
-	// back; the re-run reads only.
+	// undeploy (D) of a guardrail no API references: plan reads twice
+	// (refusal, confirmed run), POST, read back; the re-run reads only.
+	apisBefore := st.apis
+	st.apis = nil
 	srv := st.server()
 	plan := []string{g, apis}
 
@@ -141,6 +151,8 @@ func dangerousRoutes(t *testing.T, st *grStore) {
 		!reflect.DeepEqual(withoutQuery(srv.Calls()), []string{g}) || aioptest.DecodeJSON(t, r)["status"] != "unchanged" {
 		t.Fatalf("undeploy re-run: %v %v", r.Err, srv.Calls())
 	}
+
+	st.apis = apisBefore
 
 	// rollback (D) to d1 of a changed draft without secrets: guardrail +
 	// deployment read twice, POST, read back; the re-run finds the content
@@ -179,7 +191,7 @@ func TestGuardrailLifecycleDoDTiers(t *testing.T) {
 		"deploy dangerous":    {changedDraft("PENDING"), []string{"guardrail", "deploy", "g1"}, "dangerous"},
 		"update write":        {plainStore("UNDEPLOYED"), []string{"guardrail", "update", "g1", "-f", writeFile(t, "p.json", `{"phase":"RESPONSE"}`)}, "write"},
 		"update dangerous":    {plainStore("PENDING"), []string{"guardrail", "update", "g1", "-f", writeFile(t, "p.json", `{"phase":"RESPONSE"}`)}, "dangerous"},
-		"undeploy":            {deployedStore(), []string{"guardrail", "undeploy", "g1"}, "dangerous"},
+		"undeploy":            {unreferenced(deployedStore()), []string{"guardrail", "undeploy", "g1"}, "dangerous"},
 		"rollback":            {changedDraft("PENDING"), []string{"guardrail", "rollback", "g1", "d1"}, "dangerous"},
 		"rollback undeployed": {changedDraft("UNDEPLOYED"), []string{"guardrail", "rollback", "g1", "d1"}, "dangerous"},
 	} {
@@ -201,7 +213,7 @@ func TestGuardrailLifecycleDoDTiers(t *testing.T) {
 
 			st := changedDraft("PENDING")
 			if args[1] == "undeploy" {
-				st = deployedStore()
+				st = unreferenced(deployedStore())
 			}
 
 			srv := st.server()
@@ -364,7 +376,7 @@ func TestGuardrailLifecycleDoDReadBackMismatch(t *testing.T) {
 	}{
 		"deploy state":    {stuck(plainStore("UNDEPLOYED")), []string{"guardrail", "deploy", "g1"}, false},
 		"deploy revision": {stuck(deployedChanged), []string{"guardrail", "deploy", "g1"}, true},
-		"undeploy":        {stuck(deployedStore()), []string{"guardrail", "undeploy", "g1"}, true},
+		"undeploy":        {stuck(unreferenced(deployedStore())), []string{"guardrail", "undeploy", "g1"}, true},
 		"update":          {stuck(plainStore("UNDEPLOYED")), []string{"guardrail", "update", "g1", "-f", writeFile(t, "d.json", `{"description":"v2"}`)}, false},
 		"rollback":        {stuck(changedDraft("PENDING")), []string{"guardrail", "rollback", "g1", "d1"}, true},
 	} {

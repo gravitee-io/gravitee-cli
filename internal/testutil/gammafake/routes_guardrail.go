@@ -14,7 +14,15 @@
 
 package gammafake
 
-import "net/http"
+import (
+	"net/http"
+	"strings"
+)
+
+// UnreferencedGuardrailID is a guardrail no API references (its apis page
+// is empty): the one 'guardrail undeploy' can plan, as the server refuses
+// to undeploy a guardrail an API still runs.
+const UnreferencedGuardrailID = "4f1d2e3c-6b7a-5c8d-9e0f-a1b2c3d4e5f6"
 
 // Guardrail routes.
 func init() {
@@ -25,7 +33,15 @@ func init() {
 		s.Handle(http.MethodGet, gr+"/{id}", Fixture("gamma.guardrail"))
 		s.Handle(http.MethodPut, gr+"/{id}", Fixture("gamma.guardrail"))
 		s.Handle(http.MethodDelete, gr+"/{id}", func(*http.Request) Response { return Response{Status: http.StatusNoContent} })
-		s.Handle(http.MethodGet, gr+"/{id}/apis", Fixture("gamma.guardrail.apis"))
+		apis := Fixture("gamma.guardrail.apis")
+		s.Handle(http.MethodGet, gr+"/{id}/apis", func(r *http.Request) Response {
+			if strings.Contains(r.URL.Path, "/guardrails/"+UnreferencedGuardrailID+"/") {
+				return Response{Status: http.StatusOK, Body: []byte(`{"data":[],"pagination":{"page":1,"pageCount":0,` +
+					`"pageItemsCount":0,"perPage":100,"totalCount":0}}`)}
+			}
+
+			return apis(r)
+		})
 		s.Handle(http.MethodGet, gr+"/{id}/deployments", Fixture("gamma.guardrail.deployments"))
 		s.Handle(http.MethodGet, gr+"/{id}/deployments/{depId}", Fixture("gamma.guardrail.deployment"))
 

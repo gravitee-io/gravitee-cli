@@ -14,8 +14,8 @@
 
 // Package guardrail holds `gctl ai guardrail`: the shared, env-scoped
 // request/response guardrails. A guardrail reaches the APIs that reference it
-// (an LLM proxy's guardrails section); deploy and undeploy plans list every
-// API they reach.
+// (an LLM proxy's guardrails section); a deploy plan lists every API it
+// reaches, and an undeploy is refused while any API references it.
 package guardrail
 
 import (
@@ -30,7 +30,8 @@ func NewGuardrailCmd(f *factory.Factory) *cobra.Command {
 	cmd := aicmd.GroupCmd("guardrail", "Manage guardrails", "guardrails")
 	aicmd.ROHelp(cmd, "Browse guardrails", "Browse the shared request and response guardrails and the APIs they reach.")
 	cmd.Long = "Manage the shared request and response guardrails of the environment. A guardrail reaches the APIs " +
-		"that reference it (an LLM proxy's guardrails section); its deploy and undeploy plans list every API it reaches."
+		"that reference it (an LLM proxy's guardrails section); its deploy plan lists every API it reaches, and it " +
+		"can be undeployed only once no API references it."
 	cmd.AddCommand(newListCmd(f), newGetCmd(f), newAPIsCmd(f), newDeploymentsCmd(f), newCreateCmd(f), newUpdateCmd(f),
 		newDeployCmd(f), newUndeployCmd(f), newRollbackCmd(f), newDeleteCmd(f))
 

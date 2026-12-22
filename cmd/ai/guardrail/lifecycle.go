@@ -15,6 +15,7 @@
 package guardrail
 
 import (
+	"fmt"
 	"net/http"
 	"reflect"
 	"strconv"
@@ -170,10 +171,14 @@ func newUndeployCmd(f *factory.Factory) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "undeploy <id>",
 		Short: "Undeploy a guardrail",
-		Long: "Withdraw a guardrail from every API that references it: those APIs stop applying it. The plan lists " +
-			"them. Dangerous (a protection is turned off). Already undeployed: nothing is sent.",
-		Example: "  gctl ai guardrail undeploy " + exampleID + " --dry-run -o json",
-		Args:    aicmd.ExactArgs("id"),
+		Long: "Withdraw a guardrail that no API references any more. The server refuses to undeploy a guardrail " +
+			"an API still runs (409), so while 'gctl ai guardrail apis <id>' lists any API, gctl refuses at plan " +
+			"time (exit 6, no token), names the APIs and the command that detaches it from each LLM proxy " +
+			"('gctl ai llm-proxy set <apiId> --section guardrails'). Dangerous (a protection is turned off). " +
+			"Already undeployed: nothing is sent.",
+		Example: "  gctl ai guardrail apis " + exampleUnref + " -o json\n" +
+			"  gctl ai guardrail undeploy " + exampleUnref + " --dry-run -o json",
+		Args: aicmd.ExactArgs("id"),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			g, err := load(f, args[0])
 			if err != nil {
@@ -189,11 +194,11 @@ func newUndeployCmd(f *factory.Factory) *cobra.Command {
 				return w.Run(nil)
 			}
 
-			if w.Notes, err = reachNotes(f, g.id, "undeploying"); err != nil {
+			if err := refuseWhileReferenced(f, g.id); err != nil {
 				return err
 			}
 
-			w.Notes = append(w.Notes, "these APIs stop applying the guardrail")
+			w.Notes = []string{"no API references the guardrail"}
 			w.Items = []aicmd.PlanItem{{
 				Action: "undeploy", Method: http.MethodPost, Path: path(g.id, "_undeploy"), Kind: "Guardrail", ID: g.id,
 				BeforeDigest: aicmd.BeforeDigest(g.raw),
@@ -218,6 +223,51 @@ func newUndeployCmd(f *factory.Factory) *cobra.Command {
 	writeLeaf(cmd, &confirm, cmdmeta.TierDangerous, cmdmeta.TierDangerous, true)
 
 	return cmd
+}
+
+// refuseWhileReferenced is the exit-6 refusal of an undeploy while APIs
+// still reference the guardrail: the server answers 409 "cannot be
+// undeployed while N API runs it", so a plan that promised "these APIs stop
+// applying it" could never be confirmed.
+func refuseWhileReferenced(f *factory.Factory, id string) error {
+	p, err := f.AI().GuardrailAPIs(id)
+	if err != nil {
+		return err
+	}
+
+	if len(p.Items) == 0 {
+		return nil
+	}
+
+	apis := make([]string, 0, len(p.Items))
+	first := "<apiId>"
+
+	for i, raw := range p.Items {
+		m, err := aiop.Decode(raw)
+		if err != nil {
+			return err
+		}
+
+		apiID := aiop.Str(m, "id")
+		if i == 0 && client.ValidatePrintableID(apiID) == nil {
+			first = apiID
+		}
+
+		if i < maxReachNotes {
+			apis = append(apis, apiID+" ("+aiop.Str(m, "name")+")")
+		}
+	}
+
+	if len(p.Items) > maxReachNotes {
+		apis = append(apis, fmt.Sprintf("and %d more", len(p.Items)-maxReachNotes))
+	}
+
+	return clierr.Conflict("guardrail %s cannot be undeployed: %d API(s) still reference it: %s",
+		clierr.Sanitize(id), len(p.Items), clierr.Sanitize(strings.Join(apis, ", "))).
+		WithHint(fmt.Sprintf("detach it from each API first: 'gctl ai llm-proxy get %s --section guardrails -o json "+
+			"> g.json', remove %s from g.json, then 'gctl ai llm-proxy set %s --section guardrails -f g.json'; "+
+			"nothing was sent", first, clierr.Sanitize(id), first)).
+		WithDetails(map[string]any{"apis": len(p.Items)})
 }
 
 // stateChange runs one write, reads the guardrail back and checks it.

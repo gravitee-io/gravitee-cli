@@ -25,6 +25,7 @@ import (
 
 	"gravitee.io/gctl/cmd/ai/guardrail"
 	"gravitee.io/gctl/internal/aiop/aioptest"
+	"gravitee.io/gctl/internal/clierr"
 	"gravitee.io/gctl/internal/cmdmeta"
 	"gravitee.io/gctl/internal/factory"
 )
@@ -376,7 +377,7 @@ func TestDeployPlanListsTheReach(t *testing.T) {
 }
 
 func TestUndeployRollbackDelete(t *testing.T) {
-	st := newStore("DEPLOYED")
+	st := unreferenced(newStore("DEPLOYED"))
 	st.g["deployedRevisionId"] = "d1"
 	st.deployed = map[string]any{"phase": "REQUEST"}
 
@@ -501,6 +502,28 @@ func TestUpdateOfADeployedGuardrailSeesConfigurationAndPhase(t *testing.T) {
 		r := aioptest.Run(t, srv, "guardrail", "update", "g1", "-f", writeFile(t, "u.json", body), "-o", "json")
 		if r.Code != 2 || aioptest.PlanTier(t, r) != "dangerous" || len(srv.Mutating()) != 0 {
 			t.Errorf("%s: code %d mutating %v", name, r.Code, srv.Mutating())
+		}
+	}
+}
+
+// While an API references the guardrail the server refuses the undeploy
+// (409): gctl refuses at plan time, dry-run included (exit 6, no token,
+// nothing sent), names the API and the detach command.
+func TestUndeployRefusedWhileReferenced(t *testing.T) {
+	st := newStore("DEPLOYED")
+
+	for _, extra := range [][]string{{"--dry-run"}, nil} {
+		srv := st.server()
+		r := aioptest.Run(t, srv, append([]string{"guardrail", "undeploy", "g1", "-o", "json"}, extra...)...)
+
+		ce, ok := clierr.As(r.Err)
+		if !ok || ce.Code != clierr.CodeConflict || len(srv.Mutating()) != 0 || r.Stdout != "" {
+			t.Fatalf("%v: err %v, writes %v, stdout %q", extra, r.Err, srv.Mutating(), r.Stdout)
+		}
+
+		if !strings.Contains(ce.Message, "api-1 (assistant)") ||
+			!strings.Contains(ce.Hint, "gctl ai llm-proxy set api-1 --section guardrails") {
+			t.Fatalf("message %q hint %q", ce.Message, ce.Hint)
 		}
 	}
 }

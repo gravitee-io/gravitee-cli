@@ -274,7 +274,7 @@ gctl ai guardrail rollback 9c56c63c-5650-57ea-b2f4-ef7c21f455d3 18bbff39-22a3-54
 
 Undeploy a guardrail
 
-Withdraw a guardrail from every API that references it: those APIs stop applying it. The plan lists them. Dangerous (a protection is turned off). Already undeployed: nothing is sent.
+Withdraw a guardrail that no API references any more. The server refuses to undeploy a guardrail an API still runs (409), so while 'gctl ai guardrail apis &lt;id&gt;' lists any API, gctl refuses at plan time (exit 6, no token), names the APIs and the command that detaches it from each LLM proxy ('gctl ai llm-proxy set &lt;apiId&gt; --section guardrails'). Dangerous (a protection is turned off). Already undeployed: nothing is sent.
 
 ```text
 gctl ai guardrail undeploy <id>
@@ -295,7 +295,8 @@ gctl ai guardrail undeploy <id>
 **Examples**
 
 ```bash
-gctl ai guardrail undeploy 9c56c63c-5650-57ea-b2f4-ef7c21f455d3 --dry-run -o json
+gctl ai guardrail apis 4f1d2e3c-6b7a-5c8d-9e0f-a1b2c3d4e5f6 -o json
+gctl ai guardrail undeploy 4f1d2e3c-6b7a-5c8d-9e0f-a1b2c3d4e5f6 --dry-run -o json
 ```
 
 **Exit codes**: `0` OK, `1` ERROR, `2` USAGE, `3` AUTH, `4` FORBIDDEN, `5` NOT_FOUND, `6` CONFLICT, `7` INVALID, `8` UNSUPPORTED, `9` TRANSIENT
