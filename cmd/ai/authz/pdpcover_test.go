@@ -127,6 +127,20 @@ func TestPolicyCreateDeployChecksTargets(t *testing.T) {
 		t.Fatalf("'*': %s", notesOf(plan))
 	}
 
+	// '<targetPdpId>@<tag>' is served by the PDP with that targetPdpId; an
+	// unserved one names the PDP id, not the tag, in the create hint
+	fk4 := createFake(t, policyJSON("old", "other", "DRAFT", "x"))
+	fk4.routes["GET /pdps"] = ok(`[{"id":"p1","targetPdpId":"default"}]`)
+
+	if _, plan = planToken(t, fk4, "authz", "policy", "create", "--name", "dr", "--text-file", file, "--target", "default@edge-eu", "--deploy"); strings.Contains(notesOf(plan), "no PDP serves") {
+		t.Fatalf("'default@edge-eu': %s", notesOf(plan))
+	}
+
+	_, plan = planToken(t, fk4, "authz", "policy", "create", "--name", "dr", "--text-file", file, "--target", "billing@edge-eu", "--deploy")
+	if notes := notesOf(plan); !strings.Contains(notes, "no PDP serves target 'billing@edge-eu'") || !strings.Contains(notes, "--name billing --target-pdp-id billing") {
+		t.Fatalf("'billing@edge-eu': %s", notes)
+	}
+
 	// without targets nothing is checked
 	fk2 := createFake(t, policyJSON("old", "other", "DRAFT", "x"))
 	fk2.routes["GET /pdps"] = ok(`[]`)

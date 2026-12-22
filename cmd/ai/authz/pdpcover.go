@@ -31,7 +31,9 @@ const commitNote = "gctl cannot see when a gateway's PDP commits the new generat
 	"needs Gamma enabled (gravitee_gamma_enabled=true) to run the PDP"
 
 // unservedTargets returns the targets of a policy that no PDP serves (no
-// PDP has that targetPdpId; '*' needs any PDP), sorted. A policy without targets, or a PDP
+// PDP has that targetPdpId; '*' needs any PDP), sorted. A target
+// "<targetPdpId>@<tag>" names the PDP by the part before the '@' (the tag
+// picks the gateways that run it). A policy without targets, or a PDP
 // list that cannot be read, gives nil: the check is best effort and never
 // blocks a deploy.
 func unservedTargets(f *factory.Factory, policy map[string]any) []string {
@@ -57,7 +59,8 @@ func unservedTargets(f *factory.Factory, policy map[string]any) []string {
 			continue // every PDP serves '*'
 		}
 
-		if !served[t] && !containsString(out, t) {
+		pdpID, _, _ := strings.Cut(t, "@")
+		if !served[pdpID] && !containsString(out, t) {
 			out = append(out, t)
 		}
 	}
@@ -75,6 +78,8 @@ func unservedNote(missing []string) string {
 
 // pdpCreateHint is the command that creates a PDP serving target.
 func pdpCreateHint(target string) string {
+	target, _, _ = strings.Cut(target, "@")
+
 	t := "<target>"
 	if client.ValidatePrintableID(target) == nil && !strings.ContainsAny(target, " '\"") {
 		t = target
