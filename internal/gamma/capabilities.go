@@ -43,11 +43,16 @@ var VerifiedMatrix = map[string]string{
 	"edge":  "3.0.1",
 }
 
-// Capabilities summarises the server.
+// Capabilities summarises the server. APIM is the version of the Gamma
+// "apim" module, which can differ from the APIM node's own version (an image
+// may bundle newer Gamma modules).
 type Capabilities struct {
 	Modules  map[string]string `json:"modules"`
 	APIM     string            `json:"apim"`
 	Verified bool              `json:"verified"`
+	// Compatible is true when every module of the verified matrix is
+	// present at the verified major.minor (a patch release differs).
+	Compatible bool `json:"compatible"`
 }
 
 // Modules implements DiscoveryService.
@@ -96,6 +101,7 @@ func (s *service) Capabilities() (*Capabilities, error) {
 
 		caps.APIM = caps.Modules["apim"]
 		caps.Verified = IsVerified(caps.Modules)
+		caps.Compatible = IsCompatible(caps.Modules)
 		s.caps = caps
 	})
 
@@ -133,6 +139,43 @@ func IsVerified(modules map[string]string) bool {
 	}
 
 	return true
+}
+
+// IsCompatible reports whether every module of the verified matrix is
+// present at the verified major.minor: patch releases (4.14.5 for 4.14.3,
+// 6.0.1 for 6.0.0) keep the API the commands were verified against.
+func IsCompatible(modules map[string]string) bool {
+	for id, v := range VerifiedMatrix {
+		if !SameMinor(modules[id], v) {
+			return false
+		}
+	}
+
+	return true
+}
+
+// SameMinor reports whether two versions share major and minor ("4.14.5"
+// and "4.14.3"); a missing or unparsable version never matches.
+func SameMinor(a, b string) bool {
+	ma, oka := majorMinor(a)
+	mb, okb := majorMinor(b)
+
+	return oka && okb && ma == mb
+}
+
+func majorMinor(v string) (string, bool) {
+	parts := strings.SplitN(strings.TrimPrefix(strings.TrimSpace(v), "v"), ".", 3)
+	if len(parts) < 2 {
+		return "", false
+	}
+
+	for _, p := range parts[:2] {
+		if _, err := strconv.Atoi(p); err != nil {
+			return "", false
+		}
+	}
+
+	return parts[0] + "." + parts[1], true
 }
 
 // CheckRequires implements DiscoveryService. Requirements look like

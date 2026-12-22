@@ -15,6 +15,7 @@
     }
   },
   "verified": true,
+  "compatible": true,
   "licensedFeatures": [
     "gamma-aim",
     "gamma-aim-hitl"

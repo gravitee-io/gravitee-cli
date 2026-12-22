@@ -58,6 +58,8 @@ var l3Cases = map[string]l3Case{
 			{"id": "m-aws", "version": "{{aws}}"},
 			{"id": "{{sk}}", "version": "1.0.0", "token": "{{secret}}"}
 		]`,
+		`^/management/organizations/[^/]+/environments/[^/]+/instances\?.*$`: `{"content":[{"id":"gw1","hostname":"{{aws}}",` +
+			`"version":"{{jwt}}","state":"STARTED","systemProperties":{"password":"{{secret}}"}}],"totalElements":1}`,
 	}},
 }
 

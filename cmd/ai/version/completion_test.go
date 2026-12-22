@@ -106,13 +106,13 @@ func TestVersionFormatsAndMatrixDrift(t *testing.T) {
 	}
 }
 
-// -q on the table prints nothing, after the one modules call.
+// -q on the table prints nothing, after the modules and gateway reads.
 func TestVersionQuietTable(t *testing.T) {
 	rec := modulesClient(recordedModules(t), 200)
 	tc := testutil.NewFactory(rec)
 	tc.Factory.Quiet = true
 
-	if err := execute(versionCmd(t, tc)); err != nil || tc.Out.Len() != 0 || len(rec.Calls()) != 1 {
+	if err := execute(versionCmd(t, tc)); err != nil || tc.Out.Len() != 0 || len(rec.Calls()) != 2 {
 		t.Fatalf("err %v out %q calls %d", err, tc.Out.String(), len(rec.Calls()))
 	}
 }

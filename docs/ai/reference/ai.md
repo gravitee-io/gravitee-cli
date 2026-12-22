@@ -511,7 +511,7 @@ gctl ai status --exit-code -q
 
 Show CLI and server versions and the verified-matrix verdict
 
-Show the CLI version, the APIM version and every Gamma module version reported by the server, and whether that combination is the verified matrix (APIM 4.14.3, aim 6.0.0, authz 3.25.3, edge 3.0.1).
+Show the CLI version, every Gamma module version reported by the server (the 'apim module' row is the Gamma apim module, which an image can bundle at a newer patch than the APIM node), the APIM version of each running gateway, and the verdict against the verified matrix (apim module 4.14.3, aim 6.0.0, authz 3.25.3, edge 3.0.1): yes when every module matches, compatible when every module has the verified major.minor and only patch releases differ, no otherwise.
 
 ```text
 gctl ai version

@@ -185,9 +185,16 @@ func TestHarnessVersionAgainstFake(t *testing.T) {
 		t.Fatalf("stdout is not exactly one version document: %v %q", err, res.Stdout)
 	}
 
+	// Two reads: the modules, then the gateway instances (their versions).
 	reqs := fake.Requests()
-	if len(reqs) != 1 || reqs[0].Method != "GET" || reqs[0].UserAgent != "gctl/"+CLIVersion+" (agent=agentux)" || len(reqs[0].InvocationID) != 36 {
+	if len(reqs) != 2 {
 		t.Fatalf("request log = %+v", reqs)
+	}
+
+	for _, r := range reqs {
+		if r.Method != "GET" || r.UserAgent != "gctl/"+CLIVersion+" (agent=agentux)" || len(r.InvocationID) != 36 {
+			t.Fatalf("request log = %+v", reqs)
+		}
 	}
 }
 

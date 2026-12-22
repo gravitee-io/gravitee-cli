@@ -115,6 +115,7 @@ func runCapabilities(f *factory.Factory) error {
 	out.Server.APIM = caps.APIM
 	out.Server.Modules = caps.Modules
 	out.Verified = caps.Verified
+	out.Compatible = caps.Compatible
 
 	if _, ok := caps.Modules["aim"]; ok {
 		if feats, err := licensedFeatures(svc); err == nil {

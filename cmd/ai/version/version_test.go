@@ -84,7 +84,8 @@ func TestVersionThroughTheRealService(t *testing.T) {
 	}
 
 	calls := rec.Calls()
-	if len(calls) != 1 || calls[0].String() != "GET /gamma/organizations/DEFAULT/environments/DEFAULT/modules" {
+	if len(calls) != 2 || calls[0].String() != "GET /gamma/organizations/DEFAULT/environments/DEFAULT/modules" ||
+		!strings.HasPrefix(calls[1].String(), "GET /management/organizations/DEFAULT/environments/DEFAULT/instances?") {
 		t.Fatalf("calls = %v", calls)
 	}
 
@@ -114,8 +115,65 @@ func TestVersionTableAndUnverified(t *testing.T) {
 	}
 
 	out := tc.Out.String()
-	if !strings.Contains(out, "VERIFIED   no") || !strings.Contains(out, "aim        6.1.1\n") || strings.Contains(out, "\x1b") {
+	if !strings.Contains(out, "VERIFIED     no") || !strings.Contains(out, "aim          6.1.1\n") ||
+		!strings.Contains(out, "apim module  4.15.0") || strings.Contains(out, "\x1b") {
 		t.Fatalf("table = %q", out)
+	}
+}
+
+// A patch release of the verified matrix (an image that bundles apim 4.14.5
+// and aim 6.0.1) is "compatible", not "no"; the gateways report their own
+// APIM version, which can differ from the apim module.
+func TestVersionPatchReleasesAreCompatibleAndGatewaysShown(t *testing.T) {
+	modules := `[{"id":"apim","version":"4.14.5"},{"id":"aim","version":"6.0.1"},{"id":"authz","version":"3.25.3"},` +
+		`{"id":"edge","version":"3.0.1"}]`
+	instances := `{"content":[{"id":"gw1","hostname":"gateway-1","version":"4.14.0","state":"STARTED"},` +
+		`{"id":"gw2","hostname":"gateway-2","version":"4.14.0","state":"STOPPED"}]}`
+	fake := &client.FakeClient{GetFunc: func(path string) ([]byte, error) {
+		if strings.Contains(path, "/instances") {
+			return []byte(instances), nil
+		}
+
+		return []byte(modules), nil
+	}}
+
+	tc := testutil.NewFactory(fake)
+	tc.Factory.OutputFormat = "json"
+
+	if err := execute(versionCmd(t, tc)); err != nil {
+		t.Fatal(err)
+	}
+
+	var out Output
+	if err := json.Unmarshal(tc.Out.Bytes(), &out); err != nil {
+		t.Fatal(err)
+	}
+
+	if out.Verified || !out.Compatible || len(out.Server.Gateways) != 1 || out.Server.Gateways[0].Version != "4.14.0" {
+		t.Fatalf("output = %+v", out)
+	}
+
+	tc = testutil.NewFactory(fake)
+	if err := execute(versionCmd(t, tc)); err != nil {
+		t.Fatal(err)
+	}
+
+	if table := tc.Out.String(); !strings.Contains(table, "VERIFIED     compatible") ||
+		!strings.Contains(table, "gateway      4.14.0 (gateway-1, STARTED)") || !strings.Contains(table, "apim module  4.14.5") {
+		t.Fatalf("table = %q", table)
+	}
+
+	// Another minor is not compatible.
+	modules = strings.Replace(modules, `"4.14.5"`, `"4.15.0"`, 1)
+	tc = testutil.NewFactory(fake)
+	tc.Factory.OutputFormat = "json"
+
+	if err := execute(versionCmd(t, tc)); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := json.Unmarshal(tc.Out.Bytes(), &out); err != nil || out.Compatible {
+		t.Fatalf("4.15.0: %+v %v", out, err)
 	}
 }
 

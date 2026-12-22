@@ -94,7 +94,9 @@ GATEWAY=http://localhost:8082     # the APIM gateway
 gctl ai version
 ```
 
-`gctl ai version` prints the CLI, APIM and module versions, and `VERIFIED yes` when this CLI was tested against them.
+`gctl ai version` prints the CLI version, the Gamma module versions (`apim module` is the Gamma apim module, which an
+image can bundle at a newer patch than the APIM node), the APIM version of each running gateway, and `VERIFIED yes`
+when this CLI was tested against those modules, `compatible` when only patch releases differ.
 
 ## 1. LLM proxy
 

@@ -15,6 +15,7 @@
 package version
 
 import (
+	"encoding/json"
 	"fmt"
 	"sort"
 	"strings"
@@ -25,6 +26,7 @@ import (
 	"gravitee.io/gctl/internal/clierr"
 	"gravitee.io/gctl/internal/cmdmeta"
 	"gravitee.io/gctl/internal/factory"
+	"gravitee.io/gctl/internal/gamma"
 	"gravitee.io/gctl/internal/printer"
 )
 
@@ -33,7 +35,9 @@ func NewCommands(f *factory.Factory) []*cobra.Command {
 	return []*cobra.Command{newVersionCmd(f), newCapabilitiesCmd(f)}
 }
 
-// Output is the `ai version -o json` document.
+// Output is the `ai version -o json` document. server.apim is the version
+// of the Gamma "apim" module (kept for compatibility); the gateways report
+// their own APIM version.
 type Output struct {
 	CLI struct {
 		Version string `json:"version"`
@@ -41,16 +45,31 @@ type Output struct {
 	Server struct {
 		APIM    string            `json:"apim"`
 		Modules map[string]string `json:"modules"`
+		// Gateways are the running gateway instances and the APIM version
+		// each reports (GET {V1ENV}/instances); omitted when unreadable.
+		Gateways []Gateway `json:"gateways,omitempty"`
 	} `json:"server"`
-	Verified bool `json:"verified"`
+	Verified   bool `json:"verified"`
+	Compatible bool `json:"compatible"`
+}
+
+// Gateway is one running gateway instance.
+type Gateway struct {
+	ID       string `json:"id"`
+	Hostname string `json:"hostname"`
+	Version  string `json:"version"`
+	State    string `json:"state"`
 }
 
 func newVersionCmd(f *factory.Factory) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "version",
 		Short: "Show CLI and server versions and the verified-matrix verdict",
-		Long: "Show the CLI version, the APIM version and every Gamma module version reported by the server, " +
-			"and whether that combination is the verified matrix (APIM 4.14.3, aim 6.0.0, authz 3.25.3, edge 3.0.1).",
+		Long: "Show the CLI version, every Gamma module version reported by the server (the 'apim module' row is " +
+			"the Gamma apim module, which an image can bundle at a newer patch than the APIM node), the APIM " +
+			"version of each running gateway, and the verdict against the verified matrix (apim module 4.14.3, aim " +
+			"6.0.0, authz 3.25.3, edge 3.0.1): yes when every module matches, compatible when every module has the " +
+			"verified major.minor and only patch releases differ, no otherwise.",
 		Example: `  gctl ai version
   gctl ai version -o json`,
 		Args: aicmd.NoArgs,
@@ -83,7 +102,9 @@ func runVersion(f *factory.Factory) error {
 	out.CLI.Version = f.Version
 	out.Server.APIM = caps.APIM
 	out.Server.Modules = caps.Modules
+	out.Server.Gateways = gateways(f.AI())
 	out.Verified = caps.Verified
+	out.Compatible = caps.Compatible
 
 	p := aicmd.NewPrinter(f)
 	if p.Format() == printer.FormatJSON || p.Format() == printer.FormatYAML {
@@ -103,11 +124,11 @@ func printVersionTable(f *factory.Factory, out Output) error {
 	// Both cells are untrusted: a module id (the label) comes from the
 	// server as much as its version does.
 	row := func(label, value string) {
-		fmt.Fprintf(&b, "%-10s %s\n", aicmd.Cell(label), aicmd.Cell(value))
+		fmt.Fprintf(&b, "%-12s %s\n", aicmd.Cell(label), aicmd.Cell(value))
 	}
 
 	row("CLI", out.CLI.Version)
-	row("APIM", out.Server.APIM)
+	row("apim module", out.Server.APIM)
 
 	ids := make([]string, 0, len(out.Server.Modules))
 	for id := range out.Server.Modules {
@@ -122,14 +143,58 @@ func printVersionTable(f *factory.Factory, out Output) error {
 		row(id, out.Server.Modules[id])
 	}
 
-	verified := "no"
-	if out.Verified {
-		verified = "yes"
+	for _, g := range out.Server.Gateways {
+		row("gateway", g.Version+" ("+g.Hostname+", "+g.State+")")
 	}
 
-	row("VERIFIED", verified)
+	row("VERIFIED", verdict(out))
 
 	_, err := f.IOStreams.Out.Write([]byte(b.String()))
 
 	return err
+}
+
+// verdict is the VERIFIED cell: yes, compatible (patch releases differ) or
+// no.
+func verdict(out Output) string {
+	switch {
+	case out.Verified:
+		return "yes"
+	case out.Compatible:
+		return "compatible (same major.minor as the verified matrix; patch releases differ)"
+	default:
+		return "no"
+	}
+}
+
+// gateways reads the running gateway instances; nil when the service cannot
+// read them (permission, older server): the version is still printed.
+func gateways(svc gamma.Service) []Gateway {
+	ext, ok := gamma.ExtOf(svc)
+	if !ok {
+		return nil
+	}
+
+	data, err := ext.DoctorGatewayInstances()
+	if err != nil {
+		return nil
+	}
+
+	var page struct {
+		Content []Gateway `json:"content"`
+	}
+
+	if json.Unmarshal(data, &page) != nil {
+		return nil
+	}
+
+	var out []Gateway
+
+	for _, g := range page.Content {
+		if g.State == "STARTED" || g.State == "UNKNOWN" {
+			out = append(out, g)
+		}
+	}
+
+	return out
 }

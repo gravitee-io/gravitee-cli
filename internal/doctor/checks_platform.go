@@ -15,6 +15,7 @@
 package doctor
 
 import (
+	"fmt"
 	"sort"
 
 	"gravitee.io/gctl/internal/clierr"
@@ -34,8 +35,9 @@ func init() {
 	})
 	register(Check{
 		ID: "AI-VER-001", Severity: SeverityWarning, Title: "Module versions inside the verified matrix",
-		Description: "Every module of the verified matrix is present at the verified version (GET {GAMMA}/modules).",
-		Run:         checkVersions,
+		Description: "Every module of the verified matrix is present at the verified major.minor (GET {GAMMA}/modules); " +
+			"a patch release that differs passes.",
+		Run: checkVersions,
 	})
 	register(Check{
 		ID: "AI-MOD-001", Severity: SeverityError, Title: "Required modules present",
@@ -89,19 +91,30 @@ func checkVersions(e *Env) []Finding {
 
 	var out []Finding
 
+	patch := 0
+
 	for _, id := range ids {
-		if caps.Modules[id] != gamma.VerifiedMatrix[id] {
-			out = append(out, fail(c, c.Severity, "this module version is outside the verified matrix: gctl ai may behave differently",
+		switch {
+		case caps.Modules[id] == gamma.VerifiedMatrix[id]:
+		case gamma.SameMinor(caps.Modules[id], gamma.VerifiedMatrix[id]):
+			patch++
+		default:
+			out = append(out, fail(c, c.Severity, "this module version is outside the verified matrix (another "+
+				"major.minor, or absent): gctl ai may behave differently",
 				&Resource{Kind: "Module", ID: id}, map[string]any{"modules." + id + ".verified": false}, nil,
 				[]string{"gctl", "ai", "version"}))
 		}
 	}
 
-	if len(out) == 0 {
+	switch {
+	case len(out) > 0:
+		return out
+	case patch > 0:
+		return []Finding{pass(c, fmt.Sprintf("every module has its verified major.minor (%s at another patch release)",
+			plural(patch, "module", "modules")))}
+	default:
 		return []Finding{pass(c, "every module is at its verified version")}
 	}
-
-	return out
 }
 
 func checkModules(e *Env) []Finding {
