@@ -640,6 +640,18 @@ func TestReadJSONInput_FromReader(t *testing.T) {
 	}
 }
 
+func TestReadJSONInput_DashReadsTheReader(t *testing.T) {
+	content := `{"name": "piped-api"}`
+
+	got, err := ReadJSONInput("-", strings.NewReader(content))
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if string(got) != content {
+		t.Errorf("got %q, want %q", string(got), content)
+	}
+}
+
 func TestReadJSONInput_EmptyReader(t *testing.T) {
 	_, err := ReadJSONInput("", strings.NewReader(""))
 	if err == nil || !contains(err.Error(), "empty input") {

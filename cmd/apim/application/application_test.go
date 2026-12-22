@@ -16,6 +16,7 @@ package application
 
 import (
 	"encoding/json"
+	"strings"
 	"testing"
 
 	"gravitee.io/gctl/internal/client"
@@ -136,6 +137,28 @@ func TestCreateApplication(t *testing.T) {
 
 		testutil.AssertNoError(t, err)
 		testutil.AssertOutputContains(t, tc.Out, "My Mobile App")
+	})
+
+	t.Run("reads the JSON from stdin with -f -", func(t *testing.T) {
+		resp, _ := json.Marshal(appJSON())
+		var sent any
+		fake := &client.FakeClient{
+			PostFunc: func(_ string, body any) ([]byte, error) {
+				sent = body
+
+				return resp, nil
+			},
+		}
+		tc := testutil.NewFactory(fake)
+		tc.Factory.IOStreams.In = strings.NewReader(`{"name":"Piped App"}`)
+
+		err := testutil.Execute(newCreateCmd(tc.Factory), "-f", "-")
+
+		testutil.AssertNoError(t, err)
+		raw, _ := json.Marshal(sent)
+		if !strings.Contains(string(raw), "Piped App") {
+			t.Errorf("body sent = %s, want the piped JSON", raw)
+		}
 	})
 }
 

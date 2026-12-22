@@ -300,7 +300,8 @@ func ReadJSONFile(path string) (json.RawMessage, error) {
 }
 
 // ReadJSONInput reads JSON from a file if path is non-empty, otherwise from r.
-// If r is a terminal (nothing piped), it returns an error immediately.
+// A path of "-" reads from r, so "-f -" works on every command that takes a
+// JSON file. If r is a terminal (nothing piped), it returns an error immediately.
 //
 // Input that still holds the redaction mask is refused (exit 2): gctl's
 // printed output is redacted, so a get or export saved from stdout and sent
@@ -346,6 +347,10 @@ func rejectMasked(data []byte) error {
 }
 
 func readJSONInput(path string, r io.Reader) (json.RawMessage, error) {
+	if path == "-" {
+		path = ""
+	}
+
 	if path != "" {
 		path = filepath.Clean(path)
 		data, err := os.ReadFile(path)
@@ -379,10 +384,6 @@ func ReadPatchFile(path string, r io.Reader) (map[string]any, error) {
 	body := map[string]any{}
 	if path == "" {
 		return body, nil
-	}
-
-	if path == "-" {
-		path = ""
 	}
 
 	data, err := ReadJSONInput(path, r)
