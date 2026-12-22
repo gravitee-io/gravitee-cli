@@ -93,6 +93,24 @@ func TestMaskMetadata(t *testing.T) {
 	}
 }
 
+func TestMaskMetadataJSON(t *testing.T) {
+	in := []byte(`{"id":"s1","metadata":{"backend_creds":"user1:Pa55w0rdLongValue"}}`)
+
+	if out := string(MaskMetadataJSON(in, false)); strings.Contains(out, "Pa55w0rd") || !strings.Contains(out, `"backend_creds":"`+redact.Mask+`"`) {
+		t.Fatalf("masked = %s", out)
+	}
+
+	for _, keep := range [][]byte{[]byte(`{"id":"s1"}`), []byte(`not json`)} {
+		if out := MaskMetadataJSON(keep, false); string(out) != string(keep) {
+			t.Fatalf("changed %s", out)
+		}
+	}
+
+	if out := MaskMetadataJSON(in, true); string(out) != string(in) {
+		t.Fatalf("shown = %s", out)
+	}
+}
+
 func TestMissingMetadata(t *testing.T) {
 	got := MissingMetadata(map[string]string{"a": "1", "b": "2", "c": "3"}, map[string]any{"a": "1", "b": "x"})
 	if strings.Join(got, ",") != "b,c" {
