@@ -15,9 +15,11 @@
 package protectedresource
 
 import (
+	"bytes"
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"gravitee.io/gctl/internal/am"
@@ -345,4 +347,84 @@ func writeTempJSON(t *testing.T, content string) string {
 	}
 
 	return path
+}
+
+// The client secret AM shows once is never printed: it goes to
+// --secret-file (0600), or without the flag to an automatic 0600 file
+// whose path is on stderr; an existing --secret-file is refused before the
+// request.
+func TestCreateProtectedResourceSecret(t *testing.T) {
+	const secret = "pr-one-time-secret-value-0001"
+
+	newMock := func(calls *int) *am.MockService {
+		return &am.MockService{
+			CreateProtectedResourceFunc: func(_ string, _ json.RawMessage) (json.RawMessage, error) {
+				*calls++
+
+				return json.Marshal(map[string]any{"id": "new-pr", "name": "My Resource", "clientId": "c1", "clientSecret": secret})
+			},
+		}
+	}
+
+	t.Run("writes it to --secret-file", func(t *testing.T) {
+		var calls int
+		tc := testutil.NewFactory(&testutil.NoOpClient)
+		tc.Factory.SetAMService(newMock(&calls))
+		tc.Factory.OutputFormat = "json"
+		out := filepath.Join(t.TempDir(), "pr.secret")
+
+		err := testutil.Execute(NewProtectedResourceCmd(tc.Factory), "--domain", "dom-1", "create",
+			"-f", writeTempJSON(t, `{"name":"My Resource","type":"MCP_SERVER"}`), "--secret-file", out)
+
+		testutil.AssertNoError(t, err)
+
+		if strings.Contains(tc.Out.String(), secret) || !strings.Contains(tc.Out.String(), "new-pr") {
+			t.Fatalf("stdout = %s", tc.Out)
+		}
+
+		info, err := os.Stat(out)
+		if err != nil || info.Mode().Perm() != 0o600 {
+			t.Fatalf("secret file: %v %v", info, err)
+		}
+
+		if data, _ := os.ReadFile(out); strings.TrimSpace(string(data)) != secret { //nolint:gosec // test file
+			t.Fatal("the file does not hold the secret")
+		}
+
+		// The file exists now: refused before any request.
+		err = testutil.Execute(NewProtectedResourceCmd(tc.Factory), "--domain", "dom-1", "create",
+			"-f", writeTempJSON(t, `{"name":"Again"}`), "--secret-file", out)
+		if err == nil || calls != 1 {
+			t.Fatalf("existing --secret-file: err %v, calls %d", err, calls)
+		}
+	})
+
+	t.Run("without the flag it goes to an automatic 0600 file", func(t *testing.T) {
+		home := t.TempDir()
+		t.Setenv("HOME", home)
+
+		var calls int
+		tc := testutil.NewFactory(&testutil.NoOpClient)
+		tc.Factory.SetAMService(newMock(&calls))
+		errOut := &bytes.Buffer{}
+		tc.Factory.IOStreams.Err = errOut
+
+		err := testutil.Execute(NewProtectedResourceCmd(tc.Factory), "--domain", "dom-1", "create",
+			"-f", writeTempJSON(t, `{"name":"My Resource"}`))
+
+		testutil.AssertNoError(t, err)
+
+		if strings.Contains(tc.Out.String(), secret) {
+			t.Fatalf("stdout leaks the secret: %s", tc.Out)
+		}
+
+		files, _ := filepath.Glob(filepath.Join(home, ".gctl", "secrets", "*.secret"))
+		if len(files) != 1 {
+			t.Fatalf("automatic files: %v", files)
+		}
+
+		if !strings.Contains(errOut.String(), files[0]) {
+			t.Fatalf("stderr does not name the file: %s", errOut)
+		}
+	})
 }
