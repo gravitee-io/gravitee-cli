@@ -24,6 +24,7 @@ import (
 
 	"gravitee.io/gctl/cmd/ai/application"
 	"gravitee.io/gctl/internal/aiop/aioptest"
+	"gravitee.io/gctl/internal/clierr"
 	"gravitee.io/gctl/internal/cmdmeta"
 	"gravitee.io/gctl/internal/factory"
 )
@@ -190,5 +191,21 @@ func TestCreateIsIdempotentByName(t *testing.T) {
 	cmd, _, err := application.NewApplicationCmd(&factory.Factory{}).Find([]string{"create"})
 	if err != nil || cmdmeta.Tier(cmd) != cmdmeta.TierWrite {
 		t.Fatalf("tier %s, %v", cmdmeta.Tier(cmd), err)
+	}
+}
+
+// MongoDB down: the management API answers the write 400 with the driver's
+// timeout. gctl reports a transient, retryable failure (exit 9), not an
+// invalid request (exit 7).
+func TestCreateDatastoreOutageIsTransient(t *testing.T) {
+	srv := aioptest.New().
+		JSON("GET", v1Apps+`/_paged\?.*`, `{"data":[],"page":{"current":1,"per_page":100,"total_pages":0,"total_elements":0}}`).
+		Status("POST", v1Apps, 400, `{"message":"Timed out after 30000 ms while waiting to connect. Client view of cluster state is `+
+			`{type=UNKNOWN, servers=[{address=mongodb:27017, exception={com.mongodb.MongoSocketOpenException: Exception opening socket}}]","http_status":400}`)
+
+	r := aioptest.Run(t, srv, "application", "create", "--name", "team-assistant", "-o", "json")
+
+	if r.Code != 9 || !clierr.Classify(r.Err).Retryable() {
+		t.Fatalf("exit %d, err %v", r.Code, r.Err)
 	}
 }

@@ -16,6 +16,7 @@ package clierr
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net"
@@ -270,5 +271,32 @@ func TestServer500HintBoundsTheRetry(t *testing.T) {
 
 	if other := FromHTTP(503, nil); strings.Contains(other.Hint, "further retries") {
 		t.Fatalf("503 hint changed: %q", other.Hint)
+	}
+}
+
+// The management API answers 400 when MongoDB is down: that is a server
+// outage (exit 9, retryable), not an invalid request; any other 400 stays
+// exit 7.
+func TestFromHTTPDatastoreOutageIsTransient(t *testing.T) {
+	for _, msg := range []string{
+		`Timed out after 30000 ms while waiting to connect. Client view of cluster state is {type=UNKNOWN, servers=[{address=mongodb:27017, type=UNKNOWN, state=CONNECTING, exception={com.mongodb.MongoSocketOpenException: Exception opening socket}}]`,
+		`com.mongodb.MongoTimeoutException: Timed out after 30000 ms while waiting for a server that matches WritableServerSelector`,
+		`An error occurs while trying to create api: Mongo connection refused`,
+		`org.springframework.dao.DataAccessResourceFailureException: Timed out`,
+	} {
+		body, _ := json.Marshal(map[string]any{"message": msg, "http_status": 400})
+
+		ce := FromHTTP(400, body)
+		if ce.Code != CodeTransient || !ce.Retryable() || ce.HTTPStatus != 400 {
+			t.Errorf("%q: code %v retryable %v", msg, ce.Code, ce.Retryable())
+		}
+	}
+
+	if ce := FromHTTP(400, []byte(`{"message":"Name is required","http_status":400}`)); ce.Code != CodeInvalid {
+		t.Errorf("a plain 400: code %v", ce.Code)
+	}
+
+	if ce := FromHTTP(400, []byte(`{"message":"field mongoUri timeout must be positive","http_status":400}`)); ce.Code != CodeInvalid {
+		t.Errorf("a validation message naming mongo and a timeout: code %v", ce.Code)
 	}
 }
