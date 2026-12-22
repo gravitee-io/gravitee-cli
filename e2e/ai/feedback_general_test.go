@@ -204,7 +204,9 @@ func TestFB_LLMProxyFixes(t *testing.T) { //nolint:cyclop // one live scenario, 
 
 	// Effects are read-only on the guardrails route.
 	effects := writeFile(t, "effects.json", map[string]any{"request": []any{map[string]any{"guardrailId": grID, "effects": []any{"ANY_VALUE_AT_ALL"}}}, "response": []any{}})
-	assertNoMutation(t, func() { gctl(t, "FB.guardrail-effects", 2, "llm-proxy", "set", id, "--section", "guardrails", "-f", effects, "--dry-run") })
+	assertNoMutation(t, func() {
+		gctl(t, "FB.guardrail-effects", 2, "llm-proxy", "set", id, "--section", "guardrails", "-f", effects, "--dry-run")
+	})
 
 	// The guardrail runs on the proxy: undeploy is refused at plan time.
 	assertNoMutation(t, func() {
