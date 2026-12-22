@@ -1244,7 +1244,8 @@
     "dryRun": "none",
     "examples": [
       "gctl ai observe decisions --api \u003capiId\u003e --since 24h --outcome FORBID,NOT_APPLICABLE",
-      "gctl ai observe decisions --api \u003capiId\u003e --subject \u003csubjectId\u003e -o json"
+      "gctl ai observe decisions --api \u003capiId\u003e --subject \u003csubjectId\u003e -o json",
+      "gctl ai observe decisions --kind guardrail --api \u003capiId\u003e --since 1h -o json"
     ],
     "flags": [
       {
@@ -1284,6 +1285,18 @@
         "usage": "Window start: RFC3339 or epoch milliseconds (overrides --since)"
       },
       {
+        "default": "authz",
+        "enum": [
+          "authz",
+          "guardrail"
+        ],
+        "inherited": false,
+        "name": "kind",
+        "required": false,
+        "type": "string",
+        "usage": "Decision records: authz or guardrail"
+      },
+      {
         "default": "[]",
         "enum": [
           "PERMIT",
@@ -1294,7 +1307,7 @@
         "name": "outcome",
         "required": false,
         "type": "stringSlice",
-        "usage": "Only these outcomes: PERMIT, FORBID, NOT_APPLICABLE"
+        "usage": "Only these outcomes: PERMIT, FORBID, NOT_APPLICABLE (--kind authz)"
       },
       {
         "default": "1",
@@ -1330,7 +1343,7 @@
         "name": "subject",
         "required": false,
         "type": "stringSlice",
-        "usage": "Only these subject ids (repeatable)"
+        "usage": "Only these subject ids (repeatable; --kind authz)"
       },
       {
         "default": "",
@@ -1428,7 +1441,7 @@
     "path": "ai observe decisions",
     "requires": [],
     "securityRelevant": false,
-    "short": "Search the authorization decisions of an API",
+    "short": "Search the authorization or guardrail decisions of an API",
     "stub": false,
     "surfaces": [
       "gamma"
@@ -2079,7 +2092,8 @@
     "dryRun": "none",
     "examples": [
       "gctl ai observe logs --api \u003capiId\u003e --since 1h",
-      "gctl ai observe logs --api \u003capiId\u003e --status 403 --from <TS> --to <TS> -o json"
+      "gctl ai observe logs --api \u003capiId\u003e --status 403 --from <TS> --to <TS> -o json",
+      "gctl ai observe logs --api \u003capiId\u003e --since 1h --filter RECORD_TYPE=GUARDRAIL_DECISION -o json"
     ],
     "flags": [
       {

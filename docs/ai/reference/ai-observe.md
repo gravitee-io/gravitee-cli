@@ -31,7 +31,7 @@ limitations under the License.
 | [`gctl ai observe dashboard list`](#gctl-ai-observe-dashboard-list) | read | List dashboards |
 | [`gctl ai observe dashboard update`](#gctl-ai-observe-dashboard-update) | write | Update a dashboard |
 | [`gctl ai observe decision`](#gctl-ai-observe-decision) | read | Show one authorization decision |
-| [`gctl ai observe decisions`](#gctl-ai-observe-decisions) | read | Search the authorization decisions of an API |
+| [`gctl ai observe decisions`](#gctl-ai-observe-decisions) | read | Search the authorization or guardrail decisions of an API |
 | [`gctl ai observe filter list`](#gctl-ai-observe-filter-list) | read | List observability filters |
 | [`gctl ai observe filter resolve`](#gctl-ai-observe-filter-resolve) | read | Resolve observability filter values |
 | [`gctl ai observe filter values`](#gctl-ai-observe-filter-values) | read | List the values of an observability filter |
@@ -328,9 +328,9 @@ gctl ai observe decision <eventId> --api <apiId> -o json
 
 ## gctl ai observe decisions
 
-Search the authorization decisions of an API
+Search the authorization or guardrail decisions of an API
 
-Search the GAPL authorization decision records (RECORD_TYPE=AUTHZ_DECISION) in a time window. FORBID is an explicit deny, NOT_APPLICABLE the default deny (no policy matched); both refuse the call. Not in gctl-ro: it reads with a POST that the read-only guard does not admit.
+Search the decision records in a time window. --kind authz (the default) reads the GAPL authorization decisions (RECORD_TYPE=AUTHZ_DECISION): FORBID is an explicit deny, NOT_APPLICABLE the default deny (no policy matched); both refuse the call. --kind guardrail reads the guardrail decisions (RECORD_TYPE=GUARDRAIL_DECISION) of an LLM proxy; --subject and --outcome are authz-only. The same records are in 'gctl ai observe logs --filter RECORD_TYPE=&lt;type&gt;'. Not in gctl-ro: it reads with a POST that the read-only guard does not admit.
 
 ```text
 gctl ai observe decisions
@@ -348,11 +348,12 @@ gctl ai observe decisions
 | `--api` | stringSlice |  | Only these API ids (repeatable, or comma-separated) |
 | `--filter` | stringArray |  | Filter NAME=VALUE, NAME=V1,V2 (any of), NAME&gt;=N or NAME&lt;=N; repeatable (see 'observe filter list') |
 | `--from` | string |  | Window start: RFC3339 or epoch milliseconds (overrides --since) |
-| `--outcome` | stringSlice |  | Only these outcomes: PERMIT, FORBID, NOT_APPLICABLE (one of: PERMIT, FORBID, NOT_APPLICABLE) |
+| `--kind` | string | `authz` | Decision records: authz or guardrail (one of: authz, guardrail) |
+| `--outcome` | stringSlice |  | Only these outcomes: PERMIT, FORBID, NOT_APPLICABLE (--kind authz) (one of: PERMIT, FORBID, NOT_APPLICABLE) |
 | `--page` | int | `1` | Page number (1-based) |
 | `--per-page` | int | `10` | Items per page |
 | `--since` | string | `24h` | Window ending now: a duration such as 30m, 24h or 7d |
-| `--subject` | stringSlice |  | Only these subject ids (repeatable) |
+| `--subject` | stringSlice |  | Only these subject ids (repeatable; --kind authz) |
 | `--to` | string |  | Window end: RFC3339 or epoch milliseconds (default now) |
 
 **Examples**
@@ -360,6 +361,7 @@ gctl ai observe decisions
 ```bash
 gctl ai observe decisions --api <apiId> --since 24h --outcome FORBID,NOT_APPLICABLE
 gctl ai observe decisions --api <apiId> --subject <subjectId> -o json
+gctl ai observe decisions --kind guardrail --api <apiId> --since 1h -o json
 ```
 
 **Exit codes**: `0` OK, `1` ERROR, `2` USAGE, `3` AUTH, `4` FORBIDDEN, `8` UNSUPPORTED, `9` TRANSIENT
@@ -516,7 +518,7 @@ gctl ai observe log messages <requestId> --api <apiId> -o json
 
 Search the request logs of an API
 
-Search the runtime request logs (POST observability/logs/search, a read) in a time window, newest first. Narrow with --api, --status and --filter; headers and payloads are never in the list. Not in gctl-ro: it reads with a POST that the read-only guard does not admit.
+Search the runtime request logs (POST observability/logs/search, a read) in a time window, newest first. Narrow with --api, --status and --filter; headers and payloads are never in the list. The decision records are logs too: --filter RECORD_TYPE=AUTHZ_DECISION or RECORD_TYPE=GUARDRAIL_DECISION ('gctl ai observe decisions --kind authz|guardrail' reads them with their own columns). Not in gctl-ro: it reads with a POST that the read-only guard does not admit.
 
 ```text
 gctl ai observe logs
@@ -545,6 +547,7 @@ gctl ai observe logs
 ```bash
 gctl ai observe logs --api <apiId> --since 1h
 gctl ai observe logs --api <apiId> --status 403 --from 2026-12-01T00:00:00Z --to 2026-12-02T00:00:00Z -o json
+gctl ai observe logs --api <apiId> --since 1h --filter RECORD_TYPE=GUARDRAIL_DECISION -o json
 ```
 
 **Exit codes**: `0` OK, `1` ERROR, `2` USAGE, `3` AUTH, `4` FORBIDDEN, `8` UNSUPPORTED, `9` TRANSIENT

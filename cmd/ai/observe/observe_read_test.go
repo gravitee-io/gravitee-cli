@@ -314,3 +314,30 @@ func TestParseFilterForms(t *testing.T) {
 		t.Fatalf("body\n got %s\nwant %s", got, want)
 	}
 }
+
+// --kind guardrail reads RECORD_TYPE=GUARDRAIL_DECISION; the authz-only
+// filters and an unknown kind are exit 2 before any call.
+func TestDecisionsKindGuardrail(t *testing.T) {
+	s := leaftest.New(leaftest.R("POST", "logs/search", logPage))
+
+	r := leaftest.Run(t, s, "", false, "observe", "decisions", "--kind", "guardrail", "--api", "a1", "-o", "json")
+	if r.Err != nil {
+		t.Fatal(r.Err)
+	}
+
+	got, _ := json.Marshal(s.LastBody(t))
+	if !strings.Contains(string(got), `{"name":"RECORD_TYPE","operator":"EQ","value":"GUARDRAIL_DECISION"}`) {
+		t.Fatalf("body %s", got)
+	}
+
+	for _, args := range [][]string{
+		{"--kind", "guardrail", "--outcome", "FORBID"},
+		{"--kind", "guardrail", "--subject", "u1"},
+		{"--kind", "pii"},
+	} {
+		s := leaftest.New(leaftest.R("POST", "logs/search", logPage))
+		if r := leaftest.Run(t, s, "", false, append([]string{"observe", "decisions", "--api", "a1"}, args...)...); r.Code() != 2 || len(s.Strings()) != 0 {
+			t.Fatalf("%v: exit %d calls %v", args, r.Code(), s.Strings())
+		}
+	}
+}

@@ -85,9 +85,12 @@ func newLogsCmd(f *factory.Factory) *cobra.Command {
 		Use:   "logs",
 		Short: "Search the request logs of an API",
 		Long: "Search the runtime request logs (POST observability/logs/search, a read) in a time window, newest " +
-			"first. Narrow with --api, --status and --filter; headers and payloads are never in the list.",
+			"first. Narrow with --api, --status and --filter; headers and payloads are never in the list. The " +
+			"decision records are logs too: --filter RECORD_TYPE=AUTHZ_DECISION or RECORD_TYPE=GUARDRAIL_DECISION " +
+			"('gctl ai observe decisions --kind authz|guardrail' reads them with their own columns).",
 		Example: `  gctl ai observe logs --api <apiId> --since 1h
-  gctl ai observe logs --api <apiId> --status 403 --from 2026-12-01T00:00:00Z --to 2026-12-02T00:00:00Z -o json`,
+  gctl ai observe logs --api <apiId> --status 403 --from 2026-12-01T00:00:00Z --to 2026-12-02T00:00:00Z -o json
+  gctl ai observe logs --api <apiId> --since 1h --filter RECORD_TYPE=GUARDRAIL_DECISION -o json`,
 		Args: aicmd.NoArgs,
 		RunE: func(_ *cobra.Command, _ []string) error {
 			// The server takes one condition per filter: two HTTP_STATUS EQ
@@ -124,37 +127,64 @@ func newLogsCmd(f *factory.Factory) *cobra.Command {
 	return postReadLeaf(cmd, cmdmeta.SurfaceGamma)
 }
 
+// decisionKinds maps --kind to the RECORD_TYPE of the decision records.
+var decisionKinds = map[string]string{"authz": "AUTHZ_DECISION", "guardrail": "GUARDRAIL_DECISION"}
+
+// decisionFilters are the search conditions of 'observe decisions'.
+func decisionFilters(kind string, subjects, outcomes []string) ([]Filter, error) {
+	recordType, ok := decisionKinds[kind]
+	if !ok {
+		return nil, clierr.Usage("invalid --kind %q", clierr.Sanitize(kind)).WithHint("allowed values are authz, guardrail")
+	}
+
+	if kind != "authz" && (len(subjects) > 0 || len(outcomes) > 0) {
+		return nil, clierr.Usage("--subject and --outcome filter authorization decisions: use them with --kind authz")
+	}
+
+	extra := []Filter{{Name: "RECORD_TYPE", Operator: "EQ", Value: recordType}}
+
+	if len(subjects) > 0 {
+		extra = append(extra, Filter{Name: "AUTHZ_SUBJECT_ID", Operator: "IN", Value: subjects})
+	}
+
+	for _, o := range outcomes {
+		if !contains(decisionOutcomes, o) {
+			return nil, clierr.Usage("invalid --outcome %q", clierr.Sanitize(o)).
+				WithHint("allowed values are PERMIT, FORBID, NOT_APPLICABLE")
+		}
+	}
+
+	if len(outcomes) > 0 {
+		extra = append(extra, Filter{Name: "AUTHZ_DECISION", Operator: "IN", Value: outcomes})
+	}
+
+	return extra, nil
+}
+
 func newDecisionsCmd(f *factory.Factory) *cobra.Command {
 	var (
 		s        searchFlags
 		subjects []string
 		outcomes []string
+		kind     string
 	)
 
 	cmd := &cobra.Command{
 		Use:   "decisions",
-		Short: "Search the authorization decisions of an API",
-		Long: "Search the GAPL authorization decision records (RECORD_TYPE=AUTHZ_DECISION) in a time window. " +
-			"FORBID is an explicit deny, NOT_APPLICABLE the default deny (no policy matched); both refuse the call.",
+		Short: "Search the authorization or guardrail decisions of an API",
+		Long: "Search the decision records in a time window. --kind authz (the default) reads the GAPL " +
+			"authorization decisions (RECORD_TYPE=AUTHZ_DECISION): FORBID is an explicit deny, NOT_APPLICABLE the " +
+			"default deny (no policy matched); both refuse the call. --kind guardrail reads the guardrail decisions " +
+			"(RECORD_TYPE=GUARDRAIL_DECISION) of an LLM proxy; --subject and --outcome are authz-only. The same " +
+			"records are in 'gctl ai observe logs --filter RECORD_TYPE=<type>'.",
 		Example: `  gctl ai observe decisions --api <apiId> --since 24h --outcome FORBID,NOT_APPLICABLE
-  gctl ai observe decisions --api <apiId> --subject <subjectId> -o json`,
+  gctl ai observe decisions --api <apiId> --subject <subjectId> -o json
+  gctl ai observe decisions --kind guardrail --api <apiId> --since 1h -o json`,
 		Args: aicmd.NoArgs,
 		RunE: func(_ *cobra.Command, _ []string) error {
-			extra := []Filter{{Name: "RECORD_TYPE", Operator: "EQ", Value: "AUTHZ_DECISION"}}
-
-			if len(subjects) > 0 {
-				extra = append(extra, Filter{Name: "AUTHZ_SUBJECT_ID", Operator: "IN", Value: subjects})
-			}
-
-			if len(outcomes) > 0 {
-				for _, o := range outcomes {
-					if !contains(decisionOutcomes, o) {
-						return clierr.Usage("invalid --outcome %q", clierr.Sanitize(o)).
-							WithHint("allowed values are PERMIT, FORBID, NOT_APPLICABLE")
-					}
-				}
-
-				extra = append(extra, Filter{Name: "AUTHZ_DECISION", Operator: "IN", Value: outcomes})
+			extra, err := decisionFilters(kind, subjects, outcomes)
+			if err != nil {
+				return err
 			}
 
 			body, err := s.body(extra...)
@@ -167,13 +197,19 @@ func newDecisionsCmd(f *factory.Factory) *cobra.Command {
 				return err
 			}
 
+			if kind == "guardrail" {
+				return leaf.PrintPage(f, page, logColumns)
+			}
+
 			return leaf.PrintPage(f, page, decisionColumns)
 		},
 	}
 
 	addSearchFlags(cmd, &s, "Only these API ids (repeatable, or comma-separated)")
-	cmd.Flags().StringSliceVar(&subjects, "subject", nil, "Only these subject ids (repeatable)")
-	cmd.Flags().StringSliceVar(&outcomes, "outcome", nil, "Only these outcomes: PERMIT, FORBID, NOT_APPLICABLE")
+	cmd.Flags().StringVar(&kind, "kind", "authz", "Decision records: authz or guardrail")
+	cmdmeta.FlagEnum(cmd, "kind", "authz", "guardrail")
+	cmd.Flags().StringSliceVar(&subjects, "subject", nil, "Only these subject ids (repeatable; --kind authz)")
+	cmd.Flags().StringSliceVar(&outcomes, "outcome", nil, "Only these outcomes: PERMIT, FORBID, NOT_APPLICABLE (--kind authz)")
 	cmdmeta.FlagEnum(cmd, "outcome", decisionOutcomes...)
 
 	return postReadLeaf(cmd, cmdmeta.SurfaceGamma)
