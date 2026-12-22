@@ -449,7 +449,8 @@
     "availableInReadOnly": false,
     "dryRun": "client",
     "examples": [
-      "gctl ai subscription create --api 91b4d8f1-2d72-59a9-8073-7ea05e0638d4 --plan 2d07ee29-bb88-5b31-a90f-fd80fd5c2555 --application 76bcccff-b198-5f5e-ba5e-bdae70c21539"
+      "gctl ai subscription create --api 91b4d8f1-2d72-59a9-8073-7ea05e0638d4 --plan 2d07ee29-bb88-5b31-a90f-fd80fd5c2555 --application 76bcccff-b198-5f5e-ba5e-bdae70c21539",
+      "gctl ai subscription create --api 91b4d8f1-2d72-59a9-8073-7ea05e0638d4 --plan 2d07ee29-bb88-5b31-a90f-fd80fd5c2555 --application 76bcccff-b198-5f5e-ba5e-bdae70c21539 --metadata team=payments --dry-run -o json"
     ],
     "flags": [
       {
@@ -487,6 +488,24 @@
         "required": false,
         "type": "bool",
         "usage": "Print the plan and its confirm token on stdout, change nothing"
+      },
+      {
+        "default": "[]",
+        "enum": [],
+        "inherited": false,
+        "name": "metadata",
+        "required": false,
+        "type": "stringArray",
+        "usage": "Set a subscription metadata entry, key=value (repeatable; wins over --metadata-file)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "metadata-file",
+        "required": false,
+        "type": "string",
+        "usage": "JSON object of subscription metadata, string values ('-' reads stdin)"
       },
       {
         "default": "",

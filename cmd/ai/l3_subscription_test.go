@@ -40,6 +40,8 @@ func init() {
 	l3Cases["ai subscription get"] = l3Case{args: []string{"--api", "a1", "s1"}, routes: map[string]string{
 		v2:            l3V2APIMCP,
 		subs + `/s1$`: l3SubDetail,
+		`^/management/v2/environments/[^/]+/apis/[^/]+/subscriptions/s1$`: `{"id":"s1","metadata":{"api_key":"{{secret}}",` +
+			`"authorization":"{{bearer}}","team":"payments"}}`,
 	}}
 	// export writes the CSV (third-party text) to a new file; the streams
 	// carry only the path and the byte count.

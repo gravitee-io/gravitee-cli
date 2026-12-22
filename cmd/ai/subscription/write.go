@@ -17,21 +17,26 @@ package subscription
 import (
 	"encoding/json"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/spf13/cobra"
 
 	"gravitee.io/gctl/internal/aicmd"
 	"gravitee.io/gctl/internal/aiop"
+	"gravitee.io/gctl/internal/apim"
 	"gravitee.io/gctl/internal/clierr"
 	"gravitee.io/gctl/internal/cmdmeta"
+	"gravitee.io/gctl/internal/cmdutil"
 	"gravitee.io/gctl/internal/factory"
 	"gravitee.io/gctl/internal/gamma"
+	"gravitee.io/gctl/internal/redact"
 )
 
 func newCreateCmd(f *factory.Factory) *cobra.Command {
 	var (
 		planID, appID string
+		metadata      cmdutil.MetadataFlags
 		confirm       aicmd.ConfirmOpts
 	)
 
@@ -42,17 +47,28 @@ func newCreateCmd(f *factory.Factory) *cobra.Command {
 			"already holds a live subscription (PENDING, ACCEPTED or PAUSED) to that plan, nothing is sent and that " +
 			"subscription is returned (status \"exists\"). On a plan that does not validate subscriptions " +
 			"automatically the server accepts a subscription made by an API owner or admin at once, skipping the " +
-			"approval: dangerous, needs --confirm. Find application ids with 'gctl ai application list'.",
+			"approval: dangerous, needs --confirm. Find application ids with 'gctl ai application list'. " +
+			"--metadata key=value (repeatable) and --metadata-file set the subscription metadata a policy reads as " +
+			"#subscription.metadata[...] (the create then goes through the management v2 route, which takes it) " +
+			"and are read back; an existing live subscription with other metadata is a conflict (exit 6).",
 		Example: "  gctl ai subscription create --api " + exampleAPI + " --plan 2d07ee29-bb88-5b31-a90f-fd80fd5c2555" +
-			" --application 76bcccff-b198-5f5e-ba5e-bdae70c21539",
+			" --application 76bcccff-b198-5f5e-ba5e-bdae70c21539\n" +
+			"  gctl ai subscription create --api " + exampleAPI + " --plan 2d07ee29-bb88-5b31-a90f-fd80fd5c2555" +
+			" --application 76bcccff-b198-5f5e-ba5e-bdae70c21539 --metadata team=payments --dry-run -o json",
 		Args: aicmd.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
-			return runCreate(f, cmd, planID, appID, confirm)
+			md, err := metadata.Parse(cmd.InOrStdin())
+			if err != nil {
+				return err
+			}
+
+			return runCreate(f, cmd, planID, appID, md, confirm)
 		},
 	}
 
 	cmd.Flags().StringVar(&planID, "plan", "", "Plan id (required)")
 	cmd.Flags().StringVar(&appID, "application", "", "Application id (required)")
+	cmdutil.AddMetadataFlags(cmd, &metadata, "subscription")
 	writeLeaf(cmd, &confirm, cmdmeta.TierWrite, true)
 	cmdmeta.MaxTier(cmd, cmdmeta.TierDangerous)
 	cmdmeta.SecurityRelevant(cmd)
@@ -60,7 +76,7 @@ func newCreateCmd(f *factory.Factory) *cobra.Command {
 	return cmd
 }
 
-func runCreate(f *factory.Factory, cmd *cobra.Command, planID, appID string, confirm aicmd.ConfirmOpts) error {
+func runCreate(f *factory.Factory, cmd *cobra.Command, planID, appID string, md map[string]string, confirm aicmd.ConfirmOpts) error {
 	apiID := apiFlag(cmd)
 
 	for _, id := range []struct{ name, v string }{{"plan", planID}, {"application", appID}} {
@@ -87,7 +103,12 @@ func runCreate(f *factory.Factory, cmd *cobra.Command, planID, appID string, con
 	}
 
 	if live != nil {
-		w.Unchanged = aicmd.Action{ID: aiop.Str(live, "id"), Status: "exists", Fields: fields(apiID, live)}
+		out, merr := existingFields(f, apiID, planID, appID, live, md)
+		if merr != nil {
+			return merr
+		}
+
+		w.Unchanged = aicmd.Action{ID: aiop.Str(live, "id"), Status: "exists", Fields: out}
 
 		return w.Run(nil)
 	}
@@ -107,34 +128,145 @@ func runCreate(f *factory.Factory, cmd *cobra.Command, planID, appID string, con
 			"accepts a subscription made by an API owner or admin at once: this plan's approval is skipped")
 	}
 
-	body := map[string]string{"applicationId": appID, "planId": planID}
+	body := map[string]any{"applicationId": appID, "planId": planID}
+	path := aiop.P(aiop.AIM, t.Collection(), apiID, "subscriptions")
+
+	if len(md) > 0 {
+		// The AIM route takes no metadata; the v2 route does.
+		body["metadata"] = md
+		path = aiop.P(aiop.V2, "apis", apiID, "subscriptions")
+	}
+
 	w.Items = []aicmd.PlanItem{{
-		Action: "subscribe", Method: http.MethodPost, Path: aiop.P(aiop.AIM, t.Collection(), apiID, "subscriptions"),
+		Action: "subscribe", Method: http.MethodPost, Path: path,
 		Kind: "Subscription", Description: "application " + appID + " to plan " + planID, BodyDigest: aicmd.BodyDigest(body),
 	}}
 
 	return w.Run(func() (aicmd.Action, error) {
-		created, err := f.AI().CreateProxySubscription(t, apiID, appID, planID)
-		if err != nil {
-			return aicmd.Action{}, err
-		}
-
-		m, err := aiop.Decode(created)
-		if err != nil {
-			return aicmd.Action{}, err
-		}
-
-		s, err := readSub(f, t, apiID, aiop.Str(m, "id"))
-		if err != nil {
-			return aicmd.Action{}, err
-		}
-
-		if aiop.Str(s.m, "planId") != planID {
-			return aicmd.Action{}, aiop.Mismatch("planId", planID, aiop.Str(s.m, "planId"))
-		}
-
-		return aicmd.Action{ID: s.id, Status: "created", Fields: fields(apiID, s.m)}, nil
+		return createSubscription(f, t, apiID, planID, appID, md)
 	})
+}
+
+// existingFields are the result fields of a live subscription a create
+// finds: with --metadata, the stored metadata must hold it (else a
+// conflict, nothing sent).
+func existingFields(f *factory.Factory, apiID, planID, appID string, live map[string]any, md map[string]string) (map[string]any, error) {
+	out := fields(apiID, live)
+	if len(md) == 0 {
+		return out, nil
+	}
+
+	stored, err := v2Metadata(f, apiID, aiop.Str(live, "id"))
+	if err != nil {
+		return nil, err
+	}
+
+	if missing := cmdutil.MissingMetadata(md, stored); len(missing) > 0 {
+		return nil, clierr.Conflict("application %s already holds live subscription %s to plan %s, with other "+
+			"metadata (%s): nothing was sent", clierr.Sanitize(appID), clierr.Sanitize(aiop.Str(live, "id")),
+			clierr.Sanitize(planID), clierr.Sanitize(strings.Join(missing, ", "))).
+			WithHint("close that subscription first, or change its metadata with 'gctl apim subscription'")
+	}
+
+	out["metadata"] = redactedMetadata(stored)
+
+	return out, nil
+}
+
+// createSubscription sends the create (the v2 route when there is metadata,
+// which the AIM route does not take) and reads it back.
+func createSubscription(f *factory.Factory, t gamma.ProxyType, apiID, planID, appID string, md map[string]string) (aicmd.Action, error) {
+	var (
+		created []byte
+		err     error
+	)
+
+	if len(md) > 0 {
+		created, err = f.APIM().CreateSubscription(apiID, apim.CreateSubscriptionBody{PlanID: planID, AppID: appID, Metadata: md})
+	} else {
+		created, err = f.AI().CreateProxySubscription(t, apiID, appID, planID)
+	}
+
+	if err != nil {
+		return aicmd.Action{}, err
+	}
+
+	m, err := aiop.Decode(created)
+	if err != nil {
+		return aicmd.Action{}, err
+	}
+
+	s, err := readSub(f, t, apiID, aiop.Str(m, "id"))
+	if err != nil {
+		return aicmd.Action{}, err
+	}
+
+	if aiop.Str(s.m, "planId") != planID {
+		return aicmd.Action{}, aiop.Mismatch("planId", planID, aiop.Str(s.m, "planId"))
+	}
+
+	out := fields(apiID, s.m)
+
+	if len(md) > 0 {
+		stored, err := v2Metadata(f, apiID, s.id)
+		if err != nil {
+			return aicmd.Action{}, err
+		}
+
+		if missing := cmdutil.MissingMetadata(md, stored); len(missing) > 0 {
+			return aicmd.Action{}, aiop.CreatedDiffers(aiop.ReadbackDiff("subscription "+s.id, nil,
+				prefixed("metadata.", missing), "read it with 'gctl ai subscription get --api "+apiID+" "+s.id+"'"),
+				"subscription", s.id)
+		}
+
+		out["metadata"] = redactedMetadata(stored)
+	}
+
+	return aicmd.Action{ID: s.id, Status: "created", Fields: out}, nil
+}
+
+// v2Metadata reads the metadata of a subscription from the management v2
+// route (the AIM detail has none).
+func v2Metadata(f *factory.Factory, apiID, subID string) (map[string]any, error) {
+	data, err := f.APIM().GetSubscription(apiID, subID)
+	if err != nil {
+		return nil, err
+	}
+
+	var doc struct {
+		Metadata map[string]any `json:"metadata"`
+	}
+
+	if err := json.Unmarshal(data, &doc); err != nil {
+		return nil, clierr.Invalid("failed to parse subscription %q", clierr.Sanitize(subID))
+	}
+
+	if doc.Metadata == nil {
+		doc.Metadata = map[string]any{}
+	}
+
+	return doc.Metadata, nil
+}
+
+// redactedMetadata is the metadata as printed: subscription metadata often
+// carries per-application credentials, and the management v2 answer is not
+// redacted by the gamma service.
+func redactedMetadata(md map[string]any) any {
+	cp := make(map[string]any, len(md))
+	for k, v := range md {
+		cp[k] = v
+	}
+
+	return redact.Value(cp)
+}
+
+func prefixed(prefix string, keys []string) []string {
+	out := make([]string, len(keys))
+	for i, k := range keys {
+		out[i] = prefix + k
+	}
+
+	return out
 }
 
 // liveSubscription returns the PENDING, ACCEPTED or PAUSED subscription of

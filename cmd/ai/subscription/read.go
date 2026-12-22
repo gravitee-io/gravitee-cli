@@ -15,6 +15,8 @@
 package subscription
 
 import (
+	"encoding/json"
+
 	"github.com/spf13/cobra"
 
 	"gravitee.io/gctl/internal/aicmd"
@@ -77,15 +79,28 @@ func newGetCmd(f *factory.Factory) *cobra.Command {
 	var apiID string
 
 	cmd := &cobra.Command{
-		Use:     "get <subId>",
-		Short:   "Show a subscription of an AI proxy",
-		Long:    "Show one subscription of an LLM, MCP or A2A proxy. Its API keys are listed with the key value masked.",
+		Use:   "get <subId>",
+		Short: "Show a subscription of an AI proxy",
+		Long: "Show one subscription of an LLM, MCP or A2A proxy. Its API keys are listed with the key value masked " +
+			"(their ids are not). metadata is read from the management v2 route (the AIM detail has none); it is " +
+			"left out when that route cannot be read.",
 		Example: "  gctl ai subscription get --api " + exampleAPI + " " + exampleSub + " -o json",
 		Args:    aicmd.ExactArgs("subId"),
 		RunE: func(_ *cobra.Command, args []string) error {
 			s, err := loadSub(f, apiID, args[0])
 			if err != nil {
 				return err
+			}
+
+			if md, err := v2Metadata(f, apiID, s.id); err == nil {
+				s.m["metadata"] = redactedMetadata(md)
+
+				raw, err := json.Marshal(s.m)
+				if err != nil {
+					return err
+				}
+
+				return aiop.PrintObject(f, raw)
 			}
 
 			return aiop.PrintObject(f, s.raw)

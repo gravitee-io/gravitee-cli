@@ -25,7 +25,9 @@ import (
 	"testing"
 
 	"gravitee.io/gctl/cmd/ai/subscription"
+	"gravitee.io/gctl/internal/aiop"
 	"gravitee.io/gctl/internal/aiop/aioptest"
+	"gravitee.io/gctl/internal/clierr"
 	"gravitee.io/gctl/internal/cmdmeta"
 	"gravitee.io/gctl/internal/factory"
 )
@@ -714,5 +716,86 @@ func TestRevealWorksOnAnyV4API(t *testing.T) {
 				t.Errorf("%s: the keys were read (%v)", name, srv.Calls())
 			}
 		}
+	}
+}
+
+// v2Subs is the management v2 subscriptions route the apim service uses.
+const v2Subs = "/management/v2/environments/DEFAULT/apis/a1/subscriptions"
+
+// withV2Metadata adds the v2 create (it stores the metadata sent) and the
+// v2 read of s1 to the store's fake; drop makes the create store none.
+func withV2Metadata(st *subStore, srv *aioptest.Server, drop bool) *aioptest.Server {
+	var stored map[string]any
+
+	srv.Handle("POST", v2Subs, func(_ string, body []byte) (int, string) {
+		var b map[string]any
+		_ = json.Unmarshal(body, &b)
+
+		st.mu.Lock()
+		st.sub = map[string]any{"id": "s1", "status": "ACCEPTED", "planId": b["planId"], "applicationId": b["applicationId"]}
+		st.mu.Unlock()
+
+		if md, ok := b["metadata"].(map[string]any); ok && !drop {
+			stored = md
+		}
+
+		return 201, `{"id":"s1","status":"ACCEPTED"}`
+	})
+	srv.Handle("GET", v2Subs+"/s1", func(string, []byte) (int, string) {
+		raw, _ := json.Marshal(map[string]any{"id": "s1", "metadata": stored})
+
+		return 200, string(raw)
+	})
+
+	return srv
+}
+
+// --metadata goes through the v2 create (the AIM route takes none), is read
+// back, and is shown by get; a metadata the server does not store is the
+// created-but-different exit 6.
+func TestCreateWithMetadata(t *testing.T) {
+	st := newStore("CLOSED")
+	srv := withV2Metadata(st, st.server(), false)
+
+	args := []string{"subscription", "create", "--api", api, "--plan", "p1", "--application", "app1",
+		"--metadata", "team=payments", "--metadata", "tier=gold", "-o", "json"}
+
+	r := aioptest.Run(t, srv, args...)
+	if r.Err != nil {
+		t.Fatalf("%v %s", r.Err, r.Stdout)
+	}
+
+	res := aioptest.DecodeJSON(t, r)
+	if md, _ := res["metadata"].(map[string]any); res["status"] != "created" || md["team"] != "payments" || md["tier"] != "gold" {
+		t.Fatalf("result %v", res)
+	}
+
+	if m := srv.Mutating(); len(m) != 1 || m[0] != "POST "+v2Subs {
+		t.Fatalf("mutating %v", m)
+	}
+
+	g := aioptest.Run(t, srv, "subscription", "get", "--api", api, "s1", "-o", "json")
+	if md, _ := aioptest.DecodeJSON(t, g)["metadata"].(map[string]any); md["team"] != "payments" {
+		t.Fatalf("get: %s", g.Stdout)
+	}
+
+	// The live subscription has this metadata: exists; other metadata: 6.
+	if r = aioptest.Run(t, srv, args...); r.Err != nil || aioptest.DecodeJSON(t, r)["status"] != "exists" {
+		t.Fatalf("re-run: %v %s", r.Err, r.Stdout)
+	}
+
+	other := withV2Metadata(st, st.server(), false)
+	if r = aioptest.Run(t, other, "subscription", "create", "--api", api, "--plan", "p1", "--application", "app1",
+		"--metadata", "team=other"); r.Code != 6 || len(other.Mutating()) != 0 {
+		t.Fatalf("other metadata: exit %d, mutating %v", r.Code, other.Mutating())
+	}
+
+	// A server that drops the metadata: created, stored differently.
+	st2 := newStore("CLOSED")
+	r = aioptest.Run(t, withV2Metadata(st2, st2.server(), true), args...)
+
+	ce, ok := clierr.As(r.Err)
+	if !ok || ce.Code != clierr.CodeConflict || ce.TechnicalCode != aiop.TechStoredDifferently {
+		t.Fatalf("dropped metadata: %v", r.Err)
 	}
 }

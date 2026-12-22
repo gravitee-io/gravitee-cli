@@ -35,6 +35,8 @@ const (
 	readAPI  = "GET " + apiP
 	readSub  = "GET " + subsP + "/s1"
 	readKeys = "GET " + keysP + "?perPage=100"
+	// readMeta is the v2 read of the subscription metadata (get).
+	readMeta = "GET /management/v2/environments/DEFAULT/apis/a1/subscriptions/s1"
 	later    = "2030-06-30T00:00:00Z"
 	first    = "2030-01-31T00:00:00Z"
 )
@@ -71,7 +73,7 @@ func TestSubscriptionDoDRoutes(t *testing.T) {
 		rerun  []string
 		d      bool
 	}{
-		"get": {"ACCEPTED", subArgs("get", "s1"), []string{readAPI, readSub}, nil, false},
+		"get": {"ACCEPTED", subArgs("get", "s1"), []string{readAPI, readSub, readMeta}, nil, false},
 		"export": {"ACCEPTED", subArgs("export", "-f", filepath.Join(t.TempDir(), "s.csv")),
 			[]string{readAPI, "GET " + subsP + "/_export"}, nil, false},
 		"create": {"CLOSED", subArgs("create", "--plan", "p1", "--application", "app1"),
@@ -122,7 +124,7 @@ func TestSubscriptionDoDRoutes(t *testing.T) {
 		srv := aioptest.New().JSON("GET", apiP, `{"type":"`+apiType+`"}`).
 			JSON("GET", aioptest.AIMBase+"/"+coll+"/a1/subscriptions/s1", `{"id":"s1","status":"ACCEPTED"}`)
 		if r := aioptest.Run(t, srv, "subscription", "get", "--api", api, "s1", "-o", "json"); r.Err != nil ||
-			!reflect.DeepEqual(srv.Calls(), []string{readAPI, "GET " + aioptest.AIMBase + "/" + coll + "/a1/subscriptions/s1"}) {
+			!reflect.DeepEqual(srv.Calls(), []string{readAPI, "GET " + aioptest.AIMBase + "/" + coll + "/a1/subscriptions/s1", readMeta}) {
 			t.Errorf("%s get: %v %v", apiType, r.Err, srv.Calls())
 		}
 	}

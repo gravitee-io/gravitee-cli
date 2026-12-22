@@ -15,30 +15,39 @@
 package subscription
 
 import (
+	"encoding/json"
+	"strings"
+
 	"github.com/spf13/cobra"
 
 	"gravitee.io/gctl/internal/apim"
+	"gravitee.io/gctl/internal/clierr"
 	"gravitee.io/gctl/internal/cmdutil"
 	"gravitee.io/gctl/internal/factory"
 	"gravitee.io/gctl/internal/printer"
 )
 
 type createOptions struct {
-	factory *factory.Factory
-	apiID   string
-	planID  string
-	appID   string
-	apiKey  string
+	factory  *factory.Factory
+	apiID    string
+	planID   string
+	appID    string
+	apiKey   string
+	metadata cmdutil.MetadataFlags
 }
 
 func newCreateCmd(f *factory.Factory) *cobra.Command {
 	opts := &createOptions{factory: f}
 
 	cmd := &cobra.Command{
-		Use:     "create --api <apiId> --plan <planId> --app <appId>",
-		Short:   "Create a subscription",
-		Example: `  gctl apim subscription create --api 8a7b3c4d --plan a1b2c3d4 --app e5f6a7b8`,
-		Args:    cobra.NoArgs,
+		Use:   "create --api <apiId> --plan <planId> --app <appId>",
+		Short: "Create a subscription",
+		Long: `Create a subscription. --metadata key=value (repeatable) and --metadata-file set the
+subscription metadata a policy reads as #subscription.metadata[...]; the answer must
+hold them, else the command fails after the create (the subscription exists).`,
+		Example: `  gctl apim subscription create --api 8a7b3c4d --plan a1b2c3d4 --app e5f6a7b8
+  gctl apim subscription create --api 8a7b3c4d --plan a1b2c3d4 --app e5f6a7b8 --metadata team=payments --metadata tier=gold`,
+		Args: cobra.NoArgs,
 		RunE: func(_ *cobra.Command, _ []string) error {
 			if err := cmdutil.RequireContext(f); err != nil {
 				return err
@@ -54,6 +63,7 @@ func newCreateCmd(f *factory.Factory) *cobra.Command {
 	cmd.Flags().StringVar(&opts.appID, "app", "", "Application ID (required)")
 	_ = cmd.MarkFlagRequired("app")
 	cmd.Flags().StringVar(&opts.apiKey, "api-key", "", "Custom API key")
+	cmdutil.AddMetadataFlags(cmd, &opts.metadata, "subscription")
 
 	return cmd
 }
@@ -61,13 +71,23 @@ func newCreateCmd(f *factory.Factory) *cobra.Command {
 func (o *createOptions) run() error {
 	f := o.factory
 
+	md, err := o.metadata.Parse(f.IOStreams.In)
+	if err != nil {
+		return err
+	}
+
 	data, err := f.APIM().CreateSubscription(o.apiID, apim.CreateSubscriptionBody{
 		PlanID:       o.planID,
 		AppID:        o.appID,
 		CustomAPIKey: o.apiKey,
+		Metadata:     md,
 	})
 	if err != nil {
 		return err
+	}
+
+	if merr := checkMetadata(data, md); merr != nil {
+		return merr
 	}
 
 	p, err := cmdutil.NewPrinter(f)
@@ -80,4 +100,28 @@ func (o *createOptions) run() error {
 	}
 
 	return printSubCreateDetail(p, data)
+}
+
+// checkMetadata fails when the created subscription does not hold the
+// metadata sent: the subscription exists, so the error names its id.
+func checkMetadata(data json.RawMessage, want map[string]string) error {
+	if len(want) == 0 {
+		return nil
+	}
+
+	var created struct {
+		ID       string         `json:"id"`
+		Metadata map[string]any `json:"metadata"`
+	}
+
+	_ = json.Unmarshal(data, &created)
+
+	missing := cmdutil.MissingMetadata(want, created.Metadata)
+	if len(missing) == 0 {
+		return nil
+	}
+
+	return clierr.Conflict("subscription %s was created, but its metadata does not hold %s as sent",
+		clierr.Sanitize(created.ID), clierr.Sanitize(strings.Join(missing, ", "))).
+		WithHint("read it with 'gctl apim subscription get'; do not create it again")
 }

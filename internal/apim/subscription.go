@@ -33,9 +33,10 @@ type ListSubscriptionsParams struct {
 
 // CreateSubscriptionBody holds the body for creating a subscription.
 type CreateSubscriptionBody struct {
-	PlanID       string `json:"planId"`
-	AppID        string `json:"applicationId"`
-	CustomAPIKey string `json:"customApiKey,omitempty"`
+	Metadata     map[string]string `json:"metadata,omitempty"`
+	PlanID       string            `json:"planId"`
+	AppID        string            `json:"applicationId"`
+	CustomAPIKey string            `json:"customApiKey,omitempty"`
 }
 
 // AcceptSubscriptionBody holds the body for accepting a subscription.

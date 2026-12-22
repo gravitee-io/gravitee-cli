@@ -42,5 +42,14 @@ func init() {
 		s.Handle(http.MethodGet, v2Env+"/apis/{id}/subscriptions/{subId}/api-keys", JSON(`{"data":[
 			{"id":"83d5c945-20cc-417f-95c9-4520cca17f3c","key":"fake-key-placeholder","createdAt":"2026-01-01T00:00:00Z",
 			 "revoked":false,"expired":false}],"pagination":{"totalCount":1}}`))
+
+		// The management v2 subscription (its metadata, which the AIM
+		// detail lacks), on the apim service's env-scoped v2 path, and its
+		// create (the route 'ai subscription create --metadata' uses).
+		v2NoOrg := "/management/v2/environments/{env}/apis/{id}/subscriptions"
+		s.Handle(http.MethodGet, v2NoOrg+"/{subId}", JSON(`{"id":"13045dc0-0343-5f6e-8fab-700e1779e7a5","status":"ACCEPTED",`+
+			`"metadata":{"team":"payments"}}`))
+		s.Handle(http.MethodPost, v2NoOrg, JSON(`{"id":"13045dc0-0343-5f6e-8fab-700e1779e7a5","status":"ACCEPTED",`+
+			`"metadata":{"team":"payments"}}`))
 	})
 }

@@ -137,7 +137,7 @@ gctl ai subscription close --api 91b4d8f1-2d72-59a9-8073-7ea05e0638d4 13045dc0-0
 
 Subscribe an application to a plan of an AI proxy
 
-Subscribe an application to a plan of an LLM, MCP or A2A proxy (grants access). When the application already holds a live subscription (PENDING, ACCEPTED or PAUSED) to that plan, nothing is sent and that subscription is returned (status "exists"). On a plan that does not validate subscriptions automatically the server accepts a subscription made by an API owner or admin at once, skipping the approval: dangerous, needs --confirm. Find application ids with 'gctl ai application list'.
+Subscribe an application to a plan of an LLM, MCP or A2A proxy (grants access). When the application already holds a live subscription (PENDING, ACCEPTED or PAUSED) to that plan, nothing is sent and that subscription is returned (status "exists"). On a plan that does not validate subscriptions automatically the server accepts a subscription made by an API owner or admin at once, skipping the approval: dangerous, needs --confirm. Find application ids with 'gctl ai application list'. --metadata key=value (repeatable) and --metadata-file set the subscription metadata a policy reads as #subscription.metadata[...] (the create then goes through the management v2 route, which takes it) and are read back; an existing live subscription with other metadata is a conflict (exit 6).
 
 ```text
 gctl ai subscription create
@@ -155,6 +155,8 @@ gctl ai subscription create
 | `--application` | string |  | Application id (required) |
 | `--confirm` | string |  | Run the plan confirmed by this token (from --dry-run or the exit-2 error envelope; valid 10 minutes) |
 | `--dry-run` | bool |  | Print the plan and its confirm token on stdout, change nothing |
+| `--metadata` | stringArray |  | Set a subscription metadata entry, key=value (repeatable; wins over --metadata-file) |
+| `--metadata-file` | string |  | JSON object of subscription metadata, string values ('-' reads stdin) |
 | `--plan` | string |  | Plan id (required) |
 | `--yes` | bool |  | Confirm interactively; accepted only when stdin is a terminal (agents and CI use --confirm) |
 
@@ -162,6 +164,7 @@ gctl ai subscription create
 
 ```bash
 gctl ai subscription create --api 91b4d8f1-2d72-59a9-8073-7ea05e0638d4 --plan 2d07ee29-bb88-5b31-a90f-fd80fd5c2555 --application 76bcccff-b198-5f5e-ba5e-bdae70c21539
+gctl ai subscription create --api 91b4d8f1-2d72-59a9-8073-7ea05e0638d4 --plan 2d07ee29-bb88-5b31-a90f-fd80fd5c2555 --application 76bcccff-b198-5f5e-ba5e-bdae70c21539 --metadata team=payments --dry-run -o json
 ```
 
 **Exit codes**: `0` OK, `1` ERROR, `2` USAGE, `3` AUTH, `4` FORBIDDEN, `5` NOT_FOUND, `6` CONFLICT, `7` INVALID, `8` UNSUPPORTED, `9` TRANSIENT
@@ -202,7 +205,7 @@ gctl ai subscription export --api 91b4d8f1-2d72-59a9-8073-7ea05e0638d4 --status 
 
 Show a subscription of an AI proxy
 
-Show one subscription of an LLM, MCP or A2A proxy. Its API keys are listed with the key value masked.
+Show one subscription of an LLM, MCP or A2A proxy. Its API keys are listed with the key value masked (their ids are not). metadata is read from the management v2 route (the AIM detail has none); it is left out when that route cannot be read.
 
 ```text
 gctl ai subscription get <subId>
