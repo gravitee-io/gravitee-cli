@@ -31,6 +31,12 @@ func TestCreateScope(t *testing.T) {
 					t.Errorf("expected domain %q, got %q", domainID, d)
 				}
 
+				// AM needs a description: the name stands in for it.
+				var sent map[string]any
+				if err := json.Unmarshal(body, &sent); err != nil || sent["description"] != "OpenID" {
+					t.Errorf("description sent = %v (%v), want the name", sent["description"], err)
+				}
+
 				return json.Marshal(map[string]any{
 					"id": "new-scope", "key": "openid", "name": "OpenID",
 				})

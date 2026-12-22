@@ -38,6 +38,8 @@ func newCreateCmd(f *factory.Factory, domainID *string) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "create --key <key> --name <name>",
 		Short: "Create a scope",
+		Long: `Create a scope. AM needs a description: without --description the scope name
+is sent as the description.`,
 		Example: `  gctl am scope create --domain my-domain --key openid --name "OpenID"
   gctl am scope create --domain my-domain --key profile --name "Profile" --description "Access to profile"`,
 		Args: cobra.NoArgs,
@@ -52,7 +54,7 @@ func newCreateCmd(f *factory.Factory, domainID *string) *cobra.Command {
 
 	cmd.Flags().StringVar(&opts.key, "key", "", "Scope key (required)")
 	cmd.Flags().StringVar(&opts.name, "name", "", "Scope name (required)")
-	cmd.Flags().StringVar(&opts.description, "description", "", "Scope description")
+	cmd.Flags().StringVar(&opts.description, "description", "", "Scope description (default: the name)")
 	_ = cmd.MarkFlagRequired("key")
 	_ = cmd.MarkFlagRequired("name")
 
@@ -62,13 +64,17 @@ func newCreateCmd(f *factory.Factory, domainID *string) *cobra.Command {
 func (o *createOptions) run() error {
 	f := o.factory
 
-	body := map[string]any{
-		"key":  o.key,
-		"name": o.name,
+	// AM refuses a scope without a description, so the name stands in
+	// when none is given.
+	description := o.description
+	if description == "" {
+		description = o.name
 	}
 
-	if o.description != "" {
-		body["description"] = o.description
+	body := map[string]any{
+		"key":         o.key,
+		"name":        o.name,
+		"description": description,
 	}
 
 	raw, _ := json.Marshal(body)

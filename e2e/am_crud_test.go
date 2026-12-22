@@ -242,6 +242,14 @@ func TestRoleScopeGroupCRUD(t *testing.T) {
 		runCLIExpectSuccess(t, "am", "scope", "delete", "--domain", domainID, scopeID)
 	})
 
+	t.Run("scope create without a description", func(t *testing.T) {
+		out := runCLIExpectSuccess(t, "am", "scope", "create",
+			"--domain", domainID, "--key", "e2e_scope_nodesc", "--name", "E2E No Description", "-o", "json")
+		scopeID := extractID(t, out)
+
+		runCLIExpectSuccess(t, "am", "scope", "delete", "--domain", domainID, scopeID)
+	})
+
 	t.Run("group CRUD", func(t *testing.T) {
 		out := runCLIExpectSuccess(t, "am", "group", "create",
 			"--domain", domainID, "--name", "e2e-group", "-o", "json")
