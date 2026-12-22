@@ -546,3 +546,24 @@ func TestConstantExpression(t *testing.T) {
 		}
 	}
 }
+
+// TestTallyPassCountIsKept: a numeric "pass" next to a numeric "fail" is a
+// count of passed checks (the doctor summary), not a password. A string or
+// a "pass" without a "fail" count is still masked.
+func TestTallyPassCountIsKept(t *testing.T) {
+	out, err := JSON([]byte(`{"summary":{"pass":14,"fail":2,"skip":0},"db":{"pass":"tally-pass-value","fail":1},` +
+		`"cfg":{"pass":4242}}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if !strings.Contains(string(out), `"pass":14`) {
+		t.Errorf("summary.pass must be kept: %s", out)
+	}
+
+	for _, leaked := range []string{"tally-pass-value", "4242"} {
+		if strings.Contains(string(out), leaked) {
+			t.Errorf("%q survived redaction: %s", leaked, out)
+		}
+	}
+}

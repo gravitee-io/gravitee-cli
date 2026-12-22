@@ -139,6 +139,7 @@ func redactMap(m map[string]any) map[string]any {
 	_, isJWK := m["kty"]
 	nameValue := isSecretNameValue(m)
 	shaped := shape(m)
+	tally := isTally(m)
 
 	for k, val := range m {
 		switch {
@@ -147,7 +148,7 @@ func redactMap(m map[string]any) map[string]any {
 		case shaped[NormalizeKey(k)]:
 			m[k] = maskValue(val)
 		case IsSecretKey(k):
-			if isTokenCountKey(k) && isNumber(val) {
+			if (isTokenCountKey(k) || tally) && isNumber(val) {
 				continue
 			}
 
@@ -245,6 +246,14 @@ func isBasicCredential(v any) bool {
 	}
 
 	return false
+}
+
+// isTally reports whether m is a result tally ({"pass": 3, "fail": 0,
+// "skip": 1}): a numeric "pass" next to a numeric "fail" is a count of
+// passed checks, not a password. Strings and objects under "pass" are still
+// masked.
+func isTally(m map[string]any) bool {
+	return isNumber(m["pass"]) && isNumber(m["fail"])
 }
 
 func isNumber(v any) bool {
