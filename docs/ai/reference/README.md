@@ -23,7 +23,7 @@ Every visible leaf of `gctl ai` and `gctl deploy`, with the metadata that `gctl 
 | Page | Leaves | read | write | dangerous | in gctl-ro |
 |---|---|---|---|---|---|
 | [gctl ai](ai.md) | 10 | 8 | 1 | 1 | 8 |
-| [gctl ai a2a-proxy](ai-a2a-proxy.md) | 11 | 4 | 4 | 3 | 3 |
+| [gctl ai a2a-proxy](ai-a2a-proxy.md) | 12 | 4 | 5 | 3 | 3 |
 | [gctl ai agent](ai-agent.md) | 25 | 10 | 9 | 6 | 10 |
 | [gctl ai api-tool](ai-api-tool.md) | 2 | 1 | 1 | 0 | 1 |
 | [gctl ai application](ai-application.md) | 1 | 1 | 0 | 0 | 1 |
@@ -53,7 +53,7 @@ Every visible leaf of `gctl ai` and `gctl deploy`, with the metadata that `gctl 
 | [gctl ai workflow-tool](ai-workflow-tool.md) | 7 | 3 | 3 | 1 | 2 |
 | [gctl deploy](deploy.md) | 4 | 4 | 0 | 0 | 4 |
 
-434 leaves: 201 read, 138 write, 95 dangerous.
+435 leaves: 201 read, 139 write, 95 dangerous.
 
 ## Fields
 

@@ -1440,9 +1440,22 @@
     "dryRun": "none",
     "examples": [
       "gctl ai mcp-proxy get 2f1c0e5a-0000-4000-8000-000000000001",
-      "gctl ai mcp-proxy get 2f1c0e5a-0000-4000-8000-000000000001 -o json"
+      "gctl ai mcp-proxy get 2f1c0e5a-0000-4000-8000-000000000001 -o json",
+      "gctl ai mcp-proxy get 2f1c0e5a-0000-4000-8000-000000000001 --section flows -o json"
     ],
     "flags": [
+      {
+        "default": "",
+        "enum": [
+          "flows",
+          "analytics"
+        ],
+        "inherited": false,
+        "name": "section",
+        "required": false,
+        "type": "string",
+        "usage": "Show one section instead of the proxy: flows or analytics"
+      },
       {
         "default": "",
         "enum": [],
@@ -1530,10 +1543,11 @@
     "path": "ai mcp-proxy get",
     "requires": [],
     "securityRelevant": false,
-    "short": "Show an MCP proxy (secrets redacted)",
+    "short": "Show an MCP proxy, or one section of it (secrets redacted)",
     "stub": false,
     "surfaces": [
-      "gamma"
+      "gamma",
+      "management"
     ],
     "tier": "read",
     "untrustedOutputFields": [],
@@ -2347,7 +2361,8 @@
     "dryRun": "client",
     "examples": [
       "gctl ai mcp-proxy set 2f1c0e5a-0000-4000-8000-000000000001 --section entrypoints -f entrypoints.json",
-      "gctl ai mcp-proxy set 2f1c0e5a-0000-4000-8000-000000000001 --section protocol-versions -f versions.json --dry-run -o json"
+      "gctl ai mcp-proxy set 2f1c0e5a-0000-4000-8000-000000000001 --section protocol-versions -f versions.json --dry-run -o json",
+      "gctl ai mcp-proxy set 2f1c0e5a-0000-4000-8000-000000000001 --section flows -f flows.json --dry-run -o json"
     ],
     "flags": [
       {
@@ -2400,13 +2415,15 @@
         "default": "",
         "enum": [
           "entrypoints",
-          "protocol-versions"
+          "protocol-versions",
+          "flows",
+          "analytics"
         ],
         "inherited": false,
         "name": "section",
         "required": false,
         "type": "string",
-        "usage": "Section to replace: entrypoints or protocol-versions"
+        "usage": "Section to replace: entrypoints, protocol-versions, flows or analytics"
       },
       {
         "default": "false",
@@ -2500,11 +2517,11 @@
     ],
     "hidden": false,
     "idempotent": true,
-    "maxTier": "write",
+    "maxTier": "dangerous",
     "path": "ai mcp-proxy set",
     "requires": [],
-    "securityRelevant": false,
-    "short": "Replace one section of an MCP proxy",
+    "securityRelevant": true,
+    "short": "Replace one section of an MCP proxy or studio",
     "stub": false,
     "surfaces": [
       "management",

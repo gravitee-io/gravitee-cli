@@ -19,11 +19,13 @@ package mcpproxy
 
 import (
 	"encoding/json"
+	"slices"
 	"strings"
 	"time"
 
 	"github.com/spf13/cobra"
 
+	"gravitee.io/gctl/cmd/ai/llmproxy/kit"
 	"gravitee.io/gctl/internal/aicmd"
 	"gravitee.io/gctl/internal/clierr"
 	"gravitee.io/gctl/internal/cmdmeta"
@@ -147,15 +149,23 @@ var proxyRows = []mcpcli.Row{
 }
 
 func newGetCmd(f *factory.Factory) *cobra.Command {
+	var section string
+
 	cmd := &cobra.Command{
 		Use:   "get <apiId>",
-		Short: "Show an MCP proxy (secrets redacted)",
+		Short: "Show an MCP proxy, or one section of it (secrets redacted)",
 		Long: "Show an MCP proxy. The server returns upstream credentials in clear; gctl always masks them " +
-			"(there is no flag to show them).",
+			"(there is no flag to show them). --section flows or analytics shows that section of the management v2 " +
+			"API definition, in the shape 'set --section' takes.",
 		Example: `  gctl ai mcp-proxy get 2f1c0e5a-0000-4000-8000-000000000001
-  gctl ai mcp-proxy get 2f1c0e5a-0000-4000-8000-000000000001 -o json`,
+  gctl ai mcp-proxy get 2f1c0e5a-0000-4000-8000-000000000001 -o json
+  gctl ai mcp-proxy get 2f1c0e5a-0000-4000-8000-000000000001 --section flows -o json`,
 		Args: aicmd.ExactArgs("apiId"),
 		RunE: func(_ *cobra.Command, args []string) error {
+			if section != "" {
+				return printAPIDefSection(f, args[0], section)
+			}
+
 			data, err := f.AI().GetMCPProxy(args[0])
 			if err != nil {
 				return err
@@ -165,8 +175,10 @@ func newGetCmd(f *factory.Factory) *cobra.Command {
 		},
 	}
 
+	cmd.Flags().StringVar(&section, "section", "", "Show one section instead of the proxy: flows or analytics")
+	cmdmeta.FlagEnum(cmd, "section", kit.APIDefSections...)
 	cmdmeta.MarkRead(cmd)
-	cmdmeta.Surfaces(cmd, cmdmeta.SurfaceGamma)
+	cmdmeta.Surfaces(cmd, cmdmeta.SurfaceGamma, cmdmeta.SurfaceManagement)
 
 	return cmd
 }
@@ -322,4 +334,23 @@ func newHumanApprovalGroup(f *factory.Factory) *cobra.Command {
 	cmd.AddCommand(get, newHumanApprovalSetCmd(f, true), newHumanApprovalSetCmd(f, false))
 
 	return cmd
+}
+
+// printAPIDefSection prints one section of the management v2 definition
+// of an MCP proxy (it must exist as one: exit 5 otherwise).
+func printAPIDefSection(f *factory.Factory, id, section string) error {
+	if !slices.Contains(kit.APIDefSections, section) {
+		return clierr.Usage("unknown --section %q", clierr.Sanitize(section)).WithHint("allowed values are flows, analytics")
+	}
+
+	if _, err := f.AI().GetMCPProxy(id); err != nil {
+		return err
+	}
+
+	v, err := kit.APIDefRead(f, id, section)
+	if err != nil {
+		return err
+	}
+
+	return kit.PrintValue(f, v)
 }

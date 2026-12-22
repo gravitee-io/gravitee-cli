@@ -20,6 +20,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"gravitee.io/gctl/cmd/ai/llmproxy/kit"
 	"gravitee.io/gctl/internal/aicmd"
 	"gravitee.io/gctl/internal/clierr"
 	"gravitee.io/gctl/internal/cmdmeta"
@@ -250,14 +251,21 @@ func newSetCmd(f *factory.Factory) *cobra.Command {
 
 	cmd := &cobra.Command{
 		Use:   "set <apiId>",
-		Short: "Replace one section of an MCP proxy",
-		Long: "Replace one section of an MCP proxy and redeploy it: entrypoints ({contextPath}) or protocol-versions " +
-			"({supportedProtocolVersions, endpointProtocolVersions}). A file equal to the current section changes nothing.",
+		Short: "Replace one section of an MCP proxy or studio",
+		Long: "Replace one section of an MCP proxy (PROXY or STUDIO mode) and redeploy it: entrypoints ({contextPath}), " +
+			"protocol-versions ({supportedProtocolVersions, endpointProtocolVersions}), flows ({flows, flowExecution?}, " +
+			"the shape 'gctl ai mcp-proxy get <apiId> --section flows -o json' prints, or a list of flows) or analytics (the analytics object: logging, " +
+			"tracing, sampling). A file equal to the current section changes nothing. " + apiDefSetHelp,
 		Example: `  gctl ai mcp-proxy set 2f1c0e5a-0000-4000-8000-000000000001 --section entrypoints -f entrypoints.json
-  gctl ai mcp-proxy set 2f1c0e5a-0000-4000-8000-000000000001 --section protocol-versions -f versions.json --dry-run -o json`,
+  gctl ai mcp-proxy set 2f1c0e5a-0000-4000-8000-000000000001 --section protocol-versions -f versions.json --dry-run -o json
+  gctl ai mcp-proxy set 2f1c0e5a-0000-4000-8000-000000000001 --section flows -f flows.json --dry-run -o json`,
 		Args: aicmd.ExactArgs("apiId"),
 		RunE: func(c *cobra.Command, args []string) error {
 			id := args[0]
+
+			if slices.Contains(kit.APIDefSections, section) {
+				return runAPIDefSet(f, c, opts, id, section, file, noDeploy, label)
+			}
 
 			sec, body, err := sectionBody(section, file)
 			if err != nil {
@@ -292,12 +300,14 @@ func newSetCmd(f *factory.Factory) *cobra.Command {
 
 	aicmd.AddConfirmFlags(cmd, &opts)
 	mcpcli.AddFileFlag(cmd, &file, "Section document (JSON or YAML)")
-	cmd.Flags().StringVar(&section, "section", "", "Section to replace: entrypoints or protocol-versions")
+	cmd.Flags().StringVar(&section, "section", "", "Section to replace: entrypoints, protocol-versions, flows or analytics")
 	cmd.Flags().BoolVar(&noDeploy, "no-deploy", false, "Change the section without redeploying")
 	cmd.Flags().StringVar(&label, "label", defaultLabel+" set", "Deployment label (cut to 32 characters)")
-	cmdmeta.FlagEnum(cmd, "section", "entrypoints", "protocol-versions")
+	cmdmeta.FlagEnum(cmd, "section", "entrypoints", "protocol-versions", "flows", "analytics")
 	cmdmeta.MarkWrite(cmd, cmdmeta.DryRunClient)
+	cmdmeta.MaxTier(cmd, cmdmeta.TierDangerous)
 	cmdmeta.Idempotent(cmd, true)
+	cmdmeta.SecurityRelevant(cmd)
 	cmdmeta.Surfaces(cmd, cmdmeta.SurfaceManagement, cmdmeta.SurfaceGamma)
 
 	return cmd
@@ -308,7 +318,7 @@ func sectionBody(section, file string) (gamma.MCPProxySection, map[string]any, e
 	sec, ok := sections[section]
 	if !ok {
 		return "", nil, clierr.Usage("invalid --section %q", clierr.Sanitize(section)).
-			WithHint("allowed values are entrypoints, protocol-versions (use set-connection for the connection)")
+			WithHint("allowed values are entrypoints, protocol-versions, flows, analytics (use set-connection for the connection)")
 	}
 
 	doc, err := mcpcli.ReadDocument(file)
@@ -520,4 +530,34 @@ func requireLicence(f *factory.Factory) error {
 	}
 
 	return nil
+}
+
+// apiDefSetHelp is the help paragraph of the flows and analytics sections.
+const apiDefSetHelp = "The flows and analytics sections are written on the management v2 API definition (PUT with " +
+	"If-Match; the rest of the definition is sent back as read): AIM has no route for them. A flows body without " +
+	"flowExecution keeps the stored one; plan flows are not set here ('gctl apim plan update'). The plan is dangerous " +
+	"(confirm token) when the change removes, disables or changes an enabled policy step (an authz PEP included) or " +
+	"the selectors or condition of the flow that holds it, changes the flow execution, turns analytics off, or makes " +
+	"logging record headers or payloads. For these two sections the proxy is deployed afterwards only when it was " +
+	"DEPLOYED before the change (so no earlier pending change is published with it), unless --no-deploy."
+
+// runAPIDefSet is `set --section flows|analytics`: the management v2
+// definition, read, compared, written with If-Match and read back.
+func runAPIDefSet(f *factory.Factory, c *cobra.Command, opts aicmd.ConfirmOpts, id, section, file string, noDeploy bool, label string) error {
+	body, err := kit.ReadBody(f, file)
+	if err != nil {
+		return err
+	}
+
+	if _, _, err = getProxy(f, id); err != nil {
+		return err
+	}
+
+	sec, err := kit.APIDefSection(f, id, section)
+	if err != nil {
+		return err
+	}
+
+	return kit.RunAPIDefSet(f, c, opts, id, sec, body, kit.APIDefSet{Kind: "McpProxy", NoDeploy: noDeploy,
+		Deploy: func() (string, error) { return mcpcli.Deploy(f, id, label) }})
 }

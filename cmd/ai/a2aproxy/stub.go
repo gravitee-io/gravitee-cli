@@ -34,7 +34,7 @@ func NewA2AProxyCmd(f *factory.Factory) *cobra.Command {
 	cmd.AddCommand(
 		newListCmd(f), newGetCmd(f), newAgentOptionsCmd(f), newExportCmd(f),
 		newCreateCmd(f), newImportCmd(f), newReimportCmd(f), newDuplicateCmd(f),
-		newSetConnectionCmd(f), newDeployCmd(f), newDeleteCmd(f),
+		newSetConnectionCmd(f), newSetCmd(f), newDeployCmd(f), newDeleteCmd(f),
 	)
 
 	return cmd

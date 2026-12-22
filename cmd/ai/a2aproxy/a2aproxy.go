@@ -19,12 +19,14 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"slices"
 	"strings"
 	"time"
 
 	"github.com/spf13/cobra"
 
 	"gravitee.io/gctl/cmd/ai/agent/leafkit"
+	"gravitee.io/gctl/cmd/ai/llmproxy/kit"
 	"gravitee.io/gctl/internal/aicmd"
 	"gravitee.io/gctl/internal/aiop"
 	"gravitee.io/gctl/internal/clierr"
@@ -81,13 +83,45 @@ func newListCmd(f *factory.Factory) *cobra.Command {
 }
 
 func newGetCmd(f *factory.Factory) *cobra.Command {
-	s := spec("get", "Show an A2A proxy (secrets redacted)", []string{"apiId"}, cmdmeta.TierRead)
-	s.Example = "gctl ai a2a-proxy get <apiId> -o yaml"
-	s.Untrusted = proxyUntrusted
+	var section string
 
-	return leafkit.Get(f, s, "", func(svc gamma.Service, args []string) ([]byte, error) {
+	s := spec("get", "Show an A2A proxy, or one section of it (secrets redacted)", []string{"apiId"}, cmdmeta.TierRead)
+	s.Long = "Show an A2A proxy. --section flows or analytics shows that section of the management v2 API " +
+		"definition, in the shape 'set --section' takes."
+	s.Example = "gctl ai a2a-proxy get <apiId> -o yaml\ngctl ai a2a-proxy get <apiId> --section flows -o json"
+	s.Untrusted = proxyUntrusted
+	s.Surfaces = []string{cmdmeta.SurfaceGamma, cmdmeta.SurfaceManagement}
+
+	cmd := leafkit.GetWith(f, s, "", func(cmd *cobra.Command) {
+		cmd.Flags().StringVar(&section, "section", "", "Show one section instead of the proxy: flows or analytics")
+		cmdmeta.FlagEnum(cmd, "section", kit.APIDefSections...)
+	}, func(svc gamma.Service, args []string) ([]byte, error) {
 		return svc.GetA2AProxy(args[0])
 	})
+
+	whole := cmd.RunE
+	cmd.RunE = func(c *cobra.Command, args []string) error {
+		if section == "" {
+			return whole(c, args)
+		}
+
+		if !slices.Contains(kit.APIDefSections, section) {
+			return clierr.Usage("unknown --section %q", clierr.Sanitize(section)).WithHint("allowed values are flows, analytics")
+		}
+
+		if _, _, err := readProxy(f.AI(), args[0]); err != nil {
+			return err
+		}
+
+		v, err := kit.APIDefRead(f, args[0], section)
+		if err != nil {
+			return err
+		}
+
+		return kit.PrintValue(f, v)
+	}
+
+	return cmd
 }
 
 func newAgentOptionsCmd(f *factory.Factory) *cobra.Command {
@@ -117,6 +151,7 @@ func newExportCmd(f *factory.Factory) *cobra.Command {
 	s.Long = "Print the proxy's export document, redacted: upstream credentials are masked, so the export can be " +
 		"shared but not re-imported as is (import refuses masked secrets). -f writes it to a new file (mode 0600)."
 	s.Untrusted = proxyUntrusted
+	s.Surfaces = []string{cmdmeta.SurfaceGamma, cmdmeta.SurfaceManagement}
 
 	cmd := leafkit.GetWith(f, s, "", func(cmd *cobra.Command) {
 		cmd.Flags().StringVarP(&out, "file", "f", "", "Write the export to this new file instead of stdout")

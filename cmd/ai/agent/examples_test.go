@@ -48,6 +48,8 @@ var exampleInputs = map[string]string{
 	"am-identity.yaml": "agentType: AUTONOMOUS\n",
 	"connection.yaml":  "targetUrl: str-d019c7\nupstreamAuth:\n  type: bearer\n  token: synthetic-not-a-secret\n",
 	"a2a-export.json":  `{"api":{"name":"fake","type":"A2A_PROXY"},"plans":[],"export":{"source":"gamma"}}`,
+	"flows.json":       `{"flows":[{"name":"headers","request":[{"name":"h","policy":"transform-headers","configuration":{"scope":"REQUEST"}}]}]}`,
+	"analytics.json":   `{"enabled":true,"tracing":{"enabled":true,"verbose":false}}`,
 }
 
 // frontTheAgent creates an A2A proxy for the fixture agent: the kill switch

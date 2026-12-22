@@ -841,7 +841,8 @@
     "short": "Export an A2A proxy (secrets redacted)",
     "stub": false,
     "surfaces": [
-      "gamma"
+      "gamma",
+      "management"
     ],
     "tier": "read",
     "untrustedOutputFields": [
@@ -856,9 +857,22 @@
     "availableInReadOnly": true,
     "dryRun": "none",
     "examples": [
-      "gctl ai a2a-proxy get \u003capiId\u003e -o yaml"
+      "gctl ai a2a-proxy get \u003capiId\u003e -o yaml",
+      "gctl ai a2a-proxy get \u003capiId\u003e --section flows -o json"
     ],
     "flags": [
+      {
+        "default": "",
+        "enum": [
+          "flows",
+          "analytics"
+        ],
+        "inherited": false,
+        "name": "section",
+        "required": false,
+        "type": "string",
+        "usage": "Show one section instead of the proxy: flows or analytics"
+      },
       {
         "default": "",
         "enum": [],
@@ -946,10 +960,11 @@
     "path": "ai a2a-proxy get",
     "requires": [],
     "securityRelevant": false,
-    "short": "Show an A2A proxy (secrets redacted)",
+    "short": "Show an A2A proxy, or one section of it (secrets redacted)",
     "stub": false,
     "surfaces": [
-      "gamma"
+      "gamma",
+      "management"
     ],
     "tier": "read",
     "untrustedOutputFields": [
@@ -1377,6 +1392,179 @@
     "tier": "dangerous",
     "untrustedOutputFields": [],
     "verifiedOn": "4.14.3"
+  },
+  {
+    "annotated": true,
+    "args": "\u003capiId\u003e",
+    "availableInReadOnly": false,
+    "dryRun": "client",
+    "examples": [
+      "gctl ai a2a-proxy set \u003capiId\u003e --section flows -f flows.json --dry-run -o json",
+      "gctl ai a2a-proxy set \u003capiId\u003e --section analytics -f analytics.json --confirm \u003ctoken\u003e"
+    ],
+    "flags": [
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "confirm",
+        "required": false,
+        "type": "string",
+        "usage": "Run the plan confirmed by this token (from --dry-run or the exit-2 error envelope; valid 10 minutes)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "dry-run",
+        "required": false,
+        "type": "bool",
+        "usage": "Print the plan and its confirm token on stdout, change nothing"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "file",
+        "required": false,
+        "shorthand": "f",
+        "type": "string",
+        "usage": "Section body (JSON or YAML; - for stdin)"
+      },
+      {
+        "default": "gctl ai a2a-proxy set",
+        "enum": [],
+        "inherited": false,
+        "name": "label",
+        "required": false,
+        "type": "string",
+        "usage": "Deployment label (at most 32 characters are kept)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "no-deploy",
+        "required": false,
+        "type": "bool",
+        "usage": "Leave the change undeployed (NEED_REDEPLOY)"
+      },
+      {
+        "default": "",
+        "enum": [
+          "flows",
+          "analytics"
+        ],
+        "inherited": false,
+        "name": "section",
+        "required": false,
+        "type": "string",
+        "usage": "Section to replace: flows or analytics"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": false,
+        "name": "yes",
+        "required": false,
+        "type": "bool",
+        "usage": "Confirm interactively; accepted only when stdin is a terminal (agents and CI use --confirm)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "context",
+        "required": false,
+        "type": "string",
+        "usage": "Override context"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "debug",
+        "required": false,
+        "type": "bool",
+        "usage": "Show HTTP methods, paths and status codes (never bodies)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "env",
+        "required": false,
+        "type": "string",
+        "usage": "Override environment ID"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "no-headers",
+        "required": false,
+        "type": "bool",
+        "usage": "Hide table headers (only applies to table output)"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": true,
+        "name": "org",
+        "required": false,
+        "type": "string",
+        "usage": "Override organization ID"
+      },
+      {
+        "default": "table",
+        "enum": [
+          "table",
+          "json",
+          "yaml",
+          "id"
+        ],
+        "inherited": true,
+        "name": "output",
+        "required": false,
+        "shorthand": "o",
+        "type": "string",
+        "usage": "Output format: table, json, yaml, id; GCTL_OUTPUT sets the default"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "inherited": true,
+        "name": "quiet",
+        "required": false,
+        "shorthand": "q",
+        "type": "bool",
+        "usage": "Suppress output on success (errors still go to stderr)"
+      },
+      {
+        "default": "false",
+        "enum": [],
+        "escalatesTo": "dangerous",
+        "inherited": true,
+        "name": "show-secrets",
+        "required": false,
+        "type": "bool",
+        "usage": "Print secret values in clear instead of masking them (dangerous; with GCTL_AGENT set, stdout goes to a new 0600 file under ~/.gctl/secrets and only its path is printed)"
+      }
+    ],
+    "hidden": false,
+    "idempotent": true,
+    "maxTier": "dangerous",
+    "path": "ai a2a-proxy set",
+    "requires": [],
+    "securityRelevant": true,
+    "short": "Replace the flows or analytics of an A2A proxy, then deploy it",
+    "stub": false,
+    "surfaces": [
+      "gamma",
+      "management"
+    ],
+    "tier": "write",
+    "untrustedOutputFields": []
   },
   {
     "annotated": true,

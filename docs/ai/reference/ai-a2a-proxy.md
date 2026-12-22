@@ -28,10 +28,11 @@ limitations under the License.
 | [`gctl ai a2a-proxy deploy`](#gctl-ai-a2a-proxy-deploy) | write | Deploy an A2A proxy |
 | [`gctl ai a2a-proxy duplicate`](#gctl-ai-a2a-proxy-duplicate) | write → dangerous | Duplicate an A2A proxy under another context path |
 | [`gctl ai a2a-proxy export`](#gctl-ai-a2a-proxy-export) | read | Export an A2A proxy (secrets redacted) |
-| [`gctl ai a2a-proxy get`](#gctl-ai-a2a-proxy-get) | read | Show an A2A proxy (secrets redacted) |
+| [`gctl ai a2a-proxy get`](#gctl-ai-a2a-proxy-get) | read | Show an A2A proxy, or one section of it (secrets redacted) |
 | [`gctl ai a2a-proxy import`](#gctl-ai-a2a-proxy-import) | write → dangerous | Create an A2A proxy from an export document |
 | [`gctl ai a2a-proxy list`](#gctl-ai-a2a-proxy-list) | read | List A2A proxies |
 | [`gctl ai a2a-proxy reimport`](#gctl-ai-a2a-proxy-reimport) | dangerous | Replace the whole definition of an A2A proxy |
+| [`gctl ai a2a-proxy set`](#gctl-ai-a2a-proxy-set) | write → dangerous | Replace the flows or analytics of an A2A proxy, then deploy it |
 | [`gctl ai a2a-proxy set-connection`](#gctl-ai-a2a-proxy-set-connection) | dangerous | Replace the upstream connection of an A2A proxy |
 
 ## gctl ai a2a-proxy agent-options
@@ -204,7 +205,7 @@ gctl ai a2a-proxy export <apiId>
 
 | Tier | Max tier | Dry run | Idempotent | gctl-ro | Surfaces | Verified on | Untrusted output fields |
 |---|---|---|---|---|---|---|---|
-| read | read | none | yes | no | gamma | 4.14.3 | name, description |
+| read | read | none | yes | no | gamma, management | 4.14.3 | name, description |
 
 **Flags**
 
@@ -224,7 +225,9 @@ gctl ai a2a-proxy export <apiId> -f billing-a2a.json
 
 ## gctl ai a2a-proxy get
 
-Show an A2A proxy (secrets redacted)
+Show an A2A proxy, or one section of it (secrets redacted)
+
+Show an A2A proxy. --section flows or analytics shows that section of the management v2 API definition, in the shape 'set --section' takes.
 
 ```text
 gctl ai a2a-proxy get <apiId>
@@ -232,12 +235,19 @@ gctl ai a2a-proxy get <apiId>
 
 | Tier | Max tier | Dry run | Idempotent | gctl-ro | Surfaces | Verified on | Untrusted output fields |
 |---|---|---|---|---|---|---|---|
-| read | read | none | yes | yes | gamma | 4.14.3 | name, description |
+| read | read | none | yes | yes | gamma, management | 4.14.3 | name, description |
+
+**Flags**
+
+| Flag | Type | Default | Description |
+|---|---|---|---|
+| `--section` | string |  | Show one section instead of the proxy: flows or analytics (one of: flows, analytics) |
 
 **Examples**
 
 ```bash
 gctl ai a2a-proxy get <apiId> -o yaml
+gctl ai a2a-proxy get <apiId> --section flows -o json
 ```
 
 **Exit codes**: `0` OK, `1` ERROR, `2` USAGE, `3` AUTH, `4` FORBIDDEN, `5` NOT_FOUND, `8` UNSUPPORTED, `9` TRANSIENT
@@ -331,6 +341,41 @@ gctl ai a2a-proxy reimport <apiId>
 ```bash
 gctl ai a2a-proxy reimport <apiId> -f a2a-export.json --dry-run
 gctl ai a2a-proxy reimport <apiId> -f a2a-export.json --confirm <token>
+```
+
+**Exit codes**: `0` OK, `1` ERROR, `2` USAGE, `3` AUTH, `4` FORBIDDEN, `5` NOT_FOUND, `6` CONFLICT, `7` INVALID, `8` UNSUPPORTED, `9` TRANSIENT
+
+## gctl ai a2a-proxy set
+
+Replace the flows or analytics of an A2A proxy, then deploy it
+
+Replace one section of an A2A proxy with the -f body: flows ({flows, flowExecution?}, the shape 'gctl ai a2a-proxy get &lt;apiId&gt; --section flows -o json' prints, or a list of flows) or analytics (the analytics object: logging, tracing, sampling). Both are written on the management v2 API definition (PUT with If-Match; the rest of the definition is sent back as read): AIM has no route for them. A body equal to the stored section makes no PUT. A flows body without flowExecution keeps the stored one; plan flows are not set here ('gctl apim plan update'). The plan is dangerous (confirm token) when the change removes, disables or changes an enabled policy step (an authz PEP included) or the selectors or condition of the flow that holds it, changes the flow execution, turns analytics off, or makes logging record headers or payloads. The proxy is deployed afterwards only when it was DEPLOYED before the change (so no earlier pending change is published with it), unless --no-deploy.
+
+```text
+gctl ai a2a-proxy set <apiId>
+```
+
+| Tier | Max tier | Dry run | Idempotent | gctl-ro | Security relevant | Surfaces |
+|---|---|---|---|---|---|---|
+| write | dangerous | client | yes | no | yes | gamma, management |
+
+**Flags**
+
+| Flag | Type | Default | Description |
+|---|---|---|---|
+| `--confirm` | string |  | Run the plan confirmed by this token (from --dry-run or the exit-2 error envelope; valid 10 minutes) |
+| `--dry-run` | bool |  | Print the plan and its confirm token on stdout, change nothing |
+| `-f`, `--file` | string |  | Section body (JSON or YAML; - for stdin) |
+| `--label` | string | `gctl ai a2a-proxy set` | Deployment label (at most 32 characters are kept) |
+| `--no-deploy` | bool |  | Leave the change undeployed (NEED_REDEPLOY) |
+| `--section` | string |  | Section to replace: flows or analytics (one of: flows, analytics) |
+| `--yes` | bool |  | Confirm interactively; accepted only when stdin is a terminal (agents and CI use --confirm) |
+
+**Examples**
+
+```bash
+gctl ai a2a-proxy set <apiId> --section flows -f flows.json --dry-run -o json
+gctl ai a2a-proxy set <apiId> --section analytics -f analytics.json --confirm <token>
 ```
 
 **Exit codes**: `0` OK, `1` ERROR, `2` USAGE, `3` AUTH, `4` FORBIDDEN, `5` NOT_FOUND, `6` CONFLICT, `7` INVALID, `8` UNSUPPORTED, `9` TRANSIENT

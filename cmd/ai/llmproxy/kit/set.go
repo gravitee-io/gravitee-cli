@@ -54,6 +54,8 @@ type Section struct {
 	ServerKeys map[string]bool
 	// Notes are added to the plan (and so bound by its confirm token).
 	Notes []string
+	// Status is the result status of a write ("updated" when empty).
+	Status string
 }
 
 // SetResult is what a confirmed section write did.
@@ -117,7 +119,12 @@ func RunSet(f *factory.Factory, cmd *cobra.Command, opts aicmd.ConfirmOpts, id s
 			}
 		}
 
-		return Outcome{ID: id, Status: "updated", Fields: fields}, nil
+		status := sec.Status
+		if status == "" {
+			status = "updated"
+		}
+
+		return Outcome{ID: id, Status: status, Fields: fields}, nil
 	})
 }
 
