@@ -93,7 +93,7 @@ func newFlowsProxy(t *testing.T, suffix string, extra ...string) string {
 	t.Helper()
 
 	name := runPrefix() + suffix
-	created := mcpOK(t, "FB", append([]string{"mcp-proxy", "create", "--name", name, "--context-path", "/" + name,
+	created := mcpOK(t, "setup", append([]string{"mcp-proxy", "create", "--name", name, "--context-path", "/" + name,
 		"--server-url", "https://example.com/mcp"}, extra...)...)
 
 	id := mcpStr(created, "id")
@@ -107,18 +107,19 @@ func newFlowsProxy(t *testing.T, suffix string, extra ...string) string {
 	return id
 }
 
-// F1: the flows and analytics sections of an MCP proxy round-trip, re-run
-// as no-ops, and removing a policy step needs a confirm token.
-func TestFB1_MCPProxyFlowsAndAnalyticsSections(t *testing.T) {
+// TestMCPProxyFlowsAndAnalyticsSections: the flows and analytics sections
+// of an MCP proxy round-trip, re-run as no-ops, and removing a policy step
+// needs a confirm token.
+func TestMCPProxyFlowsAndAnalyticsSections(t *testing.T) {
 	requireWrite(t)
 
 	id := newFlowsProxy(t, "fl1")
 
-	got := mcpOK(t, "FB1", "mcp-proxy", "get", id, "--section", "flows")
+	got := mcpOK(t, "flows", "mcp-proxy", "get", id, "--section", "flows")
 	got["flows"] = append(asSlice(got["flows"]), headerFlow(runPrefix()+"flow"))
 	file := mcpFile(t, "flows.json", got)
 
-	if out := mcpOK(t, "FB1", "mcp-proxy", "set", id, "--section", "flows", "-f", file); out["status"] != "updated" ||
+	if out := mcpOK(t, "flows", "mcp-proxy", "set", id, "--section", "flows", "-f", file); out["status"] != "updated" ||
 		out["deploymentState"] != "DEPLOYED" {
 		t.Fatalf("set flows: %v %v", out["status"], out["deploymentState"])
 	}
@@ -127,44 +128,44 @@ func TestFB1_MCPProxyFlowsAndAnalyticsSections(t *testing.T) {
 		t.Fatalf("stored flows %v", names)
 	}
 
-	mcpIdempotent(t, "FB1", "mcp-proxy", "set", id, "--section", "flows", "-f", file)
+	mcpIdempotent(t, "flows", "mcp-proxy", "set", id, "--section", "flows", "-f", file)
 
 	empty := mcpFile(t, "empty.json", map[string]any{"flows": []any{}})
-	mcpDangerousPlan(t, "FB1", "mcp-proxy", "set", id, "--section", "flows", "-f", empty)
-	mcpConfirm(t, "FB1", "mcp-proxy", "set", id, "--section", "flows", "-f", empty)
+	mcpDangerousPlan(t, "flows", "mcp-proxy", "set", id, "--section", "flows", "-f", empty)
+	mcpConfirm(t, "flows", "mcp-proxy", "set", id, "--section", "flows", "-f", empty)
 
 	if names := flowNames(flowsDef(t, id)["flows"]); len(names) != 0 {
 		t.Fatalf("flows after removal %v", names)
 	}
 
 	an := mcpFile(t, "an.json", map[string]any{"enabled": true, "tracing": map[string]any{"enabled": true, "verbose": false}})
-	if out := mcpOK(t, "FB1", "mcp-proxy", "set", id, "--section", "analytics", "-f", an); out["status"] != "updated" {
+	if out := mcpOK(t, "flows", "mcp-proxy", "set", id, "--section", "analytics", "-f", an); out["status"] != "updated" {
 		t.Fatalf("set analytics: %v", out["status"])
 	}
 
-	mcpIdempotent(t, "FB1", "mcp-proxy", "set", id, "--section", "analytics", "-f", an)
+	mcpIdempotent(t, "flows", "mcp-proxy", "set", id, "--section", "analytics", "-f", an)
 
 	if tr, _ := flowsDef(t, id)["analytics"].(map[string]any)["tracing"].(map[string]any); tr["enabled"] != true {
 		t.Fatalf("stored analytics %v", flowsDef(t, id)["analytics"])
 	}
 }
 
-// F1: the same on an A2A proxy.
-func TestFB1_A2AProxyFlowsSection(t *testing.T) {
+// TestA2AProxyFlowsSection: the flows section round-trips on an A2A proxy.
+func TestA2AProxyFlowsSection(t *testing.T) {
 	requireWrite(t)
 
 	p := runPrefix()
-	created := agentRun(t, "FB1", "a2a-proxy", "create", "--name", p+"fla", "--context-path", "/"+p+"fla",
+	created := agentRun(t, "flows", "a2a-proxy", "create", "--name", p+"fla", "--context-path", "/"+p+"fla",
 		"--target-url", "https://example.com/.well-known/agent-card.json")
 	id := str(created, "id")
 
 	t.Cleanup(func() { agentDeleteProxy(t, id) })
 
-	got := mcpOK(t, "FB1", "a2a-proxy", "get", id, "--section", "flows")
+	got := mcpOK(t, "flows", "a2a-proxy", "get", id, "--section", "flows")
 	got["flows"] = append(asSlice(got["flows"]), headerFlow(p+"a2a-flow"))
 	file := mcpFile(t, "flows.json", got)
 
-	if out := mcpOK(t, "FB1", "a2a-proxy", "set", id, "--section", "flows", "-f", file); out["status"] != "updated" {
+	if out := mcpOK(t, "flows", "a2a-proxy", "set", id, "--section", "flows", "-f", file); out["status"] != "updated" {
 		t.Fatalf("set flows: %v", out["status"])
 	}
 
@@ -172,17 +173,17 @@ func TestFB1_A2AProxyFlowsSection(t *testing.T) {
 		t.Fatalf("stored flows %v", names)
 	}
 
-	mcpIdempotent(t, "FB1", "a2a-proxy", "set", id, "--section", "flows", "-f", file)
+	mcpIdempotent(t, "flows", "a2a-proxy", "set", id, "--section", "flows", "-f", file)
 }
 
-// F2: the import route drops api.flows and plan flows; gctl sets them
-// through management v2 and says so. A reimport with no API flows removes
-// the stored ones.
-func TestFB2_ImportAndReimportStoreTheFlows(t *testing.T) {
+// TestMCPProxyImportAndReimportStoreTheFlows: the import route drops
+// api.flows and plan flows; gctl sets them through management v2 and says
+// so. A reimport with no API flows removes the stored ones.
+func TestMCPProxyImportAndReimportStoreTheFlows(t *testing.T) {
 	requireWrite(t)
 
 	src := newFlowsProxy(t, "fl2")
-	exp := mcpOK(t, "FB2", "mcp-proxy", "export", src)
+	exp := mcpOK(t, "import", "mcp-proxy", "export", src)
 
 	raw, _ := json.Marshal(exp)
 	def := m3bRenamedExport(t, string(raw), runPrefix()+"fl2i")
@@ -198,7 +199,7 @@ func TestFB2_ImportAndReimportStoreTheFlows(t *testing.T) {
 	plan0["flows"] = []any{headerFlow(runPrefix() + "plan-flow")}
 	file := mcpFile(t, "def.json", def)
 
-	out := mcpConfirm(t, "FB2", "mcp-proxy", "import", "-f", file)
+	out := mcpConfirm(t, "import", "mcp-proxy", "import", "-f", file)
 	iid := mcpStr(out, "id")
 
 	deleted := false
@@ -216,11 +217,11 @@ func TestFB2_ImportAndReimportStoreTheFlows(t *testing.T) {
 		t.Fatalf("stored plan flows %v", names)
 	}
 
-	reexp := mcpOK(t, "FB2", "mcp-proxy", "export", iid)
+	reexp := mcpOK(t, "import", "mcp-proxy", "export", iid)
 	reapi, _ := reexp["api"].(map[string]any)
 	reapi["flows"] = []any{}
 
-	if out = mcpConfirm(t, "FB2", "mcp-proxy", "reimport", iid, "-f", mcpFile(t, "re.json", reexp)); out["status"] != "reimported" {
+	if out = mcpConfirm(t, "import", "mcp-proxy", "reimport", iid, "-f", mcpFile(t, "re.json", reexp)); out["status"] != "reimported" {
 		t.Fatalf("reimport: %v", out["status"])
 	}
 
@@ -229,8 +230,9 @@ func TestFB2_ImportAndReimportStoreTheFlows(t *testing.T) {
 	}
 }
 
-// B4/M8a/M8b: JWT keys the AIM routes drop are set through management v2.
-func TestFB3_JWTPlanKeysAndSelectionRule(t *testing.T) {
+// TestJWTPlanKeysAndSelectionRule: JWT keys the AIM routes drop are set
+// through management v2.
+func TestJWTPlanKeysAndSelectionRule(t *testing.T) {
 	requireWrite(t)
 
 	conf := map[string]any{"signature": "RSA_RS256", "publicKeyResolver": "JWKS_URL",
@@ -251,7 +253,7 @@ func TestFB3_JWTPlanKeysAndSelectionRule(t *testing.T) {
 	}
 
 	name := runPrefix() + "jwt"
-	out := mcpOK(t, "FB3", "plan", "create", "--api", id, "--name", name, "--security", "jwt", "--config-file", confFile,
+	out := mcpOK(t, "plan-keys", "plan", "create", "--api", id, "--name", name, "--security", "jwt", "--config-file", confFile,
 		"--selection-rule", "{#request.headers['x-dr-e2e'] != null}")
 	if out["status"] != "created" || out["repairedVia"] != "management-v2" {
 		t.Fatalf("plan create: %v %v", out["status"], out["repairedVia"])
@@ -267,7 +269,7 @@ func TestFB3_JWTPlanKeysAndSelectionRule(t *testing.T) {
 	conf["userClaim"] = "email"
 	changes := mcpFile(t, "changes.json", map[string]any{"security": map[string]any{"type": "JWT", "configuration": conf}})
 
-	if out = mcpConfirm(t, "FB3", "plan", "update", "--api", id, pid, "-f", changes); out["status"] != "updated" {
+	if out = mcpConfirm(t, "plan-keys", "plan", "update", "--api", id, pid, "-f", changes); out["status"] != "updated" {
 		t.Fatalf("plan update: %v", out["status"])
 	}
 
@@ -276,15 +278,16 @@ func TestFB3_JWTPlanKeysAndSelectionRule(t *testing.T) {
 	}
 }
 
-// M8c: FGA on a PROXY-mode proxy writes and removes the FGA flows.
-func TestFB4_FGAOnAProxyModeProxy(t *testing.T) {
+// TestFGAOnAProxyModeProxy: FGA on a PROXY-mode proxy writes and removes
+// the FGA flows.
+func TestFGAOnAProxyModeProxy(t *testing.T) {
 	requireWrite(t)
 
 	id := newFlowsProxy(t, "fl4")
 
-	mcpDangerousPlan(t, "FB4", "mcp-proxy", "fga", "enable", id)
+	mcpDangerousPlan(t, "fga", "mcp-proxy", "fga", "enable", id)
 
-	out := mcpConfirm(t, "FB4", "mcp-proxy", "fga", "enable", id)
+	out := mcpConfirm(t, "fga", "mcp-proxy", "fga", "enable", id)
 	if out["status"] != "fga-enabled" || out["fgaEnabled"] != true || out["via"] != "flows" {
 		t.Fatalf("enable: %v %v %v", out["status"], out["fgaEnabled"], out["via"])
 	}
@@ -293,7 +296,7 @@ func TestFB4_FGAOnAProxyModeProxy(t *testing.T) {
 		t.Fatalf("flows after enable %s", names)
 	}
 
-	if out = mcpConfirm(t, "FB4", "mcp-proxy", "fga", "disable", id); out["fgaEnabled"] != false {
+	if out = mcpConfirm(t, "fga", "mcp-proxy", "fga", "disable", id); out["fgaEnabled"] != false {
 		t.Fatalf("disable: %v", out["fgaEnabled"])
 	}
 
