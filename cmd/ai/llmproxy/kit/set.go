@@ -59,6 +59,15 @@ type Section struct {
 	Status string
 }
 
+// status is the result status of a write: Status, "updated" when empty.
+func (s Section) status() string {
+	if s.Status == "" {
+		return "updated"
+	}
+
+	return s.Status
+}
+
 // SetResult is what a confirmed section write did.
 type SetResult struct {
 	Before, After any
@@ -122,15 +131,6 @@ func RunSet(f *factory.Factory, cmd *cobra.Command, opts aicmd.ConfirmOpts, id s
 
 		return Outcome{ID: id, Status: sec.status(), Fields: fields}, nil
 	})
-}
-
-// status is the result status of a write: Status, "updated" when empty.
-func (s Section) status() string {
-	if s.Status == "" {
-		return "updated"
-	}
-
-	return s.Status
 }
 
 // sectionPlan is the plan of a section write: the section's base tier,
