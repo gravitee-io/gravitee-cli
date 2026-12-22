@@ -15,6 +15,7 @@
 package deployable
 
 import (
+	"encoding/json"
 	"net/http"
 	"strings"
 
@@ -25,6 +26,7 @@ import (
 	"gravitee.io/gctl/internal/clierr"
 	"gravitee.io/gctl/internal/cmdmeta"
 	"gravitee.io/gctl/internal/factory"
+	"gravitee.io/gctl/internal/gamma"
 )
 
 var alertKeys = []string{
@@ -77,7 +79,7 @@ func readAlert(cmd *cobra.Command, file string) (map[string]any, error) {
 func requireAlertEngine(f *factory.Factory, id string) error {
 	st, err := read(f.AI().DeployableAlertInfo(id, "status", ""))
 	if err != nil {
-		return err
+		return alertErr(f, id, err)
 	}
 
 	if aiop.Str(st.m, "alertEngineLicensed") != "true" {
@@ -91,7 +93,7 @@ func requireAlertEngine(f *factory.Factory, id string) error {
 func alerts(f *factory.Factory, id string) ([]map[string]any, []byte, error) {
 	data, err := f.AI().DeployableAlerts(id)
 	if err != nil {
-		return nil, nil, err
+		return nil, nil, alertErr(f, id, err)
 	}
 
 	list, err := aiop.DecodeArray(data)
@@ -110,7 +112,9 @@ func newAlertCreateCmd(f *factory.Factory) *cobra.Command {
 		Short: "Create an alert on an AI API",
 		Long: "Create an alert from a JSON document ({name, severity, enabled, source, type, conditions, filters, " +
 			"dampening, notifications}); rule sources and types come from 'gctl ai deployable alert info <apiId> " +
-			"--catalog'. Needs a licensed alert engine (else exit 8). An alert with the same name: nothing is sent.",
+			"--catalog'. Needs a licensed alert engine (else exit 8); alerts exist on MCP proxies only (an LLM or " +
+			"A2A proxy exits 8). An alert with the same name: nothing is sent. Every field sent is read back; a " +
+			"notifier configuration (a JSON string) is compared as a document, so key order and spacing do not count.",
 		Example: "  gctl ai deployable alert create " + exampleAPI + " -f alert.json",
 		Args:    aicmd.ExactArgs("apiId"),
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -165,14 +169,72 @@ func runAlertCreate(f *factory.Factory, cmd *cobra.Command, id string, body map[
 			return aicmd.Action{}, err
 		}
 
-		// Every field sent is read back, not only the name (the notification
-		// and guardrail rule, platform completion r1 s3).
-		if !aiop.Subset(body, got.m) {
-			return aicmd.Action{}, aiop.Mismatch("alert "+aid, "the fields sent", "different values")
+		// Every field sent is read back, not only the name. Notifier
+		// configurations are JSON strings the server (and the redaction)
+		// re-serialises: they are compared as documents.
+		if dropped, changed := aiop.SubsetDiff(embeddedDocs(body), embeddedDocs(got.m)); len(dropped)+len(changed) > 0 {
+			return aicmd.Action{}, aiop.CreatedDiffers(aiop.ReadbackDiff("alert "+aid, dropped, changed,
+				"compare with 'gctl ai deployable alert get "+id+" "+aid+" -o json'"), "alert", aid)
 		}
 
 		return aicmd.Action{ID: aid, Status: "created", Fields: alertFields(got.m)}, nil
 	})
+}
+
+// alertErr maps the 404 of an API-level alert route (list, info, the
+// create's engine check) on an LLM or A2A proxy to exit 8:
+// AIM serves alerts on MCP proxies only and answers the others with "MCP
+// proxy [...] not found", which reads as a missing API.
+func alertErr(f *factory.Factory, id string, err error) error {
+	if !isNotFound(err) {
+		return err
+	}
+
+	t, terr := f.AI().ResolveProxyType(id)
+	if terr != nil || t == gamma.MCPProxy {
+		return err
+	}
+
+	return clierr.Unsupported("alerts are served on MCP proxies only; %q is an %s", clierr.Sanitize(id), t.APIType()).
+		WithHint("an LLM or A2A proxy has no alert routes on this installation")
+}
+
+func isNotFound(err error) bool {
+	return err != nil && clierr.Classify(err).Code == clierr.CodeNotFound
+}
+
+// embeddedDocs returns a copy of v with every string that holds a JSON
+// object or array decoded, so two notifier configurations that differ only
+// in key order or spacing compare equal.
+func embeddedDocs(v any) any {
+	switch n := v.(type) {
+	case map[string]any:
+		out := make(map[string]any, len(n))
+		for k, c := range n {
+			out[k] = embeddedDocs(c)
+		}
+
+		return out
+	case []any:
+		out := make([]any, len(n))
+		for i, c := range n {
+			out[i] = embeddedDocs(c)
+		}
+
+		return out
+	case string:
+		t := strings.TrimSpace(n)
+		if !strings.HasPrefix(t, "{") && !strings.HasPrefix(t, "[") {
+			return n
+		}
+
+		var inner any
+		if json.Unmarshal([]byte(t), &inner) == nil {
+			return embeddedDocs(inner)
+		}
+	}
+
+	return v
 }
 
 func alertFields(m map[string]any) map[string]any {
@@ -209,7 +271,7 @@ func newAlertUpdateCmd(f *factory.Factory) *cobra.Command {
 				Unchanged: aicmd.Action{ID: aid, Status: "unchanged", Fields: alertFields(cur.m)},
 			}
 
-			if aiop.Subset(body, cur.m) {
+			if aiop.Subset(embeddedDocs(body), embeddedDocs(cur.m)) {
 				return w.Run(nil)
 			}
 
@@ -228,8 +290,9 @@ func newAlertUpdateCmd(f *factory.Factory) *cobra.Command {
 					return aicmd.Action{}, err
 				}
 
-				if !aiop.Subset(body, after.m) {
-					return aicmd.Action{}, aiop.Mismatch("alert "+aid, "the fields sent", "different values")
+				if dropped, changed := aiop.SubsetDiff(embeddedDocs(body), embeddedDocs(after.m)); len(dropped)+len(changed) > 0 {
+					return aicmd.Action{}, aiop.ReadbackDiff("alert "+aid, dropped, changed,
+						"compare with 'gctl ai deployable alert get "+id+" "+aid+" -o json'")
 				}
 
 				return aicmd.Action{ID: aid, Status: "updated", Fields: alertFields(after.m)}, nil

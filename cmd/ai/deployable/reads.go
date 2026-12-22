@@ -362,7 +362,7 @@ func newAlertListCmd(f *factory.Factory) *cobra.Command {
 		RunE: func(_ *cobra.Command, args []string) error {
 			data, err := f.AI().DeployableAlerts(args[0])
 			if err != nil {
-				return err
+				return alertErr(f, args[0], err)
 			}
 
 			return printArrayField(f, data, "", alertColumns)
@@ -437,7 +437,7 @@ func newAlertInfoCmd(f *factory.Factory) *cobra.Command {
 
 			data, err := f.AI().DeployableAlertInfo(args[0], info, arg)
 			if err != nil {
-				return err
+				return alertErr(f, args[0], err)
 			}
 
 			if strings.HasPrefix(strings.TrimSpace(string(data)), "[") {

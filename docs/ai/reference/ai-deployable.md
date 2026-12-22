@@ -59,7 +59,7 @@ limitations under the License.
 
 Create an alert on an AI API
 
-Create an alert from a JSON document ({name, severity, enabled, source, type, conditions, filters, dampening, notifications}); rule sources and types come from 'gctl ai deployable alert info &lt;apiId&gt; --catalog'. Needs a licensed alert engine (else exit 8). An alert with the same name: nothing is sent.
+Create an alert from a JSON document ({name, severity, enabled, source, type, conditions, filters, dampening, notifications}); rule sources and types come from 'gctl ai deployable alert info &lt;apiId&gt; --catalog'. Needs a licensed alert engine (else exit 8); alerts exist on MCP proxies only (an LLM or A2A proxy exits 8). An alert with the same name: nothing is sent. Every field sent is read back; a notifier configuration (a JSON string) is compared as a document, so key order and spacing do not count.
 
 ```text
 gctl ai deployable alert create <apiId>
