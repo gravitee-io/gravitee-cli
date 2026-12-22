@@ -241,6 +241,15 @@
         "usage": "Security: keyless, api-key, jwt, oauth2, mtls (without -f)"
       },
       {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "selection-rule",
+        "required": false,
+        "type": "string",
+        "usage": "Selection rule (an EL condition) that picks this plan among the API's JWT/OAuth2 plans (without -f)"
+      },
+      {
         "default": "manual",
         "enum": [
           "auto",
@@ -952,7 +961,8 @@
     "availableInReadOnly": false,
     "dryRun": "client",
     "examples": [
-      "gctl ai plan update --api 91b4d8f1-2d72-59a9-8073-7ea05e0638d4 2d07ee29-bb88-5b31-a90f-fd80fd5c2555 -f changes.json"
+      "gctl ai plan update --api 91b4d8f1-2d72-59a9-8073-7ea05e0638d4 2d07ee29-bb88-5b31-a90f-fd80fd5c2555 -f changes.json",
+      "gctl ai plan update --api 91b4d8f1-2d72-59a9-8073-7ea05e0638d4 2d07ee29-bb88-5b31-a90f-fd80fd5c2555 --selection-rule \"{#request.headers['x-tenant']!=null}\" --dry-run -o json"
     ],
     "flags": [
       {
@@ -990,7 +1000,16 @@
         "required": false,
         "shorthand": "f",
         "type": "string",
-        "usage": "JSON document with the fields to change (required); - reads stdin"
+        "usage": "JSON document with the fields to change; - reads stdin"
+      },
+      {
+        "default": "",
+        "enum": [],
+        "inherited": false,
+        "name": "selection-rule",
+        "required": false,
+        "type": "string",
+        "usage": "Set the selection rule (an EL condition), alone or with -f"
       },
       {
         "default": "false",

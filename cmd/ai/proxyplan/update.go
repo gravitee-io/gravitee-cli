@@ -39,8 +39,8 @@ var updatable = []string{
 
 func newUpdateCmd(f *factory.Factory) *cobra.Command {
 	var (
-		apiID, file string
-		confirm     aicmd.ConfirmOpts
+		apiID, file, selection string
+		confirm                aicmd.ConfirmOpts
 	)
 
 	cmd := &cobra.Command{
@@ -51,16 +51,21 @@ func newUpdateCmd(f *factory.Factory) *cobra.Command {
 			"current plan is read first and the document is merged over it; nothing is sent when nothing changes. " +
 			"Changing the security type or the security configuration, making the plan keyless, or changing validation " +
 			"from MANUAL to AUTO is dangerous and needs --confirm. Restrictions " +
-			"cannot be changed here (the server refuses them).",
-		Example: `  gctl ai plan update --api 91b4d8f1-2d72-59a9-8073-7ea05e0638d4 2d07ee29-bb88-5b31-a90f-fd80fd5c2555 -f changes.json`,
-		Args:    aicmd.ExactArgs("planId"),
+			"cannot be changed here (the server refuses them). --selection-rule sets the selection rule (alone or with -f). " +
+			"Every changed key is read back: what the AIM plan route drops under the security configuration or the " +
+			"selection rule (a JWT plan's userClaim and useSystemProxy on 4.14) is set through management v2, reported " +
+			"as repairedVia and repaired; a key still missing is exit 6.",
+		Example: `  gctl ai plan update --api 91b4d8f1-2d72-59a9-8073-7ea05e0638d4 2d07ee29-bb88-5b31-a90f-fd80fd5c2555 -f changes.json
+  gctl ai plan update --api 91b4d8f1-2d72-59a9-8073-7ea05e0638d4 2d07ee29-bb88-5b31-a90f-fd80fd5c2555 --selection-rule "{#request.headers['x-tenant']!=null}" --dry-run -o json`,
+		Args: aicmd.ExactArgs("planId"),
 		RunE: func(cmd *cobra.Command, args []string) error {
-			return runUpdate(f, cmd, apiID, args[0], file, confirm)
+			return runUpdate(f, cmd, apiID, args[0], file, selection, confirm)
 		},
 	}
 
 	cmd.Flags().StringVar(&apiID, "api", "", "The API id of the LLM, MCP or A2A proxy (required)")
-	cmd.Flags().StringVarP(&file, "file", "f", "", "JSON document with the fields to change (required); - reads stdin")
+	cmd.Flags().StringVarP(&file, "file", "f", "", "JSON document with the fields to change; - reads stdin")
+	cmd.Flags().StringVar(&selection, "selection-rule", "", "Set the selection rule (an EL condition), alone or with -f")
 	aiop.AddFlags(cmd, &confirm)
 	cmdmeta.MarkWrite(cmd, cmdmeta.DryRunClient)
 	cmdmeta.MaxTier(cmd, cmdmeta.TierDangerous)
@@ -70,16 +75,12 @@ func newUpdateCmd(f *factory.Factory) *cobra.Command {
 	return cmd
 }
 
-func runUpdate(f *factory.Factory, cmd *cobra.Command, apiID, planID, file string, confirm aicmd.ConfirmOpts) error {
+func runUpdate(f *factory.Factory, cmd *cobra.Command, apiID, planID, file, selection string, confirm aicmd.ConfirmOpts) error {
 	if err := aiop.RequireAPI(apiID); err != nil {
 		return err
 	}
 
-	if file == "" {
-		return clierr.Usage("-f <file> is required").WithHint("put the fields to change in a JSON document")
-	}
-
-	changes, err := aiop.ReadObject(file, cmd.InOrStdin())
+	changes, err := updateChanges(cmd, file, selection)
 	if err != nil {
 		return err
 	}
@@ -130,23 +131,64 @@ func runUpdate(f *factory.Factory, cmd *cobra.Command, apiID, planID, file strin
 		Action: "update", Method: http.MethodPut, Path: p.path(planID), Kind: "Plan", ID: planID,
 		BeforeDigest: aicmd.BeforeDigest(raw), BodyDigest: aicmd.BodyDigest(body),
 	}}
+	w.Notes = append(w.Notes, repairNote)
 
-	return w.Run(func() (aicmd.Action, error) {
-		if _, err := f.AI().UpdateProxyPlan(p.t, apiID, planID, body); err != nil {
-			return aicmd.Action{}, err
-		}
+	return w.Run(func() (aicmd.Action, error) { return applyUpdate(f, p, planID, body, changes, after) })
+}
 
-		plan, err := reread(f, p, planID)
-		if err != nil {
-			return aicmd.Action{}, err
-		}
+// applyUpdate sends the update and reads it back. Every changed field is
+// read back (a masked secret matches); what the AIM route drops under the
+// security configuration or the selection rule is set through management v2.
+func applyUpdate(f *factory.Factory, p *proxyPlans, planID string, body, changes map[string]any, after string) (aicmd.Action, error) {
+	if _, err := f.AI().UpdateProxyPlan(p.t, p.apiID, planID, body); err != nil {
+		return aicmd.Action{}, err
+	}
 
-		if err := verifyUpdate(plan, changes, after); err != nil {
-			return aicmd.Action{}, err
-		}
+	plan, err := reread(f, p, planID)
+	if err != nil {
+		return aicmd.Action{}, err
+	}
 
-		return aicmd.Action{ID: planID, Status: "updated", Fields: planFields(apiID, plan)}, nil
+	if err = verifyUpdate(plan, changes, after); err != nil {
+		return aicmd.Action{}, err
+	}
+
+	repaired, err := readBackOrRepair(f, p.apiID, planID, changes, plan, func(dropped, changed []string, cause error) error {
+		return aiop.ReadbackDiff("plan "+planID, dropped, changed, "the update was sent: "+notStoredHint(after, cause)+
+			"; "+v2Hint(p.apiID, planID))
 	})
+	if err != nil {
+		return aicmd.Action{}, err
+	}
+
+	return withFields(aicmd.Action{ID: planID, Status: "updated", Fields: planFields(p.apiID, plan)}, repaired), nil
+}
+
+// updateChanges reads -f and lays --selection-rule over it; one of them is
+// required.
+func updateChanges(cmd *cobra.Command, file, selection string) (map[string]any, error) {
+	if file == "" && !cmd.Flags().Changed("selection-rule") {
+		return nil, clierr.Usage("-f <file> or --selection-rule is required").WithHint("put the fields to change in a JSON document")
+	}
+
+	changes := map[string]any{}
+
+	if file != "" {
+		var err error
+		if changes, err = aiop.ReadObject(file, cmd.InOrStdin()); err != nil {
+			return nil, err
+		}
+	}
+
+	if cmd.Flags().Changed("selection-rule") {
+		if _, ok := changes["selectionRule"]; ok {
+			return nil, clierr.Usage("--selection-rule cannot be combined with a selectionRule in -f")
+		}
+
+		changes["selectionRule"] = selection
+	}
+
+	return changes, nil
 }
 
 // merge lays the changes over the updatable fields of the current plan and
@@ -210,15 +252,6 @@ func verifyUpdate(plan, changes map[string]any, securityType string) error {
 
 	if got := aiop.Str(plan, "security.type"); got != securityType {
 		return aiop.Mismatch("security.type", securityType, got)
-	}
-
-	// Every other changed field (security configuration, characteristics,
-	// tags, …) is read back too; a masked secret matches.
-	if dropped, changed := aiop.SubsetDiff(changes, plan); len(dropped)+len(changed) > 0 {
-		return aiop.ReadbackDiff("plan "+aiop.Str(plan, "id"), dropped, changed,
-			"the update was sent: read the plan again ('gctl apim plan get <planId> --api <apiId>'); this plan "+
-				"route stores fewer keys than 'gctl apim plugin schema <type>' lists, so a key the schema lists can "+
-				"still be dropped")
 	}
 
 	return nil

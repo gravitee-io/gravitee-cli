@@ -15,7 +15,6 @@
 package proxyplan
 
 import (
-	"fmt"
 	"net/http"
 	"strings"
 
@@ -42,6 +41,7 @@ type createOpts struct {
 	header      string
 	description string
 	configFile  string
+	selection   string
 }
 
 func newCreateCmd(f *factory.Factory) *cobra.Command {
@@ -52,7 +52,11 @@ func newCreateCmd(f *factory.Factory) *cobra.Command {
 		Short: "Create a plan on an AI proxy",
 		Long: "Create a plan on an LLM, MCP or A2A proxy, from flags or from a JSON body (-f). The plan starts in STAGING; " +
 			"publish it with 'gctl ai plan publish'. Re-running with the same name changes nothing (status \"exists\"). " +
-			"A keyless plan lets anyone call the API without credentials once published, so it is dangerous and needs --confirm.",
+			"A keyless plan lets anyone call the API without credentials once published, so it is dangerous and needs --confirm. " +
+			"--selection-rule sets the EL condition that picks this plan when the API has several JWT or OAuth2 plans. " +
+			"Every key sent is read back: the AIM plan route drops some keys the plugin schema lists (a JWT plan's " +
+			"userClaim and useSystemProxy on 4.14), so gctl sets what it drops under the security configuration or the " +
+			"selection rule through management v2 and reports repairedVia and repaired; a key still missing is exit 6.",
 		Example: `  gctl ai plan create --api 91b4d8f1-2d72-59a9-8073-7ea05e0638d4 --name gold --security api-key --validation auto
   gctl ai plan create --api 91b4d8f1-2d72-59a9-8073-7ea05e0638d4 --name gold --security api-key --dry-run -o json
   gctl ai plan create --api 91b4d8f1-2d72-59a9-8073-7ea05e0638d4 -f plan.json`,
@@ -71,6 +75,7 @@ func newCreateCmd(f *factory.Factory) *cobra.Command {
 	fl.StringVar(&o.header, "header", "", "Custom API key header name (api-key only)")
 	fl.StringVar(&o.description, "description", "", "Plan description")
 	fl.StringVar(&o.configFile, "config-file", "", "JSON file with the security configuration (required for jwt and oauth2)")
+	fl.StringVar(&o.selection, "selection-rule", "", "Selection rule (an EL condition) that picks this plan among the API's JWT/OAuth2 plans (without -f)")
 	cmdmeta.FlagEnum(cmd, "security", securityChoices...)
 	cmdmeta.FlagEnum(cmd, "validation", "auto", "manual")
 	aiop.AddFlags(cmd, &o.confirm)
@@ -126,6 +131,7 @@ func runCreate(f *factory.Factory, cmd *cobra.Command, o createOpts) error {
 		Action: "create", Method: http.MethodPost, Path: p.path(), Kind: "Plan", Description: name + " (" + secType + ")",
 		BodyDigest: aicmd.BodyDigest(body),
 	}}
+	w.Notes = append(w.Notes, repairNote)
 
 	return w.Run(func() (aicmd.Action, error) {
 		created, err := f.AI().CreateProxyPlan(p.t, o.apiID, body)
@@ -153,26 +159,33 @@ func runCreate(f *factory.Factory, cmd *cobra.Command, o createOpts) error {
 			return aicmd.Action{}, aiop.CreatedDiffers(aiop.Mismatch("security.type", secType, got), "plan", id)
 		}
 
-		// Every field sent is read back (a secret the read-back masks
-		// matches). The error names the fields: the AIM plan route stores
-		// fewer keys than the plugin schema lists (live 4.14:
-		// followRedirects and connectTimeout on a JWT plan are dropped
-		// although the JWT schema lists them).
-		if dropped, changed := aiop.SubsetDiff(body, plan); len(dropped)+len(changed) > 0 {
-			return aicmd.Action{}, aiop.CreatedDiffers(aiop.ReadbackDiff("plan "+id, dropped, changed, fmt.Sprintf(
-				"the plan was created (STAGING) without them: this plan route stores fewer keys than "+
-					"'gctl apim plugin schema %s' lists, so a key the schema lists can still be dropped; decide "+
-					"whether the plan works without it, then fix it with 'gctl ai plan update' or delete it",
-				strings.ToLower(strings.ReplaceAll(secType, "_", "-")))), "plan", id)
-		}
-
-		return aicmd.Action{ID: id, Status: "created", Fields: planFields(o.apiID, plan)}, nil
+		return createdReadBack(f, o.apiID, id, secType, body, plan)
 	})
+}
+
+// createdReadBack checks that every field sent reads back (a secret the
+// read-back masks matches). The AIM plan route stores fewer keys than the
+// plugin schema lists (live 4.14: a JWT plan's userClaim, useSystemProxy,
+// followRedirects and connectTimeout): what it drops under the security
+// configuration or the selection rule is set through management v2;
+// anything else, or a key v2 does not store either, is exit 6 that names it.
+func createdReadBack(f *factory.Factory, apiID, id, secType string, body, plan map[string]any) (aicmd.Action, error) {
+	repaired, err := readBackOrRepair(f, apiID, id, body, plan, func(dropped, changed []string, cause error) error {
+		hint := "the plan was created (STAGING) without them: " + notStoredHint(secType, cause) + "; " +
+			v2Hint(apiID, id) + "; or delete it"
+
+		return aiop.CreatedDiffers(aiop.ReadbackDiff("plan "+id, dropped, changed, hint), "plan", id)
+	})
+	if err != nil {
+		return aicmd.Action{}, err
+	}
+
+	return withFields(aicmd.Action{ID: id, Status: "created", Fields: planFields(apiID, plan)}, repaired), nil
 }
 
 func checkCreateFlags(cmd *cobra.Command, o createOpts) error {
 	if o.file != "" {
-		for _, n := range []string{"name", "security", "header", "description", "config-file"} {
+		for _, n := range []string{"name", "security", "header", "description", "config-file", "selection-rule"} {
 			if cmd.Flags().Changed(n) {
 				return clierr.Usage("--%s cannot be combined with -f", n).WithHint("put the field in the JSON body")
 			}
@@ -208,30 +221,7 @@ func checkCreateFlags(cmd *cobra.Command, o createOpts) error {
 // createBody builds the AIM create body from -f or from the flags.
 func createBody(t gamma.ProxyType, cmd *cobra.Command, o createOpts) (map[string]any, error) {
 	if o.file != "" {
-		body, err := aiop.ReadObject(o.file, cmd.InOrStdin())
-		if err != nil {
-			return nil, err
-		}
-
-		if name, _ := body["name"].(string); strings.TrimSpace(name) == "" {
-			return nil, clierr.Usage("the plan body needs a name")
-		}
-
-		if securityType(body) == "" {
-			return nil, clierr.Usage("the plan body needs security.type")
-		}
-
-		if err := t.CheckSecurityType(securityType(body)); err != nil {
-			return nil, err
-		}
-
-		gamma.RegisterPlanSharedKeys(body)
-
-		if _, ok := body["validation"]; !ok && cmd.Flags().Changed("validation") {
-			body["validation"] = strings.ToUpper(o.validation)
-		}
-
-		return body, nil
+		return fileBody(t, cmd, o)
 	}
 
 	secType, _ := t.Security(o.security)
@@ -263,6 +253,38 @@ func createBody(t gamma.ProxyType, cmd *cobra.Command, o createOpts) (map[string
 	body := map[string]any{"name": o.name, "validation": strings.ToUpper(o.validation), "security": sec}
 	if o.description != "" {
 		body["description"] = o.description
+	}
+
+	if o.selection != "" {
+		body["selectionRule"] = o.selection
+	}
+
+	return body, nil
+}
+
+// fileBody reads the plan body of -f and checks its name and security.
+func fileBody(t gamma.ProxyType, cmd *cobra.Command, o createOpts) (map[string]any, error) {
+	body, err := aiop.ReadObject(o.file, cmd.InOrStdin())
+	if err != nil {
+		return nil, err
+	}
+
+	if name, _ := body["name"].(string); strings.TrimSpace(name) == "" {
+		return nil, clierr.Usage("the plan body needs a name")
+	}
+
+	if securityType(body) == "" {
+		return nil, clierr.Usage("the plan body needs security.type")
+	}
+
+	if err := t.CheckSecurityType(securityType(body)); err != nil {
+		return nil, err
+	}
+
+	gamma.RegisterPlanSharedKeys(body)
+
+	if _, ok := body["validation"]; !ok && cmd.Flags().Changed("validation") {
+		body["validation"] = strings.ToUpper(o.validation)
 	}
 
 	return body, nil

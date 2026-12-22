@@ -65,7 +65,7 @@ gctl ai plan close --api 91b4d8f1-2d72-59a9-8073-7ea05e0638d4 2d07ee29-bb88-5b31
 
 Create a plan on an AI proxy
 
-Create a plan on an LLM, MCP or A2A proxy, from flags or from a JSON body (-f). The plan starts in STAGING; publish it with 'gctl ai plan publish'. Re-running with the same name changes nothing (status "exists"). A keyless plan lets anyone call the API without credentials once published, so it is dangerous and needs --confirm.
+Create a plan on an LLM, MCP or A2A proxy, from flags or from a JSON body (-f). The plan starts in STAGING; publish it with 'gctl ai plan publish'. Re-running with the same name changes nothing (status "exists"). A keyless plan lets anyone call the API without credentials once published, so it is dangerous and needs --confirm. --selection-rule sets the EL condition that picks this plan when the API has several JWT or OAuth2 plans. Every key sent is read back: the AIM plan route drops some keys the plugin schema lists (a JWT plan's userClaim and useSystemProxy on 4.14), so gctl sets what it drops under the security configuration or the selection rule through management v2 and reports repairedVia and repaired; a key still missing is exit 6.
 
 ```text
 gctl ai plan create
@@ -88,6 +88,7 @@ gctl ai plan create
 | `--header` | string |  | Custom API key header name (api-key only) |
 | `--name` | string |  | Plan name (without -f) |
 | `--security` | string |  | Security: keyless, api-key, jwt, oauth2, mtls (without -f) (one of: keyless, api-key, jwt, oauth2, mtls) |
+| `--selection-rule` | string |  | Selection rule (an EL condition) that picks this plan among the API's JWT/OAuth2 plans (without -f) |
 | `--validation` | string | `manual` | Subscription validation: auto or manual (one of: auto, manual) |
 | `--yes` | bool |  | Confirm interactively; accepted only when stdin is a terminal (agents and CI use --confirm) |
 
@@ -232,7 +233,7 @@ gctl ai plan reorder --api 91b4d8f1-2d72-59a9-8073-7ea05e0638d4 2d07ee29-bb88-5b
 
 Update a plan of an AI proxy
 
-Update a plan from a JSON document (-f) holding only the fields to change (name, description, security, validation, characteristics, commentRequired, commentMessage, excludedGroups, tags, selectionRule). The current plan is read first and the document is merged over it; nothing is sent when nothing changes. Changing the security type or the security configuration, making the plan keyless, or changing validation from MANUAL to AUTO is dangerous and needs --confirm. Restrictions cannot be changed here (the server refuses them).
+Update a plan from a JSON document (-f) holding only the fields to change (name, description, security, validation, characteristics, commentRequired, commentMessage, excludedGroups, tags, selectionRule). The current plan is read first and the document is merged over it; nothing is sent when nothing changes. Changing the security type or the security configuration, making the plan keyless, or changing validation from MANUAL to AUTO is dangerous and needs --confirm. Restrictions cannot be changed here (the server refuses them). --selection-rule sets the selection rule (alone or with -f). Every changed key is read back: what the AIM plan route drops under the security configuration or the selection rule (a JWT plan's userClaim and useSystemProxy on 4.14) is set through management v2, reported as repairedVia and repaired; a key still missing is exit 6.
 
 ```text
 gctl ai plan update <planId>
@@ -249,13 +250,15 @@ gctl ai plan update <planId>
 | `--api` | string |  | The API id of the LLM, MCP or A2A proxy (required) |
 | `--confirm` | string |  | Run the plan confirmed by this token (from --dry-run or the exit-2 error envelope; valid 10 minutes) |
 | `--dry-run` | bool |  | Print the plan and its confirm token on stdout, change nothing |
-| `-f`, `--file` | string |  | JSON document with the fields to change (required); - reads stdin |
+| `-f`, `--file` | string |  | JSON document with the fields to change; - reads stdin |
+| `--selection-rule` | string |  | Set the selection rule (an EL condition), alone or with -f |
 | `--yes` | bool |  | Confirm interactively; accepted only when stdin is a terminal (agents and CI use --confirm) |
 
 **Examples**
 
 ```bash
 gctl ai plan update --api 91b4d8f1-2d72-59a9-8073-7ea05e0638d4 2d07ee29-bb88-5b31-a90f-fd80fd5c2555 -f changes.json
+gctl ai plan update --api 91b4d8f1-2d72-59a9-8073-7ea05e0638d4 2d07ee29-bb88-5b31-a90f-fd80fd5c2555 --selection-rule "{#request.headers['x-tenant']!=null}" --dry-run -o json
 ```
 
 **Exit codes**: `0` OK, `1` ERROR, `2` USAGE, `3` AUTH, `4` FORBIDDEN, `5` NOT_FOUND, `6` CONFLICT, `7` INVALID, `8` UNSUPPORTED, `9` TRANSIENT
