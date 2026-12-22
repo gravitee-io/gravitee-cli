@@ -60,6 +60,7 @@ func newListCmd(f *factory.Factory) *cobra.Command {
 	cmd.Flags().StringArrayVarP(&opts.status, "status", "s", []string{"ACCEPTED", "PENDING", "PAUSED"}, "Filter by status")
 	cmd.Flags().StringVar(&opts.planID, "plan", "", "Filter by plan ID")
 	cmd.Flags().StringVar(&opts.appID, "app", "", "Filter by application ID")
+	cmdutil.AcceptFlagAs(cmd, "app", "application")
 	cmd.Flags().IntVar(&opts.page, "page", 1, "Page number")
 	cmd.Flags().IntVar(&opts.perPage, "per-page", 10, "Results per page")
 	cmd.Flags().BoolVar(&opts.all, "all", false, "Fetch all pages")

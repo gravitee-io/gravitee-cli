@@ -94,6 +94,10 @@ func TestCreateSubscription(t *testing.T) {
 		testutil.AssertNoError(t, err)
 		testutil.AssertOutputContains(t, tc.Out, "sub-new")
 		testutil.AssertOutputContains(t, tc.Out, "PENDING")
+
+		// --application, the name gctl ai uses, is the same flag.
+		err = testutil.Execute(newCreateCmd(tc.Factory), "--api", "api-1", "--plan", "plan-1", "--application", "app-1")
+		testutil.AssertNoError(t, err)
 	})
 
 	t.Run("sends --metadata and checks the answer holds it", func(t *testing.T) {

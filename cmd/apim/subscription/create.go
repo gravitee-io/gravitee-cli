@@ -64,6 +64,7 @@ shows them), and a --metadata value that holds the mask is refused.`,
 	_ = cmd.MarkFlagRequired("plan")
 	cmd.Flags().StringVar(&opts.appID, "app", "", "Application ID (required)")
 	_ = cmd.MarkFlagRequired("app")
+	cmdutil.AcceptFlagAs(cmd, "app", "application")
 	cmd.Flags().StringVar(&opts.apiKey, "api-key", "", "Custom API key")
 	cmdutil.AddMetadataFlags(cmd, &opts.metadata, "subscription")
 

@@ -69,6 +69,7 @@ func newCreateCmd(f *factory.Factory) *cobra.Command {
 
 	cmd.Flags().StringVar(&planID, "plan", "", "Plan id (required)")
 	cmd.Flags().StringVar(&appID, "application", "", "Application id (required)")
+	cmdutil.AcceptFlagAs(cmd, "application", "app")
 	cmdutil.AddMetadataFlags(cmd, &metadata, "subscription")
 	writeLeaf(cmd, &confirm, cmdmeta.TierWrite, true)
 	cmdmeta.MaxTier(cmd, cmdmeta.TierDangerous)

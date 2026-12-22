@@ -28,6 +28,7 @@ import (
 	"time"
 
 	"github.com/spf13/cobra"
+	"github.com/spf13/pflag"
 
 	"gravitee.io/gctl/internal/client"
 	"gravitee.io/gctl/internal/clierr"
@@ -297,6 +298,19 @@ func RequireAMDomain(f *factory.Factory) error {
 // ReadJSONFile reads a JSON file and returns the raw content.
 func ReadJSONFile(path string) (json.RawMessage, error) {
 	return ReadJSONInput(path, nil)
+}
+
+// AcceptFlagAs lets a command take alias for its flag name (--application
+// for --app): one option, whichever of the two names the caller learned from
+// another command. The help shows name only.
+func AcceptFlagAs(cmd *cobra.Command, name, alias string) {
+	cmd.Flags().SetNormalizeFunc(func(_ *pflag.FlagSet, n string) pflag.NormalizedName {
+		if n == alias {
+			n = name
+		}
+
+		return pflag.NormalizedName(n)
+	})
 }
 
 // ReadJSONInput reads JSON from a file if path is non-empty, otherwise from r.
