@@ -1,0 +1,140 @@
+// Copyright (C) 2015 The Gravitee team (http://gravitee.io)
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//         http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+package kit
+
+import (
+	"encoding/json"
+	"fmt"
+	"strings"
+
+	"gravitee.io/gctl/internal/apim"
+	"gravitee.io/gctl/internal/clierr"
+	"gravitee.io/gctl/internal/factory"
+)
+
+// V2PlanPath is the display path of a management v2 plan.
+func V2PlanPath(apiID, planID string) string { return "{V2}/apis/" + apiID + "/plans/" + planID }
+
+// V2Plans lists the plans of an API through management v2 (unredacted:
+// for comparisons and write-backs only, never printed as is).
+func V2Plans(f *factory.Factory, apiID string) ([]map[string]any, error) {
+	res, err := f.APIM().ListPlans(apiID, apim.ListPlansParams{Page: 1, PerPage: 100})
+	if err != nil {
+		return nil, err
+	}
+
+	out := make([]map[string]any, 0, len(res.Data))
+
+	for _, raw := range res.Data {
+		m, err := Object(raw)
+		if err != nil {
+			return nil, err
+		}
+
+		out = append(out, m)
+	}
+
+	return out, nil
+}
+
+// V2PlanByName returns the plan of that name that is not CLOSED, or nil.
+func V2PlanByName(plans []map[string]any, name string) map[string]any {
+	for _, p := range plans {
+		if Str(p, "name") == name && Str(p, "status") != "CLOSED" {
+			return p
+		}
+	}
+
+	return nil
+}
+
+// UpdateV2Plan reads a plan through management v2, lets mutate change it,
+// sends it back (PUT, the whole plan as read) and returns the plan read
+// again. The plan is read unredacted, so a stored secret goes back as it is.
+func UpdateV2Plan(f *factory.Factory, apiID, planID string, mutate func(plan map[string]any)) (map[string]any, error) {
+	raw, err := f.APIM().GetPlan(apiID, planID)
+	if err != nil {
+		return nil, err
+	}
+
+	plan, err := Object(raw)
+	if err != nil {
+		return nil, err
+	}
+
+	mutate(plan)
+
+	body, err := json.Marshal(plan)
+	if err != nil {
+		return nil, fmt.Errorf("failed to encode the plan: %w", err)
+	}
+
+	if _, err = f.APIM().UpdatePlan(apiID, planID, body); err != nil {
+		return nil, err
+	}
+
+	if raw, err = f.APIM().GetPlan(apiID, planID); err != nil {
+		return nil, err
+	}
+
+	return Object(raw)
+}
+
+// ApplySection writes want to a section unless it is already stored, and
+// reads it back: it reports whether it wrote, and exit 6 when the read-back
+// does not hold the request.
+func ApplySection(sec Section, want any) (bool, error) {
+	_, before, err := readSection(sec)
+	if err != nil {
+		return false, err
+	}
+
+	if sec.Complete != nil {
+		want = sec.Complete(before, want)
+	}
+
+	if SameAs(want, before, sec.ServerKeys) {
+		return false, nil
+	}
+
+	if _, err = sec.Write(want); err != nil {
+		return true, err
+	}
+
+	_, after, err := readSection(sec)
+	if err != nil {
+		return true, err
+	}
+
+	if !ReadBackHolds(want, after) {
+		return true, ReadBackMismatch("the " + sec.Name + " section read back differs from the request")
+	}
+
+	return true, nil
+}
+
+// NotStored is the exit-6 error of a write that succeeded on its main
+// route but left parts of the request unstored: what names the write
+// ("MCP proxy <id> was reimported"), id the object, parts the parts not
+// stored; details carry the id and the parts.
+func NotStored(what, id string, parts []string, cause error, hint string) *clierr.Error {
+	msg := fmt.Sprintf("%s, but the server did not store %s", what, strings.Join(parts, ", "))
+	if cause != nil {
+		msg += ": " + clierr.Classify(cause).Message
+	}
+
+	return clierr.Conflict("%s", msg).WithHint(hint).
+		WithDetails(map[string]any{"id": id, "notStored": parts, "status": "stored_partially"})
+}

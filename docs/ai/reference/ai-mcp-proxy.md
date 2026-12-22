@@ -463,7 +463,7 @@ gctl ai mcp-proxy human-approval get 2f1c0e5a-0000-4000-8000-000000000001 -o jso
 
 Import an MCP proxy from a definition
 
-Create an MCP proxy from an exported definition (the 'mcp-proxy export' format). The server previews the import first (nothing is stored) and the plan shows the preview; --dry-run stops there. A masked value (an export is redacted) is refused: put the secrets back in the file first. A definition whose proxy already exists (the same file imported twice, or an unrenamed export) exits 6: rename api.name and the listener paths and drop gamma.entityId for a copy, or use 'reimport' to replace that proxy.
+Create an MCP proxy from an exported definition (the 'mcp-proxy export' format). The server previews the import first (nothing is stored) and the plan shows the preview; --dry-run stops there. A masked value (an export is redacted) is refused: put the secrets back in the file first. A definition whose proxy already exists (the same file imported twice, or an unrenamed export) exits 6: rename api.name and the listener paths and drop gamma.entityId for a copy, or use 'reimport' to replace that proxy. The import route stores neither api.flows nor the flows of a plan: gctl then sets them through management v2, reads them back and reports flowsRepaired; a part that does not read back is exit 6, which names it.
 
 ```text
 gctl ai mcp-proxy import
@@ -528,7 +528,7 @@ gctl ai mcp-proxy list --all -o id
 
 Re-import the whole definition of an MCP proxy
 
-Replace the whole definition of an existing MCP proxy with a definition file. Anything the file does not carry (a flow step, an authz PEP, a plan) is removed, so this is dangerous. The server previews it first.
+Replace the whole definition of an existing MCP proxy with a definition file. Anything the file does not carry (a flow step, an authz PEP, a plan) is removed, so this is dangerous. The server previews it first. The import route stores neither api.flows nor the flows of a plan: when the file carries them, gctl then sets them through management v2 so the stored flows equal the file's, reads them back, and reports flowsRepaired; a part that does not read back is exit 6, which names it (the proxy is reimported).
 
 ```text
 gctl ai mcp-proxy reimport <apiId>

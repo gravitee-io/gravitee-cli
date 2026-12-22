@@ -642,12 +642,19 @@ func newImportCmd(f *factory.Factory) *cobra.Command {
 			"the import first (nothing is stored) and the plan shows the preview; --dry-run stops there. A masked " +
 			"value (an export is redacted) is refused: put the secrets back in the file first. A definition whose " +
 			"proxy already exists (the same file imported twice, or an unrenamed export) exits 6: rename api.name " +
-			"and the listener paths and drop gamma.entityId for a copy, or use 'reimport' to replace that proxy.",
+			"and the listener paths and drop gamma.entityId for a copy, or use 'reimport' to replace that proxy. The " +
+			"import route stores neither api.flows nor the flows of a plan: gctl then sets them through management v2, " +
+			"reads them back and reports flowsRepaired; a part that does not read back is exit 6, which names it.",
 		Example: `  gctl ai mcp-proxy import -f proxy.json --dry-run -o json
   gctl ai mcp-proxy import -f proxy.json`,
 		Args: aicmd.NoArgs,
 		RunE: func(c *cobra.Command, _ []string) error {
 			def, err := readDefinition(file)
+			if err != nil {
+				return err
+			}
+
+			flows, err := flowsOf(def)
 			if err != nil {
 				return err
 			}
@@ -658,10 +665,15 @@ func newImportCmd(f *factory.Factory) *cobra.Command {
 			}
 
 			tier, notes := keylessTier(mcpcli.Object(def), mcpcli.Object(preview))
+			items := []aicmd.PlanItem{{Action: "create", Method: "POST", Path: aim("mcp-proxies", "_import", "definition"),
+				Kind: "McpProxy", BodyDigest: aicmd.BodyDigest(def)}}
 
-			w := &mcpcli.Write{F: f, Cmd: c, Opts: opts, Tier: tier, Notes: append(previewNotes(preview), notes...),
-				Items: []aicmd.PlanItem{{Action: "create", Method: "POST", Path: aim("mcp-proxies", "_import", "definition"),
-					Kind: "McpProxy", BodyDigest: aicmd.BodyDigest(def)}}}
+			if flows.wanted(false) {
+				items = append(items, flows.items("<new>")...)
+				notes = append(notes, importFlowsNote)
+			}
+
+			w := &mcpcli.Write{F: f, Cmd: c, Opts: opts, Tier: tier, Notes: append(previewNotes(preview), notes...), Items: items}
 
 			return w.Run(func() (aicmd.Action, error) {
 				created, err := f.AI().ImportMCPProxy(def)
@@ -669,7 +681,12 @@ func newImportCmd(f *factory.Factory) *cobra.Command {
 					return aicmd.Action{}, alreadyExists(err)
 				}
 
-				return readBackCreated(f, mcpcli.Str(mcpcli.Object(created), "id"), "imported", definitionShows(def))
+				a, err := readBackCreated(f, mcpcli.Str(mcpcli.Object(created), "id"), "imported", definitionShows(def))
+				if err != nil {
+					return a, err
+				}
+
+				return withFlows(f, a, flows, false, "imported")
 			})
 		},
 	}
@@ -710,13 +727,21 @@ func newReimportCmd(f *factory.Factory) *cobra.Command {
 		Use:   "reimport <apiId>",
 		Short: "Re-import the whole definition of an MCP proxy",
 		Long: "Replace the whole definition of an existing MCP proxy with a definition file. Anything the file does " +
-			"not carry (a flow step, an authz PEP, a plan) is removed, so this is dangerous. The server previews it first.",
+			"not carry (a flow step, an authz PEP, a plan) is removed, so this is dangerous. The server previews it first. " +
+			"The import route stores neither api.flows nor the flows of a plan: when the file carries them, gctl then " +
+			"sets them through management v2 so the stored flows equal the file's, reads them back, and reports " +
+			"flowsRepaired; a part that does not read back is exit 6, which names it (the proxy is reimported).",
 		Example: `  gctl ai mcp-proxy reimport 2f1c0e5a-0000-4000-8000-000000000001 -f proxy.json --dry-run -o json`,
 		Args:    aicmd.ExactArgs("apiId"),
 		RunE: func(c *cobra.Command, args []string) error {
 			id := args[0]
 
 			def, err := readDefinition(file)
+			if err != nil {
+				return err
+			}
+
+			flows, err := flowsOf(def)
 			if err != nil {
 				return err
 			}
@@ -736,16 +761,27 @@ func newReimportCmd(f *factory.Factory) *cobra.Command {
 				notes = append(notes, "the definition has a KEYLESS plan: any caller that reaches the gateway can use it")
 			}
 
-			w := &mcpcli.Write{F: f, Cmd: c, Opts: opts, ID: id, Notes: notes,
-				Items: []aicmd.PlanItem{{Action: "replace", Method: "PUT", Path: aim("mcp-proxies", id, "_import", "definition"),
-					Kind: "McpProxy", ID: id, BeforeDigest: aicmd.BeforeDigest(before), BodyDigest: aicmd.BodyDigest(def)}}}
+			items := []aicmd.PlanItem{{Action: "replace", Method: "PUT", Path: aim("mcp-proxies", id, "_import", "definition"),
+				Kind: "McpProxy", ID: id, BeforeDigest: aicmd.BeforeDigest(before), BodyDigest: aicmd.BodyDigest(def)}}
+
+			if flows.wanted(true) {
+				items = append(items, flows.items(id)...)
+				notes = append(notes, importFlowsNote)
+			}
+
+			w := &mcpcli.Write{F: f, Cmd: c, Opts: opts, ID: id, Notes: notes, Items: items}
 
 			return w.Run(func() (aicmd.Action, error) {
 				if _, err := f.AI().ReimportMCPProxy(id, def); err != nil {
 					return aicmd.Action{}, err
 				}
 
-				return readBackCreated(f, id, "reimported", definitionShows(def))
+				a, err := readBackCreated(f, id, "reimported", definitionShows(def))
+				if err != nil {
+					return a, err
+				}
+
+				return withFlows(f, a, flows, true, "reimported")
 			})
 		},
 	}
