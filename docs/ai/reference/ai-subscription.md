@@ -295,7 +295,7 @@ gctl ai subscription key reveal --api 91b4d8f1-2d72-59a9-8073-7ea05e0638d4 13045
 
 Revoke an API key of a subscription
 
-Revoke one API key at once (calls with it are refused). It cannot be undone. Already revoked or expired (an expired key cannot be used or extended again): nothing is sent.
+Revoke one API key at once (calls with it are refused). It cannot be undone. Already revoked or expired (an expired key cannot be used or extended again): nothing is sent. The key id is apiKeys[].id in 'gctl ai subscription get &lt;subId&gt; -o json' (the key itself is masked there, its id is not).
 
 ```text
 gctl ai subscription key revoke <subId> <keyId>

@@ -567,3 +567,29 @@ func TestTallyPassCountIsKept(t *testing.T) {
 		}
 	}
 }
+
+// TestAPIKeyRecordsKeepTheirIDs: under a subscription's apiKeys only the key
+// is masked; the record id ('key revoke' takes it), dates and flags stay. A
+// list of bare keys is still masked whole.
+func TestAPIKeyRecordsKeepTheirIDs(t *testing.T) {
+	in := `{"apiKeys":[{"id":"8f0c2a8e-key-record","key":"record-key-value-aaaaaaaa","createdAt":"2026-01-02T00:00:00Z",` +
+		`"expireAt":null,"revoked":false,"paused":false,"application":{"clientSecret":"nested-cs-value"}}],` +
+		`"other":{"apiKeys":["bare-key-value-bbbbbbbb"]}}`
+
+	out, err := JSON([]byte(in))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, kept := range []string{`"id":"8f0c2a8e-key-record"`, `"createdAt":"2026-01-02T00:00:00Z"`, `"revoked":false`, `"paused":false`} {
+		if !strings.Contains(string(out), kept) {
+			t.Errorf("%s must be kept: %s", kept, out)
+		}
+	}
+
+	for _, leaked := range []string{"record-key-value", "nested-cs-value", "bare-key-value"} {
+		if strings.Contains(string(out), leaked) {
+			t.Errorf("%q survived redaction: %s", leaked, out)
+		}
+	}
+}

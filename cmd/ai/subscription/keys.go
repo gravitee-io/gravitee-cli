@@ -158,7 +158,8 @@ func newRevokeCmd(f *factory.Factory) *cobra.Command {
 		Use:   "revoke <subId> <keyId>",
 		Short: "Revoke an API key of a subscription",
 		Long: "Revoke one API key at once (calls with it are refused). It cannot be undone. Already revoked or expired " +
-			"(an expired key cannot be used or extended again): nothing is sent.",
+			"(an expired key cannot be used or extended again): nothing is sent. The key id is apiKeys[].id in " +
+			"'gctl ai subscription get <subId> -o json' (the key itself is masked there, its id is not).",
 		Example: "  gctl ai subscription key revoke --api " + exampleAPI + " " + exampleSub + " " + exampleKey + " --dry-run -o json",
 		Args:    aicmd.ExactArgs("subId", "keyId"),
 		RunE: func(cmd *cobra.Command, args []string) error {
