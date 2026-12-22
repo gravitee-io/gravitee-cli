@@ -40,6 +40,9 @@ import (
 // NewMCPStudioCmd builds the group.
 func NewMCPStudioCmd(f *factory.Factory) *cobra.Command {
 	cmd := aicmd.GroupCmd("mcp-studio", "Create and compose MCP studios", "mcp-studios")
+	cmd.Long = "Create and compose MCP studios. A studio is an MCP proxy in STUDIO mode: read, deploy, delete it and " +
+		"change its flows, analytics or FGA with 'gctl ai mcp-proxy' (for example 'gctl ai mcp-proxy set <apiId> " +
+		"--section flows -f flows.json')."
 	cmd.AddCommand(newCreateCmd(f), newComposeCmd(f), newSetUpstreamAuthCmd(f))
 
 	return cmd
