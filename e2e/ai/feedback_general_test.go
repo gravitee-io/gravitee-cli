@@ -312,4 +312,15 @@ func TestFB_UpdateKeepsMaskedValues(t *testing.T) {
 	if strOf(a, "description") != "updated from a masked get" || len(c.FindIn(string(after))) != stored || strings.Contains(string(after), redact.Mask) {
 		t.Fatalf("FB.masked-update: stored API: description %q, %d of %d dummy credentials kept", strOf(a, "description"), len(c.FindIn(string(after))), stored)
 	}
+
+	// The same masked get with the endpoint target moved elsewhere is
+	// refused: the stored credentials are not sent to the new host.
+	ep := api["endpointGroups"].([]any)[0].(map[string]any)["endpoints"].([]any)[0].(map[string]any)
+	ep["configuration"].(map[string]any)["target"] = "https://elsewhere.invalid"
+	api["description"] = "moved"
+
+	m := runCLI(t, "FB.masked-update", CLIOpts{}, "gctl", "apim", "api", "update", apiID, "-f", writeTemp(t, "moved.json", api), "-o", "json")
+	if _, again := rawDoJSON(t, http.MethodGet, path, nil); m.Code != 2 || strings.Contains(string(again), "elsewhere.invalid") {
+		t.Fatalf("FB.masked-update: a moved target with masks: exit %d (%s)", m.Code, errCode(m.Stderr))
+	}
 }

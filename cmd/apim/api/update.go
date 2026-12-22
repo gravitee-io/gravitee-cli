@@ -46,10 +46,14 @@ fields that would change, asks the server whether the context paths are free
 for this API (nothing is stored) and sends no write. A masked value (********,
 as 'gctl apim api get' prints a credential) keeps the value stored at the same
 place of this API: gctl reads the API and puts it back, matching list entries
-by name (else by position when the lengths are equal). A masked value with no
-stored counterpart, or whose endpoint or target changed, is refused (exit 2,
-nothing sent): put the real value back. The export envelope form refuses
-masked values.
+by name (else by position when the lengths are equal). When the input holds a
+masked value and changes anything that decides where the API sends requests
+(an endpoint target or configuration, a URL or host anywhere, an upstream
+proxy, TLS settings), nothing is restored and the update is refused (exit 2,
+nothing sent): put the real values back, or make that change on its own. A
+masked value with no stored counterpart, or a partly masked string whose clear
+part was edited, is refused too. The export envelope form refuses masked
+values.
 
 The export envelope form is dangerous (it can remove plans or change their
 security): gctl reads the API's export, prints a plan that lists the

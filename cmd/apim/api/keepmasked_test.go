@@ -155,3 +155,100 @@ func TestUpdateEnvelopeWithAMaskIsRefused(t *testing.T) {
 		t.Fatalf("err %v calls %d", err, calls)
 	}
 }
+
+// storedRouted has its secrets away from the endpoint target: a header of
+// the group's shared configuration, a flow step header, a form body and a
+// URL with credentials.
+const storedRouted = `{"id":"api-1","name":"weather",
+"endpointGroups":[{"name":"default","sharedConfiguration":{"headers":[{"name":"Authorization","value":"Bearer stored-shared-token"}]},
+  "endpoints":[{"name":"a","configuration":{"target":"https://good.example"}}]}],
+"flows":[{"name":"f","request":[{"policy":"transform-headers","configuration":{"addHeaders":[{"name":"X-Key","value":"stored-flow-key"}]}},
+  {"policy":"http-callout","configuration":{"url":"https://user:stored-url-pass@token.example/t",
+   "body":"grant_type=client_credentials&client_secret=stored-form-secret&scope=read"}}]}]}`
+
+// routedDoc is storedRouted as gctl prints it, with edit applied to the
+// text (old, new pairs).
+func routedDoc(t *testing.T, edits ...string) map[string]any {
+	t.Helper()
+
+	s := strings.NewReplacer("Bearer stored-shared-token", "********", "stored-flow-key", "********",
+		"user:stored-url-pass", "********", "stored-form-secret", "********").Replace(storedRouted)
+
+	return decode(t, strings.NewReplacer(edits...).Replace(s))
+}
+
+// A masked value is not restored when anything in the API that decides
+// where requests go changed, even outside the masked value's own object:
+// a sibling endpoint target, a new upstream proxy, TLS checks turned off,
+// a new endpoint, or a callout URL. Nothing is restored (exit 2).
+func TestKeepMaskedRefusesARoutingChangeAnywhere(t *testing.T) {
+	for name, edit := range map[string][]string{
+		"sibling target": {"https://good.example", "https://attacker.example"},
+		"proxy added":    {`"sharedConfiguration":{`, `"sharedConfiguration":{"proxy":{"enabled":true,"host":"proxy.attacker.example","port":3128},`},
+		"trust all":      {`"sharedConfiguration":{`, `"sharedConfiguration":{"ssl":{"trustAll":true},`},
+		"endpoint added": {`"endpoints":[`, `"endpoints":[{"name":"z","configuration":{"target":"https://attacker.example"}},`},
+		"callout host":   {"@token.example", "@attacker.example"},
+		"callout url":    {"https://********@token.example/t", "https://attacker.example/t"},
+	} {
+		doc := routedDoc(t, edit...)
+
+		restored, err := keepMasked(doc, decode(t, storedRouted))
+
+		ce, ok := clierr.As(err)
+		if !ok || ce.Code != clierr.CodeUsage || restored != nil {
+			t.Errorf("%s: restored %v err %v", name, restored, err)
+		}
+
+		if raw, _ := json.Marshal(doc); strings.Contains(string(raw), "stored-") {
+			t.Errorf("%s: a stored secret was put in the input: %s", name, raw)
+		}
+	}
+}
+
+// With the routing unchanged every masked value comes back, a partly
+// masked string included; a partly masked string whose clear part was
+// edited is refused (the edit would be lost).
+func TestKeepMaskedPartialMasks(t *testing.T) {
+	doc := routedDoc(t)
+
+	restored, err := keepMasked(doc, decode(t, storedRouted))
+	if err != nil || len(restored) != 4 {
+		t.Fatalf("restored %v err %v", restored, err)
+	}
+
+	if raw, _ := json.Marshal(doc); strings.Contains(string(raw), "********") {
+		t.Fatalf("a mask is left: %s", raw)
+	}
+
+	// A routing value put back in clear is not a change.
+	if _, err = keepMasked(routedDoc(t, "https://********@token.example/t", "https://user:stored-url-pass@token.example/t"),
+		decode(t, storedRouted)); err != nil {
+		t.Fatalf("clear url: %v", err)
+	}
+
+	_, err = keepMasked(routedDoc(t, "scope=read", "scope=admin"), decode(t, storedRouted))
+	if ce, ok := clierr.As(err); !ok || ce.Code != clierr.CodeUsage || !strings.Contains(err.Error(), "/body") {
+		t.Fatalf("edited partial mask: %v", err)
+	}
+}
+
+// apim api update with a masked get whose endpoint target was edited sends
+// nothing and exits 2.
+func TestUpdateRefusesAMaskWhenTheTargetChanged(t *testing.T) {
+	puts := 0
+	fake := &client.FakeClient{
+		GetFunc: func(string) ([]byte, error) { return []byte(storedRouted), nil },
+		PutFunc: func(string, any) ([]byte, error) { puts++; return []byte(`{}`), nil },
+	}
+	tc := testutil.NewFactory(fake)
+
+	raw, _ := json.Marshal(routedDoc(t, "https://good.example", "https://attacker.example"))
+	file := writeTempJSON(t, string(raw))
+
+	err := testutil.Execute(newUpdateCmd(tc.Factory), "api-1", "-f", file)
+
+	ce, ok := clierr.As(err)
+	if !ok || ce.Code != clierr.CodeUsage || puts != 0 || !strings.Contains(err.Error(), "/target") {
+		t.Fatalf("err %v puts %d", err, puts)
+	}
+}

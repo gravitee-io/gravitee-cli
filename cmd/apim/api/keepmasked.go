@@ -15,6 +15,10 @@
 package api
 
 import (
+	"encoding/json"
+	"fmt"
+	"reflect"
+	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -23,26 +27,49 @@ import (
 	"gravitee.io/gctl/internal/redact"
 )
 
-// targetKeys name where a value is sent: a stored secret is restored only
-// when the object that holds it (or one of its two parents) keeps the same
-// target, so an edited target never receives the old credential.
+// targetKeys name where a value is sent.
 var targetKeys = map[string]bool{
 	"target": true, "targeturl": true, "url": true, "uri": true, "endpoint": true, "host": true,
-	"tokenendpoint": true, "issuer": true, "jwksurl": true,
+	"tokenendpoint": true, "issuer": true, "jwksurl": true, "bootstrapservers": true, "servers": true,
+	"hosts": true, "trustall": true, "hostnameverifier": true,
 }
 
-// maxTargetDepth is how many enclosing objects are checked for a target.
-const maxTargetDepth = 3
+// routeSubtrees name objects whose every value decides where, or over what
+// connection, a value is sent (an upstream proxy, TLS settings).
+var routeSubtrees = map[string]bool{"proxy": true, "ssl": true, "truststore": true, "keystore": true}
+
+// endpointConfig is the path of an endpoint's configuration, all of which
+// decides where its requests go.
+var endpointConfig = regexp.MustCompile(`^/endpointGroups/[^/]+/endpoints/[^/]+/configuration(/|$)`)
+
+// pointerEscape escapes a list entry name for a path segment.
+var pointerEscape = strings.NewReplacer("~", "~0", "/", "~1")
 
 // keepMasked replaces every masked value of doc (a get saved from gctl's
 // redacted output) with the value stored at the same place in current, the
 // same API read now. List entries are matched by name when every entry has
-// one, else by position when the lists have the same length. It returns the
-// paths restored, sorted, and refuses (exit 2) a masked value it cannot
-// place, a masked map key, or one whose target changed.
+// one, else by position when the lengths are equal. It returns the paths
+// restored, sorted, and refuses (exit 2) when anything anywhere in the API
+// that decides where a value is sent (a target or URL, an endpoint's
+// configuration, an upstream proxy, TLS settings) differs from the stored
+// API, since a stored secret would then go to the new place; and a masked
+// value it cannot place, a masked map key, or a partly masked string whose
+// unmasked text was edited.
 func keepMasked(doc, current map[string]any) ([]string, error) {
+	shown, err := printedCopy(current)
+	if err != nil {
+		return nil, err
+	}
+
+	if p, changed := routeChange(doc, current, shown); changed {
+		return nil, clierr.Usage("the input holds masked values and changes where the API sends requests (first at "+
+			"%s): a stored secret is not sent to a new place; nothing was sent", clierr.Sanitize(p)).
+			WithHint("put the real values back (or a secret:// or EL reference) in the edited file, or make the " +
+				"routing change on its own first")
+	}
+
 	k := &keeper{}
-	k.walk(doc, current, "", nil)
+	k.walk(doc, current, shown, "")
 
 	if len(k.refused) > 0 {
 		sort.Strings(k.refused)
@@ -58,17 +85,96 @@ func keepMasked(doc, current map[string]any) ([]string, error) {
 	return k.restored, nil
 }
 
-type pair struct{ doc, cur map[string]any }
+// printedCopy is a copy of the stored API as gctl prints it (redacted).
+func printedCopy(current map[string]any) (map[string]any, error) {
+	raw, err := json.Marshal(current)
+	if err == nil {
+		raw, err = redact.JSON(raw)
+	}
+
+	var shown map[string]any
+	if err == nil {
+		err = json.Unmarshal(raw, &shown)
+	}
+
+	if err != nil {
+		return nil, fmt.Errorf("failed to read the stored API: %w", err)
+	}
+
+	return shown, nil
+}
+
+// routeChange returns the first path (sorted) of a routing value of doc that
+// the stored API (current, or shown: as gctl prints it) does not hold at the
+// same path with the same value: a masked URL whose host was edited is a
+// change too. List entries are keyed by name when every entry has a
+// distinct one (so a reorder is not a change), else by position.
+func routeChange(doc, current, shown map[string]any) (string, bool) {
+	want, stored, printed := map[string]any{}, map[string]any{}, map[string]any{}
+	routes(doc, "", false, want)
+	routes(current, "", false, stored)
+	routes(shown, "", false, printed)
+
+	paths := make([]string, 0, len(want))
+	for p := range want {
+		paths = append(paths, p)
+	}
+
+	sort.Strings(paths)
+
+	for _, p := range paths {
+		if !holds(stored, p, want[p]) && !holds(printed, p, want[p]) {
+			return p, true
+		}
+	}
+
+	return "", false
+}
+
+func holds(m map[string]any, path string, v any) bool {
+	got, ok := m[path]
+
+	return ok && reflect.DeepEqual(got, v)
+}
+
+// routes collects, by path, every leaf value at or under a routing key.
+func routes(v any, path string, in bool, out map[string]any) {
+	switch t := v.(type) {
+	case map[string]any:
+		for key, c := range t {
+			n := redact.NormalizeKey(key)
+			p := path + "/" + key
+			routes(c, p, in || targetKeys[n] || routeSubtrees[n] || endpointConfig.MatchString(p), out)
+		}
+	case []any:
+		named, byName := names(t)
+
+		for i, c := range t {
+			seg := strconv.Itoa(i)
+			if byName {
+				seg = "[" + pointerEscape.Replace(named[i]) + "]"
+			}
+
+			routes(c, path+"/"+seg, in, out)
+		}
+	default:
+		if in {
+			out[path] = t
+		}
+	}
+}
 
 type keeper struct {
 	restored, refused []string
 }
 
-func (k *keeper) walk(doc, cur any, path string, parents []pair) {
+// walk restores the masked values of doc from cur, the stored API at the
+// same place; shown is cur as gctl prints it.
+func (k *keeper) walk(doc, cur, shown any, path string) {
 	switch d := doc.(type) {
 	case map[string]any:
 		c, _ := cur.(map[string]any)
-		parents = append(parents, pair{d, c})
+		sh, _ := shown.(map[string]any)
 
 		for key, child := range d {
 			p := path + "/" + key
@@ -78,22 +184,18 @@ func (k *keeper) walk(doc, cur any, path string, parents []pair) {
 				continue
 			}
 
-			var cc any
-			if c != nil {
-				cc = c[key]
-			}
-
 			if s, ok := child.(string); ok && redact.ContainsMask(s) {
-				k.restore(d, key, cc, c != nil && hasKey(c, key), p, parents)
+				k.restore(d, c, sh, key, s, p)
 
 				continue
 			}
 
-			k.walk(child, cc, p, parents)
+			k.walk(child, c[key], sh[key], p)
 		}
 	case []any:
 		c, _ := cur.([]any)
-		matched := matchList(d, c)
+		sh, _ := shown.([]any)
+		matched, matchedShown := matchList(d, c), matchList(d, sh)
 
 		for i, child := range d {
 			p := path + "/" + strconv.Itoa(i)
@@ -104,41 +206,38 @@ func (k *keeper) walk(doc, cur any, path string, parents []pair) {
 				continue
 			}
 
-			k.walk(child, matched[i], p, parents)
+			k.walk(child, matched[i], matchedShown[i], p)
 		}
 	}
 }
 
-// restore puts the stored value back, when there is one and no enclosing
-// target changed.
-func (k *keeper) restore(m map[string]any, key string, stored any, present bool, path string, parents []pair) {
-	if s, isStr := stored.(string); !present || stored == nil || (isStr && redact.ContainsMask(s)) || targetChanged(parents) {
+// restore puts the stored value of key back in m, when the stored object
+// cur has one that is not itself masked, and the masked text is the whole
+// mask or what gctl prints for the stored value (a partly masked string
+// whose clear part was edited would lose the edit).
+func (k *keeper) restore(m, cur, shown map[string]any, key, masked, path string) {
+	if !restorable(cur, shown, key, masked) {
 		k.refused = append(k.refused, path)
 
 		return
 	}
 
-	m[key] = stored
+	m[key] = cur[key]
 	k.restored = append(k.restored, path)
 }
 
-func targetChanged(parents []pair) bool {
-	for i := len(parents) - 1; i >= 0 && i >= len(parents)-maxTargetDepth; i-- {
-		p := parents[i]
-		if p.cur == nil {
-			return true
-		}
-
-		for key, v := range p.doc {
-			if targetKeys[redact.NormalizeKey(key)] {
-				if s, ok := v.(string); ok && s != p.cur[key] {
-					return true
-				}
-			}
-		}
+func restorable(cur, shown map[string]any, key, masked string) bool {
+	stored, present := cur[key]
+	if !present || stored == nil {
+		return false
 	}
 
-	return false
+	s, isStr := stored.(string)
+	if !isStr {
+		return masked == redact.Mask
+	}
+
+	return !redact.ContainsMask(s) && (masked == redact.Mask || masked == shown[key])
 }
 
 // matchList returns, for each entry of doc, the entry of cur it updates
@@ -188,12 +287,6 @@ func names(list []any) ([]string, bool) {
 	}
 
 	return out, len(out) > 0
-}
-
-func hasKey(m map[string]any, key string) bool {
-	_, ok := m[key]
-
-	return ok
 }
 
 func first(list []string, n int) []string {
