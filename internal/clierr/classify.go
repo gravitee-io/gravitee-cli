@@ -18,6 +18,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"io/fs"
 	"net"
 	"strings"
 
@@ -100,6 +101,15 @@ func classifyLocalError(err error) *Error {
 	var idErr *client.IDError
 	if errors.As(err, &idErr) {
 		return Usage("invalid id: %s", idErr.Reason)
+	}
+
+	// Before the network checks: a file error wraps a syscall.Errno, which has
+	// the methods of a net.Error, so a missing -f file read as "connection
+	// failed", retryable.
+	var file *fs.PathError
+	if errors.As(err, &file) {
+		return Usage("cannot %s the file %s: %s", file.Op, Sanitize(file.Path), file.Err).
+			WithHint("check the path and its permissions")
 	}
 
 	var transport *client.TransportError

@@ -19,8 +19,11 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io/fs"
 	"net"
+	"os"
 	"strings"
+	"syscall"
 	"testing"
 
 	"gravitee.io/gctl/internal/client"
@@ -57,6 +60,8 @@ func TestClassify(t *testing.T) {
 		{name: "503 html", err: apiErr(503, "<html>down</html>"), want: CodeTransient},
 		{name: "connection refused", err: &client.TransportError{Err: errors.New("dial tcp: refused")}, want: CodeTransient},
 		{name: "net error", err: &net.OpError{Op: "dial", Err: errors.New("refused")}, want: CodeTransient},
+		{name: "missing local file", err: fmt.Errorf("read: %w", &fs.PathError{Op: "open", Path: "x.json", Err: syscall.ENOENT}), want: CodeUsage},
+		{name: "refused socket", err: &net.OpError{Op: "dial", Err: os.NewSyscallError("connect", syscall.ECONNREFUSED)}, want: CodeTransient},
 		{name: "body too large", err: &client.BodyTooLargeError{Limit: client.MaxResponseBytes}, want: CodeTransient},
 		{name: "redirect", err: &client.RedirectError{Status: 302, LocationHost: "elsewhere.example.com"}, want: CodeError},
 		{name: "insecure url", err: &client.InsecureURLError{Host: "x.example.com"}, want: CodeUsage},
