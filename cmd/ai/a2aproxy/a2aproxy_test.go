@@ -172,6 +172,11 @@ func TestCreateRefusals(t *testing.T) {
 		{"--name", "x", "--context-path", "/x", "--target-url", "ftp://a.example.com"},
 		{"--name", "x", "--context-path", "/x", "--target-url", "https://u:p@a.example.com"},
 		{"-f", writeFile(t, "c.yaml", "name: x\n"), "--name", "y"},
+		// An id flag given empty (an unset shell variable) is refused, not
+		// read as "no agent".
+		{"--name", "x", "--context-path", "/x", "--target-url", "https://a.example.com", "--agent", ""},
+		{"--name", "x", "--context-path", "/x", "--target-url", "https://a.example.com", "--agent", " "},
+		{"--name", "", "--context-path", "/x", "--target-url", "https://a.example.com"},
 	} {
 		fk = kt.New()
 		if res := run(t, fk, append([]string{"a2a-proxy", "create"}, args...)...); res.Code != 2 || len(fk.Calls()) != 0 {

@@ -57,6 +57,10 @@ func setup(f *factory.Factory, cmd *cobra.Command) error {
 		return err
 	}
 
+	if err := aicmd.CheckEmptyCreateFlags(cmd); err != nil {
+		return err
+	}
+
 	// A local-only run (for example `authz lint <file>`) calls nothing, so
 	// it needs no context and gets no client.
 	if cmdmeta.IsLocalRun(cmd) {
