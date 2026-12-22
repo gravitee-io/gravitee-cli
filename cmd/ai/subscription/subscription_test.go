@@ -538,6 +538,34 @@ func TestRevealWritesAPrivateFileOnly(t *testing.T) {
 	}
 }
 
+// The file can be the second argument instead of -f; both at once, or a
+// third argument, is a usage error and sends nothing.
+func TestRevealTakesTheFileAsASecondArgument(t *testing.T) {
+	out := filepath.Join(t.TempDir(), "key.txt")
+	st := newStore("ACCEPTED")
+
+	r := aioptest.Run(t, st.server(), "subscription", "key", "reveal", "--api", api, "s1", out, "-o", "json")
+	tok := aioptest.Token(t, r)
+
+	r = aioptest.Run(t, st.server(), "subscription", "key", "reveal", "--api", api, "s1", out, "--confirm", tok, "-o", "json")
+	if r.Err != nil {
+		t.Fatal(r.Err)
+	}
+
+	if res := aioptest.DecodeJSON(t, r); res["path"] != out {
+		t.Fatalf("result %v", res)
+	}
+
+	for _, args := range [][]string{{"s1", out, "-f", out}, {"s1", out, "extra"}} {
+		srv := st.server()
+		argv := append([]string{"subscription", "key", "reveal", "--api", api}, args...)
+
+		if r = aioptest.Run(t, srv, argv...); r.Code != 2 || len(srv.Calls()) != 0 {
+			t.Fatalf("%v: code %d, calls %v", args, r.Code, srv.Calls())
+		}
+	}
+}
+
 func TestExportWritesAFileAndIsNotReadOnly(t *testing.T) {
 	out := filepath.Join(t.TempDir(), "subs.csv")
 

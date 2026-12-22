@@ -261,10 +261,10 @@ gctl ai subscription key renew --api 91b4d8f1-2d72-59a9-8073-7ea05e0638d4 13045d
 
 Write an API key of a subscription to a new file
 
-Write the newest usable API key of a subscription (or --key &lt;keyId&gt;) to a new file with mode 0600. The key is never printed: stdout carries only the path and the byte count. An existing file needs --force; a symbolic link is always refused. Revealing a secret is dangerous and needs --confirm. Works for every v4 API, not only AI proxies: a plain PROXY or MESSAGE API (such as the one 'ai bundle init --template proxy' creates) too. This is the way to get a key: 'gctl apim api-key list' masks them.
+Write the newest usable API key of a subscription (or --key &lt;keyId&gt;) to a new file with mode 0600. The key is never printed: stdout carries only the path and the byte count. An existing file needs --force; a symbolic link is always refused. Revealing a secret is dangerous and needs --confirm. Works for every v4 API, not only AI proxies: a plain PROXY or MESSAGE API (such as the one 'ai bundle init --template proxy' creates) too. This is the way to get a key: 'gctl apim api-key list' masks them. The file is -f &lt;file&gt; or a second argument, not both.
 
 ```text
-gctl ai subscription key reveal <subId>
+gctl ai subscription key reveal <subId> -f <file>
 ```
 
 | Tier | Max tier | Dry run | Idempotent | gctl-ro | Surfaces | Verified on |
@@ -278,7 +278,7 @@ gctl ai subscription key reveal <subId>
 | `--api` | string |  | The API id of any v4 API: an LLM, MCP or A2A proxy, or a PROXY or MESSAGE API (required) |
 | `--confirm` | string |  | Run the plan confirmed by this token (from --dry-run or the exit-2 error envelope; valid 10 minutes) |
 | `--dry-run` | bool |  | Print the plan and its confirm token on stdout, change nothing |
-| `-f`, `--file` | string |  | New file to write the key to (required) |
+| `-f`, `--file` | string |  | New file to write the key to (required, or give it as the second argument) |
 | `--force` | bool |  | Replace an existing regular file |
 | `--key` | string |  | Reveal this key id instead of the newest usable one |
 | `--yes` | bool |  | Confirm interactively; accepted only when stdin is a terminal (agents and CI use --confirm) |
@@ -287,6 +287,7 @@ gctl ai subscription key reveal <subId>
 
 ```bash
 gctl ai subscription key reveal --api 91b4d8f1-2d72-59a9-8073-7ea05e0638d4 13045dc0-0343-5f6e-8fab-700e1779e7a5 -f ./key.txt --dry-run -o json
+gctl ai subscription key reveal --api 91b4d8f1-2d72-59a9-8073-7ea05e0638d4 13045dc0-0343-5f6e-8fab-700e1779e7a5 ./key.txt --dry-run -o json
 ```
 
 **Exit codes**: `0` OK, `1` ERROR, `2` USAGE, `3` AUTH, `4` FORBIDDEN, `5` NOT_FOUND, `6` CONFLICT, `7` INVALID, `8` UNSUPPORTED, `9` TRANSIENT

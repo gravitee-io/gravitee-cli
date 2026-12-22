@@ -1016,11 +1016,12 @@
   },
   {
     "annotated": true,
-    "args": "\u003csubId\u003e",
+    "args": "\u003csubId\u003e -f \u003cfile\u003e",
     "availableInReadOnly": false,
     "dryRun": "client",
     "examples": [
-      "gctl ai subscription key reveal --api 91b4d8f1-2d72-59a9-8073-7ea05e0638d4 13045dc0-0343-5f6e-8fab-700e1779e7a5 -f ./key.txt --dry-run -o json"
+      "gctl ai subscription key reveal --api 91b4d8f1-2d72-59a9-8073-7ea05e0638d4 13045dc0-0343-5f6e-8fab-700e1779e7a5 -f ./key.txt --dry-run -o json",
+      "gctl ai subscription key reveal --api 91b4d8f1-2d72-59a9-8073-7ea05e0638d4 13045dc0-0343-5f6e-8fab-700e1779e7a5 ./key.txt --dry-run -o json"
     ],
     "flags": [
       {
@@ -1058,7 +1059,7 @@
         "required": false,
         "shorthand": "f",
         "type": "string",
-        "usage": "New file to write the key to (required)"
+        "usage": "New file to write the key to (required, or give it as the second argument)"
       },
       {
         "default": "false",
