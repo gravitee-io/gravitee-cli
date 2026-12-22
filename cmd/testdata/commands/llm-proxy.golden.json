@@ -809,23 +809,18 @@
     "dryRun": "none",
     "examples": [
       "gctl ai llm-proxy get 9f0a1b2c-3d4e-4f50-8a6b-7c8d9e0f1a2b",
-      "gctl ai llm-proxy get 9f0a1b2c-3d4e-4f50-8a6b-7c8d9e0f1a2b --section flows -o json"
+      "gctl ai llm-proxy get 9f0a1b2c-3d4e-4f50-8a6b-7c8d9e0f1a2b --section flows -o json",
+      "gctl ai llm-proxy get 9f0a1b2c-3d4e-4f50-8a6b-7c8d9e0f1a2b --section providers -o json \u003e providers.json"
     ],
     "flags": [
       {
         "default": "",
-        "enum": [
-          "endpoint-groups",
-          "entrypoints",
-          "flows",
-          "guardrails",
-          "plans"
-        ],
+        "enum": [],
         "inherited": false,
         "name": "section",
         "required": false,
         "type": "string",
-        "usage": "Show one section instead of the proxy"
+        "usage": "Show one section instead of the proxy: providers | endpoint-group:\u003cname\u003e | entrypoints | flows | guardrails | endpoint-groups | plans"
       },
       {
         "default": "",
@@ -1466,6 +1461,7 @@
     "examples": [
       "gctl ai llm-proxy get 9f0a… --section flows -o json \u003e flows.json",
       "gctl ai llm-proxy set 9f0a… --section flows -f flows.json --dry-run -o json",
+      "gctl ai llm-proxy get 9f0a… --section endpoint-group:llm-proxy.team-llm -o json \u003e group.json",
       "gctl ai llm-proxy set 9f0a… --section endpoint-group:llm-proxy.team-llm -f group.json"
     ],
     "flags": [

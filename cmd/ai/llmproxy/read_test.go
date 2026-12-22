@@ -311,3 +311,36 @@ func TestDeployTokenBindsThePendingDefinition(t *testing.T) {
 	kittest.RunWith(t, fk, kittest.Opts{Protected: true}, "llm-proxy", "deploy", id, "--confirm", tok).WantCode(t, 6)
 	kittest.AssertNoMutations(t, fk)
 }
+
+// Every set section name works on get, and what get prints goes back through
+// set unchanged: no PUT, status unchanged.
+func TestGetSetRoundTripPerSection(t *testing.T) {
+	fk := kittest.New().On("GET", pxy, 200, kittest.Fixture(t, "aim.llm-proxy")).
+		On("GET", dep+"/general", 200, `{"deploymentState":"DEPLOYED"}`).
+		On("GET", pxy+"/guardrails", 200, `{"request":[{"guardrailId":"g1","effects":[]}],"response":[]}`)
+	for _, s := range []string{"endpoint-groups", "entrypoints", "flows"} {
+		fk.On("GET", pxy+"/"+s, 200, kittest.Fixture(t, "aim.llm-proxy."+s))
+	}
+
+	for _, s := range []string{"providers", "endpoint-group:str-82a353", "entrypoints", "flows", "guardrails"} {
+		got := kittest.Run(t, fk, "llm-proxy", "get", id, "--section", s, "-o", "json").WantCode(t, 0)
+
+		r := kittest.Run(t, fk, "llm-proxy", "set", id, "--section", s, "-f", writeBody(t, got.Stdout), "-o", "json").
+			WantCode(t, 0).JSON(t)
+		if r["status"] != "unchanged" {
+			t.Fatalf("%s: get then set is not a no-op: %v\nget printed %s", s, r, got.Stdout)
+		}
+	}
+
+	kittest.AssertNoMutations(t, fk)
+
+	// providers prints the body set sends: the derived routingName is gone.
+	got := kittest.Run(t, fk, "llm-proxy", "get", id, "--section", "providers", "-o", "json").WantCode(t, 0).JSON(t)
+	prov := kittest.Obj(kittest.List(got["providers"])[0])
+	if _, ok := prov["routingName"]; ok || prov["kind"] != "inline" {
+		t.Fatalf("providers projection = %v", got)
+	}
+
+	kittest.Run(t, fk, "llm-proxy", "get", id, "--section", "endpoint-group:nope").WantCode(t, 5)
+	kittest.Run(t, fk, "llm-proxy", "get", id, "--section", "endpoint-group:").WantCode(t, 2)
+}

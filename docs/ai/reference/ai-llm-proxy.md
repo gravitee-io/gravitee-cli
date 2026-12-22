@@ -207,6 +207,8 @@ gctl ai llm-proxy export 9f0a1b2c-3d4e-4f50-8a6b-7c8d9e0f1a2b -f proxy.json
 
 Show an LLM proxy, or one section of it (secrets redacted)
 
+Show an LLM proxy, or one section of it with --section. Every 'llm-proxy set' section name works here and prints a body that 'set --section &lt;same name&gt; -f' takes back unchanged: providers and endpoint-group:&lt;name&gt; print the body set compares and sends, entrypoints, flows and guardrails the stored section. endpoint-groups and plans are read-only. A provider credential prints masked: a masked body is refused by set, so put the real value (or a secret:// reference) back first.
+
 ```text
 gctl ai llm-proxy get <apiId>
 ```
@@ -219,13 +221,14 @@ gctl ai llm-proxy get <apiId>
 
 | Flag | Type | Default | Description |
 |---|---|---|---|
-| `--section` | string |  | Show one section instead of the proxy (one of: endpoint-groups, entrypoints, flows, guardrails, plans) |
+| `--section` | string |  | Show one section instead of the proxy: providers \| endpoint-group:&lt;name&gt; \| entrypoints \| flows \| guardrails \| endpoint-groups \| plans |
 
 **Examples**
 
 ```bash
 gctl ai llm-proxy get 9f0a1b2c-3d4e-4f50-8a6b-7c8d9e0f1a2b
 gctl ai llm-proxy get 9f0a1b2c-3d4e-4f50-8a6b-7c8d9e0f1a2b --section flows -o json
+gctl ai llm-proxy get 9f0a1b2c-3d4e-4f50-8a6b-7c8d9e0f1a2b --section providers -o json > providers.json
 ```
 
 **Exit codes**: `0` OK, `1` ERROR, `2` USAGE, `3` AUTH, `4` FORBIDDEN, `5` NOT_FOUND, `8` UNSUPPORTED, `9` TRANSIENT
@@ -357,7 +360,7 @@ gctl ai llm-proxy schema --source 5d6e7f80-91a2-4b3c-8d4e-5f6a7b8c9d0e
 
 Replace one section of an LLM proxy, then deploy it
 
-Replace one section with the -f body (the GET shape or the PUT shape both work): providers, endpoint-group:&lt;name&gt;, entrypoints, flows or guardrails. A body equal to the stored section makes no PUT. The plan is dangerous (confirm token) when the change removes or changes an enabled policy step (an authorization PEP included) or the selectors or condition of the flow that holds it, changes the flow execution, adds or enables a step that can send request data to another host or set identity (http-callout, dynamic-routing, groovy, javascript, policy-assign-attributes, or a transform-headers step on Authorization), removes a guardrail, turns enforceUsage off, or sets, replaces or detaches a provider credential (or moves a credentialed provider to another target), or, in an endpoint group, turns TLS checks off (trustAll, hostnameVerifier), enables or moves an upstream proxy, changes the key or trust store, or changes the upstream headers. A flows body without flowExecution keeps the stored one; plan flows are not set here (use 'gctl ai plan update'). The proxy is deployed afterwards only when it was DEPLOYED before the change (so no earlier pending change is published with it), unless --no-deploy.
+Replace one section with the -f body (the GET shape or the PUT shape both work): providers, endpoint-group:&lt;name&gt;, entrypoints, flows or guardrails; 'get --section &lt;same name&gt;' prints a body this takes back. A body equal to the stored section makes no PUT. The plan is dangerous (confirm token) when the change removes or changes an enabled policy step (an authorization PEP included) or the selectors or condition of the flow that holds it, changes the flow execution, adds or enables a step that can send request data to another host or set identity (http-callout, dynamic-routing, groovy, javascript, policy-assign-attributes, or a transform-headers step on Authorization), removes a guardrail, turns enforceUsage off, or sets, replaces or detaches a provider credential (or moves a credentialed provider to another target), or, in an endpoint group, turns TLS checks off (trustAll, hostnameVerifier), enables or moves an upstream proxy, changes the key or trust store, or changes the upstream headers. A flows body without flowExecution keeps the stored one; plan flows are not set here (use 'gctl ai plan update'). The proxy is deployed afterwards only when it was DEPLOYED before the change (so no earlier pending change is published with it), unless --no-deploy.
 
 ```text
 gctl ai llm-proxy set <apiId>
@@ -383,6 +386,7 @@ gctl ai llm-proxy set <apiId>
 ```bash
 gctl ai llm-proxy get 9f0a… --section flows -o json > flows.json
 gctl ai llm-proxy set 9f0a… --section flows -f flows.json --dry-run -o json
+gctl ai llm-proxy get 9f0a… --section endpoint-group:llm-proxy.team-llm -o json > group.json
 gctl ai llm-proxy set 9f0a… --section endpoint-group:llm-proxy.team-llm -f group.json
 ```
 

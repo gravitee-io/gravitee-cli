@@ -123,40 +123,79 @@ func newGetCmd(f *factory.Factory) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "get <apiId>",
 		Short: "Show an LLM proxy, or one section of it (secrets redacted)",
+		Long: "Show an LLM proxy, or one section of it with --section. Every 'llm-proxy set' section name works " +
+			"here and prints a body that 'set --section <same name> -f' takes back unchanged: providers and " +
+			"endpoint-group:<name> print the body set compares and sends, entrypoints, flows and guardrails the " +
+			"stored section. endpoint-groups and plans are read-only. A provider credential prints masked: a masked " +
+			"body is refused by set, so put the real value (or a secret:// reference) back first.",
 		Example: `  gctl ai llm-proxy get 9f0a1b2c-3d4e-4f50-8a6b-7c8d9e0f1a2b
-  gctl ai llm-proxy get 9f0a1b2c-3d4e-4f50-8a6b-7c8d9e0f1a2b --section flows -o json`,
+  gctl ai llm-proxy get 9f0a1b2c-3d4e-4f50-8a6b-7c8d9e0f1a2b --section flows -o json
+  gctl ai llm-proxy get 9f0a1b2c-3d4e-4f50-8a6b-7c8d9e0f1a2b --section providers -o json > providers.json`,
 		Args: kit.IDArgs("api id"),
 		RunE: func(_ *cobra.Command, args []string) error {
-			var (
-				raw []byte
-				err error
-			)
-
 			if section == "" {
-				raw, err = f.AI().GetLLMProxy(args[0])
-			} else {
-				if !contains(gamma.LLMReadSections, section) {
-					return clierr.Usage("unknown --section %q", clierr.Sanitize(section)).
-						WithHint("allowed values are endpoint-groups, entrypoints, flows, guardrails, plans")
+				raw, err := f.AI().GetLLMProxy(args[0])
+				if err != nil {
+					return err
 				}
 
-				raw, err = f.AI().LLMProxySection(args[0], section)
+				return kit.PrintDoc(f, raw)
 			}
 
-			if err != nil {
-				return err
-			}
-
-			return kit.PrintDoc(f, raw)
+			return printSection(f, args[0], section)
 		},
 	}
 
-	cmd.Flags().StringVar(&section, "section", "", "Show one section instead of the proxy")
-	cmdmeta.FlagEnum(cmd, "section", gamma.LLMReadSections...)
+	cmd.Flags().StringVar(&section, "section", "", "Show one section instead of the proxy: "+getSections)
 	cmdmeta.MarkRead(cmd)
 	cmdmeta.Surfaces(cmd, cmdmeta.SurfaceGamma)
 
 	return cmd
+}
+
+// getSections are the --section names of get: every set name, and the
+// read-only sections.
+const getSections = "providers | endpoint-group:<name> | entrypoints | flows | guardrails | endpoint-groups | plans"
+
+// printSection prints one section. The sections whose set body differs
+// from the stored document (providers, endpoint-group:<name>) print the
+// projection set compares and sends, so get and set round-trip.
+func printSection(f *factory.Factory, id, name string) error {
+	if name == "providers" || strings.HasPrefix(name, "endpoint-group:") {
+		sec, err := section(f, id, name)
+		if err != nil {
+			return err
+		}
+
+		raw, err := sec.Read()
+		if err != nil {
+			return err
+		}
+
+		cur, err := kit.Decode(raw)
+		if err != nil {
+			return err
+		}
+
+		projected, err := sec.Project(cur)
+		if err != nil {
+			return err
+		}
+
+		return kit.PrintValue(f, projected)
+	}
+
+	if !contains(gamma.LLMReadSections, name) {
+		return clierr.Usage("unknown --section %q", clierr.Sanitize(name)).
+			WithHint("allowed values are " + strings.ReplaceAll(getSections, " | ", ", "))
+	}
+
+	raw, err := f.AI().LLMProxySection(id, name)
+	if err != nil {
+		return err
+	}
+
+	return kit.PrintDoc(f, raw)
 }
 
 func contains(list []string, v string) bool {

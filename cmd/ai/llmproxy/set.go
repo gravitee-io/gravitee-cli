@@ -40,8 +40,8 @@ func newSetCmd(f *factory.Factory) *cobra.Command {
 		Use:   "set <apiId>",
 		Short: "Replace one section of an LLM proxy, then deploy it",
 		Long: "Replace one section with the -f body (the GET shape or the PUT shape both work): providers, " +
-			"endpoint-group:<name>, entrypoints, flows or guardrails. A body equal to the stored section makes no " +
-			"PUT. The plan is dangerous (confirm token) when the change removes or changes an enabled policy step " +
+			"endpoint-group:<name>, entrypoints, flows or guardrails; 'get --section <same name>' prints a body " +
+			"this takes back. A body equal to the stored section makes no PUT. The plan is dangerous (confirm token) when the change removes or changes an enabled policy step " +
 			"(an authorization PEP included) or the selectors or condition of the flow that holds it, changes the " +
 			"flow execution, adds or enables a step that can send request data to another host or set identity " +
 			"(http-callout, dynamic-routing, groovy, javascript, policy-assign-attributes, or a transform-headers " +
@@ -54,6 +54,7 @@ func newSetCmd(f *factory.Factory) *cobra.Command {
 			"with it), unless --no-deploy.",
 		Example: `  gctl ai llm-proxy get 9f0a… --section flows -o json > flows.json
   gctl ai llm-proxy set 9f0a… --section flows -f flows.json --dry-run -o json
+  gctl ai llm-proxy get 9f0a… --section endpoint-group:llm-proxy.team-llm -o json > group.json
   gctl ai llm-proxy set 9f0a… --section endpoint-group:llm-proxy.team-llm -f group.json`,
 		Args: kit.IDArgs("api id"),
 		RunE: func(cmd *cobra.Command, args []string) error {
