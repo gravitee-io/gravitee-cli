@@ -20,6 +20,8 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+
+	"gravitee.io/gctl/internal/redact"
 )
 
 func TestMetadataFlagsParse(t *testing.T) {
@@ -53,6 +55,41 @@ func TestMetadataFlagsParse(t *testing.T) {
 		if _, err := bad.Parse(in); err == nil {
 			t.Errorf("%+v: no error", bad)
 		}
+	}
+}
+
+// A --metadata value that holds the mask (a printed value pasted back) is
+// refused; every value parsed is a known secret, scrubbed from output.
+func TestMetadataFlagsMasksAndKnownSecrets(t *testing.T) {
+	t.Cleanup(redact.ResetKnown)
+
+	if _, err := (MetadataFlags{Pairs: []string{"backend_creds=" + redact.Mask}}).Parse(nil); err == nil ||
+		!strings.Contains(err.Error(), "backend_creds") {
+		t.Fatalf("masked pair: %v", err)
+	}
+
+	if _, err := (MetadataFlags{Pairs: []string{"sfdc_pw=hunter2-long-value"}}).Parse(nil); err != nil {
+		t.Fatal(err)
+	}
+
+	if got := redact.ScrubKnownString("echo hunter2-long-value"); strings.Contains(got, "hunter2") {
+		t.Fatalf("not registered: %s", got)
+	}
+}
+
+func TestMaskMetadata(t *testing.T) {
+	md := map[string]any{"backend_creds": "user1:Pa55w0rdLongValue", "tier": "gold"}
+
+	if got := MaskMetadata(md, false); got["backend_creds"] != redact.Mask || got["tier"] != redact.Mask || len(got) != 2 {
+		t.Fatalf("masked = %v", got)
+	}
+
+	if got := MaskMetadata(md, true); got["backend_creds"] != "user1:Pa55w0rdLongValue" {
+		t.Fatalf("shown = %v", got)
+	}
+
+	if MaskMetadata(nil, false) != nil {
+		t.Fatal("nil metadata")
 	}
 }
 

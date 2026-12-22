@@ -496,7 +496,7 @@
         "name": "metadata",
         "required": false,
         "type": "stringArray",
-        "usage": "Set a subscription metadata entry, key=value (repeatable; wins over --metadata-file)"
+        "usage": "Set a subscription metadata entry, key=value (repeatable; wins over --metadata-file; put credential values in --metadata-file, not on the command line)"
       },
       {
         "default": "",

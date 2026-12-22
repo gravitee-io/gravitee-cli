@@ -230,7 +230,8 @@ func TestFB_LLMProxyFixes(t *testing.T) { //nolint:cyclop // one live scenario, 
 		"--metadata", "team=fb-payments", "--metadata", "tier=gold"))
 	subID := strOf(sub, "id")
 
-	if md := objOf(sub["metadata"]); sub["status"] != "created" || md["team"] != "fb-payments" || md["tier"] != "gold" {
+	// The values are printed masked; the stored ones are the values sent.
+	if md := objOf(sub["metadata"]); sub["status"] != "created" || md["team"] != redact.Mask || md["tier"] != redact.Mask {
 		t.Fatalf("FB.subscription-metadata: create: %v", sub)
 	}
 
@@ -239,7 +240,7 @@ func TestFB_LLMProxyFixes(t *testing.T) { //nolint:cyclop // one live scenario, 
 	}
 
 	got := doc(t, gctl(t, "FB.key-record-id", 0, "subscription", "get", "--api", id, subID))
-	if md := objOf(got["metadata"]); md["tier"] != "gold" {
+	if md := objOf(got["metadata"]); md["tier"] != redact.Mask {
 		t.Fatalf("FB.subscription-metadata: get metadata %v", got["metadata"])
 	}
 

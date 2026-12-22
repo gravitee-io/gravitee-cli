@@ -30,7 +30,6 @@ import (
 	"gravitee.io/gctl/internal/cmdutil"
 	"gravitee.io/gctl/internal/factory"
 	"gravitee.io/gctl/internal/gamma"
-	"gravitee.io/gctl/internal/redact"
 )
 
 func newCreateCmd(f *factory.Factory) *cobra.Command {
@@ -50,7 +49,9 @@ func newCreateCmd(f *factory.Factory) *cobra.Command {
 			"approval: dangerous, needs --confirm. Find application ids with 'gctl ai application list'. " +
 			"--metadata key=value (repeatable) and --metadata-file set the subscription metadata a policy reads as " +
 			"#subscription.metadata[...] (the create then goes through the management v2 route, which takes it) " +
-			"and are read back; an existing live subscription with other metadata is a conflict (exit 6).",
+			"and are read back; an existing live subscription with other metadata is a conflict (exit 6). Metadata " +
+			"values are printed masked (they often hold credentials), and a --metadata " +
+			"value that holds the mask is refused.",
 		Example: "  gctl ai subscription create --api " + exampleAPI + " --plan 2d07ee29-bb88-5b31-a90f-fd80fd5c2555" +
 			" --application 76bcccff-b198-5f5e-ba5e-bdae70c21539\n" +
 			"  gctl ai subscription create --api " + exampleAPI + " --plan 2d07ee29-bb88-5b31-a90f-fd80fd5c2555" +
@@ -168,7 +169,7 @@ func existingFields(f *factory.Factory, apiID, planID, appID string, live map[st
 			WithHint("close that subscription first, or change its metadata with 'gctl apim subscription'")
 	}
 
-	out["metadata"] = redactedMetadata(stored)
+	out["metadata"] = cmdutil.MaskMetadata(stored, f.ShowSecrets)
 
 	return out, nil
 }
@@ -219,7 +220,7 @@ func createSubscription(f *factory.Factory, t gamma.ProxyType, apiID, planID, ap
 				"subscription", s.id)
 		}
 
-		out["metadata"] = redactedMetadata(stored)
+		out["metadata"] = cmdutil.MaskMetadata(stored, f.ShowSecrets)
 	}
 
 	return aicmd.Action{ID: s.id, Status: "created", Fields: out}, nil
@@ -246,18 +247,6 @@ func v2Metadata(f *factory.Factory, apiID, subID string) (map[string]any, error)
 	}
 
 	return doc.Metadata, nil
-}
-
-// redactedMetadata is the metadata as printed: subscription metadata often
-// carries per-application credentials, and the management v2 answer is not
-// redacted by the gamma service.
-func redactedMetadata(md map[string]any) any {
-	cp := make(map[string]any, len(md))
-	for k, v := range md {
-		cp[k] = v
-	}
-
-	return redact.Value(cp)
 }
 
 func prefixed(prefix string, keys []string) []string {

@@ -22,6 +22,7 @@ import (
 	"gravitee.io/gctl/internal/aicmd"
 	"gravitee.io/gctl/internal/aiop"
 	"gravitee.io/gctl/internal/cmdmeta"
+	"gravitee.io/gctl/internal/cmdutil"
 	"gravitee.io/gctl/internal/factory"
 	"gravitee.io/gctl/internal/gamma"
 )
@@ -82,8 +83,9 @@ func newGetCmd(f *factory.Factory) *cobra.Command {
 		Use:   "get <subId>",
 		Short: "Show a subscription of an AI proxy",
 		Long: "Show one subscription of an LLM, MCP or A2A proxy. Its API keys are listed with the key value masked " +
-			"(their ids are not). metadata is read from the management v2 route (the AIM detail has none); it is " +
-			"left out when that route cannot be read.",
+			"(their ids are not). metadata is read from the management v2 route (the AIM detail has none), with its " +
+			"keys shown and its values masked (they often hold credentials); it is left out when that route cannot " +
+			"be read.",
 		Example: "  gctl ai subscription get --api " + exampleAPI + " " + exampleSub + " -o json",
 		Args:    aicmd.ExactArgs("subId"),
 		RunE: func(_ *cobra.Command, args []string) error {
@@ -93,7 +95,7 @@ func newGetCmd(f *factory.Factory) *cobra.Command {
 			}
 
 			if md, err := v2Metadata(f, apiID, s.id); err == nil {
-				s.m["metadata"] = redactedMetadata(md)
+				s.m["metadata"] = cmdutil.MaskMetadata(md, f.ShowSecrets)
 
 				raw, err := json.Marshal(s.m)
 				if err != nil {

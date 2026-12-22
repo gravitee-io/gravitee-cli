@@ -44,7 +44,9 @@ func newCreateCmd(f *factory.Factory) *cobra.Command {
 		Short: "Create a subscription",
 		Long: `Create a subscription. --metadata key=value (repeatable) and --metadata-file set the
 subscription metadata a policy reads as #subscription.metadata[...]; the answer must
-hold them, else the command fails after the create (the subscription exists).`,
+hold them, else the command fails after the create (the subscription exists).
+Metadata values are printed masked (they often hold credentials; --show-secrets
+shows them), and a --metadata value that holds the mask is refused.`,
 		Example: `  gctl apim subscription create --api 8a7b3c4d --plan a1b2c3d4 --app e5f6a7b8
   gctl apim subscription create --api 8a7b3c4d --plan a1b2c3d4 --app e5f6a7b8 --metadata team=payments --metadata tier=gold`,
 		Args: cobra.NoArgs,
@@ -89,6 +91,8 @@ func (o *createOptions) run() error {
 	if merr := checkMetadata(data, md); merr != nil {
 		return merr
 	}
+
+	data = cmdutil.MaskMetadataJSON(data, f.ShowSecrets)
 
 	p, err := cmdutil.NewPrinter(f)
 	if err != nil {

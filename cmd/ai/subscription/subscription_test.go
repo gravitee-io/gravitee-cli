@@ -30,6 +30,7 @@ import (
 	"gravitee.io/gctl/internal/clierr"
 	"gravitee.io/gctl/internal/cmdmeta"
 	"gravitee.io/gctl/internal/factory"
+	"gravitee.io/gctl/internal/redact"
 )
 
 const (
@@ -751,8 +752,8 @@ func withV2Metadata(st *subStore, srv *aioptest.Server, drop bool) *aioptest.Ser
 }
 
 // --metadata goes through the v2 create (the AIM route takes none), is read
-// back, and is shown by get; a metadata the server does not store is the
-// created-but-different exit 6.
+// back, and is shown by get with its keys and masked values; a metadata the
+// server does not store is the created-but-different exit 6.
 func TestCreateWithMetadata(t *testing.T) {
 	st := newStore("CLOSED")
 	srv := withV2Metadata(st, st.server(), false)
@@ -766,7 +767,7 @@ func TestCreateWithMetadata(t *testing.T) {
 	}
 
 	res := aioptest.DecodeJSON(t, r)
-	if md, _ := res["metadata"].(map[string]any); res["status"] != "created" || md["team"] != "payments" || md["tier"] != "gold" {
+	if md, _ := res["metadata"].(map[string]any); res["status"] != "created" || md["team"] != redact.Mask || md["tier"] != redact.Mask {
 		t.Fatalf("result %v", res)
 	}
 
@@ -775,7 +776,7 @@ func TestCreateWithMetadata(t *testing.T) {
 	}
 
 	g := aioptest.Run(t, srv, "subscription", "get", "--api", api, "s1", "-o", "json")
-	if md, _ := aioptest.DecodeJSON(t, g)["metadata"].(map[string]any); md["team"] != "payments" {
+	if md, _ := aioptest.DecodeJSON(t, g)["metadata"].(map[string]any); md["team"] != redact.Mask || strings.Contains(g.Stdout, "payments") {
 		t.Fatalf("get: %s", g.Stdout)
 	}
 

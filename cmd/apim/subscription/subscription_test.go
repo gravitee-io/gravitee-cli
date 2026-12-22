@@ -16,6 +16,7 @@ package subscription
 
 import (
 	"encoding/json"
+	"strings"
 	"testing"
 
 	"gravitee.io/gctl/internal/client"
@@ -108,6 +109,7 @@ func TestCreateSubscription(t *testing.T) {
 			},
 		}
 		tc := testutil.NewFactory(fake)
+		tc.Factory.OutputFormat = "json"
 
 		err := testutil.Execute(newCreateCmd(tc.Factory), "--api", "api-1", "--plan", "plan-1", "--app", "app-1",
 			"--metadata", "team=payments", "--metadata", "tier=gold")
@@ -116,6 +118,11 @@ func TestCreateSubscription(t *testing.T) {
 
 		if md, _ := sent["metadata"].(map[string]any); md["team"] != "payments" || md["tier"] != "gold" {
 			t.Fatalf("sent %v", sent)
+		}
+
+		// The printed answer keeps the keys and masks the values.
+		if out := tc.Out.String(); strings.Contains(out, "payments") || !strings.Contains(out, `"team"`) {
+			t.Fatalf("a metadata value was printed: %s", out)
 		}
 
 		// An answer without the metadata fails after the create.
