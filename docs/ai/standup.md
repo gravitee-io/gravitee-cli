@@ -191,7 +191,7 @@ The gateway can take a few seconds to serve a newly started API, so the first ca
 chat() {  # chat <prompt> [api-key]
   curl -s -o reply.json -w '%{http_code}' -X POST "$GATEWAY/demo-llm/chat/completions" \
     -H 'Content-Type: application/json' ${2:+-H "X-Gravitee-Api-Key: $2"} \
-    -d "$(jq -n --arg p "$1" '{model: "demo-model", messages: [{role: "user", content: $p}]}')"
+    -d "$(jq -n --arg p "$1" '{model: "demo-llm-provider:demo-model", messages: [{role: "user", content: $p}]}')"
 }
 for i in $(seq 1 30); do code=$(chat hello); [ "$code" != 404 ] && break; sleep 2; done
 
@@ -205,8 +205,9 @@ test "$(chat hello)" = 401
 test "$(chat 'my password = hunter2' "$(cat llm-key.txt)")" = 400 && jq -e '.error.code == "guardrail_blocked"' reply.json
 ```
 
-The keyed call passes the plan and the guardrail and reaches the proxy's model routing. The upstream on this page
-is a placeholder (`llm.example.com`), so the proxy answers `model_not_found` instead of a completion; with a real
+The keyed call passes the plan and the guardrail and reaches the proxy's model routing. A model is called by its
+provider and its name (`demo-llm-provider:demo-model`); the bare name gives `model_not_found`. The upstream on this
+page is a placeholder (`llm.example.com`), so the call fails there instead of returning a completion; with a real
 provider target and key you get the model's answer.
 
 ## 2. MCP proxy with fine-grained authorization
