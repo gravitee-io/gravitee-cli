@@ -302,7 +302,7 @@ gctl ai diff -f exported/ --lint=warn -o json
 
 Run read-only health and governance checks
 
-Run read-only checks over the Gamma stack: connectivity, module versions, AI APIs not deployed, gateways that have not reported since the latest deployment, FGA studios not deployed, authorization that fails open, agent identity resolution, user-based authorization behind keyless plans, payload logging, PDP health, principal sync, edge route validation, keyless daemon authentication and the AIM LLM proxy inventory. Each finding has a stable check id, a severity, a status (pass, fail, skip) and, when it fails, a remediation that is itself a gctl command (also as an argv). A check whose module is absent, or that gets a 403, is skipped, never failed. Exit 10 when an error-severity check fails (with --strict, a warning too); a 401 exits 3.
+Run read-only checks over the Gamma stack: connectivity, module versions, AI APIs not deployed, gateways that have not reported since the latest deployment, FGA studios not deployed, authorization that fails open, agent identity resolution, user-based authorization behind keyless plans, payload logging, PDP health, principal sync, edge route validation, keyless daemon authentication and the AIM LLM proxy inventory. Each finding has a stable check id, a severity, a status (pass, fail, skip) and, when it fails, a remediation that is itself a gctl command (also as an argv). A check whose module is absent, or that gets a 403, is skipped, never failed. Exit 10 when an error-severity check fails (with --strict, a warning too); a 401 exits 3; an unreachable or failing management API fails AI-CONN-001 and exits 9 (retryable).
 
 ```text
 gctl ai doctor

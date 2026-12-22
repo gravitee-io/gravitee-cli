@@ -85,6 +85,18 @@ type Report struct {
 	Summary    Summary   `json:"summary"`
 }
 
+// Unreachable reports whether AI-CONN-001 found the management API
+// unreachable or failing (a transient error): the run then exits 9.
+func (r Report) Unreachable() bool {
+	for _, f := range r.Checks {
+		if f.ID == "AI-CONN-001" && f.Status == StatusFail && f.Evidence["user.transient"] == true {
+			return true
+		}
+	}
+
+	return false
+}
+
 // NewReport builds a report from findings, sorted by check id, then
 // resource id, so the output is byte-stable.
 func NewReport(server Server, findings []Finding, strict bool) Report {

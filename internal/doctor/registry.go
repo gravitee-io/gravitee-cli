@@ -27,6 +27,9 @@ type Check struct {
 	Requires    []string `json:"requires"`
 	// APIScoped checks honour --api.
 	APIScoped bool `json:"apiScoped"`
+	// Standalone checks run even when the Gamma modules cannot be read
+	// (the connectivity check: it says why nothing else could run).
+	Standalone bool `json:"-"`
 }
 
 var registry = map[string]Check{}

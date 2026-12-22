@@ -76,6 +76,13 @@
       "message": "keyless daemon authentication is off"
     },
     {
+      "id": "AI-GW-001",
+      "severity": "warning",
+      "status": "pass",
+      "title": "Gateways send heartbeats",
+      "message": "1 running gateway sent a heartbeat in the last minute"
+    },
+    {
       "id": "AI-INV-001",
       "severity": "info",
       "status": "pass",
@@ -126,7 +133,7 @@
     }
   ],
   "summary": {
-    "pass": 16,
+    "pass": 17,
     "fail": 0,
     "skip": 0,
     "errors": 0,

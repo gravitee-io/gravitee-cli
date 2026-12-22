@@ -55,7 +55,8 @@ func newDoctorCmd(f *factory.Factory) *cobra.Command {
 			"authentication and the AIM LLM proxy inventory. Each finding has a stable check id, a severity, a " +
 			"status (pass, fail, skip) and, when it fails, a remediation that is itself a gctl command (also as an " +
 			"argv). A check whose module is absent, or that gets a 403, is skipped, never failed. Exit 10 when an " +
-			"error-severity check fails (with --strict, a warning too); a 401 exits 3.",
+			"error-severity check fails (with --strict, a warning too); a 401 exits 3; an unreachable or failing " +
+			"management API fails AI-CONN-001 and exits 9 (retryable).",
 		Example: "  gctl ai doctor\n  gctl ai doctor -o json\n  gctl ai doctor --check AI-DEPLOY-001,AI-EDGE-001 --strict\n" +
 			"  gctl ai doctor --api <apiId>\n  gctl ai doctor --list-checks",
 		Args: aicmd.NoArgs,
@@ -115,6 +116,12 @@ func run(f *factory.Factory, o *opts) error {
 		}
 	} else if err := printTable(f, report); err != nil {
 		return err
+	}
+
+	if report.Unreachable() {
+		return clierr.Transient("the management API is unreachable or failing: no check could run").
+			WithHint("check that the server is running and the context URL is right ('gctl ai status'), then run " +
+				"'gctl ai doctor' again")
 	}
 
 	if report.Summary.Failed {

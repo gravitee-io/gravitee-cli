@@ -66,7 +66,7 @@ func TestDoctorPassesAndPrintsTheReport(t *testing.T) {
 
 	r := e.JSON(t)
 	checks, _ := r["checks"].([]any)
-	if r["kind"] != "DoctorReport" || len(checks) != 16 {
+	if r["kind"] != "DoctorReport" || len(checks) != 17 {
 		t.Fatalf("report = %s", e.Out.String())
 	}
 
@@ -157,8 +157,42 @@ func TestListChecksMakesNoCall(t *testing.T) {
 	}
 
 	checks, _ := e.JSON(t)["checks"].([]any)
-	if len(checks) != 16 {
+	if len(checks) != 17 {
 		t.Fatalf("%d checks listed", len(checks))
+	}
+}
+
+// Management API down (every read 503): AI-CONN-001 runs anyway and fails,
+// the other checks skip, the report is printed and the run exits 9
+// (retryable), not 0 with everything skipped.
+func TestDoctorServerDownExits9(t *testing.T) {
+	srv := kit.NewServer().
+		On("GET", kit.Gamma+"/modules", kit.Status(503, `{"message":"unavailable"}`)).
+		On("GET", "/management/organizations/DEFAULT/user", kit.Status(503, `{"message":"unavailable"}`))
+	e, root := newEnv(srv)
+
+	if code := e.Run(t, root()); code != 9 {
+		t.Fatalf("exit = %d, want 9: %s", code, e.Err.String())
+	}
+
+	r := e.JSON(t)
+	checks, _ := r["checks"].([]any)
+
+	for _, c := range checks {
+		m, _ := c.(map[string]any)
+
+		want := "skip"
+		if m["id"] == "AI-CONN-001" {
+			want = "fail"
+		}
+
+		if m["status"] != want {
+			t.Fatalf("%v = %v, want %s", m["id"], m["status"], want)
+		}
+	}
+
+	if !strings.Contains(e.Err.String(), "TRANSIENT") {
+		t.Fatalf("stderr %s", e.Err.String())
 	}
 }
 

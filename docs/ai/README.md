@@ -82,14 +82,16 @@ After the source is back:
 
 ```bash
 gctl apim instance list                       # each gateway's last heartbeat moves again
-gctl ai doctor --check AI-DEPLOY-001,AI-DEPLOY-003
+gctl ai doctor --check AI-GW-001,AI-DEPLOY-001,AI-DEPLOY-003
 gctl apim api deployments <apiId>             # deployment history: nothing lost, nothing recorded twice
 ```
 
 `AI-DEPLOY-003` (warning) reports an AI API whose latest deployment, older than one minute, is newer than the last
 heartbeat of a running gateway. APIM does not expose which revision each gateway runs, so the check compares
 heartbeat and deployment times: it tells you which gateway has not reported since a deployment, not which revision it
-serves. `AI-DEPLOY-001` reports APIs whose latest changes were never deployed.
+serves. `AI-DEPLOY-001` reports APIs whose latest changes were never deployed. `AI-GW-001` (warning) reports a running
+gateway with no heartbeat in the last minute, or in state `UNKNOWN`. While the Management API itself cannot answer,
+`AI-CONN-001` fails and `gctl ai doctor` exits `9` (retryable) instead of skipping every check.
 
 ## Features that are not released
 

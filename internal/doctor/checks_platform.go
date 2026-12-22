@@ -27,8 +27,10 @@ var requiredModules = []string{"aim", "authz"}
 func init() {
 	register(Check{
 		ID: "AI-CONN-001", Severity: SeverityError, Title: "Token valid and organization reachable",
-		Description: "GET /management/organizations/{org}/user answers 200. A 401 stops the run with exit 3.",
-		Run:         checkConn,
+		Description: "GET /management/organizations/{org}/user answers 200. A 401 stops the run with exit 3; an " +
+			"unreachable server or a 5xx answer fails the check and the run exits 9 (retryable), since no other " +
+			"check can run.",
+		Run: checkConn, Standalone: true,
 	})
 	register(Check{
 		ID: "AI-VER-001", Severity: SeverityWarning, Title: "Module versions inside the verified matrix",
@@ -55,8 +57,16 @@ func checkConn(e *Env) []Finding {
 			return []Finding{skip(c, "insufficient permission to read the current user")}
 		}
 
+		evidence := map[string]any{"user.reachable": false, "user.transient": code == clierr.CodeTransient}
+
+		if code == clierr.CodeTransient {
+			return []Finding{fail(c, c.Severity, "the management API is unreachable or failing (TRANSIENT): no other "+
+				"check can run; retry when it answers again",
+				&Resource{Kind: "Context"}, evidence, nil, []string{"gctl", "ai", "status"})}
+		}
+
 		return []Finding{fail(c, c.Severity, "the management API could not be reached with this context ("+code.Name()+")",
-			&Resource{Kind: "Context"}, map[string]any{"user.reachable": false}, nil, []string{"gctl", "login"})}
+			&Resource{Kind: "Context"}, evidence, nil, []string{"gctl", "login"})}
 	}
 
 	return []Finding{pass(c, "the token is valid and the organization is reachable")}

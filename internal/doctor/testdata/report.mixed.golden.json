@@ -108,6 +108,13 @@
       ]
     },
     {
+      "id": "AI-GW-001",
+      "severity": "warning",
+      "status": "pass",
+      "title": "Gateways send heartbeats",
+      "message": "1 running gateway sent a heartbeat in the last minute"
+    },
+    {
       "resource": {
         "kind": "LLM_PROXY",
         "id": "api2",
@@ -174,7 +181,7 @@
     }
   ],
   "summary": {
-    "pass": 12,
+    "pass": 13,
     "fail": 3,
     "skip": 1,
     "errors": 1,

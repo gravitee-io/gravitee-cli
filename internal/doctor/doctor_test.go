@@ -165,8 +165,8 @@ func TestEveryCheckPassesOnAHealthyStack(t *testing.T) {
 		t.Fatalf("summary = %+v", r.Summary)
 	}
 
-	if len(Checks()) != 16 {
-		t.Fatalf("%d checks registered, want 16 (AI-AUTHZ-003 from I1, AI-DEPLOY-003 from RR-C3)", len(Checks()))
+	if len(Checks()) != 17 {
+		t.Fatalf("%d checks registered, want 17 (AI-AUTHZ-003, AI-DEPLOY-003, AI-GW-001)", len(Checks()))
 	}
 
 	golden(t, "report.allpass.golden.json", r)
@@ -245,6 +245,13 @@ func cases() map[string]checkCase {
 				f.DoctorGatewayInstancesFunc = func() ([]byte, error) {
 					return instancesJSON(testNow.Add(-time.Second), testNow.Add(-2*time.Hour)), nil
 				}
+			},
+			forbid:   func(f *fake) { f.DoctorGatewayInstancesFunc = func() ([]byte, error) { return nil, apiErr(403) } },
+			severity: SeverityWarning,
+		},
+		"AI-GW-001": {
+			breakIt: func(f *fake) {
+				f.DoctorGatewayInstancesFunc = func() ([]byte, error) { return instancesJSON(testNow.Add(-10 * time.Minute)), nil }
 			},
 			forbid:   func(f *fake) { f.DoctorGatewayInstancesFunc = func() ([]byte, error) { return nil, apiErr(403) } },
 			severity: SeverityWarning,

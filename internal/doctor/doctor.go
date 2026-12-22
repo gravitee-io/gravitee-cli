@@ -80,7 +80,9 @@ type errAbort struct{ err error }
 func (e errAbort) Error() string { return e.err.Error() }
 
 // Run executes the selected checks and returns the report. A 401 anywhere
-// aborts the run with that error (exit 3, AI-CONN-001).
+// aborts the run with that error (exit 3, AI-CONN-001). When AI-CONN-001
+// finds the management API unreachable (or answering 5xx), the report says
+// so (Report.Unreachable) and the command exits 9 after printing it.
 func Run(svc gamma.Service, opts Options) (Report, error) {
 	if opts.Now == nil {
 		opts.Now = time.Now
@@ -158,6 +160,10 @@ func (e *Env) runOne(c Check) (out []Finding, abort error) {
 			out, abort = nil, a.err
 		}
 	}()
+
+	if c.Standalone {
+		return c.Run(e), nil
+	}
 
 	caps, err := e.capabilities()
 	if err != nil {
