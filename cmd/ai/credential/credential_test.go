@@ -489,10 +489,97 @@ func TestRotateTokenDoesNotBindTheSecretValue(t *testing.T) {
 		t.Fatalf("exit = %d", code)
 	}
 
-	// The value names are bound: a -f with another key needs a new token.
+	// A -f with a key that is not the strategy's secret field is refused
+	// before the token is even checked: an API_KEY credential takes value.
 	e3, root3 := newEnv(rotateServer(rotated))
-	if code := e3.Run(t, root3(), "rotate", "c1", "-f", file(t, `{"values":{"other":"`+secret+`"}}`), "--confirm", tok); code != 6 ||
+	if code := e3.Run(t, root3(), "rotate", "c1", "-f", file(t, `{"values":{"other":"`+secret+`"}}`), "--confirm", tok); code != 2 ||
 		e3.Count("POST", creds+"/c1/_rotate") != 0 {
 		t.Fatalf("another value key: exit %d calls %v", code, e3.Calls())
+	}
+}
+
+// --secret-stdin stores the secret under the strategy's one secret field
+// (the server wants exactly those keys); BASIC and OAUTH2 need two and
+// refuse stdin; -f values with other keys exit 2 before any call.
+func TestSecretFieldFollowsTheStrategy(t *testing.T) {
+	for strategy, field := range map[string]string{"API_KEY": "value", "BEARER": "token", "SERVICE_ACCOUNT": "serviceAccountKey"} {
+		stored := strings.Replace(cred, `"strategy":"API_KEY"`, `"strategy":"`+strategy+`"`, 1)
+		srv := kit.NewServer().
+			On("GET", creds, kit.OK(`{"data":[]}`), kit.OK(list)).
+			On("POST", creds, kit.OK(stored)).
+			On("GET", creds+"/c1", kit.OK(stored))
+
+		e, root := newEnv(srv)
+		e.In.WriteString(secret + "\n")
+
+		if code := e.Run(t, root(), "create", "--name", "dr-1", "--strategy", strategy, "--secret-stdin"); code != 0 {
+			t.Fatalf("%s: exit %d: %s", strategy, code, e.Err.String())
+		}
+
+		body, _ := srv.Bodies("POST", creds)[0].(map[string]any)
+		if values, _ := body["values"].(map[string]any); len(values) != 1 || values[field] != secret {
+			t.Fatalf("%s: values keys %v, want [%s]", strategy, keysOf(values), field)
+		}
+	}
+
+	for _, args := range [][]string{
+		{"create", "--name", "x", "--strategy", "BASIC", "--secret-stdin"},
+		{"create", "--name", "x", "--strategy", "OAUTH2", "--secret-stdin"},
+		{"create", "-f", file(t, `{"name":"x","strategy":"BEARER","values":{"value":"`+secret+`"}}`)},
+		{"create", "-f", file(t, `{"name":"x","strategy":"BASIC","values":{"username":"u"}}`)},
+	} {
+		e, root := newEnv(kit.NewServer())
+		e.In.WriteString(secret + "\n")
+
+		if code := e.Run(t, root(), args...); code != 2 || len(e.Calls()) != 0 {
+			t.Fatalf("%v: exit %d, calls %v", args, code, e.Calls())
+		}
+
+		kit.MustNotContain(t, e.Out.String()+e.Err.String(), secret)
+	}
+
+	// A BASIC body with both fields goes through to the server.
+	basic := strings.Replace(cred, `"strategy":"API_KEY"`, `"strategy":"BASIC"`, 1)
+	srv := kit.NewServer().On("GET", creds, kit.OK(`{"data":[]}`)).On("POST", creds, kit.OK(basic)).On("GET", creds+"/c1", kit.OK(basic))
+
+	e, root := newEnv(srv)
+	if code := e.Run(t, root(), "create", "-f", file(t, `{"name":"dr-1","strategy":"BASIC","values":{"username":"u","password":"`+secret+`"}}`)); code != 0 {
+		t.Fatalf("BASIC -f: exit %d: %s", code, e.Err.String())
+	}
+}
+
+// rotate reads the stored strategy: a BEARER credential rotates its token.
+func TestRotateUsesTheStoredStrategy(t *testing.T) {
+	bearer := strings.Replace(cred, `"strategy":"API_KEY"`, `"strategy":"BEARER"`, 1)
+	rotated := strings.Replace(bearer, `"updatedAt":"t1"`, `"updatedAt":"t2","rotatedAt":"t2"`, 1)
+	server := func() *kit.Server {
+		return kit.NewServer().
+			On("GET", creds+"/c1", kit.OK(bearer), kit.OK(rotated)).
+			On("GET", creds+"/c1/consumers", kit.OK(`{"data":[]}`)).
+			On("POST", creds+"/c1/_rotate", kit.OK(rotated))
+	}
+
+	e, root := newEnv(server())
+	e.In.WriteString(secret)
+	tok := e.ConfirmToken(t, root, "rotate", "c1", "--secret-stdin")
+
+	srv := server()
+	e2, root2 := newEnv(srv)
+	e2.In.WriteString(secret)
+
+	if code := e2.Run(t, root2(), "rotate", "c1", "--secret-stdin", "--confirm", tok); code != 0 {
+		t.Fatalf("exit %d: %s", code, e2.Err.String())
+	}
+
+	body, _ := srv.Bodies("POST", creds+"/c1/_rotate")[0].(map[string]any)
+	if values, _ := body["values"].(map[string]any); values["token"] != secret || len(values) != 1 {
+		t.Fatalf("rotate values keys %v, want [token]", keysOf(values))
+	}
+
+	// -f values with the wrong key: exit 2, nothing rotated.
+	e3, root3 := newEnv(server())
+	if code := e3.Run(t, root3(), "rotate", "c1", "-f", file(t, `{"values":{"value":"x"}}`), "--confirm", tok); code != 2 ||
+		e3.Count("POST", creds+"/c1/_rotate") != 0 {
+		t.Fatalf("wrong key: exit %d calls %v", code, e3.Calls())
 	}
 }

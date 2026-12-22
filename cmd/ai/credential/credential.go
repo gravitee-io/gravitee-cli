@@ -110,6 +110,67 @@ func target(f *factory.Factory) *aicmd.Target {
 	return &t
 }
 
+// secretFields are the value keys the server requires, exactly, for each
+// strategy ("A BEARER credential needs exactly the secret fields [token]").
+var secretFields = map[string][]string{
+	"API_KEY":         {"value"},
+	"BEARER":          {"token"},
+	"SERVICE_ACCOUNT": {"serviceAccountKey"},
+	"BASIC":           {"password", "username"},
+	"OAUTH2":          {"clientId", "clientSecret"},
+}
+
+// stdinField is the value key --secret-stdin fills for strategy. A
+// strategy with two secret fields cannot take one stdin value.
+func stdinField(strategy string) (string, error) {
+	fields, known := secretFields[strategy]
+
+	switch {
+	case !known:
+		return "value", nil
+	case len(fields) == 1:
+		return fields[0], nil
+	default:
+		return "", clierr.Usage("a %s credential needs the secret fields %s: --secret-stdin carries one value",
+			strategy, strings.Join(fields, ", ")).
+			WithHint(`put them in -f: {"values": {` + quotedKeys(fields) + `}}`)
+	}
+}
+
+// checkValueKeys refuses values whose keys are not exactly the strategy's
+// secret fields (exit 2, before any call): the server refuses them with
+// 400. An unknown strategy is left to the server.
+func checkValueKeys(strategy string, values map[string]any) error {
+	fields, known := secretFields[strategy]
+	if !known {
+		return nil
+	}
+
+	got := make([]string, 0, len(values))
+	for k := range values {
+		got = append(got, k)
+	}
+
+	sort.Strings(got)
+
+	if strings.Join(got, ",") == strings.Join(fields, ",") {
+		return nil
+	}
+
+	return clierr.Usage("a %s credential needs exactly the secret fields [%s], got [%s]: nothing was sent",
+		strategy, strings.Join(fields, ", "), clierr.Sanitize(strings.Join(got, ", "))).
+		WithHint(`values: {` + quotedKeys(fields) + `}`)
+}
+
+func quotedKeys(fields []string) string {
+	q := make([]string, len(fields))
+	for i, k := range fields {
+		q[i] = `"` + k + `": "…"`
+	}
+
+	return strings.Join(q, ", ")
+}
+
 // registerValues registers every string below values, at any depth, with the
 // scrubber and returns a copy with each value masked whole, for the
 // plan digest: the digest keeps the set of value keys, never a value.
@@ -148,8 +209,10 @@ func newCreateCmd(f *factory.Factory) *cobra.Command {
 		Use:   "create",
 		Short: "Create a Gamma credential",
 		Long: "Create a credential in the Gamma vault (POST {GAMMA}/credentials {name, strategy, configuration, " +
-			"values}). The secret is read from stdin with --secret-stdin (stored as values.value), or the whole body " +
-			"from -f, never from a flag. A name that already exists exits 6 and sends nothing. The command reads the " +
+			"values}). The secret is read from stdin with --secret-stdin, or the whole body from -f, never from a " +
+			"flag. --secret-stdin stores it under the strategy's one secret field: API_KEY value, BEARER token, " +
+			"SERVICE_ACCOUNT serviceAccountKey. BASIC (username, password) and OAUTH2 (clientId, clientSecret) need " +
+			"two values: put them in -f. Values whose keys are not the strategy's secret fields exit 2. A name that already exists exits 6 and sends nothing. The command reads the " +
 			"credential back and exits 6 if it differs.",
 		Example: "  gctl ai credential create --name my-key --strategy API_KEY --header-name X-Api-Key --secret-stdin < key.txt\n" +
 			"  gctl ai credential create -f credential.json --dry-run -o json",
@@ -210,12 +273,17 @@ func runCreate(f *factory.Factory, c *cobra.Command, opts *createOpts) error {
 	}
 
 	if opts.secretStdin {
+		field, err := stdinField(strategy)
+		if err != nil {
+			return err
+		}
+
 		secret, err := aileaf.ReadSecretStdin(f, "--secret-stdin")
 		if err != nil {
 			return err
 		}
 
-		body["values"] = map[string]any{"value": secret}
+		body["values"] = map[string]any{field: secret}
 	}
 
 	values, _ := body["values"].(map[string]any)
@@ -225,6 +293,10 @@ func runCreate(f *factory.Factory, c *cobra.Command, opts *createOpts) error {
 
 	planBody := withMaskedValues(body, registerValues(values))
 	aileaf.RegisterSecrets(body, false)
+
+	if err := checkValueKeys(strategy, values); err != nil {
+		return err
+	}
 
 	svc, err := aileaf.Service(f)
 	if err != nil {
@@ -563,7 +635,8 @@ func newRotateCmd(f *factory.Factory) *cobra.Command {
 		Use:   "rotate <id>",
 		Short: "Rotate the secret of a Gamma credential",
 		Long: "Replace the stored secret of a credential (POST {GAMMA}/credentials/{id}/_rotate {values}). The new " +
-			"secret is read from stdin with --secret-stdin (values.value), or the values object from -f. Replacing " +
+			"secret is read from stdin with --secret-stdin (stored under the secret field of the credential's " +
+			"strategy, as for create), or the values object from -f (BASIC and OAUTH2 need -f). Replacing " +
 			"a credential is dangerous: every consumer switches to the new secret at once, so confirm with --confirm " +
 			"<token> from --dry-run. The token binds the credential, its redacted before-state, the names of the " +
 			"values and the consumer count, never a secret value: a token from a --dry-run with one secret also " +
@@ -577,18 +650,21 @@ func newRotateCmd(f *factory.Factory) *cobra.Command {
 				return err
 			}
 
-			var values map[string]any
+			var (
+				values map[string]any
+				secret string
+			)
 
 			switch {
 			case secretStdin && file != "":
 				return clierr.Usage("pass either --secret-stdin or -f, not both")
 			case secretStdin:
-				secret, err := aileaf.ReadSecretStdin(f, "--secret-stdin")
+				s, err := aileaf.ReadSecretStdin(f, "--secret-stdin")
 				if err != nil {
 					return err
 				}
 
-				values = map[string]any{"value": secret}
+				secret = s
 			case file != "":
 				doc, err := aileaf.ReadJSONObject(f, file)
 				if err != nil {
@@ -603,11 +679,9 @@ func newRotateCmd(f *factory.Factory) *cobra.Command {
 				return clierr.Usage("pass the new secret with --secret-stdin (or a values object with -f)")
 			}
 
-			if len(values) == 0 {
+			if !secretStdin && len(values) == 0 {
 				return clierr.Usage("no values to rotate")
 			}
-
-			masked := registerValues(values)
 
 			svc, err := aileaf.Service(f)
 			if err != nil {
@@ -617,6 +691,24 @@ func newRotateCmd(f *factory.Factory) *cobra.Command {
 			before, err := svc.CredentialGet(id)
 			if err != nil {
 				return err
+			}
+
+			// The values keys follow the stored strategy.
+			strategy := aileaf.Field(decodeOrNil(before), "strategy")
+
+			if secretStdin {
+				field, ferr := stdinField(strategy)
+				if ferr != nil {
+					return ferr
+				}
+
+				values = map[string]any{field: secret}
+			}
+
+			masked := registerValues(values)
+
+			if kerr := checkValueKeys(strategy, values); kerr != nil {
+				return kerr
 			}
 
 			consumers := 0

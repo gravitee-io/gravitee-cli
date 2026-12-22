@@ -56,7 +56,7 @@ gctl ai credential consumers <id> -o json
 
 Create a Gamma credential
 
-Create a credential in the Gamma vault (POST {GAMMA}/credentials {name, strategy, configuration, values}). The secret is read from stdin with --secret-stdin (stored as values.value), or the whole body from -f, never from a flag. A name that already exists exits 6 and sends nothing. The command reads the credential back and exits 6 if it differs.
+Create a credential in the Gamma vault (POST {GAMMA}/credentials {name, strategy, configuration, values}). The secret is read from stdin with --secret-stdin, or the whole body from -f, never from a flag. --secret-stdin stores it under the strategy's one secret field: API_KEY value, BEARER token, SERVICE_ACCOUNT serviceAccountKey. BASIC (username, password) and OAUTH2 (clientId, clientSecret) need two values: put them in -f. Values whose keys are not the strategy's secret fields exit 2. A name that already exists exits 6 and sends nothing. The command reads the credential back and exits 6 if it differs.
 
 ```text
 gctl ai credential create
@@ -176,7 +176,7 @@ gctl ai credential list --all -o json
 
 Rotate the secret of a Gamma credential
 
-Replace the stored secret of a credential (POST {GAMMA}/credentials/{id}/_rotate {values}). The new secret is read from stdin with --secret-stdin (values.value), or the values object from -f. Replacing a credential is dangerous: every consumer switches to the new secret at once, so confirm with --confirm &lt;token&gt; from --dry-run. The token binds the credential, its redacted before-state, the names of the values and the consumer count, never a secret value: a token from a --dry-run with one secret also confirms a rotate to another. The command reads the credential back and exits 6 if it was not updated.
+Replace the stored secret of a credential (POST {GAMMA}/credentials/{id}/_rotate {values}). The new secret is read from stdin with --secret-stdin (stored under the secret field of the credential's strategy, as for create), or the values object from -f (BASIC and OAUTH2 need -f). Replacing a credential is dangerous: every consumer switches to the new secret at once, so confirm with --confirm &lt;token&gt; from --dry-run. The token binds the credential, its redacted before-state, the names of the values and the consumer count, never a secret value: a token from a --dry-run with one secret also confirms a rotate to another. The command reads the credential back and exits 6 if it was not updated.
 
 ```text
 gctl ai credential rotate <id>
