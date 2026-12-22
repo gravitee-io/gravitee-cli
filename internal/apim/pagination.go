@@ -41,7 +41,7 @@ const (
 
 // FetchAllPages fetches all pages using the given single-page fetcher.
 func FetchAllPages(fetch func(page int) (*PaginatedResponse, error)) ([]json.RawMessage, error) {
-	var all []json.RawMessage
+	all := []json.RawMessage{} // not nil: an empty list prints as [], not null
 
 	for page := 1; ; page++ {
 		resp, err := fetch(page)

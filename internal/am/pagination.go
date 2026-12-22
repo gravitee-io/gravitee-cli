@@ -30,7 +30,7 @@ const MaxItems = 10_000
 
 // FetchAllPages fetches all pages using the given single-page fetcher (0-indexed).
 func FetchAllPages(fetch func(page int) (*PaginatedResponse, error), perPage int) ([]json.RawMessage, error) {
-	var all []json.RawMessage
+	all := []json.RawMessage{} // not nil: an empty list prints as [], not null
 
 	for page := 0; ; page++ {
 		resp, err := fetch(page)

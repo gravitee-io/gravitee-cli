@@ -78,3 +78,14 @@ func TestFetchAllPages_ErrorPropagation(t *testing.T) {
 		t.Errorf("expected 'API error', got: %v", err)
 	}
 }
+
+func TestFetchAllPages_EmptyListPrintsAsAnArray(t *testing.T) {
+	all, err := FetchAllPages(func(int) (*PaginatedResponse, error) { return &PaginatedResponse{}, nil }, 10)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if b, _ := json.Marshal(all); string(b) != "[]" {
+		t.Fatalf("empty list = %s, want []", b)
+	}
+}
