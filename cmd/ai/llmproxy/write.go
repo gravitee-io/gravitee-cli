@@ -142,7 +142,9 @@ func newCreateCmd(f *factory.Factory) *cobra.Command {
 			"(the console's CreateLlmProxyRequest: providers may be inline or catalog-backed). Inline providers are " +
 			"checked against the connector schema (GET …/_schema); the context path and the name are verified free " +
 			"(_verify/paths, _verify/entity-id) right before the create. The flags create a provider without " +
-			"authentication: give credentials with -f, never as a flag. A KEY_LESS plan (--plan keyless, or in -f) " +
+			"authentication: give credentials with -f, never as a flag. The AIM create drops some keys of a JWT plan " +
+			"(extractClaims, propagateAuthHeader and userClaim on 4.14): gctl sets them through management v2, reads them " +
+			"back, redeploys and reports planRepaired; a key that does not read back is exit 6. A KEY_LESS plan (--plan keyless, or in -f) " +
 			"lets anyone call the proxy, so the plan is dangerous then (confirm token).",
 		Example: `  gctl ai llm-proxy create --name team-llm --target https://llm.example.com/v1 --model gpt-4o-mini
   gctl ai llm-proxy create -f proxy.json --dry-run -o json`,
@@ -202,6 +204,15 @@ func runCreate(f *factory.Factory, cmd *cobra.Command, fl *createFlags) error {
 	plan.Add(kit.Mutation("verify", "POST", "{AIM}/llm-proxies/_verify/entity-id", "LLMProxy", name, "the name must be free (persists nothing)", nil))
 	plan.Add(kit.Mutation("create", "POST", "{AIM}/llm-proxies", "LLMProxy", name, "create the proxy and its plans", body))
 
+	items, notes := kit.CreatePlanItems(body)
+	for _, it := range items {
+		plan.Add(it)
+	}
+
+	for _, n := range notes {
+		plan.Note(n)
+	}
+
 	if body["deploy"] == true {
 		plan.Note("deploy is true: the proxy starts serving on the gateway at once")
 	}
@@ -221,8 +232,36 @@ func runCreate(f *factory.Factory, cmd *cobra.Command, fl *createFlags) error {
 			return kit.Outcome{}, err
 		}
 
-		return readBack(f, kit.Str(c, "id"), "created")
+		return createdReadBack(f, kit.Str(c, "id"), body)
 	})
+}
+
+// createdReadBack sets the plan keys the AIM create dropped, redeploys when
+// the create deployed the proxy, and reads the proxy back.
+func createdReadBack(f *factory.Factory, id string, body map[string]any) (kit.Outcome, error) {
+	if id == "" {
+		return readBack(f, id, "created")
+	}
+
+	repaired, err := kit.RepairCreatedPlans(f, id, body, "LLM proxy", "llm-proxy")
+	if err != nil {
+		return kit.Outcome{}, err
+	}
+
+	if len(repaired) > 0 && body["deploy"] == true {
+		if _, err = deploy(f, id, ""); err != nil {
+			return kit.Outcome{}, err
+		}
+	}
+
+	out, err := readBack(f, id, "created")
+	if err == nil && len(repaired) > 0 {
+		for k, v := range kit.RepairedFields(repaired) {
+			out.Fields[k] = v
+		}
+	}
+
+	return out, err
 }
 
 // keylessPlans is T7 for create, import and duplicate: a KEY_LESS plan lets

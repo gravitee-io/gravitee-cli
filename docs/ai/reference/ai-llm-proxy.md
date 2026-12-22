@@ -40,7 +40,7 @@ limitations under the License.
 
 Create an LLM proxy
 
-Create an LLM proxy (universal type) with one inline provider and one plan, or from a full -f body (the console's CreateLlmProxyRequest: providers may be inline or catalog-backed). Inline providers are checked against the connector schema (GET …/_schema); the context path and the name are verified free (_verify/paths, _verify/entity-id) right before the create. The flags create a provider without authentication: give credentials with -f, never as a flag. A KEY_LESS plan (--plan keyless, or in -f) lets anyone call the proxy, so the plan is dangerous then (confirm token).
+Create an LLM proxy (universal type) with one inline provider and one plan, or from a full -f body (the console's CreateLlmProxyRequest: providers may be inline or catalog-backed). Inline providers are checked against the connector schema (GET …/_schema); the context path and the name are verified free (_verify/paths, _verify/entity-id) right before the create. The flags create a provider without authentication: give credentials with -f, never as a flag. The AIM create drops some keys of a JWT plan (extractClaims, propagateAuthHeader and userClaim on 4.14): gctl sets them through management v2, reads them back, redeploys and reports planRepaired; a key that does not read back is exit 6. A KEY_LESS plan (--plan keyless, or in -f) lets anyone call the proxy, so the plan is dangerous then (confirm token).
 
 ```text
 gctl ai llm-proxy create
