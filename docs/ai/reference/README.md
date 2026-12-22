@@ -53,7 +53,7 @@ Every visible leaf of `gctl ai` and `gctl deploy`, with the metadata that `gctl 
 | [gctl ai workflow-tool](ai-workflow-tool.md) | 7 | 3 | 3 | 1 | 2 |
 | [gctl deploy](deploy.md) | 4 | 4 | 0 | 0 | 4 |
 
-435 leaves: 201 read, 139 write, 95 dangerous.
+436 leaves: 201 read, 140 write, 95 dangerous.
 
 ## Fields
 
