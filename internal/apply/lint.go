@@ -39,6 +39,36 @@ type LintOptions struct {
 	// secret (APPLY-005) and an unconditional permit (GAPL-010, see
 	// AllowBroadPermit) stay errors.
 	Warn bool
+	// KnownGroups holds the ids of the groups that exist: GAPL-001 is not
+	// reported for them. nil reports every readable group id.
+	KnownGroups map[string]bool
+}
+
+// NamedGroups returns the readable group ids the policies of the set refer
+// to (GAPL-001) and the set does not define itself, and the ids it defines.
+func NamedGroups(s *Set) (missing, defined map[string]bool) {
+	missing, defined = map[string]bool{}, map[string]bool{}
+
+	for _, d := range s.Docs {
+		if id, _ := d.Body["entityId"].(string); d.Kind == "AuthzEntity" && d.Body["entityType"] == "Group" && id != "" {
+			defined[id] = true
+		}
+	}
+
+	for _, d := range s.Docs {
+		text, _ := d.Body["policyText"].(string)
+		if d.Kind != "AuthzPolicy" || text == "" {
+			continue
+		}
+
+		for _, f := range gapl.DropKnownGroups(gapl.Lint(text), defined) {
+			if f.Rule == gapl.RuleDisplayNameGroup {
+				missing[f.Entity] = true
+			}
+		}
+	}
+
+	return missing, defined
 }
 
 // Lint modes of --lint.
@@ -209,7 +239,7 @@ func lintGAPL(d *Doc, opts LintOptions) []Finding {
 
 	var out []Finding
 
-	for _, f := range gapl.Lint(text) {
+	for _, f := range gapl.DropKnownGroups(gapl.Lint(text), opts.KnownGroups) {
 		sev := f.Severity
 		if f.Rule == "GAPL-010" && opts.AllowBroadPermit {
 			sev = SeverityWarning

@@ -18,6 +18,7 @@ import (
 	"encoding/json"
 	"fmt"
 
+	"gravitee.io/gctl/internal/gamma"
 	"gravitee.io/gctl/internal/gapl"
 )
 
@@ -84,10 +85,12 @@ func checkAuthzLint(e *Env) []Finding {
 		summaries[r.ID] = r.Summary
 	}
 
+	known := knownGroups(e, deployed)
+
 	var out []Finding
 
 	for _, p := range deployed {
-		for _, fd := range gapl.Lint(p.PolicyText) {
+		for _, fd := range gapl.DropKnownGroups(gapl.Lint(p.PolicyText), known) {
 			if fd.Rule == gapl.RuleBroadGroupPermit && !agent {
 				continue
 			}
@@ -111,4 +114,25 @@ func checkAuthzLint(e *Env) []Finding {
 	}
 
 	return out
+}
+
+// knownGroups returns the entityIds of the stored groups, read only when a
+// deployed policy names a group whose id is not a UUID (GAPL-001). Groups
+// that cannot be read give nil: every finding stays, as in `authz lint`.
+func knownGroups(e *Env, deployed []deployedPolicy) map[string]bool {
+	named := false
+	for _, p := range deployed {
+		named = named || gapl.Has(gapl.Lint(p.PolicyText), gapl.RuleDisplayNameGroup)
+	}
+
+	if !named {
+		return nil
+	}
+
+	page, err := e.ext.DoctorGroups()
+	if err != nil {
+		return nil
+	}
+
+	return gamma.EntityIDs(page)
 }

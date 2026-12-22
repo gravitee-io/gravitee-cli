@@ -15,6 +15,7 @@
 package gamma
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net/url"
@@ -36,6 +37,8 @@ type DiscoveryExt interface {
 	DoctorPDPs() ([]byte, error)
 	// DoctorPolicies lists every authz policy (all pages).
 	DoctorPolicies() (Page, error)
+	// DoctorGroups lists the Group entities (all pages).
+	DoctorGroups() (Page, error)
 	// DoctorUsersSync is GET {AUTHZ}/users/sync.
 	DoctorUsersSync() ([]byte, error)
 	// DoctorMCPProxy is GET {AIM}/mcp-proxies/{id}, redacted.
@@ -80,6 +83,28 @@ func (s *service) DoctorPDPs() ([]byte, error) {
 // DoctorPolicies implements DiscoveryExt.
 func (s *service) DoctorPolicies() (Page, error) {
 	return s.list(s.authz().Lit("policies"), AuthzPage{}, ListOpts{All: true}, url.Values{})
+}
+
+// EntityIDs returns the entityIds of a page of authz entities.
+func EntityIDs(p Page) map[string]bool {
+	ids := make(map[string]bool, len(p.Items))
+
+	for _, raw := range p.Items {
+		var e struct {
+			EntityID string `json:"entityId"`
+		}
+
+		if json.Unmarshal(raw, &e) == nil && e.EntityID != "" {
+			ids[e.EntityID] = true
+		}
+	}
+
+	return ids
+}
+
+// DoctorGroups implements DiscoveryExt.
+func (s *service) DoctorGroups() (Page, error) {
+	return s.ListAuthzEntities(ListOpts{All: true}, AuthzEntityFilter{EntityType: "Group"})
 }
 
 // DoctorUsersSync implements DiscoveryExt.

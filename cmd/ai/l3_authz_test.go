@@ -67,7 +67,9 @@ func init() {
 				"errors": ["{{bearer}}"], "secret": "{{secret}}"}]}`},
 			args: []string{"--principal", `User::"u1"`, "--action", "a.b", "--resource", `MCPTool::"a.b"`},
 		},
-		"ai authz lint":        {routes: map[string]string{az + `/policies(\?.*)?$`: list(azPolicy)}, args: []string{"--all-deployed"}},
+		"ai authz lint": {routes: map[string]string{
+			az + `/entities(\?.*)?$`: list(azEntity),        // the groups a GAPL-001 finding is checked against
+			az + `/policies(\?.*)?$`: list(azPolicy)}, args: []string{"--all-deployed"}},
 		"ai authz entity list": {routes: map[string]string{az + `/entities(\?.*)?$`: list(azEntity)}},
 		"ai authz entity get":  {routes: map[string]string{az + `/entities/e1(\?.*)?$`: azEntity}, args: []string{"e1"}},
 		"ai authz entity facets": {routes: map[string]string{az + `/entities/_facets(\?.*)?$`: `{"entityTypes": ["{{sk}}", "{{jwt}}"],

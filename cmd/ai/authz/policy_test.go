@@ -431,3 +431,27 @@ func TestConfirmTokenIsBoundToThePolicyState(t *testing.T) {
 		t.Fatalf("stale token: %v %v", r.code(), r.mutating())
 	}
 }
+
+// GAPL-001 asks the server: a group that exists under a readable id is
+// accepted, one that does not is still refused, and so is every named
+// group when the list cannot be read.
+func TestPolicyCreateNamedGroup(t *testing.T) {
+	file := writeFile(t, "g.gapl", `permit(principal in Group::"support", action, resource == MCPTool::"a.b");`)
+
+	for name, c := range map[string]struct {
+		groups reply
+		want   bool
+	}{
+		"exists":     {reply{body: `{"data":[{"entityId":"support","entityType":"Group"}],"pagination":{"page":1,"perPage":100,"pageCount":1,"pageItemsCount":1,"totalCount":1}}`}, true},
+		"unknown":    {reply{body: `{"data":[],"pagination":{"page":1,"perPage":100,"pageCount":0,"pageItemsCount":0,"totalCount":0}}`}, false},
+		"unreadable": {reply{status: 403, body: `{}`}, false},
+	} {
+		fk := createFake(t, policyJSON("old", "other", "DRAFT", "x"))
+		fk.routes["GET /entities"] = []reply{c.groups}
+
+		r := run(t, fk, "authz", "policy", "create", "--name", "dr", "--text-file", file, "--dry-run")
+		if (r.err == nil) != c.want || (!c.want && r.code() != clierr.CodeFindings) || len(r.mutating()) != 0 {
+			t.Errorf("%s: code %v, err %v, calls %v", name, r.code(), r.err, r.calls())
+		}
+	}
+}

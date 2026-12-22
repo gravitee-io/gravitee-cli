@@ -19,6 +19,7 @@ type MockDiscoveryExt struct {
 	ObservabilityCapabilitiesFunc func() ([]byte, error)
 	DoctorPDPsFunc                func() ([]byte, error)
 	DoctorPoliciesFunc            func() (Page, error)
+	DoctorGroupsFunc              func() (Page, error)
 	DoctorUsersSyncFunc           func() ([]byte, error)
 	DoctorMCPProxyFunc            func(id string) ([]byte, error)
 	DoctorLLMProxiesFunc          func() (Page, error)
@@ -43,6 +44,15 @@ func (m *MockDiscoveryExt) DoctorPDPs() ([]byte, error) {
 	}
 
 	return m.DoctorPDPsFunc()
+}
+
+// DoctorGroups implements DiscoveryExt.
+func (m *MockDiscoveryExt) DoctorGroups() (Page, error) {
+	if m.DoctorGroupsFunc == nil {
+		return Page{}, nil
+	}
+
+	return m.DoctorGroupsFunc()
 }
 
 // DoctorPolicies implements DiscoveryExt.

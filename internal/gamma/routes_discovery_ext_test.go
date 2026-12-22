@@ -20,6 +20,7 @@ func init() {
 		_, _ = ext.ObservabilityCapabilities()
 		_, _ = ext.DoctorPDPs()
 		_, _ = ext.DoctorPolicies()
+		_, _ = ext.DoctorGroups()
 		_, _ = ext.DoctorUsersSync()
 		_, _ = ext.DoctorMCPProxy(probeID)
 		_, _ = ext.DoctorLLMProxies()

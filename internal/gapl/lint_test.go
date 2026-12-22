@@ -235,3 +235,19 @@ func TestGuardedForbidIsAnError(t *testing.T) {
 		t.Fatal("a guarded forbid fails open: it must be an error")
 	}
 }
+
+// A readable group id is a finding offline, and none once the server says a
+// group has that id.
+func TestDropKnownGroups(t *testing.T) {
+	fs := Lint(`permit(principal in Group::"support", action, resource == MCPTool::"a.b");
+permit(principal in Group::"Suport", action, resource == MCPTool::"a.b");`)
+
+	got := DropKnownGroups(fs, map[string]bool{"support": true})
+	if len(fs) != 2 || len(got) != 1 || got[0].Entity != "Suport" || got[0].Line != 2 {
+		t.Fatalf("lint %v, kept %v", fs, got)
+	}
+
+	if len(DropKnownGroups(fs, nil)) != 2 {
+		t.Fatal("without a group list every finding stays")
+	}
+}

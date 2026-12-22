@@ -25,6 +25,7 @@ import (
 	"gravitee.io/gctl/internal/clierr"
 	"gravitee.io/gctl/internal/cmdmeta"
 	"gravitee.io/gctl/internal/factory"
+	"gravitee.io/gctl/internal/gamma"
 )
 
 type applyOpts struct {
@@ -135,6 +136,9 @@ instead ("accepted": true on the finding), and an item created or updated despit
 dangerous (tierReasons names the rules), so it needs --confirm. A literal secret (APPLY-005) and
 an unconditional permit (GAPL-010, see --allow-broad-permit) stay errors.
 
+A policy may name a group by a readable id (GAPL-001) when the files define that group or the
+server holds it.
+
 APPLY-007: an AuthProfile that does not exist yet needs credentials, which the server never
 returns. The plan (apply, apply --dry-run and diff) refuses a create without them with exit 7
 before any write, and the finding says to add credentials with valueFrom {env|file}; it stays an
@@ -211,11 +215,34 @@ type planOpts struct {
 	noRecursive bool
 }
 
+// knownGroups returns the group ids the policies of the set may name: those
+// the set defines and, only when a policy names another one, those of the
+// server. When these cannot be read, the lint reports the group.
+func knownGroups(f *factory.Factory, set *apply.Set) map[string]bool {
+	missing, known := apply.NamedGroups(set)
+	if len(missing) == 0 {
+		return known
+	}
+
+	page, err := f.AI().ListAuthzEntities(gamma.ListOpts{All: true}, gamma.AuthzEntityFilter{EntityType: "Group"})
+	if err != nil {
+		return known
+	}
+
+	for id := range gamma.EntityIDs(page) {
+		known[id] = true
+	}
+
+	return known
+}
+
 func planSet(f *factory.Factory, cmd *cobra.Command, files []string, po planOpts) (*apply.Engine, *apply.Result, error) {
 	set, err := apply.LoadWith(files, f.IOStreams.In, apply.LoadOptions{Recursive: !po.noRecursive})
 	if err != nil {
 		return nil, nil, err
 	}
+
+	po.lint.KnownGroups = knownGroups(f, set)
 
 	eng := apply.NewEngine(f.Automation())
 	eng.Lint = po.lint

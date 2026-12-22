@@ -202,7 +202,12 @@ func runLint(f *factory.Factory, args, policies []string, allDeployed bool, rule
 	out := lintOutput{Findings: []lintFinding{}, Checked: len(sources)}
 
 	for _, src := range sources {
-		for _, fd := range gapl.Lint(src.text) {
+		findings := gapl.Lint(src.text)
+		if src.policyID != "" { // a stored policy: the server knows its groups
+			findings = lintStored(f, src.text)
+		}
+
+		for _, fd := range findings {
 			if len(rules) > 0 && !slices.Contains(rules, fd.Rule) {
 				continue
 			}

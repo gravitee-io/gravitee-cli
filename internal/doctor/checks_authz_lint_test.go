@@ -122,3 +122,19 @@ func TestAuthzLintCheckPassesWithNoDeployedPolicy(t *testing.T) {
 		t.Fatalf("status = %s, want pass", s)
 	}
 }
+
+// A deployed policy that names an existing group by its readable id passes.
+func TestAuthzLintCheckKnownGroup(t *testing.T) {
+	f := healthy()
+	f.DoctorPoliciesFunc = policies(`{"id":"p1","status":"DEPLOYED","policyText":"permit(principal in Group::\"support\", action, resource == MCPTool::\"a.b\");"}`)
+
+	only := Options{Only: []string{"AI-AUTHZ-003"}}
+	if fs := findings(run(t, f, only), "AI-AUTHZ-003"); len(fs) != 1 || fs[0].Status != StatusFail {
+		t.Fatalf("unknown group: %+v", fs)
+	}
+
+	f.DoctorGroupsFunc = policies(`{"entityId":"support","entityType":"Group"}`)
+	if fs := findings(run(t, f, only), "AI-AUTHZ-003"); len(fs) != 1 || fs[0].Status != StatusPass {
+		t.Fatalf("known group: %+v", fs)
+	}
+}

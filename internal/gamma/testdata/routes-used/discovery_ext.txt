@@ -2,6 +2,7 @@
 # Derived from the recorder (routes_discovery_ext_test.go); compared by TestRoutesUsedMatchTheService.
 GET /gamma/organizations/{org}/environments/{env}/modules/aim/llm-proxies?page&perPage
 GET /gamma/organizations/{org}/environments/{env}/modules/aim/mcp-proxies/{id}
+GET /gamma/organizations/{org}/environments/{env}/modules/authz/entities?entityType&page&perPage
 GET /gamma/organizations/{org}/environments/{env}/modules/authz/pdps
 GET /gamma/organizations/{org}/environments/{env}/modules/authz/policies?page&perPage
 GET /gamma/organizations/{org}/environments/{env}/modules/authz/users/sync

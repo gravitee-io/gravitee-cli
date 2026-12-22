@@ -26,8 +26,10 @@ type Finding struct {
 	Severity string `json:"severity"`
 	Message  string `json:"message"`
 	Fix      string `json:"fix,omitempty"`
-	Line     int    `json:"line"`
-	Col      int    `json:"col"`
+	// Entity is the reference the finding is about (GAPL-001: the group id).
+	Entity string `json:"-"`
+	Line   int    `json:"line"`
+	Col    int    `json:"col"`
 }
 
 // Lint returns the findings for one policy text, ordered by position then
@@ -40,7 +42,7 @@ func Lint(text string) []Finding {
 			rule := r
 			rule.check(st, func(at token, message, fix string) {
 				out = append(out, Finding{
-					Rule: rule.ID, Severity: rule.Severity, Message: message, Fix: fix, Line: at.Line, Col: at.Col,
+					Rule: rule.ID, Severity: rule.Severity, Message: message, Fix: fix, Entity: at.Text, Line: at.Line, Col: at.Col,
 				})
 			})
 		}
@@ -57,6 +59,22 @@ func Lint(text string) []Finding {
 
 		return out[i].Rule < out[j].Rule
 	})
+
+	return out
+}
+
+// DropKnownGroups removes the GAPL-001 findings whose group exists: the rule
+// takes any id that is not a UUID for a display name, but a group created
+// with a readable entityId is matched by that id (seen on authz 3.25.4).
+// known holds the entityIds of the stored groups; nil keeps every finding.
+func DropKnownGroups(findings []Finding, known map[string]bool) []Finding {
+	out := make([]Finding, 0, len(findings))
+
+	for _, f := range findings {
+		if f.Rule != RuleDisplayNameGroup || !known[f.Entity] {
+			out = append(out, f)
+		}
+	}
 
 	return out
 }

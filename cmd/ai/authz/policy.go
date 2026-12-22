@@ -284,12 +284,30 @@ func stringList(v any) ([]string, bool) {
 	return nil, false
 }
 
+// lintStored lints a policy text against the groups of the server: a
+// GAPL-001 finding on a group that exists is dropped. The groups are read
+// only when there is such a finding; when they cannot be read, every
+// finding stays.
+func lintStored(f *factory.Factory, text string) []gapl.Finding {
+	findings := gapl.Lint(text)
+	if !gapl.Has(findings, gapl.RuleDisplayNameGroup) {
+		return findings
+	}
+
+	page, err := f.AI().ListAuthzEntities(gamma.ListOpts{All: true}, gamma.AuthzEntityFilter{EntityType: "Group"})
+	if err != nil {
+		return findings
+	}
+
+	return gapl.DropKnownGroups(findings, gamma.EntityIDs(page))
+}
+
 // lintGate lints a policy text before it is sent. GAPL-010 (an
 // unconditional permit) is always checked: it is refused unless
 // allowBroad, and then makes the plan dangerous. The other rules are
 // skipped with --no-lint. It returns whether the text is a broad permit.
 func lintGate(f *factory.Factory, text string, noLint, allowBroad bool) (bool, error) {
-	findings := gapl.Lint(text)
+	findings := lintStored(f, text)
 	broad := gapl.Has(findings, gapl.RuleUnscopedPermit)
 
 	var blocking []gapl.Finding
@@ -780,7 +798,7 @@ func newPolicyDeployCmd(f *factory.Factory) *cobra.Command {
 		call: func(f *factory.Factory, id string) ([]byte, error) { return f.AI().DeployAuthzPolicy(id) },
 		notes: func(f *factory.Factory, cur map[string]any) []string {
 			n := []string{"deploying publishes the policy to its PDPs: enforcement changes once the PDP commits (about 12-30 s)"}
-			if fs := gapl.Lint(str(cur, "policyText")); gapl.HasErrors(fs) {
+			if fs := lintStored(f, str(cur, "policyText")); gapl.HasErrors(fs) {
 				n = append(n, "the stored text has GAPL lint errors: run 'gctl ai authz lint --policy "+str(cur, "id")+"'")
 			}
 

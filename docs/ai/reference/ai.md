@@ -129,6 +129,9 @@ instead ("accepted": true on the finding), and an item created or updated despit
 dangerous (tierReasons names the rules), so it needs --confirm. A literal secret (APPLY-005) and  
 an unconditional permit (GAPL-010, see --allow-broad-permit) stay errors.  
   
+A policy may name a group by a readable id (GAPL-001) when the files define that group or the  
+server holds it.  
+  
 APPLY-007: an AuthProfile that does not exist yet needs credentials, which the server never  
 returns. The plan (apply, apply --dry-run and diff) refuses a create without them with exit 7  
 before any write, and the finding says to add credentials with valueFrom {env|file}; it stays an  
