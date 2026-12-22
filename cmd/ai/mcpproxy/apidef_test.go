@@ -72,14 +72,28 @@ func TestGetSectionFlowsPrintsTheSetShape(t *testing.T) {
 	}
 }
 
-// Adding a flow is a write: PUT the definition back, read it back, and
-// deploy because the proxy was DEPLOYED before.
+// Adding a flow with a policy step is dangerous (like a flows change in
+// 'ai apply'): without a token nothing is sent; with it, PUT the
+// definition back, read it back, and deploy because the proxy was
+// DEPLOYED before.
 func TestSetFlowsAddsAFlowAndDeploys(t *testing.T) {
-	s := defServer("DEPLOYED", defStored, defAdded)
-	e := s.Factory("json")
 	f := writeFile(t, "flows.json", flowsAdded)
 
-	if err := e.Run(NewMCPProxyCmd, "set", "p1", "--section", "flows", "-f", f); err != nil {
+	s := defServer("DEPLOYED", defStored)
+	if code := mcpclitest.Code(s.Factory("json").Run(NewMCPProxyCmd, "set", "p1", "--section", "flows", "-f", f)); code != 2 || len(s.Mutating()) != 0 {
+		t.Fatalf("added step without a token: exit %d, mutating %v", code, s.Mutating())
+	}
+
+	plan := mcpclitest.Plan(t, defServer("DEPLOYED", defStored), NewMCPProxyCmd, "set", "p1", "--section", "flows", "-f", f)
+	if plan.Tier != "dangerous" || !strings.Contains(notesOf(plan), `"transform-headers" in rl/request is added, enabled or changed`) {
+		t.Fatalf("plan %+v", plan)
+	}
+
+	token := mcpclitest.Token(t, defServer("DEPLOYED", defStored), NewMCPProxyCmd, "set", "p1", "--section", "flows", "-f", f)
+	s = defServer("DEPLOYED", defStored, defAdded)
+	e := s.Factory("json")
+
+	if err := e.Run(NewMCPProxyCmd, "set", "p1", "--section", "flows", "-f", f, "--confirm", token); err != nil {
 		t.Fatal(err)
 	}
 
@@ -115,12 +129,14 @@ func TestSetFlowsLeavesAPendingProxyUndeployed(t *testing.T) {
 	f := writeFile(t, "flows.json", flowsAdded)
 
 	plan := mcpclitest.Plan(t, defServer("NEED_REDEPLOY", defStored), NewMCPProxyCmd, "set", "p1", "--section", "flows", "-f", f)
-	if n := notesOf(plan); !strings.Contains(n, "not deployed afterwards") || len(plan.Items) != 1 || plan.Tier != "write" {
+	if n := notesOf(plan); !strings.Contains(n, "not deployed afterwards") || len(plan.Items) != 1 || plan.Tier != "dangerous" {
 		t.Fatalf("plan %+v", plan)
 	}
 
+	token := mcpclitest.Token(t, defServer("NEED_REDEPLOY", defStored), NewMCPProxyCmd, "set", "p1", "--section", "flows", "-f", f)
 	s := defServer("NEED_REDEPLOY", defStored, defAdded)
-	if err := s.Factory("json").Run(NewMCPProxyCmd, "set", "p1", "--section", "flows", "-f", f); err != nil {
+
+	if err := s.Factory("json").Run(NewMCPProxyCmd, "set", "p1", "--section", "flows", "-f", f, "--confirm", token); err != nil {
 		t.Fatal(err)
 	}
 
@@ -167,9 +183,23 @@ func TestSetFlowsRemovingThePEPIsDangerous(t *testing.T) {
 func TestSetFlowsReadBackMismatchIsExit6(t *testing.T) {
 	f := writeFile(t, "flows.json", flowsAdded)
 
+	token := mcpclitest.Token(t, defServer("DEPLOYED", defStored), NewMCPProxyCmd, "set", "p1", "--section", "flows", "-f", f)
+
 	s := defServer("DEPLOYED", defStored, defStored)
-	if code := mcpclitest.Code(s.Factory("json").Run(NewMCPProxyCmd, "set", "p1", "--section", "flows", "-f", f)); code != 6 {
+	if code := mcpclitest.Code(s.Factory("json").Run(NewMCPProxyCmd, "set", "p1", "--section", "flows", "-f", f, "--confirm", token)); code != 6 {
 		t.Fatalf("exit %d", code)
+	}
+}
+
+// A new flow with no policy step changes nothing that runs on a call: it
+// stays a write.
+func TestSetFlowsAddingAnEmptyFlowIsAWrite(t *testing.T) {
+	f := writeFile(t, "flows.json", `{"flows":[{"name":"FGA Authorization","selectors":[{"type":"MCP","methods":["tools/call"]}],
+		"request":[{"name":"pep","policy":"authz-pep","configuration":{"denyStatus":403}}]},{"name":"empty"}]}`)
+
+	plan := mcpclitest.Plan(t, defServer("DEPLOYED", defStored), NewMCPProxyCmd, "set", "p1", "--section", "flows", "-f", f)
+	if plan.Tier != "write" || strings.Contains(notesOf(plan), "dangerous:") {
+		t.Fatalf("plan %+v", plan)
 	}
 }
 

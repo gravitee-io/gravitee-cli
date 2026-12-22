@@ -479,6 +479,19 @@ func RemovedSteps(before, after []Step) []string {
 // Risk that has no identical enabled step in before (added, enabled or
 // changed): a new step of such a policy needs a confirm token.
 func AddedRiskySteps(before, after []Step) []string {
+	return addedSteps(before, after, false)
+}
+
+// AddedSteps returns a reason for every enabled step of after that has no
+// identical enabled step in before (added, enabled or changed), whatever
+// its policy; a step with a Risk names it.
+func AddedSteps(before, after []Step) []string {
+	return addedSteps(before, after, true)
+}
+
+// addedSteps lists the enabled steps of after with no identical enabled
+// step in before: every one when all, else only the risky ones.
+func addedSteps(before, after []Step, all bool) []string {
 	had := map[string]int{}
 
 	for _, s := range before {
@@ -490,7 +503,7 @@ func AddedRiskySteps(before, after []Step) []string {
 	var reasons []string
 
 	for _, s := range after {
-		if !s.Enabled || s.Risk == "" {
+		if !s.Enabled || (!all && s.Risk == "") {
 			continue
 		}
 
@@ -500,12 +513,21 @@ func AddedRiskySteps(before, after []Step) []string {
 			continue
 		}
 
-		reasons = append(reasons, fmt.Sprintf("policy step %q in %s is added or enabled: %s", s.Policy, s.Where, s.Risk))
+		reasons = append(reasons, addedReason(s))
 	}
 
 	sort.Strings(reasons)
 
 	return reasons
+}
+
+// addedReason is the plan note of a step that is added, enabled or changed.
+func addedReason(s Step) string {
+	if s.Risk == "" {
+		return fmt.Sprintf("policy step %q in %s is added, enabled or changed: it runs on every matching call", s.Policy, s.Where)
+	}
+
+	return fmt.Sprintf("policy step %q in %s is added, enabled or changed: %s", s.Policy, s.Where, s.Risk)
 }
 
 // FlowStepReasons are the step reasons of a flows change: enabled steps

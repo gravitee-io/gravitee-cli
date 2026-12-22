@@ -108,8 +108,8 @@ func newFlowsProxy(t *testing.T, suffix string, extra ...string) string {
 }
 
 // TestMCPProxyFlowsAndAnalyticsSections: the flows and analytics sections
-// of an MCP proxy round-trip, re-run as no-ops, and removing a policy step
-// needs a confirm token.
+// of an MCP proxy round-trip, re-run as no-ops, and adding or removing a
+// policy step needs a confirm token.
 func TestMCPProxyFlowsAndAnalyticsSections(t *testing.T) {
 	requireWrite(t)
 
@@ -119,7 +119,9 @@ func TestMCPProxyFlowsAndAnalyticsSections(t *testing.T) {
 	got["flows"] = append(asSlice(got["flows"]), headerFlow(runPrefix()+"flow"))
 	file := mcpFile(t, "flows.json", got)
 
-	if out := mcpOK(t, "flows", "mcp-proxy", "set", id, "--section", "flows", "-f", file); out["status"] != "updated" ||
+	mcpDangerousPlan(t, "flows", "mcp-proxy", "set", id, "--section", "flows", "-f", file)
+
+	if out := mcpConfirm(t, "flows", "mcp-proxy", "set", id, "--section", "flows", "-f", file); out["status"] != "updated" ||
 		out["deploymentState"] != "DEPLOYED" {
 		t.Fatalf("set flows: %v %v", out["status"], out["deploymentState"])
 	}
@@ -150,7 +152,8 @@ func TestMCPProxyFlowsAndAnalyticsSections(t *testing.T) {
 	}
 }
 
-// TestA2AProxyFlowsSection: the flows section round-trips on an A2A proxy.
+// TestA2AProxyFlowsSection: the flows section round-trips on an A2A proxy;
+// adding a policy step needs a confirm token.
 func TestA2AProxyFlowsSection(t *testing.T) {
 	requireWrite(t)
 
@@ -165,7 +168,9 @@ func TestA2AProxyFlowsSection(t *testing.T) {
 	got["flows"] = append(asSlice(got["flows"]), headerFlow(p+"a2a-flow"))
 	file := mcpFile(t, "flows.json", got)
 
-	if out := mcpOK(t, "flows", "a2a-proxy", "set", id, "--section", "flows", "-f", file); out["status"] != "updated" {
+	mcpDangerousPlan(t, "flows", "a2a-proxy", "set", id, "--section", "flows", "-f", file)
+
+	if out := mcpConfirm(t, "flows", "a2a-proxy", "set", id, "--section", "flows", "-f", file); out["status"] != "updated" {
 		t.Fatalf("set flows: %v", out["status"])
 	}
 

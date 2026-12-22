@@ -228,14 +228,16 @@ func CompleteV4Flows(before, want any) any {
 
 // EscalateV4Flows is dangerous when an enabled policy step (an authz PEP
 // included) is removed, disabled or changed, or its flow's selectors or
-// condition change; when a step that can send request data to another
-// host, run a script or set identity attributes is added or enabled; and
-// when the flow execution mode changes.
+// condition change; when any policy step is added, enabled or changed (a
+// step that can send request data to another host, run a script or set
+// identity attributes says so); and when the flow execution mode changes.
+// This matches 'ai apply', where any flows change of an API is dangerous.
 func EscalateV4Flows(before, after any) []string {
 	b, _ := before.(map[string]any)
 	a, _ := after.(map[string]any)
 
-	reasons := FlowStepReasons(b["flows"], a["flows"])
+	bs, as := Steps(b["flows"]), Steps(a["flows"])
+	reasons := append(RemovedSteps(bs, as), AddedSteps(bs, as)...)
 
 	if a["flowExecution"] != nil && !Equal(Prune(a["flowExecution"]), Prune(b["flowExecution"])) {
 		reasons = append(reasons, "the flow execution mode changes (it decides which flows run)")

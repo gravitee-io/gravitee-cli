@@ -94,44 +94,73 @@ func TestEscalateV4Flows(t *testing.T) {
 	}
 }
 
-// Adding or enabling a step that can send request data to another host,
-// run a script or set identity is dangerous; adding any other step, or
-// keeping a risky step as stored, is not.
-func TestEscalateV4FlowsAddedRiskySteps(t *testing.T) {
+// Adding, enabling or changing any policy step of an MCP or A2A proxy's
+// flows is dangerous (like a flows change in 'ai apply'); a step that can
+// send request data to another host, run a script or set identity says
+// why. A disabled new step, or a step kept as stored, is not.
+func TestEscalateV4FlowsAddedSteps(t *testing.T) {
 	const pep = `{"name":"pep","selectors":[],"request":[{"policy":"authz-pep","configuration":{"denyStatus":403}}]}`
 
 	before, _ := kit.ProjectV4Flows(decode(t, storedDef))
 
-	for step, risky := range map[string]bool{
-		`{"policy":"http-callout","configuration":{"url":"https://elsewhere.example"}}`:                        true,
-		`{"policy":"dynamic-routing","configuration":{}}`:                                                      true,
-		`{"policy":"groovy","configuration":{"onRequestScript":"x"}}`:                                          true,
-		`{"policy":"javascript","configuration":{}}`:                                                           true,
-		`{"policy":"policy-assign-attributes","configuration":{}}`:                                             true,
-		`{"policy":"transform-headers","configuration":{"addHeaders":[{"name":"Authorization","value":"x"}]}}`: true,
-		`{"policy":"transform-headers","configuration":{"addHeaders":[{"name":"X-Trace","value":"x"}]}}`:       false,
-		`{"policy":"http-callout","enabled":false,"configuration":{}}`:                                         false,
-		`{"policy":"rate-limit","configuration":{}}`:                                                           false,
+	for step, want := range map[string]string{
+		`{"policy":"http-callout","configuration":{"url":"https://elsewhere.example"}}`:                        "another host",
+		`{"policy":"dynamic-routing","configuration":{}}`:                                                      "another host",
+		`{"policy":"groovy","configuration":{"onRequestScript":"x"}}`:                                          "script",
+		`{"policy":"javascript","configuration":{}}`:                                                           "script",
+		`{"policy":"policy-assign-attributes","configuration":{}}`:                                             "identity",
+		`{"policy":"transform-headers","configuration":{"addHeaders":[{"name":"Authorization","value":"x"}]}}`: "Authorization",
+		`{"policy":"transform-headers","configuration":{"addHeaders":[{"name":"X-Trace","value":"x"}]}}`:       "every matching call",
+		`{"policy":"rate-limit","configuration":{}}`:                                                           "every matching call",
+		`{"policy":"http-callout","enabled":false,"configuration":{}}`:                                         "",
 	} {
 		after, _ := kit.NormalizeV4Flows(decode(t, `{"flows":[`+pep+`,{"name":"new","request":[`+step+`]}]}`))
 
 		r := kit.EscalateV4Flows(before, kit.CompleteV4Flows(before, after))
-		if got := len(r) == 1 && strings.Contains(r[0], "added or enabled"); got != risky || (!risky && len(r) != 0) {
-			t.Errorf("%s: reasons %v, risky %v", step, r, risky)
+		if want == "" {
+			if len(r) != 0 {
+				t.Errorf("%s: a disabled new step escalated: %v", step, r)
+			}
+
+			continue
+		}
+
+		if len(r) != 1 || !strings.Contains(r[0], "added, enabled or changed") || !strings.Contains(r[0], want) {
+			t.Errorf("%s: reasons %v, want one naming %q", step, r, want)
 		}
 	}
 
-	// A risky step already stored is not added again; enabling it is.
-	stored := `{"flows":[` + pep + `,{"name":"cb","request":[{"policy":"http-callout","enabled":%s,"configuration":{}}]}]}`
-	off, _ := kit.NormalizeV4Flows(decode(t, fmt.Sprintf(stored, "false")))
-	on, _ := kit.NormalizeV4Flows(decode(t, fmt.Sprintf(stored, "true")))
+	// A step already stored is not added again; enabling it or changing
+	// its configuration is.
+	stored := `{"flows":[` + pep + `,{"name":"rl","request":[{"policy":"rate-limit","enabled":%s,"configuration":%s}]}]}`
+	off, _ := kit.NormalizeV4Flows(decode(t, fmt.Sprintf(stored, "false", `{"limit":1}`)))
+	on, _ := kit.NormalizeV4Flows(decode(t, fmt.Sprintf(stored, "true", `{"limit":1}`)))
+	changed, _ := kit.NormalizeV4Flows(decode(t, fmt.Sprintf(stored, "true", `{"limit":1000}`)))
 
 	if r := kit.EscalateV4Flows(on, on); len(r) != 0 {
-		t.Fatalf("unchanged risky step: %v", r)
+		t.Fatalf("unchanged step: %v", r)
 	}
 
-	if r := kit.EscalateV4Flows(off, on); len(r) != 1 || !strings.Contains(r[0], `"http-callout" in cb/request`) {
-		t.Fatalf("enabling a risky step: %v", r)
+	if r := kit.EscalateV4Flows(off, on); len(r) != 1 || !strings.Contains(r[0], `"rate-limit" in rl/request is added, enabled or changed`) {
+		t.Fatalf("enabling a step: %v", r)
+	}
+
+	if r := kit.EscalateV4Flows(on, changed); len(r) != 2 || !strings.Contains(strings.Join(r, "|"), "is added, enabled or changed") {
+		t.Fatalf("changing a step: %v", r)
+	}
+}
+
+// The LLM proxy flows section keeps the narrower rule: only a risky new
+// step escalates.
+func TestFlowStepReasonsAddedRiskyOnly(t *testing.T) {
+	before := decode(t, `[]`)
+
+	if r := kit.FlowStepReasons(before, decode(t, `[{"name":"f","request":[{"policy":"rate-limit"}]}]`)); len(r) != 0 {
+		t.Fatalf("rate-limit escalated: %v", r)
+	}
+
+	if r := kit.FlowStepReasons(before, decode(t, `[{"name":"f","request":[{"policy":"groovy"}]}]`)); len(r) != 1 {
+		t.Fatalf("groovy: %v", r)
 	}
 }
 

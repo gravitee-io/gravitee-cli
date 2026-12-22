@@ -54,9 +54,16 @@ func TestSetFlowsOnAnA2AProxy(t *testing.T) {
 	added := writeFile(t, "flows.json", `{"flows":[{"name":"pep","selectors":[],"request":[{"name":"s","policy":"authz-pep",
 		"configuration":{"denyStatus":403}}]},{"name":"h","request":[{"name":"t","policy":"transform-headers"}]}]}`)
 
-	fk := a2aDefFake(a2aFlow, a2aFlowAdded)
+	// Adding a policy step is dangerous: without a token nothing is sent.
+	fk := a2aDefFake(a2aFlow)
+	if res := run(t, fk, "a2a-proxy", "set", "p-1", "--section", "flows", "-f", added); res.Code != 2 || len(fk.Mutating()) != 0 {
+		t.Fatalf("added step without a token: exit %d, mutating %v", res.Code, fk.Mutating())
+	}
 
-	res := run(t, fk, "a2a-proxy", "set", "p-1", "--section", "flows", "-f", added)
+	token := kt.Token(t, a2aDefFake(a2aFlow), kt.Opts{}, "a2a-proxy", "set", "p-1", "--section", "flows", "-f", added)
+	fk = a2aDefFake(a2aFlow, a2aFlowAdded)
+
+	res := run(t, fk, "a2a-proxy", "set", "p-1", "--section", "flows", "-f", added, "--confirm", token)
 	if res.Err != nil {
 		t.Fatal(res.Err)
 	}
