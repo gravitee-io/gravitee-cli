@@ -27,10 +27,11 @@ import (
 // V2PlanPath is the display path of a management v2 plan.
 func V2PlanPath(apiID, planID string) string { return "{V2}/apis/" + apiID + "/plans/" + planID }
 
-// V2Plans lists the plans of an API through management v2 (unredacted:
+// V2Plans lists the plans of an API that are not CLOSED through management
+// v2 (the server lists only some statuses by default; unredacted:
 // for comparisons and write-backs only, never printed as is).
 func V2Plans(f *factory.Factory, apiID string) ([]map[string]any, error) {
-	res, err := f.APIM().ListPlans(apiID, apim.ListPlansParams{Page: 1, PerPage: 100})
+	res, err := f.APIM().ListPlans(apiID, apim.ListPlansParams{Page: 1, PerPage: 100, Status: "STAGING,PUBLISHED,DEPRECATED"})
 	if err != nil {
 		return nil, err
 	}
