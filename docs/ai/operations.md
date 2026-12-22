@@ -110,7 +110,10 @@ The likely cause comes from a fixed table keyed on the error key and the decisio
 
 - verified on a self-hosted 4.14.3 stack; not yet verified on Gravitee Cloud;
 - the environment log search covers HTTP, LLM and MCP proxies: A2A proxy requests are not in it on 4.14.3, so
-  `ai explain` exits `5` for them (use `ai observe decisions --api <id>` instead);
+  `ai explain` explains them from their authorization decision records (`"source": "decisions"`: no status, plan or
+  application) and exits `5` only when there are none either;
+- a transaction id shared by several requests explains the newest; `matches` and `otherRequestIds` name the others,
+  each of which `ai explain <requestId>` explains;
 - an id with no log after `--wait` exits `5` ("no log found within 15s"): the log may not be indexed yet, logging
   may be off on the API, or the call is older than the 30 days searched. It does not mean the call never happened;
 - human-approval state is not joined (the approval record does not carry the request id);

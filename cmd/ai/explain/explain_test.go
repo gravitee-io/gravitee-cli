@@ -292,7 +292,9 @@ func TestNotFoundAfterWait(t *testing.T) {
 		t.Fatal("the error claims the request did not happen")
 	}
 
-	if e.clock.slept != DefaultWait || e.count(gammaSearch) != 0 || e.out.Len() != 0 {
+	// After the wait, the decision records are searched once by REQUEST_ID
+	// and once by TRANSACTION_ID (an A2A request has no request log).
+	if e.clock.slept != DefaultWait || e.count(gammaSearch) != 2 || e.out.Len() != 0 {
 		t.Fatalf("slept %s, calls %v", e.clock.slept, e.calls())
 	}
 
@@ -633,5 +635,30 @@ func TestRefusalsLead(t *testing.T) {
 
 	if strings.Join(order, ",") != "f1,n1,p1,p2" || reread != "f1" {
 		t.Fatalf("order %v, re-read %q", order, reread)
+	}
+}
+
+// Several requests share a transaction id: the newest is explained and the
+// result names the others.
+func TestSharedTransactionIDNamesTheOthers(t *testing.T) {
+	r := mustRun(t, newEnv(t), gammafake.ExplainTxShared)
+
+	if r.Log.RequestID != "req-shared-2" || r.Matches != 2 || len(r.OtherRequestIDs) != 1 || r.OtherRequestIDs[0] != "req-shared-1" {
+		t.Fatalf("result = %+v", r)
+	}
+
+	if single := mustRun(t, newEnv(t), gammafake.ExplainTxOK); single.Matches != 0 || single.OtherRequestIDs != nil {
+		t.Fatalf("a single match: %+v", single)
+	}
+}
+
+// An id with no request log but with decision records (an A2A proxy
+// request) is explained from the records instead of exit 5.
+func TestNoRequestLogFallsBackToTheDecisions(t *testing.T) {
+	r := mustRun(t, newEnv(t), gammafake.ExplainReqA2A, "--wait", "0s")
+
+	if r.Source != "decisions" || r.MatchedBy != "AUTHZ_DECISION.REQUEST_ID" || !r.Authz.Found ||
+		r.Authz.Decisions[0].Decision != "FORBID" || r.LikelyCause.Code != CauseAuthzForbid || r.Log.APIID != "api-fga" {
+		t.Fatalf("result = %+v", r)
 	}
 }
