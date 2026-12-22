@@ -247,6 +247,36 @@ func TestSetGuardrailsAndEntrypointsEscalation(t *testing.T) {
 	kittest.Run(t, fk, "llm-proxy", "set", id, "--section", "endpoint-group:", "-f", writeBody(t, `{}`)).WantCode(t, 2)
 }
 
+// Guardrail effects are read-only on the guardrails route: a body that
+// changes them is refused (exit 2, nothing sent) instead of reporting
+// "unchanged"; the stored effects, or none, go through.
+func TestSetGuardrailsRefusesAnEffectsChange(t *testing.T) {
+	fk := kittest.New().
+		On("GET", pxy+"/guardrails", 200, `{"request":[{"guardrailId":"g1","effects":["BLOCK"]}],"response":[{"guardrailId":"g2"}]}`).
+		On("GET", dep+"/general", 200, `{"deploymentState":"DEPLOYED"}`)
+
+	r := kittest.Run(t, fk, "llm-proxy", "set", id, "--section", "guardrails", "-f",
+		writeBody(t, `{"request":[{"guardrailId":"g1","effects":["ANY_VALUE_AT_ALL"]}],"response":[{"guardrailId":"g2"}]}`)).WantCode(t, 2)
+	if r.Err == nil || !strings.Contains(r.Err.Error(), "read-only") {
+		t.Fatalf("refusal does not say why: %v", r.Err)
+	}
+
+	kittest.Run(t, fk, "llm-proxy", "set", id, "--section", "guardrails", "-f",
+		writeBody(t, `{"request":[{"guardrailId":"g1","effects":[]}],"response":[{"guardrailId":"g2","effects":["LOG"]}]}`)).WantCode(t, 2)
+
+	for _, same := range []string{
+		`{"request":[{"guardrailId":"g1","effects":["BLOCK"]}],"response":[{"guardrailId":"g2","effects":[]}]}`,
+		`{"request":[{"guardrailId":"g1"}],"response":["g2"]}`,
+	} {
+		if got := kittest.Run(t, fk, "llm-proxy", "set", id, "--section", "guardrails", "-f", writeBody(t, same)).
+			WantCode(t, 0).JSON(t); got["status"] != "unchanged" {
+			t.Fatalf("%s: %v", same, got)
+		}
+	}
+
+	kittest.AssertNoMutations(t, fk)
+}
+
 func TestSetEndpointGroupAndProviders(t *testing.T) {
 	const group = "llm-proxy.team"
 

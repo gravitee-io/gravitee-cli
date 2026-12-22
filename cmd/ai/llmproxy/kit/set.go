@@ -38,6 +38,9 @@ type Section struct {
 	// Normalize maps a -f body (either the GET or the PUT shape) onto the
 	// PUT shape. nil keeps the body.
 	Normalize func(body any) (any, error)
+	// Check refuses a -f body that asks for what the section cannot write
+	// (nil: no check). It sees the stored document and the body as given.
+	Check func(stored, body any) error
 	// Complete fills what the body leaves out from the stored state, so the
 	// PUT never depends on a server default (nil: the body as normalized).
 	Complete func(before, want any) any
@@ -82,6 +85,10 @@ func RunSet(f *factory.Factory, cmd *cobra.Command, opts aicmd.ConfirmOpts, id s
 	extra []aicmd.PlanItem, after func(fields map[string]any) error) error {
 	raw, before, err := readSection(sec)
 	if err != nil {
+		return err
+	}
+
+	if err = checkBody(sec, raw, body); err != nil {
 		return err
 	}
 
@@ -131,6 +138,20 @@ func RunSet(f *factory.Factory, cmd *cobra.Command, opts aicmd.ConfirmOpts, id s
 
 		return Outcome{ID: id, Status: sec.status(), Fields: fields}, nil
 	})
+}
+
+// checkBody runs the section's Check on the stored document and the body.
+func checkBody(sec Section, raw []byte, body any) error {
+	if sec.Check == nil {
+		return nil
+	}
+
+	stored, err := Decode(raw)
+	if err != nil {
+		return err
+	}
+
+	return sec.Check(stored, body)
 }
 
 // sectionPlan is the plan of a section write: the section's base tier,

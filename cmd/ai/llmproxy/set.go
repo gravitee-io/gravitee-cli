@@ -41,7 +41,8 @@ func newSetCmd(f *factory.Factory) *cobra.Command {
 		Short: "Replace one section of an LLM proxy, then deploy it",
 		Long: "Replace one section with the -f body (the GET shape or the PUT shape both work): providers, " +
 			"endpoint-group:<name>, entrypoints, flows or guardrails; 'get --section <same name>' prints a body " +
-			"this takes back. A body equal to the stored section makes no PUT. The plan is dangerous (confirm token) when the change removes or changes an enabled policy step " +
+			"this takes back. A body equal to the stored section makes no PUT. The plan is dangerous (confirm " +
+			"token) when the change removes or changes an enabled policy step " +
 			"(an authorization PEP included) or the selectors or condition of the flow that holds it, changes the " +
 			"flow execution, adds or enables a step that can send request data to another host or set identity " +
 			"(http-callout, dynamic-routing, groovy, javascript, policy-assign-attributes, or a transform-headers " +
@@ -49,7 +50,8 @@ func newSetCmd(f *factory.Factory) *cobra.Command {
 			"credential (or moves a credentialed provider to another target), or, in an endpoint group, turns " +
 			"TLS checks off (trustAll, hostnameVerifier), enables or moves an upstream proxy, changes the key or " +
 			"trust store, or changes the upstream headers. A flows body without flowExecution " +
-			"keeps the stored one; plan flows are not set here (use 'gctl ai plan update'). The proxy is deployed " +
+			"keeps the stored one; plan flows are not set here (use 'gctl ai plan update'). Guardrail effects are " +
+			"read-only on this route: a guardrails body that changes them is refused (exit 2). The proxy is deployed " +
 			"afterwards only when it was DEPLOYED before the change (so no earlier pending change is published " +
 			"with it), unless --no-deploy.",
 		Example: `  gctl ai llm-proxy get 9f0a… --section flows -o json > flows.json
@@ -173,6 +175,7 @@ func section(f *factory.Factory, id, name string) (kit.Section, error) {
 		sec.Read = func() ([]byte, error) { return f.AI().LLMProxySection(id, "guardrails") }
 		sec.Project = guardrailIDs
 		sec.Normalize = guardrailIDs
+		sec.Check = effectsUnchanged
 		sec.Write = write("guardrails", "")
 		sec.Escalate = escalateGuardrails
 	default:
@@ -339,6 +342,56 @@ func guardrailIDs(v any) (any, error) {
 	}
 
 	return out, nil
+}
+
+// effectsUnchanged refuses a guardrails body whose effects differ from the
+// stored ones: the route takes guardrail ids only, so effects cannot be
+// set here, and a body that changes them would otherwise report
+// "unchanged" while the change was dropped.
+func effectsUnchanged(stored, body any) error {
+	st, _ := stored.(map[string]any)
+	b, _ := body.(map[string]any)
+
+	for _, phase := range []string{"request", "response"} {
+		storedEffects := map[string]any{}
+
+		for _, g := range asList(st[phase]) {
+			if gm, _ := g.(map[string]any); gm != nil {
+				storedEffects[fmt.Sprint(gm["guardrailId"])] = gm["effects"]
+			}
+		}
+
+		for _, g := range asList(b[phase]) {
+			gm, _ := g.(map[string]any)
+			if gm == nil {
+				continue
+			}
+
+			effects, given := gm["effects"]
+			if !given {
+				continue
+			}
+
+			id := fmt.Sprint(gm["guardrailId"])
+			if !sameEffects(effects, storedEffects[id]) {
+				return clierr.Usage("guardrail %s (%s phase): effects are read-only on this route; nothing was sent",
+					clierr.Sanitize(id), phase).
+					WithHint("send the guardrail ids only (or the effects as stored); this route attaches and " +
+						"detaches guardrails, it does not set their effects")
+			}
+		}
+	}
+
+	return nil
+}
+
+// sameEffects compares two effects lists; missing, null and [] are the same.
+func sameEffects(a, b any) bool {
+	if len(asList(a)) == 0 && len(asList(b)) == 0 {
+		return true
+	}
+
+	return kit.Equal(a, b)
 }
 
 // escalateProviders is T4 for the providers section: a provider credential
