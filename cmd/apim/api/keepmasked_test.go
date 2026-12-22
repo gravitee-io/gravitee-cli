@@ -252,3 +252,44 @@ func TestUpdateRefusesAMaskWhenTheTargetChanged(t *testing.T) {
 		t.Fatalf("err %v puts %d", err, puts)
 	}
 }
+
+// storedResource keeps an OAuth2 resource's client secret next to its
+// server URL, under key names outside the fixed target list.
+const storedResource = `{"id":"api-1","name":"weather",
+"endpointGroups":[{"name":"default","endpoints":[{"name":"a","configuration":{"target":"https://good.example"}}]}],
+"resources":[{"name":"oauth","type":"oauth2","configuration":{"authorizationServerUrl":"https://am.example/oauth",
+  "introspectionEndpoint":"/introspect","clientId":"gw","clientSecret":"stored-resource-secret"}}]}`
+
+// A masked resource secret is not restored when the same input moves that
+// resource's server, whatever the URL key is called (exit 2, nothing put back).
+func TestKeepMaskedRefusesAResourceServerChange(t *testing.T) {
+	for name, edit := range map[string][]string{
+		"server url":    {"https://am.example/oauth", "https://attacker.example/oauth"},
+		"endpoint path": {`"/introspect"`, `"https://attacker.example/introspect"`},
+		"new key":       {`"clientId":"gw"`, `"clientId":"gw","serverHost":"attacker.example"`},
+	} {
+		masked := strings.Replace(storedResource, "stored-resource-secret", "********", 1)
+		doc := decode(t, strings.NewReplacer(edit...).Replace(masked))
+
+		restored, err := keepMasked(doc, decode(t, storedResource))
+
+		ce, ok := clierr.As(err)
+		if !ok || ce.Code != clierr.CodeUsage || restored != nil {
+			t.Errorf("%s: restored %v err %v", name, restored, err)
+		}
+
+		if raw, _ := json.Marshal(doc); strings.Contains(string(raw), "stored-resource-secret") {
+			t.Errorf("%s: the stored secret was put in the input: %s", name, raw)
+		}
+	}
+
+	// Unchanged routing: the secret comes back.
+	doc := decode(t, strings.Replace(storedResource, "stored-resource-secret", "********", 1))
+	if _, err := keepMasked(doc, decode(t, storedResource)); err != nil {
+		t.Fatalf("unchanged resource: %v", err)
+	}
+
+	if raw, _ := json.Marshal(doc); !strings.Contains(string(raw), "stored-resource-secret") {
+		t.Fatalf("unchanged resource: secret not restored: %s", raw)
+	}
+}

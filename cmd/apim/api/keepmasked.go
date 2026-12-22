@@ -42,6 +42,32 @@ var routeSubtrees = map[string]bool{"proxy": true, "ssl": true, "truststore": tr
 // decides where its requests go.
 var endpointConfig = regexp.MustCompile(`^/endpointGroups/[^/]+/endpoints/[^/]+/configuration(/|$)`)
 
+// resourceConfig is the path of a resource's configuration (an OAuth2
+// server, a cache, an LDAP or Redis connection): its server URLs sit next
+// to the secrets sent to them, under names no list can enumerate, so all of
+// it counts as routing.
+var resourceConfig = regexp.MustCompile(`^/resources/[^/]+/configuration(/|$)`)
+
+// routeSuffixes catch target keys by the end of their name
+// (authorizationServerUrl, introspectionEndpoint, serverHost).
+var routeSuffixes = []string{"url", "uri", "endpoint", "host", "hosts", "server", "servers"}
+
+// isRouteKey reports whether a normalized key, or the object it names at
+// path, decides where a value is sent.
+func isRouteKey(n, path string) bool {
+	if targetKeys[n] || routeSubtrees[n] || endpointConfig.MatchString(path) || resourceConfig.MatchString(path) {
+		return true
+	}
+
+	for _, s := range routeSuffixes {
+		if strings.HasSuffix(n, s) {
+			return true
+		}
+	}
+
+	return false
+}
+
 // pointerEscape escapes a list entry name for a path segment.
 var pointerEscape = strings.NewReplacer("~", "~0", "/", "~1")
 
@@ -144,7 +170,7 @@ func routes(v any, path string, in bool, out map[string]any) {
 		for key, c := range t {
 			n := redact.NormalizeKey(key)
 			p := path + "/" + key
-			routes(c, p, in || targetKeys[n] || routeSubtrees[n] || endpointConfig.MatchString(p), out)
+			routes(c, p, in || isRouteKey(n, p), out)
 		}
 	case []any:
 		named, byName := names(t)

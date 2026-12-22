@@ -48,8 +48,9 @@ as 'gctl apim api get' prints a credential) keeps the value stored at the same
 place of this API: gctl reads the API and puts it back, matching list entries
 by name (else by position when the lengths are equal). When the input holds a
 masked value and changes anything that decides where the API sends requests
-(an endpoint target or configuration, a URL or host anywhere, an upstream
-proxy, TLS settings), nothing is restored and the update is refused (exit 2,
+(an endpoint target or configuration, a resource configuration, any key
+named like a URL, URI, endpoint, host or server, an upstream proxy, TLS
+settings), nothing is restored and the update is refused (exit 2,
 nothing sent): put the real values back, or make that change on its own. A
 masked value with no stored counterpart, or a partly masked string whose clear
 part was edited, is refused too. The export envelope form refuses masked
