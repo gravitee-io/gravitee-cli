@@ -18,6 +18,7 @@ import (
 	"fmt"
 	"net/url"
 	"sort"
+	"strings"
 
 	"github.com/spf13/cobra"
 
@@ -345,6 +346,34 @@ type Step struct {
 	Policy  string
 	Canon   string
 	Enabled bool
+	// Risk says why adding the step is dangerous ("" when it is not).
+	Risk string
+}
+
+// riskyPolicies are the policies whose new step can send request data
+// (credentials included) to another host, run code on the request, or set
+// what later policies take as the caller's identity.
+var riskyPolicies = map[string]string{
+	"http-callout":             "it can send request data, credentials included, to another host",
+	"dynamic-routing":          "it can route the request, credentials included, to another host",
+	"groovy":                   "it runs a script that can read and change the request",
+	"javascript":               "it runs a script that can read and change the request",
+	"policy-assign-attributes": "it sets attributes that later policies can take as the caller's identity",
+}
+
+// stepRisk says why adding a step of policy with configuration is
+// dangerous: a risky policy, or a header transform that touches the
+// Authorization header.
+func stepRisk(policy string, configuration any) string {
+	if r, ok := riskyPolicies[policy]; ok {
+		return r
+	}
+
+	if policy == "transform-headers" && strings.Contains(strings.ToLower(Canonical(configuration)), "authorization") {
+		return "it sets or removes the Authorization header"
+	}
+
+	return ""
 }
 
 // Steps lists the policy steps of flows (V4 flow objects): for every flow
@@ -381,6 +410,7 @@ func Steps(flows any) []Step {
 					Where:   flowName + "/" + phase,
 					Policy:  Str(st, "policy"),
 					Enabled: flowOn && st["enabled"] != false,
+					Risk:    stepRisk(Str(st, "policy"), st["configuration"]),
 					Canon: Canonical(map[string]any{
 						"policy": st["policy"], "configuration": st["configuration"], "condition": st["condition"], "scope": scope,
 					}),
@@ -422,6 +452,47 @@ func RemovedSteps(before, after []Step) []string {
 	sort.Strings(reasons)
 
 	return reasons
+}
+
+// AddedRiskySteps returns a reason for every enabled step of after with a
+// Risk that has no identical enabled step in before (added, enabled or
+// changed): a new step of such a policy needs a confirm token.
+func AddedRiskySteps(before, after []Step) []string {
+	had := map[string]int{}
+
+	for _, s := range before {
+		if s.Enabled {
+			had[s.Canon]++
+		}
+	}
+
+	var reasons []string
+
+	for _, s := range after {
+		if !s.Enabled || s.Risk == "" {
+			continue
+		}
+
+		if had[s.Canon] > 0 {
+			had[s.Canon]--
+
+			continue
+		}
+
+		reasons = append(reasons, fmt.Sprintf("policy step %q in %s is added or enabled: %s", s.Policy, s.Where, s.Risk))
+	}
+
+	sort.Strings(reasons)
+
+	return reasons
+}
+
+// FlowStepReasons are the step reasons of a flows change: enabled steps
+// removed, disabled or changed, and risky steps added or enabled.
+func FlowStepReasons(before, after any) []string {
+	b, a := Steps(before), Steps(after)
+
+	return append(RemovedSteps(b, a), AddedRiskySteps(b, a)...)
 }
 
 // Prune drops empty values (null, "", [], {}) from objects, recursively, so

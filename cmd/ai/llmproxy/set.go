@@ -42,8 +42,8 @@ func newSetCmd(f *factory.Factory) *cobra.Command {
 		Long: "Replace one section with the -f body (the GET shape or the PUT shape both work): providers, " +
 			"endpoint-group:<name>, entrypoints, flows or guardrails. A body equal to the stored section makes no " +
 			"PUT. The plan is dangerous (confirm token) when the change removes or changes an enabled policy step " +
-			"(an authorization PEP included) or the selectors or condition of the flow that holds it, changes the " +
-			"flow execution, removes a guardrail, turns enforceUsage off, or sets, replaces or detaches a provider " +
+			"(an authorization PEP included) or the selectors or condition of the flow that holds it, " +
+			"adds or enables a step that can send request data to another host or set identity (http-callout, dynamic-routing, groovy, javascript, policy-assign-attributes, or a transform-headers step on Authorization), changes the flow execution, removes a guardrail, turns enforceUsage off, or sets, replaces or detaches a provider " +
 			"credential (or moves a credentialed provider to another target), or, in an endpoint group, turns " +
 			"TLS checks off (trustAll, hostnameVerifier), enables or moves an upstream proxy, changes the key or " +
 			"trust store, or changes the upstream headers. A flows body without flowExecution " +
@@ -397,7 +397,7 @@ func escalateFlows(before, after any) []string {
 	b, _ := before.(map[string]any)
 	a, _ := after.(map[string]any)
 
-	reasons := kit.RemovedSteps(kit.Steps(b["commonFlows"]), kit.Steps(a["commonFlows"]))
+	reasons := kit.FlowStepReasons(b["commonFlows"], a["commonFlows"])
 
 	if a["flowExecution"] != nil && !kit.Equal(a["flowExecution"], b["flowExecution"]) {
 		reasons = append(reasons, "the flow execution mode changes (it decides which flows run)")

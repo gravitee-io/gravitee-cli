@@ -42,8 +42,8 @@ func newSetCmd(f *factory.Factory) *cobra.Command {
 			"definition is sent back as read): AIM has no route for them. A body equal to the stored section makes no " +
 			"PUT. A flows body without flowExecution keeps the stored one; plan flows are not set here ('gctl apim plan " +
 			"update'). The plan is dangerous (confirm token) when the change removes, disables or changes an enabled " +
-			"policy step (an authz PEP included) or the selectors or condition of the flow that holds it, changes the " +
-			"flow execution, turns analytics off, or makes logging record headers or payloads. The proxy is deployed " +
+			"policy step (an authz PEP included) or the selectors or condition of the flow that holds it, " +
+			"adds or enables a step that can send request data to another host or set identity (http-callout, dynamic-routing, groovy, javascript, policy-assign-attributes, or a transform-headers step on Authorization), changes the flow execution, turns analytics off, or makes logging record headers or payloads. The proxy is deployed " +
 			"afterwards only when it was DEPLOYED before the change (so no earlier pending change is published with " +
 			"it), unless --no-deploy.",
 		Example: `  gctl ai a2a-proxy set <apiId> --section flows -f flows.json --dry-run -o json

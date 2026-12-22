@@ -17,6 +17,7 @@ package kit_test
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"strings"
 	"testing"
 
@@ -90,6 +91,47 @@ func TestEscalateV4Flows(t *testing.T) {
 
 	if p, _ := kit.ProjectV4Flows(decode(t, `{}`)); !kit.Equal(p, decode(t, `{"flows":[],"flowExecution":null}`)) {
 		t.Fatalf("no flows: %s", kit.Canonical(p))
+	}
+}
+
+// Adding or enabling a step that can send request data to another host,
+// run a script or set identity is dangerous; adding any other step, or
+// keeping a risky step as stored, is not.
+func TestEscalateV4FlowsAddedRiskySteps(t *testing.T) {
+	const pep = `{"name":"pep","selectors":[],"request":[{"policy":"authz-pep","configuration":{"denyStatus":403}}]}`
+
+	before, _ := kit.ProjectV4Flows(decode(t, storedDef))
+
+	for step, risky := range map[string]bool{
+		`{"policy":"http-callout","configuration":{"url":"https://elsewhere.example"}}`:                        true,
+		`{"policy":"dynamic-routing","configuration":{}}`:                                                      true,
+		`{"policy":"groovy","configuration":{"onRequestScript":"x"}}`:                                          true,
+		`{"policy":"javascript","configuration":{}}`:                                                           true,
+		`{"policy":"policy-assign-attributes","configuration":{}}`:                                             true,
+		`{"policy":"transform-headers","configuration":{"addHeaders":[{"name":"Authorization","value":"x"}]}}`: true,
+		`{"policy":"transform-headers","configuration":{"addHeaders":[{"name":"X-Trace","value":"x"}]}}`:       false,
+		`{"policy":"http-callout","enabled":false,"configuration":{}}`:                                         false,
+		`{"policy":"rate-limit","configuration":{}}`:                                                           false,
+	} {
+		after, _ := kit.NormalizeV4Flows(decode(t, `{"flows":[`+pep+`,{"name":"new","request":[`+step+`]}]}`))
+
+		r := kit.EscalateV4Flows(before, kit.CompleteV4Flows(before, after))
+		if got := len(r) == 1 && strings.Contains(r[0], "added or enabled"); got != risky || (!risky && len(r) != 0) {
+			t.Errorf("%s: reasons %v, risky %v", step, r, risky)
+		}
+	}
+
+	// A risky step already stored is not added again; enabling it is.
+	stored := `{"flows":[` + pep + `,{"name":"cb","request":[{"policy":"http-callout","enabled":%s,"configuration":{}}]}]}`
+	off, _ := kit.NormalizeV4Flows(decode(t, fmt.Sprintf(stored, "false")))
+	on, _ := kit.NormalizeV4Flows(decode(t, fmt.Sprintf(stored, "true")))
+
+	if r := kit.EscalateV4Flows(on, on); len(r) != 0 {
+		t.Fatalf("unchanged risky step: %v", r)
+	}
+
+	if r := kit.EscalateV4Flows(off, on); len(r) != 1 || !strings.Contains(r[0], `"http-callout" in cb/request`) {
+		t.Fatalf("enabling a risky step: %v", r)
 	}
 }
 

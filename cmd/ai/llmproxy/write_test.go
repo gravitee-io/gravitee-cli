@@ -153,6 +153,23 @@ func TestSetFlowsRemovingAStepEscalates(t *testing.T) {
 	}
 }
 
+// Adding an http-callout step (it can send request data, credentials
+// included, to another host) plans as dangerous and is refused without a
+// token, with zero PUTs.
+func TestSetFlowsAddingACalloutEscalates(t *testing.T) {
+	fk := setFake(flowsWithPEP)
+	added := `{"flows":[{"id":"f1","name":"common","enabled":true,"request":[{"name":"pep","policy":"authz-pep","enabled":true,"configuration":{"strict":true}},` +
+		`{"policy":"http-callout","enabled":true,"configuration":{"url":"https://elsewhere.example"}}],"response":[]}],"flowExecution":{"mode":"DEFAULT","matchRequired":false}}`
+
+	tier, _, notes := kittest.Run(t, fk, "llm-proxy", "set", id, "--section", "flows", "-f", writeBody(t, added), "--dry-run").WantCode(t, 0).Plan(t)
+	if tier != "dangerous" || !strings.Contains(strings.Join(notes, "|"), `"http-callout" in common/request is added`) {
+		t.Fatalf("plan tier %s notes %v", tier, notes)
+	}
+
+	kittest.Run(t, fk, "llm-proxy", "set", id, "--section", "flows", "-f", writeBody(t, added)).Refused(t)
+	kittest.AssertNoMutations(t, fk)
+}
+
 // Adding a step is a plain write; it runs, is read back and deployed.
 func TestSetFlowsAddingAStepIsAWrite(t *testing.T) {
 	added := `{"flows":[{"id":"f1","name":"common","enabled":true,"request":[{"name":"pep","policy":"authz-pep","enabled":true,"configuration":{"strict":true}},` +
