@@ -76,7 +76,7 @@
         "name": "principal",
         "required": false,
         "type": "string",
-        "usage": "Principal reference, for example 'User::\"\u003csub\u003e\"'"
+        "usage": "Principal reference, for example 'User::\"\u003csub\u003e\"' ('User::\"\"' for an API-key or keyless caller)"
       },
       {
         "default": "",

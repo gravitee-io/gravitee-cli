@@ -84,7 +84,7 @@ limitations under the License.
 
 Evaluate an authorization request (dry decision)
 
-Ask the authz module for a decision on one request (or a batch with -f), without enforcing anything. References are Type::"id"; a bare --action is sent as Action::"&lt;name&gt;" (an MCP tool call's action is the server-prefixed tool name). --context-attr k=v (repeatable) sends true/false as booleans and integers as numbers. (--context is the global config-context flag.) --include-drafts also evaluates DRAFT policies. --expect PERMIT|FORBID (DENY is FORBID: default-deny answers FORBID) exits 10 on any other decision; a request the server could not evaluate also exits 10. A deny that no policy decided (default deny: FORBID with no reason, or NOT_APPLICABLE) reads 'FORBID (default deny)' in the table and defaultDeny: true in -o json; the gateway's decision log ('gctl ai observe decisions') records the same live call as NOT_APPLICABLE, and both answer 403. --expect FORBID matches NOT_APPLICABLE too. This read is a POST that is not in gctl-ro: it answers a decision for any principal and resource you name.
+Ask the authz module for a decision on one request (or a batch with -f), without enforcing anything. References are Type::"id"; the principal may have an empty id (User::""), the shape the gateway sends for an API-key or keyless caller, which has no subject; a bare --action is sent as Action::"&lt;name&gt;" (an MCP tool call's action is the server-prefixed tool name). --context-attr k=v (repeatable) sends true/false as booleans and integers as numbers. (--context is the global config-context flag.) --include-drafts also evaluates DRAFT policies. --expect PERMIT|FORBID (DENY is FORBID: default-deny answers FORBID) exits 10 on any other decision; a request the server could not evaluate also exits 10. A deny that no policy decided (default deny: FORBID with no reason, or NOT_APPLICABLE) reads 'FORBID (default deny)' in the table and defaultDeny: true in -o json; the gateway's decision log ('gctl ai observe decisions') records the same live call as NOT_APPLICABLE, and both answer 403. --expect FORBID matches NOT_APPLICABLE too. This read is a POST that is not in gctl-ro: it answers a decision for any principal and resource you name.
 
 ```text
 gctl ai authz check
@@ -104,7 +104,7 @@ gctl ai authz check
 | `--expect` | string |  | Expected decision: PERMIT or FORBID (DENY); exit 10 otherwise (one of: PERMIT, FORBID, DENY) |
 | `-f`, `--file` | string |  | JSON batch: [{principal, action, resource, context}] or {"requests": [...], "includeDrafts": bool} |
 | `--include-drafts` | bool |  | Also evaluate DRAFT policies |
-| `--principal` | string |  | Principal reference, for example 'User::"&lt;sub&gt;"' |
+| `--principal` | string |  | Principal reference, for example 'User::"&lt;sub&gt;"' ('User::""' for an API-key or keyless caller) |
 | `--resource` | string |  | Resource reference, for example 'MCPTool::"&lt;server&gt;.&lt;tool&gt;"' |
 
 **Examples**

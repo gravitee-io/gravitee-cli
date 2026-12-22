@@ -458,6 +458,20 @@ func readBackMismatch(what, want, got string) error {
 // refRE is a GAPL entity reference: Type::"id" (Type may be namespaced).
 var refRE = regexp.MustCompile(`^[_a-zA-Z][_a-zA-Z0-9]*(?:::[_a-zA-Z][_a-zA-Z0-9]*)*::"(?:[^"\\]|\\.)+"$`)
 
+// emptyRefRE is a reference with an empty id: Type::"".
+var emptyRefRE = regexp.MustCompile(`^[_a-zA-Z][_a-zA-Z0-9]*(?:::[_a-zA-Z][_a-zA-Z0-9]*)*::""$`)
+
+// parsePrincipalRef is parseRef that also takes an empty id (User::""): an
+// API-key or keyless caller has no subject, and the PEP sends the principal
+// with an empty id, so a check for that caller needs it.
+func parsePrincipalRef(ref string) (gamma.AuthzEntityRef, error) {
+	if emptyRefRE.MatchString(ref) {
+		return gamma.AuthzEntityRef{EntityType: strings.TrimSuffix(ref, `::""`)}, nil
+	}
+
+	return parseRef("principal", ref)
+}
+
 // parseRef splits Type::"id".
 func parseRef(flag, ref string) (gamma.AuthzEntityRef, error) {
 	if !refRE.MatchString(ref) {

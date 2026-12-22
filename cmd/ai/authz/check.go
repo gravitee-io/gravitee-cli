@@ -114,7 +114,8 @@ func newCheckCmd(f *factory.Factory) *cobra.Command {
 		Use:   "check",
 		Short: "Evaluate an authorization request (dry decision)",
 		Long: "Ask the authz module for a decision on one request (or a batch with -f), without enforcing anything. " +
-			"References are Type::\"id\"; a bare --action is sent as Action::\"<name>\" (an MCP tool call's action " +
+			"References are Type::\"id\"; the principal may have an empty id (User::\"\"), the shape the gateway " +
+			"sends for an API-key or keyless caller, which has no subject; a bare --action is sent as Action::\"<name>\" (an MCP tool call's action " +
 			"is the server-prefixed tool name). --context-attr k=v (repeatable) sends true/false as booleans and integers as numbers. " +
 			"(--context is the global config-context flag.) --include-drafts also evaluates DRAFT policies. --expect PERMIT|FORBID (DENY is FORBID: default-deny " +
 			"answers FORBID) exits 10 on any other decision; a request the server could not evaluate also exits 10. " +
@@ -158,7 +159,7 @@ func newCheckCmd(f *factory.Factory) *cobra.Command {
 		},
 	}
 
-	cmd.Flags().StringVar(&in.principal, "principal", "", `Principal reference, for example 'User::"<sub>"'`)
+	cmd.Flags().StringVar(&in.principal, "principal", "", `Principal reference, for example 'User::"<sub>"' ('User::""' for an API-key or keyless caller)`)
 	cmd.Flags().StringVar(&in.action, "action", "", `Action: 'Action::"<server>.<tool>"' or the bare name`)
 	cmd.Flags().StringVar(&in.resource, "resource", "", `Resource reference, for example 'MCPTool::"<server>.<tool>"'`)
 	cmd.Flags().StringArrayVar(&in.contextKV, "context-attr", nil, "Request context attribute key=value (repeatable)")
@@ -268,7 +269,7 @@ func singleRequest(f *factory.Factory, in checkInput) (gamma.AuthzEvaluateReques
 
 // normaliseCell validates the references and wraps a bare action.
 func normaliseCell(c *gamma.AuthzEvaluateCell) error {
-	if _, err := parseRef("principal", c.Principal); err != nil {
+	if _, err := parsePrincipalRef(c.Principal); err != nil {
 		return err
 	}
 

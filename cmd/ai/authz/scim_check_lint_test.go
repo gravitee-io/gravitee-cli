@@ -438,3 +438,28 @@ func TestLintAllDeployed(t *testing.T) {
 		t.Fatalf("--policy: %v", r.code())
 	}
 }
+
+// An API-key or keyless caller has no subject: the gateway sends the
+// principal with an empty id, so check takes User::"" for the principal
+// (and sends it as given); an empty resource id is still refused.
+func TestCheckTakesAnEmptyPrincipalID(t *testing.T) {
+	fk := newFake(t, map[string][]reply{"POST /evaluate": {{body: `{"results":[{"decision":"FORBID","reasons":[],"errors":[]}]}`}}})
+
+	r := run(t, fk, "authz", "check", "--principal", `User::""`, "--action", "a", "--resource", `MCPTool::"a"`, "--expect", "FORBID")
+	if r.err != nil {
+		t.Fatalf("%v %s", r.err, r.errOut)
+	}
+
+	if !strings.Contains(fk.bodies[0], `"principal":"User::\"\""`) {
+		t.Fatalf("sent %s", fk.bodies[0])
+	}
+
+	for _, bad := range [][]string{
+		{"--principal", `User::""`, "--action", "a", "--resource", `MCPTool::""`},
+		{"--principal", `::""`, "--action", "a", "--resource", `MCPTool::"a"`},
+	} {
+		if r = run(t, fk, append([]string{"authz", "check"}, bad...)...); r.code() != clierr.CodeUsage {
+			t.Fatalf("%v: %v", bad, r.code())
+		}
+	}
+}
