@@ -176,3 +176,36 @@ func TestRepairV2PlanSetsThePathsAndChecksThem(t *testing.T) {
 		t.Fatalf("refused: %v %v", missing, err)
 	}
 }
+
+// The repair refuses a value that holds the redaction mask before any
+// call: exit 2, nothing read or sent, every path reported missing.
+func TestRepairV2PlanRefusesMaskedValues(t *testing.T) {
+	calls := 0
+	m := &apim.MockService{
+		GetPlanFunc: func(string, string) (json.RawMessage, error) { calls++; return json.RawMessage(`{"id":"p1"}`), nil },
+		UpdatePlanFunc: func(_, _ string, b json.RawMessage) (json.RawMessage, error) {
+			calls++
+
+			return b, nil
+		},
+	}
+
+	want := map[string]any{"security": map[string]any{"configuration": map[string]any{
+		"userClaim": "sub", "resolverParameter": "********", "nested": map[string]any{"k": "a********"},
+	}}}
+	paths := []string{"security.configuration.userClaim", "security.configuration.resolverParameter", "security.configuration.nested"}
+
+	fixed, missing, err := kit.RepairV2Plan(planFactory(m), "a1", "p1", want, paths)
+	if clierr.Classify(err).ExitCode() != 2 || !kit.RepairRefused(err) || calls != 0 || len(fixed) != 0 || len(missing) != 3 {
+		t.Fatalf("fixed %v missing %v err %v calls %d", fixed, missing, err, calls)
+	}
+
+	msg := clierr.Classify(err).Message
+	if !strings.Contains(msg, "resolverParameter") || !strings.Contains(msg, "nested") || strings.Contains(msg, "userClaim") {
+		t.Fatalf("message %q", msg)
+	}
+
+	if kit.RepairRefused(errors.New("down")) || kit.RepairRefused(clierr.Usage("other")) {
+		t.Fatal("only the masked-value refusal is a refusal")
+	}
+}

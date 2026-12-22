@@ -48,3 +48,15 @@ func TestPlanCreateRefusesMaskedValues(t *testing.T) {
 		}
 	}
 }
+
+// A masked flag value (--selection-rule) is refused the same way: the AIM
+// create would store it, and the management v2 repair would write it again.
+func TestPlanCreateRefusesAMaskedSelectionRule(t *testing.T) {
+	srv := aioptest.New().JSON("GET", apiP, `{"id":"a1","type":"MCP_PROXY"}`).JSON("GET", plansP, `[]`)
+
+	r := aioptest.Run(t, srv, "plan", "create", "--api", api, "-o", "json", "--name", "k", "--security", "api-key",
+		"--selection-rule", "{#request.headers['x'][0] == '********'}")
+	if r.Code != 2 || len(srv.Mutating()) != 0 || !strings.Contains(r.Stderr, "selectionRule") {
+		t.Fatalf("code %d mutating %v\n%s", r.Code, srv.Mutating(), r.Stderr)
+	}
+}

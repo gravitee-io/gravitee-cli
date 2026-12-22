@@ -80,6 +80,10 @@ func readBackOrRepair(f *factory.Factory, apiID, planID string, want, plan map[s
 	}
 
 	fixed, missing, err := repairPlan(f, apiID, planID, want, append(append([]string{}, dropped...), changed...))
+	if kit.RepairRefused(err) {
+		return nil, err
+	}
+
 	if err != nil || len(missing) > 0 {
 		var d, c []string
 

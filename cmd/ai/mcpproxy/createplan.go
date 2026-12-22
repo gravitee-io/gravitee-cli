@@ -140,6 +140,10 @@ func repairCreatedPlans(f *factory.Factory, id string, doc map[string]any, deplo
 		}
 
 		fixed, missing, rerr := kit.RepairV2Plan(f, id, kit.Str(plan, "id"), plans[n], paths)
+		if kit.RepairRefused(rerr) {
+			return nil, rerr
+		}
+
 		if rerr != nil || len(missing) > 0 {
 			return nil, fail(prefixed(n, missing), rerr)
 		}

@@ -16,12 +16,14 @@ package kit
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"strings"
 
 	"gravitee.io/gctl/internal/apim"
 	"gravitee.io/gctl/internal/clierr"
 	"gravitee.io/gctl/internal/factory"
+	"gravitee.io/gctl/internal/redact"
 )
 
 // V2PlanPath is the display path of a management v2 plan.
@@ -96,8 +98,17 @@ func UpdateV2Plan(f *factory.Factory, apiID, planID string, mutate func(plan map
 // RepairV2Plan sets the dotted paths of a plan to their values in want
 // through a management v2 PUT, and checks them on the v2 read. It returns
 // the paths that read back and the paths that do not (all of them when the
-// PUT fails).
+// PUT fails). A value that holds the redaction mask (a redacted read pasted
+// back) is refused before any call: exit 2 (see RepairRefused), nothing is
+// sent, so the mask is never stored as a key.
 func RepairV2Plan(f *factory.Factory, apiID, planID string, want map[string]any, paths []string) (fixed, missing []string, err error) {
+	if masked := maskedAt(want, paths); len(masked) > 0 {
+		return nil, paths, clierr.Usage("the management v2 repair of plan %s would send the masked value %s at %s: "+
+			"nothing was sent to management v2", clierr.Sanitize(planID), redact.Mask, strings.Join(masked, ", ")).
+			WithHint("pass the real value in the request (gctl prints secrets masked), or set it with 'gctl apim plan update'").
+			WithCause(errMaskedRepair)
+	}
+
 	got, err := UpdateV2Plan(f, apiID, planID, func(plan map[string]any) {
 		for _, p := range paths {
 			if v, ok := Lookup(want, p); ok {
@@ -119,6 +130,30 @@ func RepairV2Plan(f *factory.Factory, apiID, planID string, want map[string]any,
 	}
 
 	return fixed, missing, nil
+}
+
+// maskedAt lists the dotted paths of want whose value holds the redaction
+// mask, at any depth.
+func maskedAt(want map[string]any, paths []string) []string {
+	var out []string
+
+	for _, p := range paths {
+		if v, ok := Lookup(want, p); ok && len(redact.MaskedPaths(v)) > 0 {
+			out = append(out, clierr.Sanitize(p))
+		}
+	}
+
+	return out
+}
+
+// errMaskedRepair marks RepairV2Plan's refusal of a masked value.
+var errMaskedRepair = errors.New("masked value in a plan repair")
+
+// RepairRefused reports whether a RepairV2Plan error is its refusal of a
+// masked value (exit 2, nothing sent): the caller returns it as is rather
+// than as a read-back mismatch.
+func RepairRefused(err error) bool {
+	return errors.Is(err, errMaskedRepair)
 }
 
 // Lookup reads a dotted path of a JSON object.

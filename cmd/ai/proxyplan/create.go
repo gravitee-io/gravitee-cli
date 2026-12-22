@@ -263,6 +263,12 @@ func createBody(t gamma.ProxyType, cmd *cobra.Command, o createOpts) (map[string
 		body["selectionRule"] = o.selection
 	}
 
+	// A flag value that holds the mask (--selection-rule, --name ...) would
+	// be stored as is, and written again by the management v2 repair.
+	if err := mcpcli.RejectMaskedValue(body, "plan flags"); err != nil {
+		return nil, err
+	}
+
 	return body, nil
 }
 
