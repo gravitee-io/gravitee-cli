@@ -556,8 +556,9 @@ func TestExportToANamedFileKeepsValues(t *testing.T) {
 		t.Errorf("gctl-ro writes the redacted export: %v", err)
 	}
 
-	// The redacted stdout export, sent back, is refused (exit 2) and
-	// nothing is written.
+	// The redacted stdout output, sent back as an API object, keeps the
+	// stored values of the masked fields (read from the same API) and never
+	// prints them; an export envelope with a mask is refused (keepmasked_test).
 	masked, _, _ := runLeaf(t, false, "apim", "api", "export", "x-1")
 	maskedFile := filepath.Join(dir, "masked.json")
 
@@ -565,9 +566,9 @@ func TestExportToANamedFileKeepsValues(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	_, stderr, code = runLeaf(t, false, "apim", "api", "update", "x-1", "-f", maskedFile)
-	if code != 2 || !strings.Contains(stderr, "masked value") {
-		t.Errorf("update from a masked export: exit %d, want 2: %q", code, stderr)
+	stdout, stderr, code = runLeaf(t, false, "apim", "api", "update", "x-1", "-f", maskedFile)
+	if code != 0 || !strings.Contains(stderr, "kept the stored value") || len(c.FindIn(stdout+stderr)) > 0 {
+		t.Errorf("update from a masked get: exit %d, want 0 with the kept note and no secret: %q", code, stderr)
 	}
 
 	// -o wide-style columns stay redacted too.

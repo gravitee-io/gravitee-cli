@@ -22,11 +22,14 @@ import (
 	"github.com/spf13/cobra"
 
 	"gravitee.io/gctl/internal/aicmd"
+	"gravitee.io/gctl/internal/aiop"
 	"gravitee.io/gctl/internal/apim"
+	"gravitee.io/gctl/internal/clierr"
 	"gravitee.io/gctl/internal/cmdmeta"
 	"gravitee.io/gctl/internal/cmdutil"
 	"gravitee.io/gctl/internal/factory"
 	"gravitee.io/gctl/internal/printer"
+	"gravitee.io/gctl/internal/redact"
 )
 
 const updateLong = `Update an API from a JSON document read from a file or stdin. It is a full
@@ -40,7 +43,13 @@ replace, not a patch. Two input shapes are accepted:
 
 The API object form runs at once. --dry-run reads the API, lists the top-level
 fields that would change, asks the server whether the context paths are free
-for this API (nothing is stored) and sends no write.
+for this API (nothing is stored) and sends no write. A masked value (********,
+as 'gctl apim api get' prints a credential) keeps the value stored at the same
+place of this API: gctl reads the API and puts it back, matching list entries
+by name (else by position when the lengths are equal). A masked value with no
+stored counterpart, or whose endpoint or target changed, is refused (exit 2,
+nothing sent): put the real value back. The export envelope form refuses
+masked values.
 
 The export envelope form is dangerous (it can remove plans or change their
 security): gctl reads the API's export, prints a plan that lists the
@@ -81,7 +90,7 @@ func newUpdateCmd(f *factory.Factory) *cobra.Command {
 				return err
 			}
 
-			body, doc, envelope, err := readUpdateDoc(f, file)
+			body, doc, envelope, err := readUpdateDoc(f, file, apiID)
 			if err != nil {
 				return err
 			}
@@ -112,19 +121,67 @@ func newUpdateCmd(f *factory.Factory) *cobra.Command {
 }
 
 // readUpdateDoc reads the input and tells an export envelope from an API
-// object.
-func readUpdateDoc(f *factory.Factory, file string) (json.RawMessage, map[string]any, bool, error) {
-	body, err := readJSONInput(f, file)
+// object. In the API object form, a masked value (the input is a get saved
+// from gctl's redacted output) keeps the value stored at the same place of
+// the API, read now; the envelope form still refuses masked values.
+func readUpdateDoc(f *factory.Factory, file, apiID string) (json.RawMessage, map[string]any, bool, error) {
+	body, err := cmdutil.ReadJSONInputKeepMask(file, f.IOStreams.In)
 	if err != nil {
 		return nil, nil, false, err
 	}
 
 	var doc map[string]any
-	if err := json.Unmarshal(body, &doc); err != nil {
+	if json.Unmarshal(body, &doc) != nil {
 		return nil, nil, false, usageErr("the input is not a JSON object")
 	}
 
-	return body, doc, isExportEnvelope(doc), nil
+	envelope := isExportEnvelope(doc)
+
+	if envelope || !redact.ContainsMask(string(body)) {
+		if merr := cmdutil.RejectMasked(body); merr != nil {
+			return nil, nil, false, merr
+		}
+
+		aiop.RegisterSecretsJSON(body)
+
+		return body, doc, envelope, nil
+	}
+
+	if body, doc, err = restoreMasked(f, apiID, doc); err != nil {
+		return nil, nil, false, err
+	}
+
+	return body, doc, false, nil
+}
+
+// restoreMasked fills the masked values of doc from the stored API.
+func restoreMasked(f *factory.Factory, apiID string, doc map[string]any) (json.RawMessage, map[string]any, error) {
+	curRaw, err := f.APIM().GetAPI(apiID)
+	if err != nil {
+		return nil, nil, err
+	}
+
+	var current map[string]any
+	if jerr := json.Unmarshal(curRaw, &current); jerr != nil {
+		return nil, nil, fmt.Errorf("failed to parse the API: %w", jerr)
+	}
+
+	restored, err := keepMasked(doc, current)
+	if err != nil {
+		return nil, nil, err
+	}
+
+	body, err := json.Marshal(doc)
+	if err != nil {
+		return nil, nil, err
+	}
+
+	aiop.RegisterSecretsJSON(body)
+
+	_, _ = fmt.Fprintf(f.IOStreams.Err, "Note: kept the stored value of %d masked field(s): %s\n", len(restored),
+		clierr.Sanitize(strings.Join(first(restored, 8), ", ")))
+
+	return body, doc, nil
 }
 
 func runUpdate(f *factory.Factory, apiID string, body json.RawMessage) error {
