@@ -119,13 +119,17 @@ func RunSet(f *factory.Factory, cmd *cobra.Command, opts aicmd.ConfirmOpts, id s
 			}
 		}
 
-		status := sec.Status
-		if status == "" {
-			status = "updated"
-		}
-
-		return Outcome{ID: id, Status: status, Fields: fields}, nil
+		return Outcome{ID: id, Status: sec.status(), Fields: fields}, nil
 	})
+}
+
+// status is the result status of a write: Status, "updated" when empty.
+func (s Section) status() string {
+	if s.Status == "" {
+		return "updated"
+	}
+
+	return s.Status
 }
 
 // sectionPlan is the plan of a section write: the section's base tier,
